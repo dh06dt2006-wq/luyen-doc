@@ -1,0 +1,69 @@
+/**
+ * Tiến độ của bé, chỉ lưu trên máy (localStorage). Không gửi đi đâu.
+ */
+import { useSyncExternalStore } from 'react'
+import { capNhatThe, type KhoaThe, type The } from './leitner.ts'
+
+export interface TienDo {
+  phienBan: 1
+  loTrinh: string
+  /** Bài lớn nhất đã học xong (0 = chưa học bài nào). */
+  baiDaXong: number
+  the: Record<string, The>
+  /** Số phút học theo ngày "YYYY-MM-DD". */
+  phutTheoNgay: Record<string, number>
+}
+
+const KHOA = 'luyen-doc:tien-do'
+const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'tam-thoi', baiDaXong: 0, the: {}, phutTheoNgay: {} }
+
+let hienTai: TienDo = docTuMay()
+const nguoiNghe = new Set<() => void>()
+
+function docTuMay(): TienDo {
+  try {
+    const s = typeof localStorage !== 'undefined' ? localStorage.getItem(KHOA) : null
+    if (!s) return MAC_DINH
+    const d = JSON.parse(s) as TienDo
+    return d.phienBan === 1 ? { ...MAC_DINH, ...d } : MAC_DINH
+  } catch {
+    return MAC_DINH
+  }
+}
+
+function ghi(moi: TienDo) {
+  hienTai = moi
+  try { localStorage.setItem(KHOA, JSON.stringify(moi)) } catch { /* đầy bộ nhớ: bỏ qua */ }
+  nguoiNghe.forEach((f) => f())
+}
+
+export function layTienDo(): TienDo {
+  return hienTai
+}
+
+export function useTienDo(): TienDo {
+  return useSyncExternalStore((f) => { nguoiNghe.add(f); return () => nguoiNghe.delete(f) }, layTienDo)
+}
+
+/** Ghi một lần trả lời của bé vào thẻ ôn tập. */
+export function ghiTraLoi(khoa: KhoaThe, dung: boolean, bayGio = Date.now()): void {
+  const the = { ...hienTai.the, [khoa]: capNhatThe(hienTai.the[khoa], dung, bayGio) }
+  ghi({ ...hienTai, the })
+}
+
+export function xongBai(bai: number): void {
+  if (bai > hienTai.baiDaXong) ghi({ ...hienTai, baiDaXong: bai })
+}
+
+export function datBaiDaXong(bai: number): void {
+  ghi({ ...hienTai, baiDaXong: Math.max(0, bai) })
+}
+
+export function congPhut(phut: number, ngay = new Date()): void {
+  const k = ngay.toISOString().slice(0, 10)
+  ghi({ ...hienTai, phutTheoNgay: { ...hienTai.phutTheoNgay, [k]: (hienTai.phutTheoNgay[k] ?? 0) + phut } })
+}
+
+export function xoaTienDo(): void {
+  ghi(MAC_DINH)
+}

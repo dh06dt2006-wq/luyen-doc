@@ -3,6 +3,7 @@ import type { ManHinh } from '../App.tsx'
 import type { Di } from './chung.tsx'
 
 const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
+  { man: 'bai-hoc', bieuTuong: '📖', ten: 'Bài học', mau: '#ffadad' },
   { man: 'chu-cai', bieuTuong: '🔤', ten: 'Chữ cái', mau: '#ffd6a5' },
   { man: 'nghe-tim', bieuTuong: '👂', ten: 'Nghe và tìm', mau: '#caffbf' },
   { man: 'phan-biet', bieuTuong: '🔍', ten: 'Phân biệt chữ', mau: '#9bf6ff' },

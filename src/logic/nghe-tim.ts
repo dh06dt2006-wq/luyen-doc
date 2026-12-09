@@ -43,9 +43,14 @@ function tron<T>(ds: T[], rng: Rng): T[] {
  * Tạo một câu hỏi. Ở chế độ "phân biệt", lựa chọn nhiễu ưu tiên chữ cùng nhóm dễ lẫn.
  * Không bao giờ có hai lựa chọn cùng tên âm (c và k cùng đọc "cờ"), để bé không bị đánh đố.
  */
-export function taoCauHoi(kho: MucChu[], soLuaChon: number, phanBiet: boolean, rng: Rng = Math.random, tranh?: string): CauHoi {
+export function taoCauHoi(
+  kho: MucChu[], soLuaChon: number, phanBiet: boolean, rng: Rng = Math.random, tranh?: string, uuTien: string[] = [],
+): CauHoi {
   const ungVien = kho.filter((m) => m.chu !== tranh)
-  const dich = ungVien[Math.floor(rng() * ungVien.length)]
+  // Một nửa số câu lấy từ chữ đến hạn ôn (nếu có), để bé ôn chữ đang quên.
+  const denHan = ungVien.filter((m) => uuTien.includes(m.chu))
+  const nguon = denHan.length && rng() < 0.5 ? denHan : ungVien
+  const dich = nguon[Math.floor(rng() * nguon.length)]
   const daCoAm = new Set([dich.tenAm])
   const chon: MucChu[] = []
   const them = (m: MucChu) => {

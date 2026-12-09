@@ -1,4 +1,4 @@
-import type { AmDau, BaiHoc, ChuCai, Thanh, Tieng, Van } from './engine/noi-dung.ts'
+import type { AmDau, BaiHoc, ChuCai, Thanh, Tieng, TuCoHinh, Van } from './engine/noi-dung.ts'
 import type { KieuDatDau } from './engine/thanh.ts'
 
 /** Dữ liệu do `npm run data` sinh ra ở public/data/noi-dung.json. */
@@ -9,6 +9,9 @@ export interface DuLieuApp {
   van: Van[]
   thanh: Thanh[]
   loTrinh: Record<string, BaiHoc[]>
+  tuCoHinh: TuCoHinh[]
+  /** Tên các file trong public/am-thanh/ (thu âm thật). */
+  fileAm: string[]
   tieng: Tieng[]
 }
 
