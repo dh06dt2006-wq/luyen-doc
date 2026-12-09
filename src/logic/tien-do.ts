@@ -19,7 +19,7 @@ export interface TienDo {
 }
 
 const KHOA = 'luyen-doc:tien-do'
-const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'tam-thoi', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, nghiDen: 0 }
+const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, nghiDen: 0 }
 
 /** Nghỉ bao lâu sau khi hết phiên. */
 export const PHUT_NGHI = 60
@@ -32,7 +32,10 @@ function docTuMay(): TienDo {
     const s = typeof localStorage !== 'undefined' ? localStorage.getItem(KHOA) : null
     if (!s) return MAC_DINH
     const d = JSON.parse(s) as TienDo
-    return d.phienBan === 1 ? { ...MAC_DINH, ...d } : MAC_DINH
+    if (d.phienBan !== 1) return MAC_DINH
+    // Lộ trình tạm cũ đã bỏ: chuyển sang lộ trình mặc định, học lại từ bài 1 (thẻ ôn tập giữ nguyên).
+    if (d.loTrinh === 'tam-thoi') return { ...MAC_DINH, ...d, loTrinh: MAC_DINH.loTrinh, baiDaXong: 0 }
+    return { ...MAC_DINH, ...d }
   } catch {
     return MAC_DINH
   }

@@ -8,7 +8,7 @@ Plan sản phẩm: [Plan chuẩn hóa: App bé tập đọc](https://claude.ai/a
 
 - **Giai đoạn 0 (phần nền)**: bảng dữ liệu, engine ghép vần, script kiểm tra dữ liệu, khung web app (PWA).
 - **Giai đoạn 1 (mặt chữ, ghép vần)**: màn hình chính cho bé; bảng chữ cái; Nghe và tìm; Phân biệt chữ; Dấu thanh; Ghép vần (tự do, có đánh vần); Bảng tiếng; cổng phụ huynh và khu người lớn. Âm thanh tạm dùng giọng đọc tiếng Việt của máy (cần máy có giọng vi-VN).
-- **Giai đoạn 2 (bài học, ôn tập)**: 12 bài theo lộ trình tạm, mỗi bài 5 bước (làm quen, tìm hình có âm, nối chữ với hình, đọc câu có tô sáng và gạch chân, ghi âm rồi nghe lại); Ghép vần có chế độ "Nghe rồi ghép" và chỉ hiện âm, vần, dấu đã học; ôn tập Leitner 5 hộp; báo cáo phụ huynh. Tiến độ chỉ lưu trên máy. Âm thanh ưu tiên file thu âm thật trong `public/am-thanh/` ([cách đặt tên](public/am-thanh/README.md)).
+- **Giai đoạn 2 (bài học, ôn tập)**: bài học theo lộ trình (nay là 76 bài theo Tiếng Việt 1 Chân trời sáng tạo), mỗi bài 5 bước (làm quen, tìm hình có âm, nối chữ với hình, đọc câu có tô sáng và gạch chân, ghi âm rồi nghe lại); Ghép vần có chế độ "Nghe rồi ghép" và chỉ hiện âm, vần, dấu đã học; ôn tập Leitner 5 hộp; báo cáo phụ huynh. Tiến độ chỉ lưu trên máy. Âm thanh ưu tiên file thu âm thật trong `public/am-thanh/` ([cách đặt tên](public/am-thanh/README.md)).
 - **Giai đoạn 3 (trò chơi trí nhớ)**: Lật thẻ (3 lên 6 cặp, ưu tiên từ đến hạn ôn), Nhớ chuỗi (2 đến 5 âm), Xếp câu, Sao băng chữ (nhanh dần, không đếm giờ); giới hạn phiên học (mặc định 10 phút, phụ huynh chỉnh) rồi nghỉ 60 phút, chỉ người lớn mở được.
 
 ## Chạy thử
@@ -71,11 +71,11 @@ Nội dung (âm, vần, ví dụ, bài học) sửa trong file CSV, không sửa
 6. Dấu thanh đặt theo một kiểu thống nhất (mặc định kiểu mới: hoà, khoẻ, thuỷ), mọi chuỗi ở dạng Unicode NFC.
 7. Sau phụ âm viết i, không viết y (kĩ, lí).
 
-Engine chỉ trả lời "viết như vậy có đúng chính tả không" (15.034 tiếng). Tiếng nào là tiếng có thật, thông dụng sẽ cần thêm một danh sách âm tiết có giấy phép phù hợp.
+Engine chỉ trả lời "viết như vậy có đúng chính tả không" (15.210 tiếng). Tiếng nào là tiếng có thật, thông dụng sẽ cần thêm một danh sách âm tiết có giấy phép phù hợp.
 
 ## Việc còn mở
 
-- Chốt bộ SGK bé học, thêm file lộ trình tương ứng (hiện dùng `lo-trinh/tam-thoi.csv`).
+- Nhờ giáo viên đối chiếu `lo-trinh/chan-troi-sang-tao.csv` với sách Tiếng Việt 1 Chân trời sáng tạo.
 - Đối chiếu kiểu đặt dấu (hoà/hòa) và tên đọc gh, ngh với SGK.
 - Giáo viên tiểu học duyệt `am-dau.csv`, `van.csv`.
 - Danh sách âm tiết có thật để phân biệt tiếng thông dụng.
