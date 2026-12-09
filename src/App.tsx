@@ -14,14 +14,17 @@ import { XepCau } from './man-hinh/XepCau.tsx'
 import { BangTieng } from './man-hinh/BangTieng.tsx'
 import { CongPhuHuynh } from './man-hinh/CongPhuHuynh.tsx'
 import { GhepVan } from './man-hinh/GhepVan.tsx'
+import { DocTu, LuyenVan, TachTieng, ThangChu, TimVan } from './man-hinh/LuyenVan.tsx'
 import { NgheTim } from './man-hinh/NgheTim.tsx'
 import { NguoiLon } from './man-hinh/NguoiLon.tsx'
 import { ThanhDieu } from './man-hinh/ThanhDieu.tsx'
 import { TrangChu } from './man-hinh/TrangChu.tsx'
 
 export type ManHinh = 'trang-chu' | 'bai-hoc' | 'tro-choi' | 'lat-the' | 'nho-chuoi' | 'xep-cau' | 'sao-bang' | 'chu-cai' | 'nghe-tim' | 'phan-biet' | 'thanh-dieu' | 'ghep-van' | 'bang-tieng' | 'cong' | 'nguoi-lon'
+  | 'may-ghep' | 'nghe-ghep' | 'tranh-ghep' | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu'
 
-const CAC_MAN: ManHinh[] = ['trang-chu', 'bai-hoc', 'tro-choi', 'lat-the', 'nho-chuoi', 'xep-cau', 'sao-bang', 'chu-cai', 'nghe-tim', 'phan-biet', 'thanh-dieu', 'ghep-van', 'bang-tieng', 'cong', 'nguoi-lon']
+const CAC_MAN: ManHinh[] = ['trang-chu', 'bai-hoc', 'tro-choi', 'lat-the', 'nho-chuoi', 'xep-cau', 'sao-bang', 'chu-cai', 'nghe-tim', 'phan-biet', 'thanh-dieu', 'ghep-van', 'bang-tieng', 'cong', 'nguoi-lon',
+  'may-ghep', 'nghe-ghep', 'tranh-ghep', 'tach-tieng', 'thang-chu', 'tim-van', 'doc-tu']
 
 function manTuHash(): ManHinh {
   const h = location.hash.replace(/^#\/?/, '') as ManHinh
@@ -83,7 +86,14 @@ export function App() {
     case 'nghe-tim': return <NgheTim dl={dl} di={di} phanBiet={false} />
     case 'phan-biet': return <NgheTim dl={dl} di={di} phanBiet />
     case 'thanh-dieu': return <ThanhDieu dl={dl} di={di} />
-    case 'ghep-van': return <GhepVan dl={dl} di={di} />
+    case 'ghep-van': return <LuyenVan di={di} />
+    case 'may-ghep': return <GhepVan dl={dl} di={di} cheDo="tu-do" />
+    case 'nghe-ghep': return <GhepVan dl={dl} di={di} cheDo="nghe" />
+    case 'tranh-ghep': return <GhepVan dl={dl} di={di} cheDo="tranh" />
+    case 'tach-tieng': return <TachTieng dl={dl} di={di} />
+    case 'thang-chu': return <ThangChu dl={dl} di={di} />
+    case 'tim-van': return <TimVan dl={dl} di={di} />
+    case 'doc-tu': return <DocTu dl={dl} di={di} />
     case 'bang-tieng': return <BangTieng dl={dl} di={di} />
     case 'cong': return <CongPhuHuynh di={di} />
     case 'nguoi-lon': return <NguoiLon dl={dl} di={di} />
