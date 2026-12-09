@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { doc, loiKhen, rung } from '../am-thanh.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
-import type { Tieng } from '../engine/noi-dung.ts'
+import { tachTieng, type Tieng } from '../engine/noi-dung.ts'
 import type { ThanhId } from '../engine/thanh.ts'
 import { chayMayGhep, goiYGan, loiKetQua } from '../logic/may-ghep.ts'
 import { docDuoc, phamViGhep, type DaMo, type PhamViGhep } from '../logic/mo-khoa.ts'
 import { ghiTraLoi, useTienDo } from '../logic/tien-do.ts'
-import { KhungMan, KY_HIEU_THANH, NutLoa, type Di } from './chung.tsx'
+import { KhungMan, KY_HIEU_THANH, NutLoa, NutVeGhepVan, type Di } from './chung.tsx'
 
 type Lan = 'amDau' | 'van' | 'thanh'
 type Chon = { amDau?: string; van?: string; thanh?: ThanhId }
@@ -17,19 +17,23 @@ const SO_NHIEM_VU = 5
  * - Tự do: ba làn âm đầu + vần + thanh → tiếng. Tiếng có nghĩa thì đọc kèm từ ví dụ và hiện tranh;
  *   tiếng chỉ đúng chính tả mà không dùng thì nhắc nhẹ và gợi ý tiếng gần đó.
  * - Nghe rồi ghép: nghe một tiếng có nghĩa ("gà, con gà") rồi ghép lại.
+ * - Nhìn tranh ghép: thấy tranh (🐔), tự nghĩ ra tiếng rồi ghép; nút loa là gợi ý.
  * Làn chỉ hiện những gì đã học tới bài đang học; mỗi làn hiện sẵn vài nút mới nhất, còn lại mở bằng nút "＋".
  */
-export function GhepVan(props: { dl: DuLieuApp; di: Di }) {
-  const td = useTienDo()
-  const dsBai = props.dl.loTrinh[td.loTrinh] ?? []
-  const pv = useMemo(() => phamViGhep(dsBai, td.baiDaXong), [dsBai, td.baiDaXong])
-  const [cheDo, setCheDo] = useState<'tu-do' | 'nhiem-vu'>('tu-do')
-  return cheDo === 'tu-do'
-    ? <TuDo dl={props.dl} di={props.di} pv={pv} doiCheDo={() => setCheDo('nhiem-vu')} />
-    : <NhiemVu dl={props.dl} di={props.di} pv={pv} doiCheDo={() => setCheDo('tu-do')} />
+export function GhepVan(props: { dl: DuLieuApp; di: Di; cheDo: 'tu-do' | 'nghe' | 'tranh' }) {
+  const pv = usePhamViGhep(props.dl)
+  return props.cheDo === 'tu-do'
+    ? <TuDo dl={props.dl} di={props.di} pv={pv} />
+    : <NhiemVu key={props.cheDo} dl={props.dl} di={props.di} pv={pv} tranh={props.cheDo === 'tranh'} />
 }
 
-function TuDo(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep; doiCheDo: () => void }) {
+export function usePhamViGhep(dl: DuLieuApp): PhamViGhep {
+  const td = useTienDo()
+  const dsBai = dl.loTrinh[td.loTrinh] ?? []
+  return useMemo(() => phamViGhep(dsBai, td.baiDaXong), [dsBai, td.baiDaXong])
+}
+
+function TuDo(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep }) {
   const { dl, pv } = props
   const [chon, setChon] = useState<Chon>({})
   const [nhayLan, setNhayLan] = useState<Lan>()
@@ -61,8 +65,7 @@ function TuDo(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep; doiCheDo: () => vo
   const chonTieng = (t: Tieng) => { lanCuoi.current = ''; setChon({ amDau: t.amDau, van: t.van, thanh: t.thanh }) }
 
   return (
-    <KhungMan di={props.di} tieuDe="Ghép vần"
-      ben={<button type="button" className="nut-tron" aria-label="Nghe rồi ghép" onClick={props.doiCheDo}>🎲</button>}>
+    <KhungMan di={props.di} tieuDe="Máy ghép vần" ben={<NutVeGhepVan di={props.di} />}>
       <BaLan dl={dl} pv={pv} chon={chon} nhayLan={nhayLan}
         doi={{
           amDau: (a) => { setChon((c) => ({ ...c, amDau: a })); doc(dl.amDau.find((x) => x.am === a)?.tenDoc || 'không có âm đầu') },
@@ -107,9 +110,24 @@ function ungVienNhiemVu(dl: DuLieuApp, mo: DaMo): Tieng[] {
   return ds.length >= 3 ? ds : dl.tieng.filter((t) => t.muc === 'thong_dung' && t.thanh === 'ngang' && mo.van.has(t.van))
 }
 
-function NhiemVu(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep; doiCheDo: () => void }) {
-  const { dl, pv } = props
-  const ungVien = useMemo(() => ungVienNhiemVu(dl, pv.mo), [dl, pv.mo])
+/** Tiếng một tiếng có tranh riêng (gà 🐔, cá 🐟) bé ghép được; ít quá thì lấy mọi tiếng có tranh với vần đã học. */
+function ungVienTranh(dl: DuLieuApp, mo: DaMo): Tieng[] {
+  const tra = new Map(dl.tieng.map((t) => [t.tieng, t]))
+  const coTranh: Tieng[] = []
+  for (const t of dl.tuCoHinh) {
+    const x = tachTieng(t.tu).length === 1 ? tra.get(t.tu) : undefined
+    if (x) coTranh.push({ ...x, hinh: t.hinh })
+  }
+  const ds = coTranh.filter((t) => docDuoc(t, mo))
+  if (ds.length >= 3) return ds
+  const nho = coTranh.filter((t) => mo.van.has(t.van))
+  return nho.length >= 3 ? nho : coTranh
+}
+
+function NhiemVu(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep; tranh: boolean }) {
+  const { dl, pv, tranh } = props
+  const tieuDe = tranh ? 'Nhìn tranh ghép' : 'Nghe rồi ghép'
+  const ungVien = useMemo(() => (tranh ? ungVienTranh(dl, pv.mo) : ungVienNhiemVu(dl, pv.mo)), [dl, pv.mo, tranh])
   const chonDich = (tru?: string): Tieng | undefined => {
     // Ưu tiên tiếng có âm, vần của mấy bài gần đây.
     const moi = ungVien.filter((t) => t.tieng !== tru && (pv.ganDay.van.includes(t.van) || pv.ganDay.amDau.includes(t.amDau)))
@@ -126,12 +144,13 @@ function NhiemVu(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep; doiCheDo: () =>
   const mau = useMemo(() => (dich ? chayMayGhep(dl, dich.amDau, dich.van, dich.thanh) : undefined), [dl, dich])
   const nhipDanhVan = mau?.hopLe ? [...mau.nhipVan, ...mau.nhip] : []
   const loiDe = dich ? [dich.tieng, dich.viDu ?? ''].filter(Boolean) : []
-  useEffect(() => { if (dich) doc(['Con ghép tiếng', ...loiDe]) }, [dich]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (dich) doc(tranh ? ['Đây là gì?', 'Con ghép tiếng đó nhé'] : ['Con ghép tiếng', ...loiDe])
+  }, [dich]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!dich || so >= SO_NHIEM_VU) {
     return (
-      <KhungMan di={props.di} tieuDe="Nghe rồi ghép"
-        ben={<button type="button" className="nut-tron" aria-label="Ghép tự do" onClick={props.doiCheDo}>🧩</button>}>
+      <KhungMan di={props.di} tieuDe={tieuDe} ben={<NutVeGhepVan di={props.di} />}>
         <section className="hoan-thanh">
           <p className="sao-lon">{dich ? '⭐'.repeat(SO_NHIEM_VU) : '📖'}</p>
           {dich && <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={() => { setSo(0); setDich(chonDich()) }}>🔁</button>}
@@ -168,8 +187,7 @@ function NhiemVu(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep; doiCheDo: () =>
   }
 
   return (
-    <KhungMan di={props.di} tieuDe="Nghe rồi ghép"
-      ben={<button type="button" className="nut-tron" aria-label="Ghép tự do" onClick={props.doiCheDo}>🧩</button>}>
+    <KhungMan di={props.di} tieuDe={tieuDe} ben={<NutVeGhepVan di={props.di} />}>
       <p className="tien-do">{'⭐'.repeat(so)}<span className="mo">{'☆'.repeat(SO_NHIEM_VU - so)}</span></p>
       <BaLan dl={dl} pv={pv} chon={chon} nhayLan={nhayLan} goiY={goiY} batBuoc={dich}
         doi={{
@@ -178,7 +196,7 @@ function NhiemVu(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep; doiCheDo: () =>
           thanh: (t) => { doc(dl.thanh.find((x) => x.id === t)!.ten); chonMoi('thanh', t) },
         }} />
       <section className={`ket-qua-be ${dung ? 'dung' : ''}`} aria-live="polite">
-        {dich.hinh && <span className="hinh-ket-qua" aria-hidden>{dich.hinh}</span>}
+        {dich.hinh && <span className={`hinh-ket-qua ${tranh ? 'hinh-de' : ''}`} aria-hidden>{dich.hinh}</span>}
         {dung ? <span className="tieng-lon pop">{dich.tieng}</span> : <NutLoa noiDung={lanSai ? [...loiDe, ...nhipDanhVan] : loiDe} nhan="Nghe lại" />}
       </section>
     </KhungMan>
