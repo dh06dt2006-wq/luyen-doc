@@ -1,0 +1,19 @@
+import type { AmDau, BaiHoc, ChuCai, Thanh, Tieng, Van } from './engine/noi-dung.ts'
+import type { KieuDatDau } from './engine/thanh.ts'
+
+/** Dữ liệu do `npm run data` sinh ra ở public/data/noi-dung.json. */
+export interface DuLieuApp {
+  kieuDatDau: KieuDatDau
+  chuCai: ChuCai[]
+  amDau: AmDau[]
+  van: Van[]
+  thanh: Thanh[]
+  loTrinh: Record<string, BaiHoc[]>
+  tieng: Tieng[]
+}
+
+export async function taiDuLieu(): Promise<DuLieuApp> {
+  const res = await fetch(`${import.meta.env.BASE_URL}data/noi-dung.json`)
+  if (!res.ok) throw new Error(`Không tải được dữ liệu (${res.status})`)
+  return res.json()
+}

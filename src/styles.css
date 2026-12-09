@@ -1,0 +1,30 @@
+:root {
+  /* Phông kiểu chữ học sinh (a, g một tầng). Thêm file Andika (SIL OFL) vào public/fonts ở Giai đoạn 1. */
+  font-family: Andika, 'Andika New Basic', system-ui, sans-serif;
+  color: #3b2a14;
+  background: #fff8ec;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.trang { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 28px; margin: 0 0 4px; }
+.ghi-chu { color: #7a6448; margin: 0 0 20px; }
+.lan-ghep { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 12px; }
+@media (max-width: 700px) { .lan-ghep { grid-template-columns: 1fr; } }
+.lan { border: 2px solid #f0d9b5; border-radius: 16px; padding: 8px; margin: 0; min-width: 0; }
+.lan legend { padding: 0 6px; font-weight: 700; }
+.o-chon { display: flex; flex-wrap: wrap; gap: 6px; max-height: 260px; overflow-y: auto; }
+.o-chon button {
+  min-width: 48px; min-height: 48px; padding: 4px 10px; font: inherit; font-size: 22px;
+  border: 2px solid #f0d9b5; border-radius: 12px; background: #fff; color: inherit; cursor: pointer;
+}
+.o-chon button.dang-chon { border-color: #ff9f1c; background: #ffe2b0; }
+.ket-qua {
+  margin-top: 20px; min-height: 140px; border-radius: 20px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px; background: #fff; border: 3px solid #f0d9b5;
+}
+.ket-qua.dung { border-color: #4caf7a; }
+.ket-qua.chua { border-color: #f0a93e; }
+.tieng { font-size: 88px; line-height: 1; }
+.nhac { font-size: 22px; }
+.goi-y { color: #7a6448; }

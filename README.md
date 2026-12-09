@@ -1,0 +1,57 @@
+# Luyện Đọc
+
+App giúp bé 5–6 tuổi tập đọc tiếng Việt: nhận mặt chữ, ghép vần theo chương trình lớp 1, và trò chơi rèn trí nhớ. Chạy offline, không quảng cáo.
+
+Plan sản phẩm: [Plan chuẩn hóa: App bé tập đọc](https://claude.ai/artifact/CSydztNkzka1i8kNGqUwy9).
+
+## Trạng thái
+
+**Giai đoạn 0 (phần nền)**: bảng dữ liệu, engine ghép vần, script kiểm tra dữ liệu, khung web app (PWA) với trang "Thử ghép" cho người lớn. Giao diện cho bé làm từ Giai đoạn 1.
+
+## Chạy thử
+
+Cần Node.js 22.18 trở lên.
+
+```bash
+npm install
+npm run dev      # dựng dữ liệu rồi mở http://localhost:5173
+npm test         # chạy test engine và kiểm tra dữ liệu
+npm run build    # bản build offline trong dist/
+```
+
+## Cấu trúc
+
+| Đường dẫn | Nội dung |
+| --- | --- |
+| `content/chu-cai.csv` | 29 chữ cái: chữ hoa, tên chữ, tên âm |
+| `content/am-dau.csv` | 26 âm đầu dùng để ghép (và "không có âm đầu") |
+| `content/van.csv` | Vần theo nhóm, học kỳ, kèm một tiếng ví dụ |
+| `content/thanh.csv` | 6 thanh |
+| `content/lo-trinh/` | Thứ tự bài học, mỗi file một bộ sách ([hướng dẫn](content/lo-trinh/README.md)) |
+| `src/engine/` | Engine ghép vần, đặt dấu thanh, dựng và kiểm tra dữ liệu |
+| `scripts/build-data.ts` | Sinh `public/data/noi-dung.json` từ `content/`, dừng nếu dữ liệu sai |
+| `src/App.tsx` | Trang "Thử ghép" |
+
+Nội dung (âm, vần, ví dụ, bài học) sửa trong file CSV, không sửa trong code. Mở bằng Excel hoặc Google Sheets được; không dùng dấu phẩy trong ô.
+
+## Quy tắc chính tả engine áp dụng
+
+1. k, gh, ngh đứng trước i, e, ê; c, g, ng đứng trước các nguyên âm còn lại.
+2. qu là một âm đầu: qu + a = qua, qu + y = quy, qu + iên = quyên. Vần có âm đệm (oa, uy…) không đi với qu hay c.
+3. gi gộp chữ i của vần: gi + i = gì, gi + in = gìn, gi + iêng = giếng.
+4. Vần tận cùng p, t, c, ch chỉ có thanh sắc và nặng.
+5. Không có âm đầu: iê viết thành yê (yên, yêu).
+6. Dấu thanh đặt theo một kiểu thống nhất (mặc định kiểu mới: hoà, khoẻ, thuỷ), mọi chuỗi ở dạng Unicode NFC.
+7. Sau phụ âm viết i, không viết y (kĩ, lí).
+
+Engine chỉ trả lời "viết như vậy có đúng chính tả không" (15.034 tiếng). Tiếng nào là tiếng có thật, thông dụng sẽ cần thêm một danh sách âm tiết có giấy phép phù hợp.
+
+## Việc còn mở
+
+- Chốt bộ SGK bé học, thêm file lộ trình tương ứng (hiện dùng `lo-trinh/tam-thoi.csv`).
+- Đối chiếu kiểu đặt dấu (hoà/hòa) và tên đọc gh, ngh với SGK.
+- Giáo viên tiểu học duyệt `am-dau.csv`, `van.csv`.
+- Danh sách âm tiết có thật để phân biệt tiếng thông dụng.
+- Thêm phông Andika (SIL OFL) vào `public/fonts`.
+
+Học liệu (hình, âm thanh, câu mẫu) phải tự làm; không sao chép từ sách có bản quyền.
