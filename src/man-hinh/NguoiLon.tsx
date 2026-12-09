@@ -3,7 +3,7 @@ import { coGiongViet } from '../am-thanh.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import type { ThanhId } from '../engine/thanh.ts'
 import { chayMayGhep } from '../logic/may-ghep.ts'
-import { datBaiDaXong, useTienDo, xoaTienDo } from '../logic/tien-do.ts'
+import { datBaiDaXong, datPhutMoiPhien, hetNghi, useTienDo, xoaTienDo } from '../logic/tien-do.ts'
 import { KhungMan, type Di } from './chung.tsx'
 
 /** Khu người lớn: thông tin dữ liệu và công cụ thử ghép để kiểm tra. */
@@ -43,6 +43,12 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
               {[0, ...dsBai.map((b) => b.bai)].map((n) => <option key={n} value={n}>{n === 0 ? 'chưa học' : `${n} (đã xong)`}</option>)}
             </select>
           </label>
+          <label>Mỗi phiên học{' '}
+            <select value={td.phutMoiPhien} onChange={(e) => datPhutMoiPhien(Number(e.target.value))}>
+              {[5, 10, 15, 20, 30, 0].map((n) => <option key={n} value={n}>{n ? `${n} phút` : 'không giới hạn'}</option>)}
+            </select>
+          </label>
+          {td.nghiDen > Date.now() && <button type="button" onClick={hetNghi}>Cho bé học tiếp</button>}
           <button type="button" onClick={() => { if (xacNhanXoa) { xoaTienDo(); setXacNhanXoa(false) } else setXacNhanXoa(true) }}>
             {xacNhanXoa ? 'Bấm lần nữa để xoá hết tiến độ' : 'Xoá tiến độ'}
           </button>

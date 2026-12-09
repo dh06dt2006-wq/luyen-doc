@@ -173,3 +173,40 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
   .luoi-hinh { grid-template-columns: repeat(2, 1fr); }
   .cau-lon { font-size: 40px; }
 }
+
+/* Trò chơi */
+.luoi-the { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); flex: 1; align-content: center; }
+.luoi-the.so-8, .luoi-the.so-10, .luoi-the.so-12 { grid-template-columns: repeat(4, 1fr); }
+.the-lat {
+  min-height: 120px; border-radius: 20px; border: 3px solid #a0c4ff; background: #dbe8ff; font-size: 56px;
+  transition: transform 200ms, background 200ms;
+}
+.the-lat.lo { background: #fff; border-color: var(--cam); transform: rotateY(0); }
+.the-lat.dung { background: #c9f2d9; border-color: var(--xanh); }
+.the-lat .mat-chu { font-size: 44px; }
+.o-chuoi { display: flex; justify-content: center; gap: 10px; margin-bottom: 16px; }
+.o-trong-chuoi { width: 64px; height: 64px; border-radius: 14px; border: 3px dashed var(--vien); display: grid; place-items: center; font-size: 36px; }
+.o-trong-chuoi.da { border-style: solid; border-color: var(--xanh); background: #eef8f1; }
+.luoi-lua-chon.so-6 { grid-template-columns: repeat(3, 1fr); }
+.khay-cau {
+  min-height: 110px; border-radius: 22px; border: 3px dashed var(--vien); background: #fff; display: flex; flex-wrap: wrap;
+  gap: 10px; align-items: center; justify-content: center; padding: 12px; margin: 0 0 20px; font-size: 44px;
+}
+.khay-cau.dung { border-style: solid; border-color: var(--xanh); }
+.khay-cau.lac { animation: lac 0.4s; border-color: var(--vang-cam); }
+.hang-the-xep { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.the-xep { font-size: 40px; min-height: 72px; min-width: 88px; padding: 0 14px; border-radius: 16px; border: 3px solid var(--vien); background: #fff8d6; }
+.the-xep.to { font-size: 48px; min-height: 96px; }
+.nut-chinh.giua { align-self: center; margin-top: 24px; }
+.chu-dich { font-size: 56px; min-width: 80px; text-align: center; border: 3px solid var(--cam); border-radius: 16px; background: #fff; padding: 0 12px; }
+.tien-do.nho { font-size: 20px; margin: 0; align-self: center; }
+.bau-troi { position: relative; flex: 1; min-height: 360px; border-radius: 24px; overflow: hidden; background: linear-gradient(#1d2b53, #3a4f8a); }
+.sao {
+  position: absolute; left: 0; transform: translateX(-120px); width: 96px; height: 96px; border-radius: 50%;
+  border: 0; background: radial-gradient(#fff6c2, #ffd166); font-size: 48px; animation-name: bay; animation-timing-function: linear;
+}
+.sao.no { animation-play-state: paused; outline: 6px solid #8ff0b4; }
+@keyframes bay { from { left: 0; transform: translateX(-120px); } to { left: 100%; transform: translateX(20px); } }
+.nghi { align-items: center; justify-content: center; text-align: center; gap: 12px; }
+.bieu-tuong-nghi { font-size: 96px; margin: 0; }
+.loi-nghi { font-size: 36px; margin: 0; }

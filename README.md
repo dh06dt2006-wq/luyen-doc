@@ -9,6 +9,7 @@ Plan sản phẩm: [Plan chuẩn hóa: App bé tập đọc](https://claude.ai/a
 - **Giai đoạn 0 (phần nền)**: bảng dữ liệu, engine ghép vần, script kiểm tra dữ liệu, khung web app (PWA).
 - **Giai đoạn 1 (mặt chữ, ghép vần)**: màn hình chính cho bé; bảng chữ cái; Nghe và tìm; Phân biệt chữ; Dấu thanh; Ghép vần (tự do, có đánh vần); Bảng tiếng; cổng phụ huynh và khu người lớn. Âm thanh tạm dùng giọng đọc tiếng Việt của máy (cần máy có giọng vi-VN).
 - **Giai đoạn 2 (bài học, ôn tập)**: 12 bài theo lộ trình tạm, mỗi bài 5 bước (làm quen, tìm hình có âm, nối chữ với hình, đọc câu có tô sáng và gạch chân, ghi âm rồi nghe lại); Ghép vần có chế độ "Nghe rồi ghép" và chỉ hiện âm, vần, dấu đã học; ôn tập Leitner 5 hộp; báo cáo phụ huynh. Tiến độ chỉ lưu trên máy. Âm thanh ưu tiên file thu âm thật trong `public/am-thanh/` ([cách đặt tên](public/am-thanh/README.md)).
+- **Giai đoạn 3 (trò chơi trí nhớ)**: Lật thẻ (3 lên 6 cặp, ưu tiên từ đến hạn ôn), Nhớ chuỗi (2 đến 5 âm), Xếp câu, Sao băng chữ (nhanh dần, không đếm giờ); giới hạn phiên học (mặc định 10 phút, phụ huynh chỉnh) rồi nghỉ 60 phút, chỉ người lớn mở được.
 
 ## Chạy thử
 
