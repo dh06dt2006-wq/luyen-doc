@@ -6,7 +6,8 @@ Plan sản phẩm: [Plan chuẩn hóa: App bé tập đọc](https://claude.ai/a
 
 ## Trạng thái
 
-**Giai đoạn 0 (phần nền)**: bảng dữ liệu, engine ghép vần, script kiểm tra dữ liệu, khung web app (PWA) với trang "Thử ghép" cho người lớn. Giao diện cho bé làm từ Giai đoạn 1.
+- **Giai đoạn 0 (phần nền)**: bảng dữ liệu, engine ghép vần, script kiểm tra dữ liệu, khung web app (PWA).
+- **Giai đoạn 1 (mặt chữ, ghép vần)**: màn hình chính cho bé; bảng chữ cái; Nghe và tìm; Phân biệt chữ; Dấu thanh; Ghép vần (tự do, có đánh vần); Bảng tiếng; cổng phụ huynh và khu người lớn. Âm thanh tạm dùng giọng đọc tiếng Việt của máy (cần máy có giọng vi-VN).
 
 ## Chạy thử
 
@@ -30,7 +31,9 @@ npm run build    # bản build offline trong dist/
 | `content/lo-trinh/` | Thứ tự bài học, mỗi file một bộ sách ([hướng dẫn](content/lo-trinh/README.md)) |
 | `src/engine/` | Engine ghép vần, đặt dấu thanh, dựng và kiểm tra dữ liệu |
 | `scripts/build-data.ts` | Sinh `public/data/noi-dung.json` từ `content/`, dừng nếu dữ liệu sai |
-| `src/App.tsx` | Trang "Thử ghép" |
+| `src/App.tsx`, `src/man-hinh/` | Các màn hình |
+| `src/logic/` | Logic trò chơi, máy ghép |
+| `src/am-thanh.ts` | Đọc to (một âm tại một thời điểm) |
 
 Nội dung (âm, vần, ví dụ, bài học) sửa trong file CSV, không sửa trong code. Mở bằng Excel hoặc Google Sheets được; không dùng dấu phẩy trong ô.
 
@@ -52,6 +55,6 @@ Engine chỉ trả lời "viết như vậy có đúng chính tả không" (15.0
 - Đối chiếu kiểu đặt dấu (hoà/hòa) và tên đọc gh, ngh với SGK.
 - Giáo viên tiểu học duyệt `am-dau.csv`, `van.csv`.
 - Danh sách âm tiết có thật để phân biệt tiếng thông dụng.
-- Thêm phông Andika (SIL OFL) vào `public/fonts`.
+- Thu âm thật thay giọng máy (Giai đoạn 2).
 
 Học liệu (hình, âm thanh, câu mẫu) phải tự làm; không sao chép từ sách có bản quyền.

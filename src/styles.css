@@ -1,30 +1,123 @@
+/* Phông Andika (SIL OFL): chữ a, g một tầng như chữ viết ở trường. */
 :root {
-  /* Phông kiểu chữ học sinh (a, g một tầng). Thêm file Andika (SIL OFL) vào public/fonts ở Giai đoạn 1. */
-  font-family: Andika, 'Andika New Basic', system-ui, sans-serif;
+  font-family: Andika, system-ui, sans-serif;
   color: #3b2a14;
   background: #fff8ec;
+  --cam: #ff9f1c;
+  --cam-nhat: #ffe2b0;
+  --vien: #f0d9b5;
+  --xanh: #4caf7a;
+  --vang-cam: #f0a93e;
+  -webkit-tap-highlight-color: transparent;
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
-.trang { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
-h1 { font-size: 28px; margin: 0 0 4px; }
-.ghi-chu { color: #7a6448; margin: 0 0 20px; }
-.lan-ghep { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 12px; }
-@media (max-width: 700px) { .lan-ghep { grid-template-columns: 1fr; } }
-.lan { border: 2px solid #f0d9b5; border-radius: 16px; padding: 8px; margin: 0; min-width: 0; }
-.lan legend { padding: 0 6px; font-weight: 700; }
-.o-chon { display: flex; flex-wrap: wrap; gap: 6px; max-height: 260px; overflow-y: auto; }
-.o-chon button {
-  min-width: 48px; min-height: 48px; padding: 4px 10px; font: inherit; font-size: 22px;
-  border: 2px solid #f0d9b5; border-radius: 12px; background: #fff; color: inherit; cursor: pointer;
+html, body, #root { margin: 0; min-height: 100%; }
+body { overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.an { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.mo { opacity: 0.45; }
+
+.man { max-width: 1100px; margin: 0 auto; padding: 12px 16px 32px; min-height: 100dvh; display: flex; flex-direction: column; }
+.dang-tai { align-items: center; justify-content: center; font-size: 64px; }
+.thanh-tren { display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; gap: 8px; margin-bottom: 12px; }
+.thanh-tren .ben { display: flex; justify-content: flex-end; }
+.tieu-de { margin: 0; text-align: center; font-size: 28px; }
+.tieu-de.lon { font-size: 40px; }
+.nut-tron {
+  width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--vien); background: #fff;
+  font-size: 30px; display: grid; place-items: center; padding: 0;
 }
-.o-chon button.dang-chon { border-color: #ff9f1c; background: #ffe2b0; }
-.ket-qua {
-  margin-top: 20px; min-height: 140px; border-radius: 20px; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 6px; background: #fff; border: 3px solid #f0d9b5;
+.nut-tron.nho { width: 48px; height: 48px; font-size: 22px; }
+.nut-tron:active, .chip:active, .o-chu:active, .o-lon:active { transform: scale(0.96); }
+.nut-chinh { min-height: 64px; min-width: 120px; padding: 0 24px; border-radius: 20px; border: 0; background: var(--cam); font-size: 28px; font-weight: 700; }
+
+/* Trang chủ */
+.luoi-o { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; flex: 1; align-content: center; }
+.o-lon {
+  min-height: 170px; border: 0; border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; box-shadow: 0 6px 0 rgba(59, 42, 20, 0.12);
 }
-.ket-qua.dung { border-color: #4caf7a; }
-.ket-qua.chua { border-color: #f0a93e; }
-.tieng { font-size: 88px; line-height: 1; }
-.nhac { font-size: 22px; }
-.goi-y { color: #7a6448; }
+.bieu-tuong { font-size: 72px; line-height: 1; }
+.ten-o { font-size: 22px; font-weight: 700; }
+
+/* Bảng chữ cái */
+.luoi-chu { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; }
+.luoi-chu.ghep { margin-top: 18px; padding-top: 18px; border-top: 3px dashed var(--vien); }
+.o-chu {
+  min-height: 88px; border-radius: 18px; border: 3px solid var(--vien); background: #fff; font-size: 48px;
+  transition: transform 150ms ease-out, background 150ms;
+}
+.o-chu.phong-to { transform: scale(1.12); background: var(--cam-nhat); border-color: var(--cam); position: relative; z-index: 1; }
+.o-chu.to { font-size: 80px; min-height: 160px; }
+.o-chu.dung { background: #c9f2d9; border-color: var(--xanh); }
+.o-chu.lac { animation: lac 0.4s; border-color: var(--vang-cam); }
+@keyframes lac { 0%, 100% { transform: translateX(0) } 25% { transform: translateX(-10px) } 75% { transform: translateX(10px) } }
+
+/* Nghe và tìm */
+.tien-do { text-align: center; font-size: 28px; margin: 0 0 16px; letter-spacing: 2px; }
+.luoi-lua-chon { display: grid; gap: 16px; flex: 1; align-content: center; }
+.luoi-lua-chon.so-4 { grid-template-columns: repeat(2, 1fr); }
+.luoi-lua-chon.so-3 { grid-template-columns: repeat(3, 1fr); }
+@media (min-width: 900px) { .luoi-lua-chon.so-4 { grid-template-columns: repeat(4, 1fr); } }
+.hoan-thanh { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+.sao-lon { font-size: 48px; text-align: center; margin: 0; }
+
+/* Dấu thanh */
+.the-tieng { display: flex; justify-content: center; margin: 16px 0 24px; }
+.tieng-lon { font-size: 120px; line-height: 1.1; border: 0; background: none; padding: 0 16px; }
+.hang-thanh { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; }
+.o-thanh { min-height: 96px; border-radius: 20px; border: 3px solid var(--vien); background: #fff; font-size: 44px; }
+.o-thanh.dang-chon { background: var(--cam-nhat); border-color: var(--cam); }
+
+/* Ghép vần */
+.ba-lan { display: grid; grid-template-columns: 1fr auto 2fr auto 0.8fr; gap: 8px; align-items: stretch; }
+@media (max-width: 720px) { .ba-lan { grid-template-columns: 1fr; } .dau-cong { display: none; } }
+.dau-cong { font-size: 40px; align-self: center; color: #b49a74; }
+.lan-be { border: 3px solid var(--vien); border-radius: 20px; padding: 8px; margin: 0; min-width: 0; background: #fffdf8; }
+.lan-be.nhay { border-color: var(--vang-cam); animation: nhay 0.6s 3; }
+@keyframes nhay { 50% { box-shadow: 0 0 0 6px rgba(240, 169, 62, 0.35); } }
+.cuon { display: flex; flex-wrap: wrap; gap: 8px; max-height: 300px; overflow-y: auto; overscroll-behavior: contain; }
+.chip {
+  min-width: 72px; min-height: 72px; padding: 0 12px; border-radius: 16px; border: 3px solid var(--vien); background: #fff; font-size: 34px;
+  transition: transform 150ms ease-out, opacity 150ms;
+}
+.chip.dang-chon { background: var(--cam-nhat); border-color: var(--cam); transform: scale(1.08); opacity: 1; }
+.ket-qua-be {
+  margin-top: 16px; min-height: 200px; border-radius: 28px; background: #fff; border: 4px solid var(--vien);
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+}
+.ket-qua-be.dung { border-color: var(--xanh); }
+.ket-qua-be.chua { border-color: var(--vang-cam); }
+.goi-y-be { font-size: 48px; color: #b49a74; }
+.bieu-tuong-lon { font-size: 96px; }
+.pop { animation: pop 250ms ease-out; }
+@keyframes pop { 0% { transform: scale(1) } 50% { transform: scale(1.12) } 100% { transform: scale(1) } }
+
+/* Bảng tiếng */
+.hang-van { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+.hang-van .chip { flex: 0 0 auto; }
+.khung-bang { overflow: auto; flex: 1; }
+.bang-tieng { border-collapse: separate; border-spacing: 6px; margin: 0 auto; }
+.bang-tieng th { font-size: 32px; min-width: 56px; position: sticky; top: 0; background: #fff8ec; }
+.bang-tieng tbody th { position: static; }
+.o-tieng { min-width: 88px; min-height: 64px; border-radius: 14px; border: 3px solid var(--vien); background: #fff; font-size: 30px; }
+.o-tieng.da-nghe { background: #eef8f1; border-color: #a9dcbc; }
+.o-trong { display: block; min-width: 88px; min-height: 64px; border-radius: 14px; background: #f3ebdd; }
+
+/* Người lớn */
+.cong { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 40px; font-size: 22px; }
+.cong input { font: inherit; font-size: 36px; width: 160px; text-align: center; padding: 8px; border-radius: 12px; border: 3px solid var(--vien); }
+.bao { color: #9a5b00; }
+.nguoi-lon { font-size: 18px; user-select: text; }
+.nguoi-lon h2 { font-size: 22px; margin: 20px 0 8px; }
+.thu-ghep { display: flex; gap: 8px; }
+.thu-ghep select { font: inherit; font-size: 20px; padding: 6px; }
+.tieng-vua { font-size: 32px; }
+
+@media (max-width: 720px) {
+  .cuon { max-height: 160px; }
+  .chip { min-width: 64px; min-height: 64px; font-size: 28px; }
+  .ket-qua-be { position: sticky; bottom: 8px; min-height: 130px; box-shadow: 0 -6px 16px rgba(59, 42, 20, 0.08); }
+  .tieng-lon { font-size: 80px; }
+  .o-chu.to { font-size: 64px; min-height: 120px; }
+}
