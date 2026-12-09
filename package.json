@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "data": "node scripts/build-data.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "deploy": "npm run build && npx -y gh-pages -d dist"
   },
   "dependencies": {
     "@fontsource/andika": "^5.3.1",
