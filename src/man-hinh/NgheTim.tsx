@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { doc, loiKhen, rung } from '../am-thanh.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
+import { theDenHan } from '../logic/leitner.ts'
 import { taoCauHoi, type CauHoi, type MucChu } from '../logic/nghe-tim.ts'
+import { ghiTraLoi, layTienDo } from '../logic/tien-do.ts'
 import { KhungMan, NutLoa, type Di } from './chung.tsx'
 
 const SO_CAU = 10
@@ -16,11 +18,13 @@ export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean }) {
   }, [props.dl])
 
   const soLuaChon = props.phanBiet ? 3 : 4
+  const denHan = () => theDenHan(layTienDo().the, Date.now(), 'chu').map((k) => k.slice(4))
   const [cau, setCau] = useState(0)
   const [sao, setSao] = useState(0)
-  const [q, setQ] = useState<CauHoi>(() => taoCauHoi(kho, soLuaChon, props.phanBiet))
+  const [q, setQ] = useState<CauHoi>(() => taoCauHoi(kho, soLuaChon, props.phanBiet, Math.random, undefined, denHan()))
   const [lac, setLac] = useState<string>()
   const [dung, setDung] = useState<string>()
+  const [lanSai, setLanSai] = useState(0)
 
   const hoi = useCallback((c: CauHoi) => doc(['Con tìm chữ', c.dich.tenAm]), [])
   useEffect(() => { hoi(q) }, [q, hoi])
@@ -28,15 +32,18 @@ export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean }) {
   const chon = (m: MucChu) => {
     if (dung) return
     if (m.chu === q.dich.chu) {
+      ghiTraLoi(`chu:${q.dich.chu}`, lanSai === 0)
+      setLanSai(0)
       setDung(m.chu)
       setSao((s) => s + 1)
       doc([loiKhen(), m.tenAm]).then(() => {
         setDung(undefined)
         setCau((c) => c + 1)
-        setQ((cu) => taoCauHoi(kho, soLuaChon, props.phanBiet, Math.random, cu.dich.chu))
+        setQ((cu) => taoCauHoi(kho, soLuaChon, props.phanBiet, Math.random, cu.dich.chu, denHan()))
       })
     } else {
       setLac(m.chu)
+      setLanSai((n) => n + 1)
       rung([30, 40, 30])
       doc(['Chữ này là', m.tenAm, 'Con tìm chữ', q.dich.tenAm])
       setTimeout(() => setLac(undefined), 500)
@@ -48,7 +55,7 @@ export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean }) {
       <KhungMan di={props.di} tieuDe="Xong rồi!">
         <section className="hoan-thanh">
           <p className="sao-lon">{'⭐'.repeat(Math.min(sao, 10))}</p>
-          <button type="button" className="nut-chinh" onClick={() => { setCau(0); setSao(0); setQ(taoCauHoi(kho, soLuaChon, props.phanBiet)) }}>🔁</button>
+          <button type="button" className="nut-chinh" onClick={() => { setCau(0); setSao(0); setQ(taoCauHoi(kho, soLuaChon, props.phanBiet, Math.random, undefined, denHan())) }}>🔁</button>
         </section>
       </KhungMan>
     )

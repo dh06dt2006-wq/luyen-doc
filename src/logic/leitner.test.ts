@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest'
+import { capNhatThe, theDenHan, type The } from './leitner.ts'
+
+const NGAY = 24 * 60 * 60 * 1000
+
+describe('Leitner', () => {
+  it('thẻ mới trả lời đúng ở hộp 1, ôn sau 1 ngày', () => {
+    const t = capNhatThe(undefined, true, 0)
+    expect(t).toMatchObject({ hop: 1, han: NGAY, dung: 1 })
+  })
+
+  it('đúng ở các phiên khác nhau thì lên hộp, tối đa hộp 5', () => {
+    let t: The | undefined
+    let now = 0
+    for (let i = 0; i < 8; i++) { t = capNhatThe(t, true, now); now += 3 * NGAY }
+    expect(t!.hop).toBe(5)
+    expect(t!.han - t!.lanCuoi).toBe(14 * NGAY)
+  })
+
+  it('đúng nhiều lần trong cùng phiên không nhảy hộp', () => {
+    let t = capNhatThe(undefined, true, 0)
+    t = capNhatThe(t, true, 2 * NGAY)
+    t = capNhatThe(t, true, 2 * NGAY + 1000)
+    t = capNhatThe(t, true, 2 * NGAY + 2000)
+    expect(t.hop).toBe(2)
+  })
+
+  it('sai thì về hộp 1', () => {
+    let t = capNhatThe(undefined, true, 0)
+    t = capNhatThe(t, true, 2 * NGAY)
+    t = capNhatThe(t, false, 5 * NGAY)
+    expect(t).toMatchObject({ hop: 1, sai: 1, han: 6 * NGAY })
+  })
+
+  it('thẻ đến hạn xếp hộp thấp trước, lọc theo loại', () => {
+    const bo = {
+      'chu:b': { hop: 3, han: 0, dung: 3, sai: 0, lanCuoi: 0 },
+      'chu:c': { hop: 1, han: 5, dung: 0, sai: 1, lanCuoi: 0 },
+      'tieng:bà': { hop: 1, han: 0, dung: 0, sai: 1, lanCuoi: 0 },
+      'chu:d': { hop: 1, han: 99, dung: 0, sai: 1, lanCuoi: 0 },
+    }
+    expect(theDenHan(bo, 10)).toEqual(['tieng:bà', 'chu:c', 'chu:b'])
+    expect(theDenHan(bo, 10, 'chu')).toEqual(['chu:c', 'chu:b'])
+  })
+})

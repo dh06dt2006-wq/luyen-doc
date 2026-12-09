@@ -41,8 +41,14 @@ describe('dữ liệu nội dung trong content/', () => {
   })
 
   it('kiểm tra lộ trình bắt được tiếng dùng âm chưa học', () => {
-    const sai: BaiHoc[] = [{ bai: 1, ten: 'thử', chuMoi: ['a'], amDauMoi: [], vanMoi: ['a'], thanhMoi: [], tuKhoa: ['bà'] }]
+    const sai: BaiHoc[] = [{ bai: 1, ten: 'thử', chuMoi: ['a'], amDauMoi: [], vanMoi: ['a'], thanhMoi: [], tuKhoa: ['bà'], cauDoc: [] }]
     const loi = kiemTraNoiDung(nd, bang, { thu: sai })
     expect(loi.some((l) => l.includes('âm đầu "b"') && l.includes('thanh "huyen"'))).toBe(true)
+  })
+
+  it('kiểm tra cả câu đọc', () => {
+    const sai: BaiHoc[] = [{ bai: 1, ten: 'thử', chuMoi: ['a'], amDauMoi: ['b'], vanMoi: ['a'], thanhMoi: [], tuKhoa: [], cauDoc: ['ba ca.'] }]
+    const loi = kiemTraNoiDung(nd, bang, { thu: sai })
+    expect(loi).toEqual(['thu bài 1: tiếng "ca" dùng âm đầu "c" chưa học tới bài này'])
   })
 })

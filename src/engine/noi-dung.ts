@@ -18,7 +18,11 @@ export interface BaiHoc {
   vanMoi: string[]
   thanhMoi: ThanhId[]
   tuKhoa: string[]
+  cauDoc: string[]
 }
+
+/** Từ có hình (hình tạm là emoji cho tới khi có tranh vẽ). */
+export interface TuCoHinh { tu: string; hinh: string }
 
 export interface NoiDung {
   chuCai: ChuCai[]
@@ -64,7 +68,17 @@ export function docLoTrinh(csv: string): BaiHoc[] {
     vanMoi: tachNhieu(d.van_moi),
     thanhMoi: tachNhieu(d.thanh_moi) as ThanhId[],
     tuKhoa: tachNhieu(d.tu_khoa),
+    cauDoc: tachNhieu(d.cau_doc),
   }))
+}
+
+export function docTuCoHinh(csv: string): TuCoHinh[] {
+  return docCsv(csv).map((d) => ({ tu: d.tu, hinh: d.hinh }))
+}
+
+/** Tách câu/từ thành các tiếng (chữ thường, bỏ dấu câu). */
+export function tachTieng(cau: string): string[] {
+  return cau.normalize('NFC').toLowerCase().replace(/[.,!?;:"“”]/g, ' ').split(/\s+/).filter(Boolean)
 }
 
 /** Sinh mọi tiếng viết đúng chính tả từ âm đầu × vần × thanh. */
@@ -94,7 +108,7 @@ export function taoTraCuu(bang: Tieng[]): Map<string, Tieng> {
 }
 
 /** Kiểm tra dữ liệu; trả về danh sách lỗi (rỗng = ổn). */
-export function kiemTraNoiDung(nd: NoiDung, bang: Tieng[], loTrinh: Record<string, BaiHoc[]>): string[] {
+export function kiemTraNoiDung(nd: NoiDung, bang: Tieng[], loTrinh: Record<string, BaiHoc[]>, tuCoHinh: TuCoHinh[] = []): string[] {
   const loi: string[] = []
   const traCuu = taoTraCuu(bang)
   const chuCai = new Set(nd.chuCai.map((c) => c.chu))
@@ -124,6 +138,12 @@ export function kiemTraNoiDung(nd: NoiDung, bang: Tieng[], loTrinh: Record<strin
     else if (t.amDau !== a.am) loi.push(`am-dau.csv: ví dụ "${a.tuViDu}" có âm đầu "${t.amDau}", không phải "${a.am}"`)
   }
 
+  for (const t of tuCoHinh) {
+    for (const tieng of tachTieng(t.tu)) if (!traCuu.has(tieng)) loi.push(`tu-khoa.csv: tiếng "${tieng}" không ghép được`)
+    if (!t.hinh) loi.push(`tu-khoa.csv: "${t.tu}" chưa có hình`)
+  }
+  trung('tu-khoa.csv', tuCoHinh.map((t) => t.tu))
+
   for (const [tenFile, bai] of Object.entries(loTrinh)) {
     const moA = new Set<string>([''])
     const moV = new Set<string>()
@@ -135,8 +155,8 @@ export function kiemTraNoiDung(nd: NoiDung, bang: Tieng[], loTrinh: Record<strin
       for (const a of b.amDauMoi) { if (!amDau.has(a)) loi.push(`${o}: âm đầu "${a}" không có trong am-dau.csv`); moA.add(a) }
       for (const v of b.vanMoi) { if (!van.has(v)) loi.push(`${o}: vần "${v}" không có trong van.csv`); moV.add(v) }
       for (const t of b.thanhMoi) { if (!thanh.has(t)) loi.push(`${o}: thanh "${t}" không hợp lệ`); moT.add(t) }
-      for (const tu of b.tuKhoa) {
-        for (const tieng of tu.normalize('NFC').toLowerCase().split(/\s+/)) {
+      for (const tu of [...b.tuKhoa, ...b.cauDoc]) {
+        for (const tieng of tachTieng(tu)) {
           const t = traCuu.get(tieng)
           if (!t) { loi.push(`${o}: tiếng "${tieng}" không ghép được`); continue }
           const thieu = [

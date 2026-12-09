@@ -1,0 +1,31 @@
+import { doc } from '../am-thanh.ts'
+import type { DuLieuApp } from '../du-lieu.ts'
+import { useTienDo } from '../logic/tien-do.ts'
+import { KhungMan, type Di } from './chung.tsx'
+
+/** Module 3: danh sách bài. Bài đã xong có ✓, bài kế tiếp sáng lên, bài sau đó khoá. */
+export function DanhSachBai(props: { dl: DuLieuApp; di: Di; moBai: (bai: number) => void }) {
+  const td = useTienDo()
+  const bai = props.dl.loTrinh[td.loTrinh] ?? Object.values(props.dl.loTrinh)[0] ?? []
+  return (
+    <KhungMan di={props.di} tieuDe="Bài học">
+      <section className="luoi-bai">
+        {bai.map((b) => {
+          const xong = b.bai <= td.baiDaXong
+          const dangHoc = b.bai === td.baiDaXong + 1
+          const khoa = b.bai > td.baiDaXong + 1
+          const nhan = [...b.chuMoi, ...b.amDauMoi.filter((a) => a.length > 1)].join(' ') || b.vanMoi.join(' ')
+          return (
+            <button key={b.bai} type="button" disabled={khoa} aria-label={`Bài ${b.bai}: ${b.ten}${khoa ? ' (chưa mở)' : ''}`}
+              className={`o-bai ${xong ? 'xong' : ''} ${dangHoc ? 'dang-hoc' : ''}`}
+              onClick={() => { doc(`Bài ${b.bai}`); props.moBai(b.bai) }}>
+              <span className="so-bai">{b.bai}</span>
+              <span className="chu-bai">{nhan}</span>
+              <span className="dau-bai" aria-hidden>{xong ? '✓' : khoa ? '🔒' : '▶'}</span>
+            </button>
+          )
+        })}
+      </section>
+    </KhungMan>
+  )
+}

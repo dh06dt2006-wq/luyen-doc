@@ -8,6 +8,7 @@ Plan sản phẩm: [Plan chuẩn hóa: App bé tập đọc](https://claude.ai/a
 
 - **Giai đoạn 0 (phần nền)**: bảng dữ liệu, engine ghép vần, script kiểm tra dữ liệu, khung web app (PWA).
 - **Giai đoạn 1 (mặt chữ, ghép vần)**: màn hình chính cho bé; bảng chữ cái; Nghe và tìm; Phân biệt chữ; Dấu thanh; Ghép vần (tự do, có đánh vần); Bảng tiếng; cổng phụ huynh và khu người lớn. Âm thanh tạm dùng giọng đọc tiếng Việt của máy (cần máy có giọng vi-VN).
+- **Giai đoạn 2 (bài học, ôn tập)**: 12 bài theo lộ trình tạm, mỗi bài 5 bước (làm quen, tìm hình có âm, nối chữ với hình, đọc câu có tô sáng và gạch chân, ghi âm rồi nghe lại); Ghép vần có chế độ "Nghe rồi ghép" và chỉ hiện âm, vần, dấu đã học; ôn tập Leitner 5 hộp; báo cáo phụ huynh. Tiến độ chỉ lưu trên máy. Âm thanh ưu tiên file thu âm thật trong `public/am-thanh/` ([cách đặt tên](public/am-thanh/README.md)).
 
 ## Chạy thử
 
@@ -28,6 +29,7 @@ npm run build    # bản build offline trong dist/
 | `content/am-dau.csv` | 26 âm đầu dùng để ghép (và "không có âm đầu") |
 | `content/van.csv` | Vần theo nhóm, học kỳ, kèm một tiếng ví dụ |
 | `content/thanh.csv` | 6 thanh |
+| `content/tu-khoa.csv` | Từ có hình (tạm dùng emoji cho tới khi có tranh vẽ) |
 | `content/lo-trinh/` | Thứ tự bài học, mỗi file một bộ sách ([hướng dẫn](content/lo-trinh/README.md)) |
 | `src/engine/` | Engine ghép vần, đặt dấu thanh, dựng và kiểm tra dữ liệu |
 | `scripts/build-data.ts` | Sinh `public/data/noi-dung.json` từ `content/`, dừng nếu dữ liệu sai |
@@ -55,6 +57,6 @@ Engine chỉ trả lời "viết như vậy có đúng chính tả không" (15.0
 - Đối chiếu kiểu đặt dấu (hoà/hòa) và tên đọc gh, ngh với SGK.
 - Giáo viên tiểu học duyệt `am-dau.csv`, `van.csv`.
 - Danh sách âm tiết có thật để phân biệt tiếng thông dụng.
-- Thu âm thật thay giọng máy (Giai đoạn 2).
+- Thu âm thật (đặt file vào `public/am-thanh/`) và tranh vẽ thay emoji.
 
 Học liệu (hình, âm thanh, câu mẫu) phải tự làm; không sao chép từ sách có bản quyền.
