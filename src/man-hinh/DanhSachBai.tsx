@@ -14,7 +14,7 @@ export function DanhSachBai(props: { dl: DuLieuApp; di: Di; moBai: (bai: number)
           const xong = b.bai <= td.baiDaXong
           const dangHoc = b.bai === td.baiDaXong + 1
           const khoa = b.bai > td.baiDaXong + 1
-          const nhan = [...b.chuMoi, ...b.amDauMoi.filter((a) => a.length > 1)].join(' ') || b.vanMoi.join(' ')
+          const nhan = [...new Set([...b.chuMoi, ...b.amDauMoi.filter((a) => a.length > 1), ...b.vanMoi.filter((v) => v.length > 1)])].join(' ') || b.vanMoi.join(' ')
           return (
             <button key={b.bai} type="button" disabled={khoa} aria-label={`Bài ${b.bai}: ${b.ten}${khoa ? ' (chưa mở)' : ''}`}
               className={`o-bai ${xong ? 'xong' : ''} ${dangHoc ? 'dang-hoc' : ''}`}

@@ -13,6 +13,10 @@ const loTrinh: Record<string, BaiHoc[]> = Object.fromEntries(
 const bang = dungBangTieng(nd)
 
 describe('dữ liệu nội dung trong content/', () => {
+  it('có lộ trình mặc định Chân trời sáng tạo', () => {
+    expect(loTrinh['chan-troi-sang-tao.csv']?.length).toBe(76)
+  })
+
   it('không có lỗi', () => {
     expect(kiemTraNoiDung(nd, bang, loTrinh)).toEqual([])
   })

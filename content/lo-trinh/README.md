@@ -13,8 +13,12 @@ Mỗi file CSV ở đây là **một thứ tự bài** (theo một bộ SGK ho�
 | `tu_khoa` | Tiếng/từ khoá của bài, nối bằng `\|` |
 | `cau_doc` | Câu đọc cuối bài, nối bằng `\|` |
 
-`tam-thoi.csv` chỉ là thứ tự **tạm** để dựng và thử app. Khi chốt bộ SGK bé học, thêm file mới (ví dụ `ket-noi-tri-thuc.csv`) và đối chiếu với sách.
+`chan-troi-sang-tao.csv` là lộ trình mặc định: thứ tự âm, vần, dấu thanh theo **Tiếng Việt 1, bộ Chân trời sáng tạo** (chủ đề 1 đến 17 ở tập 1, chủ đề 19 và 20 ở tập 2). Mỗi bài của sách giới thiệu âm/vần nào thì bài tương ứng ở đây mở khoá đúng các âm/vần đó. Bỏ qua các bài ôn tập, kể chuyện, và các bài đọc hiểu từ chủ đề 21 trở đi.
+
+Chỉ lấy **thứ tự bài**. Từ khoá và câu đọc do mình tự đặt, không chép từ sách. Hình minh hoạ cũng không lấy từ sách.
+
+Muốn thêm bộ sách khác: tạo file mới cùng cột (ví dụ `ket-noi-tri-thuc.csv`).
 
 `npm run data` kiểm tra mọi file ở đây: mã phải có thật, và từ khoá, câu đọc của bài nào cũng chỉ dùng âm, vần, thanh đã mở khoá tới bài đó.
 
-`tam-thoi.csv` theo kiểu mở đầu của bộ Kết nối tri thức (a; b, dấu huyền; c, dấu sắc; ...) nhưng **chưa đối chiếu với sách**.
+Lưu ý: file CSV ở đây không hỗ trợ dấu ngoặc kép, nên tên bài không được có dấu phẩy (dùng ` · ` thay cho dấu phẩy).

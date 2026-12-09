@@ -1,0 +1,77 @@
+bai,ten,chu_moi,am_dau_moi,van_moi,thanh_moi,tu_khoa,cau_doc
+1,Chủ đề 1: A a,a,,a,ngang,a,
+2,Chủ đề 1: B b,b,b,,,ba,
+3,Chủ đề 1: C c · dấu huyền · dấu sắc,c,c,,huyen|sac,ca|cá|bà|cà,
+4,Chủ đề 1: O o · dấu hỏi,o,,o,hoi,cò|bò|cỏ,bò có cỏ
+5,Chủ đề 2: Ơ ơ · dấu nặng,ơ,,ơ,nang,cờ|bơ|bọ,bà có bơ
+6,Chủ đề 2: Ô ô · dấu ngã,ô,,ô,nga,ô|cô|cỗ|bố,bố có ô|cô có cờ
+7,Chủ đề 2: V v,v,v,,,vó|vở|vô,bố có vở
+8,Chủ đề 2: E e · Ê ê,e|ê,,e|ê,,bé|bê|vẽ,bé vẽ bê
+9,Chủ đề 3: D d · Đ đ,d|đ,d|đ,,,dê|đá|đỗ|đò,bé có đỗ đỏ|dê có cỏ
+10,Chủ đề 3: I i · K k,i|k,k,i,,bi|kẻ|đi,bà đi đò|bé kẻ vở
+11,Chủ đề 3: L l · H h,l|h,l|h,,,lá|lê|hổ|hồ,bé có lá cờ|bé đi bộ ở hồ
+12,Chủ đề 3: Ch ch · Kh kh,,ch|kh,,,chó|chè|khế|kho,chị đi chợ|bà kho cá
+13,Chủ đề 4: N n · M m,n|m,n|m,,,na|me|mẹ|nơ,mẹ bế bé|bé có nơ đỏ
+14,Chủ đề 4: U u · Ư ư,u|ư,,u|ư,,đu đủ|củ|cừ,bà cho bé đu đủ
+15,Chủ đề 4: G g · Gh gh,g,g|gh,,,gà|gỗ|ghế|ghi,bố có ghế gỗ|bé vẽ gà
+16,Chủ đề 4: Ng ng · Ngh ngh,,ng|ngh,,,ngõ|ngủ|nghé|nghỉ,bà nghỉ ở hồ|nghé có cỏ
+17,Chủ đề 5: T t · Th th · Nh nh,t,t|th|nh,,,tổ|thỏ|nhà|nho,nhà bà có thỏ|bé có nho to
+18,Chủ đề 5: R r · Tr tr,r,r|tr,,,rổ|rễ|tre|trê,mẹ để nho ở rổ|cá trê ở hồ
+19,Chủ đề 5: ia,,,ia,,mía|bia|đĩa|tía tô,bà chẻ mía|bé có đĩa nho
+20,Chủ đề 5: ua · ưa,,,ua|ưa,,cua|rùa|dưa|cửa,mẹ mua cua|bé đi chợ mua dưa
+21,Chủ đề 6: P p · Ph ph,p,ph,,,phố|phở|phà,bố đi phà|mẹ mua phở
+22,Chủ đề 6: S s · X x,s|x,s|x,,,sẻ|số|xe|xô,bé đi xe|chú sẻ ở tổ
+23,Chủ đề 6: Q q · Qu qu · Y y,q|y,qu,y,,quả|quê|que|y tá,bà ở quê|y tá cho bé quả na
+24,Chủ đề 6: Gi gi,,gi,,,giỏ|giá|giò,bà có giỏ quả
+25,Chủ đề 7: ao · eo,,,ao|eo,,táo|sao|mèo|kéo,mèo trèo rào|bé có quả táo
+26,Chủ đề 7: au · êu,,,au|êu,,rau|cau|sếu|lều,mẹ mua rau|bé kêu mèo
+27,Chủ đề 7: Â â · âu,â,,âu,,câu|trâu|đậu|sâu,bố đi câu cá|bà có đậu
+28,Chủ đề 7: iu · ưu,,,iu|ưu,,rìu|cừu|bưu,bé vẽ cừu|bố có rìu
+29,Chủ đề 8: ai · oi,,,ai|oi,,tai|hai|voi|còi,voi có tai to|bé có hai cái còi
+30,Chủ đề 8: ôi · ơi,,,ôi|ơi,,thổi|đồi|bơi|chơi,bé thổi còi|chú voi ở đồi
+31,Chủ đề 8: ui · ưi,,,ui|ưi,,túi|núi|gửi|ngửi,bé ngửi mùi đu đủ|bố có túi to
+32,Chủ đề 8: ay · ây,,,ay|ây,,tay|máy|cây|mây,bé vẫy tay|máy bay bay qua mây
+33,Chủ đề 9: ac · âc,,,ac|âc,,bác|nhạc|gấc|bậc,bác cho bé gấc|bé nghe nhạc
+34,Chủ đề 9: Ă ă · ăc,ă,,ăc,,mắc|tắc kè|chắc,mẹ mắc áo|tắc kè ở cây
+35,Chủ đề 9: oc · ôc,,,oc|ôc,,sóc|cóc|ốc|gốc,sóc ở gốc cây|bé học bài
+36,Chủ đề 9: uc · ưc,,,uc|ưc,,cúc|mực|sức|đúc,bà mua mực|bé có cúc
+37,Chủ đề 10: at · ăt · ât,,,at|ăt|ât,,hát|mặt|mật|bát,bé hát|bé rửa mặt
+38,Chủ đề 10: et · êt · it,,,et|êt|it,,vẹt|tết|vịt|mít,vịt ở ao|bà có mít
+39,Chủ đề 10: ot · ôt · ơt,,,ot|ôt|ơt,,rót|cột|ớt|bột,bà có ớt|mẹ có bột
+40,Chủ đề 10: ut · ưt,,,ut|ưt,,bút|mứt|sút|đứt,bé có bút|bà cho bé mứt
+41,Chủ đề 11: an · ăn · ân,,,an|ăn|ân,,bàn|khăn|chân|ăn,bé ăn chè|mẹ lau bàn
+42,Chủ đề 11: en · ên · in,,,en|ên|in,,đèn|nến|tên|xin,bé bật đèn|bé xin kẹo
+43,Chủ đề 11: on · ôn,,,on|ôn,,con|ngon|thôn|bón,con mèo có ria|cá kho ngon
+44,Chủ đề 11: ơn · un,,,ơn|un,,sơn|lợn|giun|bún,bé ăn bún|bố sơn tủ
+45,Chủ đề 12: ang · ăng · âng,,,ang|ăng|âng,,bàng|măng|tầng|vàng,lá bàng đỏ|bé ở tầng hai
+46,Chủ đề 12: ong · ông,,,ong|ông,,ong|bóng|sông|công,bé đá bóng|cá ở sông
+47,Chủ đề 12: ung · ưng,,,ung|ưng,,trứng|súng|thùng|lưng,gà đẻ trứng|bé có thùng to
+48,Chủ đề 12: ach · êch · ich,,,ach|êch|ich,,sách|ếch|lịch|kịch,bé đọc sách|ếch ở ao
+49,Chủ đề 13: am · ăm · âm,,,am|ăm|âm,,cam|tắm|nấm|tằm,bé tắm|mẹ mua cam
+50,Chủ đề 13: em · êm,,,em|êm,,kem|tem|đêm|nệm,bé ăn kem|đêm có sao
+51,Chủ đề 13: om · ôm · ơm,,,om|ôm|ơm,,tôm|cơm|đom đóm|thơm,cơm thơm|bà ôm bé
+52,Chủ đề 13: im · um,,,im|um,,chim|tím|chùm,chim hót|chùm nho tím
+53,Chủ đề 14: ap · ăp · âp,,,ap|ăp|âp,,sạp|cặp|tập|đạp,bé đi xe đạp|bé có cặp
+54,Chủ đề 14: ep · êp,,,ep|êp,,dép|kẹp|bếp|nếp,mẹ ở bếp|bé đi dép
+55,Chủ đề 14: op · ôp · ơp,,,op|ôp|ơp,,họp|hộp|lớp|góp,bé ở lớp|hộp có bút
+56,Chủ đề 14: ip · up,,,ip|up,,kịp|búp bê|giúp,bé giúp mẹ
+57,Chủ đề 15: anh · ênh · inh,,,anh|ênh|inh,,chanh|kênh|xinh|bánh,bé xinh|bà làm bánh
+58,Chủ đề 15: ươu,,,ươu,,hươu|bướu,hươu cao cổ
+59,Chủ đề 15: iêu · yêu,,,iêu,,diều|chiếu|yêu,bé thả diều|bé yêu mẹ
+60,Chủ đề 15: uôi · ươi,,,uôi|ươi,,chuối|muối|tưới|bưởi,bé tưới cây|mẹ mua chuối
+61,Chủ đề 16: iêc · uôc · ươc,,,iêc|uôc|ươc,,xiếc|đuốc|nước|thước,bé đi xem xiếc|bé có thước
+62,Chủ đề 16: iêt · yêt · uôt · ươt,,,iêt|uôt|ươt,,viết|chuột|lướt|yết,bé tập viết|mèo bắt chuột
+63,Chủ đề 16: iên · yên,,,iên,,tiên|biển|yên|kiến,bé ra biển|kiến bò
+64,Chủ đề 16: uôn · ươn,,,uôn|ươn,,chuồn chuồn|vườn|lươn|cuộn,bà ở vườn
+65,Chủ đề 17: iêng · yêng,,,iêng,,chiêng|giếng|kiềng|yểng,bà có giếng
+66,Chủ đề 17: uông · ương,,,uông|ương,,chuông|xương|giường|uống,bé uống nước|mèo ở giường
+67,Chủ đề 17: iêm · yêm · uôm · ươm,,,iêm|uôm|ươm,,kiếm|yếm|nhuộm|bướm,bướm bay
+68,Chủ đề 17: iêp · ươp,,,iêp|ươp,,thiếp|diếp|ướp,mẹ ướp cá|bà có rau diếp
+69,Chủ đề 19: oa · oe,,,oa|oe,,hoa|loa|xoè|khoẻ,hoa nở|bé khoẻ
+70,Chủ đề 19: uê · uy,,,uê|uy,,huệ|thuỷ|luỹ,bé đi tàu thuỷ
+71,Chủ đề 19: oai · oay · oac,,,oai|oay|oac,,khoai|xoay|khoác,bé mặc áo khoác|bà có khoai
+72,Chủ đề 19: oat · oan · oang,,,oat|oan|oang,,hoạt|toán|khoang,bé học toán
+73,Chủ đề 20: uân · uyên · uyt,,,uân|uyên|uyt,,tuần|thuyền|huýt,bố chèo thuyền
+74,Chủ đề 20: oăt · uât · uyêt,,,oăt|uât|uyêt,,hoắt|thuật|tuyết,tuyết rơi
+75,Chủ đề 20: oanh · uynh · uych,,,oanh|uynh|uych,,khoanh|huynh|huỵch,bé khoanh tay
+76,Chủ đề 20: oăng · oam · oap,,,oăng|oam|oap,,hoẵng|ngoạm|oạp,chó ngoạm xương
