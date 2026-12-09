@@ -21,6 +21,27 @@ npm test         # chạy test engine và kiểm tra dữ liệu
 npm run build    # bản build offline trong dist/
 ```
 
+## Xem online (GitHub Pages)
+
+Mỗi lần có thay đổi được đẩy lên nhánh `main`, workflow `.github/workflows/deploy.yml` sẽ tự động build và đưa app lên GitHub Pages:
+
+- **Địa chỉ app online**: https://dh06dt2006-wq.github.io/luyen-doc/
+
+Bật Pages một lần duy nhất:
+
+1. Vào repo → **Settings → Pages**.
+2. Mục **Build and deployment → Source** chọn **GitHub Actions**.
+
+Deploy thủ công từ máy (không bắt buộc, workflow ở trên thường là đủ):
+
+```bash
+npm run deploy   # build rồi đẩy thư mục dist/ lên nhánh gh-pages
+```
+
+> Lưu ý: chỉ chọn **một** trong hai cách. Nếu dùng `npm run deploy` (nhánh `gh-pages`) thì ở Settings → Pages chọn Source là **Deploy from a branch** → `gh-pages`, và nên tắt workflow deploy để hai bên không giành nhau.
+
+Lưu ý: project site có base path là `/luyen-doc/` — workflow tự đặt qua biến `BASE`. Nếu build cục bộ để xem qua Pages, hãy đặt `BASE=/luyen-doc/` trước lệnh build (với PowerShell: `$env:BASE="/luyen-doc/"; npm run build`).
+
 ## Cấu trúc
 
 | Đường dẫn | Nội dung |
