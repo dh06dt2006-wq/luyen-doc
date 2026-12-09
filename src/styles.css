@@ -210,3 +210,21 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .nghi { align-items: center; justify-content: center; text-align: center; gap: 12px; }
 .bieu-tuong-nghi { font-size: 96px; margin: 0; }
 .loi-nghi { font-size: 36px; margin: 0; }
+
+/* Máy ghép vần: kết quả có nghĩa */
+.cot-ket-qua { display: flex; flex-direction: column; align-items: center; }
+.hinh-ket-qua { font-size: 96px; line-height: 1; }
+.vi-du { font-size: 32px; color: #6b5537; }
+.tieng-lon.it-gap { color: #8a7656; }
+.tieng-lon.khong-dung { color: #b9a68a; text-decoration: line-through wavy #e0b46a 3px; }
+.hang-goi-y { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
+.chip.goi-y { font-size: 30px; padding: 0 16px; border-color: var(--xanh); }
+.chip.nut-them { background: #f6efe2; color: #8a7656; }
+.cuon.mo-rong { max-height: 300px; }
+@media (max-width: 720px) {
+  .hinh-ket-qua { font-size: 64px; }
+  .vi-du { font-size: 24px; }
+}
+.o-tieng.it-gap { color: #9b8868; border-style: dashed; }
+.o-tieng.khong-dung { display: grid; place-items: center; color: #cdbda4; background: #faf5ec; border-style: dotted; text-decoration: line-through; }
+.cuon:not(.mo-rong) { max-height: none; }

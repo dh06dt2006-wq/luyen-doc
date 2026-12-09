@@ -8,7 +8,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { docLoTrinh, docNoiDung, docTuCoHinh, dungBangTieng, kiemTraNoiDung, tachTieng, type BaiHoc } from '../src/engine/noi-dung.ts'
+import {
+  docCau, docLoTrinh, docNoiDung, docTiengItGap, docTuCoHinh, docTuNgu, dungBangTieng, ganNghia, kiemTraNoiDung, type BaiHoc,
+} from '../src/engine/noi-dung.ts'
 import type { KieuDatDau } from '../src/engine/thanh.ts'
 
 const goc = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -30,14 +32,24 @@ for (const f of readdirSync(join(goc, 'content/lo-trinh')).filter((f) => f.endsW
 
 const tuCoHinh = docTuCoHinh(doc('tu-khoa.csv'))
 
-const tuDaDuyet = [
-  ...tuCoHinh.flatMap((t) => tachTieng(t.tu)),
-  ...nd.van.map((v) => v.viDu),
-  ...nd.amDau.map((a) => a.tuViDu),
-  ...Object.values(loTrinh).flatMap((ds) => ds.flatMap((b) => [...b.tuKhoa, ...b.cauDoc].flatMap(tachTieng))),
-]
-const tieng = dungBangTieng(nd, KIEU_DAT_DAU, tuDaDuyet)
-const loi = kiemTraNoiDung(nd, tieng, loTrinh, tuCoHinh)
+const tuNgu = docTuNgu(doc('tu-ngu.csv')).flatMap((n) => n.tu)
+const tiengItGap = docTiengItGap(doc('tieng-it-gap.csv'))
+const cau = docCau(doc('cau.csv'))
+
+const tieng = dungBangTieng(nd, KIEU_DAT_DAU)
+const loi = kiemTraNoiDung(nd, tieng, loTrinh, tuCoHinh, { tuNgu, tiengItGap, cau })
+// Mọi tiếng người soạn đưa vào nội dung đều tính là thông dụng.
+ganNghia(tieng, {
+  tuThongDung: [
+    ...tuNgu,
+    ...nd.van.map((v) => v.viDu),
+    ...nd.amDau.map((a) => a.tuViDu),
+    ...Object.values(loTrinh).flatMap((ds) => ds.flatMap((b) => [...b.tuKhoa, ...b.cauDoc])),
+    ...cau,
+  ],
+  tiengItGap,
+  tuCoHinh,
+})
 
 if (loi.length) {
   console.error(`Dữ liệu có ${loi.length} lỗi:\n- ${loi.join('\n- ')}`)
@@ -52,8 +64,11 @@ const fileAm = existsSync(thuMucAm)
 
 const ra = join(goc, 'public/data/noi-dung.json')
 mkdirSync(dirname(ra), { recursive: true })
-writeFileSync(ra, JSON.stringify({ kieuDatDau: KIEU_DAT_DAU, ...nd, loTrinh, tuCoHinh, fileAm, tieng }))
+// Bỏ các trường rỗng cho nhẹ file.
+const tiengGon = tieng.map((t) => Object.fromEntries(Object.entries(t).filter(([, v]) => v !== undefined)))
+writeFileSync(ra, JSON.stringify({ kieuDatDau: KIEU_DAT_DAU, ...nd, loTrinh, tuCoHinh, tuNgu, cau, fileAm, tieng: tiengGon }))
 console.log(
   `OK: ${nd.chuCai.length} chữ cái, ${nd.amDau.length - 1} âm đầu, ${nd.van.length} vần, ` +
-    `${tieng.length} tiếng đúng chính tả, ${Object.keys(loTrinh).length} lộ trình, ${tuCoHinh.length} từ có hình, ${fileAm.length} file thu âm → public/data/noi-dung.json`,
+    `${tieng.length} tiếng đúng chính tả (${tieng.filter((t) => t.muc === 'thong_dung').length} thông dụng, ` +
+    `${tieng.filter((t) => t.muc === 'it_gap').length} ít gặp), ${tuNgu.length} từ ngữ, ${cau.length} câu, ${Object.keys(loTrinh).length} lộ trình, ${tuCoHinh.length} từ có hình, ${fileAm.length} file thu âm → public/data/noi-dung.json`,
 )

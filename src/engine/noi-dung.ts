@@ -31,14 +31,28 @@ export interface NoiDung {
   thanh: Thanh[]
 }
 
+/**
+ * Mức "có nghĩa" của một tiếng:
+ * - thong_dung: có trong kho từ ngữ cho bé (content/tu-ngu.csv, từ có hình, câu, lộ trình).
+ * - it_gap: tiếng có thật nhưng ít gặp với bé (content/tieng-it-gap.csv).
+ * - khong: chỉ viết đúng chính tả, tiếng Việt không dùng (cã, gững).
+ */
+export type MucTieng = 'thong_dung' | 'it_gap' | 'khong'
+
 export interface Tieng {
   tieng: string
   amDau: string
   van: string
   thanh: ThanhId
-  /** Có trong từ khoá/ví dụ do người soạn nội dung đưa vào (đã được duyệt). */
-  coTrongNoiDung: boolean
+  muc: MucTieng
+  /** Từ ví dụ có chứa tiếng này ("gà" → "con gà"). */
+  viDu?: string
+  /** Hình (emoji tạm) của tiếng hoặc của từ ví dụ. */
+  hinh?: string
 }
+
+/** Một nhóm trong content/tu-ngu.csv. */
+export interface NhomTu { nhom: string; tu: string[] }
 
 export interface NguonCsv { chuCai: string; amDau: string; van: string; thanh: string }
 
@@ -76,14 +90,26 @@ export function docTuCoHinh(csv: string): TuCoHinh[] {
   return docCsv(csv).map((d) => ({ tu: d.tu, hinh: d.hinh }))
 }
 
+export function docTuNgu(csv: string): NhomTu[] {
+  return docCsv(csv).map((d) => ({ nhom: d.nhom, tu: tachNhieu(d.tu) }))
+}
+
+/** content/tieng-it-gap.csv: cột `nhom`, `tieng` (nhiều tiếng nối bằng |). */
+export function docTiengItGap(csv: string): string[] {
+  return docCsv(csv).flatMap((d) => tachNhieu(d.tieng))
+}
+
+export function docCau(csv: string): string[] {
+  return docCsv(csv).map((d) => d.cau).filter(Boolean)
+}
+
 /** Tách câu/từ thành các tiếng (chữ thường, bỏ dấu câu). */
 export function tachTieng(cau: string): string[] {
   return cau.normalize('NFC').toLowerCase().replace(/[.,!?;:"“”]/g, ' ').split(/\s+/).filter(Boolean)
 }
 
 /** Sinh mọi tiếng viết đúng chính tả từ âm đầu × vần × thanh. */
-export function dungBangTieng(nd: NoiDung, kieu: KieuDatDau = 'moi', tuDaDuyet: Iterable<string> = []): Tieng[] {
-  const daDuyet = new Set([...tuDaDuyet].map((t) => t.normalize('NFC').toLowerCase()))
+export function dungBangTieng(nd: NoiDung, kieu: KieuDatDau = 'moi'): Tieng[] {
   const ketQua: Tieng[] = []
   const daCo = new Map<string, string>()
   for (const a of nd.amDau) {
@@ -95,11 +121,54 @@ export function dungBangTieng(nd: NoiDung, kieu: KieuDatDau = 'moi', tuDaDuyet: 
         const trung = daCo.get(kq.tieng)
         if (trung) throw new Error(`Tiếng "${kq.tieng}" sinh ra hai lần: ${trung} và ${khoa}`)
         daCo.set(kq.tieng, khoa)
-        ketQua.push({ tieng: kq.tieng, amDau: a.am, van: v.van, thanh: t, coTrongNoiDung: daDuyet.has(kq.tieng) })
+        ketQua.push({ tieng: kq.tieng, amDau: a.am, van: v.van, thanh: t, muc: 'khong' })
       }
     }
   }
   return ketQua
+}
+
+/** Từ chỉ loại đứng trước, để ví dụ đọc tự nhiên: "gà" → "con gà", "cam" → "quả cam". */
+const LOAI_TU = ['con', 'cái', 'quả', 'cây', 'hoa', 'củ', 'bông', 'chiếc', 'ngôi', 'màu', 'số']
+
+export interface NguonNghia {
+  /** Từ ngữ thông dụng (mỗi từ một hay nhiều tiếng), theo thứ tự ưu tiên làm ví dụ. */
+  tuThongDung: string[]
+  /** Tiếng có thật nhưng ít gặp. */
+  tiengItGap: string[]
+  tuCoHinh: TuCoHinh[]
+}
+
+/**
+ * Gắn mức có nghĩa, từ ví dụ và hình cho bảng tiếng (sửa tại chỗ).
+ * Ví dụ ưu tiên dạng "con gà"/"quả cam", rồi từ hai tiếng gặp đầu tiên trong kho từ (xếp theo chủ đề).
+ */
+export function ganNghia(bang: Tieng[], nguon: NguonNghia): void {
+  const chuan = (s: string) => s.normalize('NFC').toLowerCase().trim()
+  const hinhCua = new Map(nguon.tuCoHinh.map((t) => [chuan(t.tu), t.hinh]))
+  const tatCaTu = [...nguon.tuThongDung.map(chuan), ...nguon.tuCoHinh.map((t) => chuan(t.tu))]
+  const thongDung = new Set(tatCaTu.flatMap(tachTieng))
+  const itGap = new Set(nguon.tiengItGap.map(chuan))
+  const tuNhieuTieng = new Map<string, string[]>()
+  for (const tu of tatCaTu) {
+    const ds = tachTieng(tu)
+    if (ds.length < 2) continue
+    for (const t of new Set(ds)) {
+      if (!tuNhieuTieng.has(t)) tuNhieuTieng.set(t, [])
+      tuNhieuTieng.get(t)!.push(tu)
+    }
+  }
+  for (const t of bang) {
+    t.muc = thongDung.has(t.tieng) ? 'thong_dung' : itGap.has(t.tieng) ? 'it_gap' : 'khong'
+    if (t.muc !== 'thong_dung') continue
+    const ds = tuNhieuTieng.get(t.tieng) ?? []
+    const loai = ds.find((tu) => { const x = tachTieng(tu); return x.length === 2 && x[1] === t.tieng && LOAI_TU.includes(x[0]) })
+    const hai = ds.find((tu) => tachTieng(tu).length === 2)
+    const viDu = loai ?? hai ?? ds[0]
+    if (viDu) t.viDu = viDu
+    const hinh = hinhCua.get(t.tieng) ?? (viDu && hinhCua.get(viDu))
+    if (hinh) t.hinh = hinh
+  }
 }
 
 /** Tách một tiếng đã viết thành (âm đầu, vần, thanh) bằng cách tra bảng. */
@@ -107,19 +176,38 @@ export function taoTraCuu(bang: Tieng[]): Map<string, Tieng> {
   return new Map(bang.map((t) => [t.tieng, t]))
 }
 
+/** Tiếng không được có trong nội dung cho bé (thô tục). */
+const TIENG_CAM = new Set(['địt', 'đít', 'buồi', 'đái', 'ỉa', 'ị', 'dái', 'lồn', 'cặc', 'đéo', 'đụ', 'đĩ'])
+
+export interface NoiDungThem { tuNgu?: string[]; tiengItGap?: string[]; cau?: string[] }
+
 /** Kiểm tra dữ liệu; trả về danh sách lỗi (rỗng = ổn). */
-export function kiemTraNoiDung(nd: NoiDung, bang: Tieng[], loTrinh: Record<string, BaiHoc[]>, tuCoHinh: TuCoHinh[] = []): string[] {
+export function kiemTraNoiDung(
+  nd: NoiDung, bang: Tieng[], loTrinh: Record<string, BaiHoc[]>, tuCoHinh: TuCoHinh[] = [], them: NoiDungThem = {},
+): string[] {
   const loi: string[] = []
   const traCuu = taoTraCuu(bang)
+  const kiemTu = (file: string, ds: string[]) => {
+    for (const tu of ds) {
+      for (const tieng of tachTieng(tu)) {
+        if (!traCuu.has(tieng)) loi.push(`${file}: tiếng "${tieng}" (trong "${tu}") không ghép được`)
+        if (TIENG_CAM.has(tieng)) loi.push(`${file}: "${tu}" không hợp với bé`)
+      }
+    }
+  }
+  const trung = (ten: string, ds: string[]) => {
+    const s = new Set<string>()
+    for (const x of ds) { if (s.has(x)) loi.push(`${ten}: "${x}" bị lặp`); s.add(x) }
+  }
+  kiemTu('tu-ngu.csv', them.tuNgu ?? [])
+  kiemTu('tieng-it-gap.csv', them.tiengItGap ?? [])
+  kiemTu('cau.csv', them.cau ?? [])
+  trung('tu-ngu.csv', them.tuNgu ?? [])
   const chuCai = new Set(nd.chuCai.map((c) => c.chu))
   const amDau = new Set(nd.amDau.map((a) => a.am))
   const van = new Set(nd.van.map((v) => v.van))
   const thanh = new Set(nd.thanh.map((t) => t.id))
 
-  const trung = (ten: string, ds: string[]) => {
-    const s = new Set<string>()
-    for (const x of ds) { if (s.has(x)) loi.push(`${ten}: "${x}" bị lặp`); s.add(x) }
-  }
   trung('chu-cai.csv', nd.chuCai.map((c) => c.chu))
   trung('am-dau.csv', nd.amDau.map((a) => a.am))
   trung('van.csv', nd.van.map((v) => v.van))

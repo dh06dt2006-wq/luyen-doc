@@ -10,6 +10,10 @@ export interface DuLieuApp {
   thanh: Thanh[]
   loTrinh: Record<string, BaiHoc[]>
   tuCoHinh: TuCoHinh[]
+  /** Từ ngữ thông dụng cho bé (content/tu-ngu.csv). */
+  tuNgu: string[]
+  /** Câu ngắn (content/cau.csv); bài đọc được tính lúc chạy theo tiến độ. */
+  cau: string[]
   /** Tên các file trong public/am-thanh/ (thu âm thật). */
   fileAm: string[]
   tieng: Tieng[]
