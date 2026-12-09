@@ -10,6 +10,7 @@ const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
   { man: 'thanh-dieu', bieuTuong: '🎵', ten: 'Dấu thanh', mau: '#ffc6ff' },
   { man: 'ghep-van', bieuTuong: '🧩', ten: 'Ghép vần', mau: '#fdffb6' },
   { man: 'bang-tieng', bieuTuong: '📋', ten: 'Bảng tiếng', mau: '#bdb2ff' },
+  { man: 'tro-choi', bieuTuong: '🎮', ten: 'Trò chơi', mau: '#a0c4ff' },
 ]
 
 export function TrangChu(props: { di: Di }) {

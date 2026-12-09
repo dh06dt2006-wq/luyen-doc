@@ -12,10 +12,17 @@ export interface TienDo {
   the: Record<string, The>
   /** Số phút học theo ngày "YYYY-MM-DD". */
   phutTheoNgay: Record<string, number>
+  /** Số phút mỗi phiên học, hết thì app nghỉ. 0 = không giới hạn. */
+  phutMoiPhien: number
+  /** Đang nghỉ tới thời điểm này (ms). */
+  nghiDen: number
 }
 
 const KHOA = 'luyen-doc:tien-do'
-const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'tam-thoi', baiDaXong: 0, the: {}, phutTheoNgay: {} }
+const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'tam-thoi', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, nghiDen: 0 }
+
+/** Nghỉ bao lâu sau khi hết phiên. */
+export const PHUT_NGHI = 60
 
 let hienTai: TienDo = docTuMay()
 const nguoiNghe = new Set<() => void>()
@@ -65,5 +72,17 @@ export function congPhut(phut: number, ngay = new Date()): void {
 }
 
 export function xoaTienDo(): void {
-  ghi(MAC_DINH)
+  ghi({ ...MAC_DINH, phutMoiPhien: hienTai.phutMoiPhien })
+}
+
+export function datPhutMoiPhien(phut: number): void {
+  ghi({ ...hienTai, phutMoiPhien: Math.max(0, phut) })
+}
+
+export function batDauNghi(bayGio = Date.now()): void {
+  ghi({ ...hienTai, nghiDen: bayGio + PHUT_NGHI * 60_000 })
+}
+
+export function hetNghi(): void {
+  ghi({ ...hienTai, nghiDen: 0 })
 }

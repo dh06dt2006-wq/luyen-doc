@@ -4,7 +4,13 @@ import { taiDuLieu, type DuLieuApp } from './du-lieu.ts'
 import { BangChuCai } from './man-hinh/BangChuCai.tsx'
 import { DanhSachBai } from './man-hinh/DanhSachBai.tsx'
 import { HocBai } from './man-hinh/HocBai.tsx'
-import { congPhut } from './logic/tien-do.ts'
+import { batDauNghi, congPhut, layTienDo, useTienDo } from './logic/tien-do.ts'
+import { LatThe } from './man-hinh/LatThe.tsx'
+import { Nghi } from './man-hinh/Nghi.tsx'
+import { NhoChuoi } from './man-hinh/NhoChuoi.tsx'
+import { SaoBang } from './man-hinh/SaoBang.tsx'
+import { TroChoi } from './man-hinh/TroChoi.tsx'
+import { XepCau } from './man-hinh/XepCau.tsx'
 import { BangTieng } from './man-hinh/BangTieng.tsx'
 import { CongPhuHuynh } from './man-hinh/CongPhuHuynh.tsx'
 import { GhepVan } from './man-hinh/GhepVan.tsx'
@@ -13,9 +19,9 @@ import { NguoiLon } from './man-hinh/NguoiLon.tsx'
 import { ThanhDieu } from './man-hinh/ThanhDieu.tsx'
 import { TrangChu } from './man-hinh/TrangChu.tsx'
 
-export type ManHinh = 'trang-chu' | 'bai-hoc' | 'chu-cai' | 'nghe-tim' | 'phan-biet' | 'thanh-dieu' | 'ghep-van' | 'bang-tieng' | 'cong' | 'nguoi-lon'
+export type ManHinh = 'trang-chu' | 'bai-hoc' | 'tro-choi' | 'lat-the' | 'nho-chuoi' | 'xep-cau' | 'sao-bang' | 'chu-cai' | 'nghe-tim' | 'phan-biet' | 'thanh-dieu' | 'ghep-van' | 'bang-tieng' | 'cong' | 'nguoi-lon'
 
-const CAC_MAN: ManHinh[] = ['trang-chu', 'bai-hoc', 'chu-cai', 'nghe-tim', 'phan-biet', 'thanh-dieu', 'ghep-van', 'bang-tieng', 'cong', 'nguoi-lon']
+const CAC_MAN: ManHinh[] = ['trang-chu', 'bai-hoc', 'tro-choi', 'lat-the', 'nho-chuoi', 'xep-cau', 'sao-bang', 'chu-cai', 'nghe-tim', 'phan-biet', 'thanh-dieu', 'ghep-van', 'bang-tieng', 'cong', 'nguoi-lon']
 
 function manTuHash(): ManHinh {
   const h = location.hash.replace(/^#\/?/, '') as ManHinh
@@ -30,9 +36,18 @@ export function App() {
   const [man, setMan] = useState<ManHinh>(manTuHash)
   const [baiDangHoc, setBaiDangHoc] = useState<number>()
 
-  // Đếm phút học (chỉ khi app đang mở trên màn hình) cho báo cáo phụ huynh.
+  const td = useTienDo()
+
+  // Đếm phút học (chỉ khi app đang mở trên màn hình). Hết số phút của một phiên thì nghỉ.
   useEffect(() => {
-    const id = setInterval(() => { if (document.visibilityState === 'visible') congPhut(1) }, 60_000)
+    let phutPhien = 0
+    const id = setInterval(() => {
+      if (document.visibilityState !== 'visible' || layTienDo().nghiDen > Date.now()) return
+      congPhut(1)
+      phutPhien++
+      const gioiHan = layTienDo().phutMoiPhien
+      if (gioiHan > 0 && phutPhien >= gioiHan) { phutPhien = 0; batDauNghi() }
+    }, 60_000)
     return () => clearInterval(id)
   }, [])
 
@@ -52,7 +67,14 @@ export function App() {
   if (loi) return <main className="man"><p>{loi}</p></main>
   if (!dl) return <main className="man dang-tai" aria-busy="true">⏳</main>
 
+  if (td.nghiDen > Date.now() && man !== 'cong' && man !== 'nguoi-lon') return <Nghi di={di} nghiDen={td.nghiDen} />
+
   switch (man) {
+    case 'tro-choi': return <TroChoi di={di} />
+    case 'lat-the': return <LatThe dl={dl} di={di} />
+    case 'nho-chuoi': return <NhoChuoi dl={dl} di={di} />
+    case 'xep-cau': return <XepCau dl={dl} di={di} />
+    case 'sao-bang': return <SaoBang dl={dl} di={di} />
     case 'bai-hoc':
       return baiDangHoc
         ? <HocBai key={baiDangHoc} dl={dl} di={(m) => { setBaiDangHoc(undefined); di(m) }} bai={baiDangHoc} veDanhSach={() => setBaiDangHoc(undefined)} />
