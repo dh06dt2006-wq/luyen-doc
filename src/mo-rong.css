@@ -1,0 +1,232 @@
+/* Mở rộng giao diện cho trẻ cần hỗ trợ — nạp thêm sau styles.css gốc. */
+
+/* Tô sáng đáp án đúng (học không sai) */
+.to-sang {
+  outline: 4px solid #f59e0b;
+  outline-offset: 3px;
+  animation: pul-to-sang 0.9s ease-in-out infinite;
+}
+@keyframes pul-to-sang {
+  50% {
+    outline-color: #fde68a;
+  }
+}
+
+/* Chế độ yên tĩnh: giảm hoạt ảnh, hiệu ứng */
+body.yen-tinh *,
+body.yen-tinh *::before,
+body.yen-tinh *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Thanh bước: icon từng bước, bé chưa đọc chữ vẫn hiểu */
+.nut-buoc {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 8px 0;
+}
+.nut-buoc span {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e5e7eb;
+  font-size: 18px;
+}
+.nut-buoc span.dang {
+  background: #2563eb;
+  color: #fff;
+}
+.nut-buoc span.xong {
+  background: #22c55e;
+  color: #fff;
+}
+
+/* Đồng hồ buổi học */
+.thanh-gio {
+  height: 10px;
+  border-radius: 6px;
+  background: #e5e7eb;
+  overflow: hidden;
+  margin: 6px 0;
+}
+.thanh-gio > div {
+  height: 100%;
+  background: #2563eb;
+  transition: width 1s linear;
+}
+.thanh-gio.canh-bao > div {
+  background: #f59e0b;
+}
+
+/* First–Then ở trang chủ */
+.first-then {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  justify-content: center;
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+.first-then .o {
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 22px;
+  text-align: center;
+}
+.first-then .o.dau-tien {
+  background: #dbeafe;
+}
+.first-then .o.sau-do {
+  background: #dcfce7;
+}
+.first-then .mui-ten {
+  align-self: center;
+  font-size: 24px;
+}
+
+/* Khu người lớn: hàng cài đặt */
+.hang-cai-dat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+.hang-cai-dat select,
+.hang-cai-dat input[type='text'],
+.hang-cai-dat input[type='number'] {
+  font-size: 16px;
+  padding: 4px 8px;
+}
+
+/* Báo cáo theo kỹ năng */
+.bang-bao-cao {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.bang-bao-cao th,
+.bang-bao-cao td {
+  border: 1px solid #e5e7eb;
+  padding: 6px 8px;
+  text-align: left;
+}
+.bang-bao-cao th {
+  background: #f3f4f6;
+}
+
+/* Hồ sơ bé */
+.the-ho-so {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 6px 0;
+  cursor: pointer;
+  background: #fff;
+}
+.the-ho-so.dang-chon {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+/* Modal chung */
+.modal-nen {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+.modal-hop {
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  width: min(480px, 92vw);
+  max-height: 80vh;
+  overflow: auto;
+}
+
+/* Bài kiểm tra xếp lớp */
+.the-xep-lop {
+  text-align: center;
+  padding: 24px;
+  border-radius: 16px;
+  background: #fff;
+  border: 2px solid #e5e7eb;
+}
+.the-xep-lop .chu {
+  font-size: 96px;
+  line-height: 1.1;
+}
+
+/* Sao tích luỹ */
+.sao-box {
+  font-size: 22px;
+  text-align: center;
+  margin: 8px 0;
+}
+
+/* Tổng quát hoá chữ (GĐ6) */
+.chu-dai {
+  font-size: 1.35em;
+}
+.chu-hoa {
+  text-transform: uppercase;
+}
+.chu-nghieng {
+  font-style: italic;
+}
+
+/* Nút nhỏ phụ (nghe lại, tiếp tục) */
+.nut-phu {
+  font-size: 15px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+}
+
+/* Đáp án được app tô sáng để bé làm theo (học không sai) — dùng cùng ngôn ngữ
+   hình ảnh với .goi-y trong styles.css; here thêm cho các màn mới. */
+.o-hinh.goi-y,
+.o-chu.goi-y {
+  outline: 4px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+/* Ghi chú nhỏ phụ (alias của .ghi-chu-nho) */
+.ghi-chu-nmo {
+  font-size: 13px;
+  color: #64748b;
+  margin: 4px 0;
+}
+
+/* Kho báu ở trang chủ */
+.kho-bau {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #fffbeb;
+}
+
+/* Ảnh thật do phụ huynh upload (GĐ4.3) */
+img.anh-nguoi-dung {
+  width: 1.6em;
+  height: 1.6em;
+  object-fit: cover;
+  border-radius: 8px;
+  vertical-align: middle;
+}
+
+

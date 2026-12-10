@@ -1,9 +1,12 @@
 /**
- * Đọc to cho bé. Ưu tiên file thu âm thật trong public/am-thanh/; nhịp nào chưa
- * có file thì dùng giọng đọc tiếng Việt của máy.
+ * Đọc to cho bé. Ưu tiên: file thu âm thật (public/am-thanh/) → giọng phụ huynh
+ * đã ghi (IndexedDB, GĐ4.2) → giọng đọc tiếng Việt của máy.
  *
  * Quy tắc: không bao giờ phát hai âm chồng nhau, cái sau cắt cái trước.
+ * Tốc độ đọc, nghỉ giữa nhịp và bật/tắt rung lấy từ cài đặt của bé (GĐ2.3).
  */
+import { layCaiDat } from './logic/cai-dat.ts'
+import { fileGiong } from './logic/giong-phu-huynh.ts'
 
 let giongViet: SpeechSynthesisVoice | undefined
 let daTimGiong = false
@@ -80,12 +83,16 @@ export interface TuyChonDoc {
 }
 
 /**
- * Đọc lần lượt các nhịp. Nhịp nào có file thu âm thì phát file, không thì dùng giọng máy.
- * Gọi doc() mới sẽ cắt ngay lần đọc trước (không bao giờ có hai âm chồng nhau).
+ * Đọc lần lượt các nhịp. Nhịp nào có file thu âm / giọng phụ huynh thì phát file,
+ * không thì dùng giọng máy. Gọi doc() mới sẽ cắt ngay lần đọc trước.
+ * Tham số tocDo/nghi vẫn truyền được để override (vd karaoke đọc chậm).
  */
 export async function doc(nhip: string | string[], tuyChon: TuyChonDoc | number = {}): Promise<void> {
+  const cd = layCaiDat()
   const tc: TuyChonDoc = typeof tuyChon === 'number' ? { tocDo: tuyChon } : tuyChon
   const ds = (Array.isArray(nhip) ? nhip : [nhip]).filter(Boolean)
+  const tocDo = tc.tocDo ?? cd.tocDoDoc
+  const nghi = tc.nghi ?? cd.nghiMs
   dungDoc()
   const cuaToi = ++luot
   const laLuotHienTai = () => cuaToi === luot
@@ -94,8 +101,12 @@ export async function doc(nhip: string | string[], tuyChon: TuyChonDoc | number 
     tc.khiDocNhip?.(i)
     const file = timFile(ds[i])
     if (file) await phatFile(file, laLuotHienTai)
-    else await noiMay(ds[i], tc.tocDo ?? 0.8, laLuotHienTai)
-    if (tc.nghi && i < ds.length - 1) await new Promise((r) => setTimeout(r, tc.nghi))
+    else {
+      const giongPhuHuynh = await fileGiong(ds[i])
+      if (giongPhuHuynh) await phatFile(giongPhuHuynh, laLuotHienTai)
+      else await noiMay(ds[i], tocDo, laLuotHienTai)
+    }
+    if (nghi && i < ds.length - 1) await new Promise((r) => setTimeout(r, nghi))
   }
 }
 
@@ -116,7 +127,8 @@ export function loiKhen(): string {
   return LOI_KHEN[i]
 }
 
-/** Rung nhẹ nếu thiết bị hỗ trợ. */
+/** Rung nhẹ nếu thiết bị hỗ trợ VÀ bé không nhạy cảm xúc giác (tắt trong cài đặt). */
 export function rung(ms: number | number[] = 10): void {
+  if (!layCaiDat().coRung) return
   navigator.vibrate?.(ms)
 }

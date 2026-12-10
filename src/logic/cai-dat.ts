@@ -1,0 +1,116 @@
+/**
+ * Cài đặt cá nhân hoá cho từng bé (GĐ2 của docs/plan-cai-thien.md).
+ * Theo mẫu tien-do.ts: useSyncExternalStore + localStorage, mỗi hồ sơ một khoá.
+ * Mỗi giá trị đều có lý do giáo dục — xem mô tả từng field.
+ */
+import { useSyncExternalStore } from 'react'
+
+export interface CaiDat {
+  phienBan: 1
+  /** Số lựa chọn trong bài tìm hình / nối từ: bắt đầu 2, tăng dần khi bé thuần. */
+  soLuaChon: 2 | 4 | 6
+  /** Số giây chờ bé phản ứng trước khi app tự gợi ý; 0 = gợi ý ngay. */
+  choGiay: 0 | 3 | 5 | 10
+  /** Tốc độ đọc của giọng máy: 0.5 chậm … 1.2 nhanh. */
+  tocDoDoc: number
+  /** Nghỉ giữa các nhịp khi đọc (ms). */
+  nghiMs: number
+  /** Cho rung khi chạm (tắt với bé nhạy cảm xúc giác). */
+  coRung: boolean
+  /** Chế độ yên tĩnh: tắt hoạt ảnh, bớt màu (gắn class `.yen-tinh` lên root). */
+  giamHoatAnh: boolean
+  /** Không tự nhảy bước: bấm nút ▶️ mới sang bước kế (GĐ3.1). */
+  khongTuNhayBuoc: boolean
+  /** Thời lượng một buổi học (phút); 0 = không giới hạn (GĐ3.2). */
+  phutBuoiHoc: 5 | 10 | 15 | 0
+  /** Tổng quát hoá chữ (GĐ6.2): 0 tắt · 1 nhẹ (cỡ chữ) · 2 vừa (hoa–thường) · 3 khó (font khác). */
+  thachThucChu: 0 | 1 | 2 | 3
+  /** Kho báu: quà bé đổi bằng sao, phụ huynh sửa được (GĐ4.1). */
+  khoBau: string[]
+}
+
+export const MAC_DINH: CaiDat = {
+  phienBan: 1,
+  soLuaChon: 6,
+  choGiay: 5,
+  tocDoDoc: 0.8,
+  nghiMs: 250,
+  coRung: true,
+  giamHoatAnh: false,
+  khongTuNhayBuoc: true,
+  phutBuoiHoc: 0,
+  thachThucChu: 0,
+  khoBau: ['🎈', '🍪', '🚗', '🧸', '🎨', '⚽', '🍦', '🐶', '🎁', '🌟'],
+}
+
+const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu', readonly number[]> = {
+  soLuaChon: [2, 4, 6],
+  choGiay: [0, 3, 5, 10],
+  phutBuoiHoc: [0, 5, 10, 15],
+  thachThucChu: [0, 1, 2, 3],
+}
+
+/** Trộn dữ liệu máy với mặc định, chặn giá trị kiểu sai / ngoài vùng. */
+export function hopNhat(goc: unknown): CaiDat {
+  const d = (goc ?? {}) as Record<string, unknown>
+  const kq: CaiDat = { ...MAC_DINH, khoBau: [...MAC_DINH.khoBau] }
+  for (const tenKhoa of Object.keys(CHO_PHEP) as (keyof typeof CHO_PHEP)[]) {
+    const v = d[tenKhoa]
+    if (v !== undefined && CHO_PHEP[tenKhoa].includes(Number(v))) {
+      (kq as unknown as Record<string, unknown>)[tenKhoa] = Number(v)
+    }
+  }
+  const td = d.tocDoDoc
+  if (typeof td === 'number' && Number.isFinite(td) && td >= 0.5 && td <= 1.2) kq.tocDoDoc = td
+  const nghi = d.nghiMs
+  if (typeof nghi === 'number' && Number.isFinite(nghi) && nghi >= 0 && nghi <= 1000) kq.nghiMs = nghi
+  for (const tenKhoa of ['coRung', 'giamHoatAnh', 'khongTuNhayBuoc'] as const) {
+    if (typeof d[tenKhoa] === 'boolean') kq[tenKhoa] = d[tenKhoa] as boolean
+  }
+  if (Array.isArray(d.khoBau)) {
+    kq.khoBau = d.khoBau.filter((q): q is string => typeof q === 'string' && q.length > 0).map((q) => q.slice(0, 10)).slice(0, 20)
+  }
+  return kq
+}
+
+const TIEN_TO = 'luyen-doc:cai-dat:'
+const ID_MAC_DINH = 'hs-mac-dinh'
+
+let idDangChon = ID_MAC_DINH
+let hienTai: CaiDat = MAC_DINH
+const nguoiNghe = new Set<() => void>()
+
+function docTuMay(id: string): CaiDat {
+  try {
+    const s = typeof localStorage !== 'undefined' ? localStorage.getItem(TIEN_TO + id) : null
+    return s ? hopNhat(JSON.parse(s)) : MAC_DINH
+  } catch {
+    return MAC_DINH
+  }
+}
+
+/** Chọn hồ sơ: nạp cài đặt của bé đó. Gọi từ ho-so.ts. */
+export function setHoSoCaiDat(id: string): void {
+  idDangChon = id
+  hienTai = docTuMay(id)
+  nguoiNghe.forEach((f) => f())
+}
+
+export function layCaiDat(): CaiDat {
+  return hienTai
+}
+
+export function useCaiDat(): CaiDat {
+  return useSyncExternalStore((f) => { nguoiNghe.add(f); return () => nguoiNghe.delete(f) }, layCaiDat)
+}
+
+function ghi(moi: CaiDat): void {
+  hienTai = moi
+  try { localStorage.setItem(TIEN_TO + idDangChon, JSON.stringify(moi)) } catch { /* đầy bộ nhớ: bỏ qua */ }
+  nguoiNghe.forEach((f) => f())
+}
+
+/** Đổi một phần cài đặt (validate lại toàn bộ). */
+export function datCaiDat(motPhan: Partial<CaiDat>): void {
+  ghi(hopNhat({ ...hienTai, ...motPhan }))
+}
