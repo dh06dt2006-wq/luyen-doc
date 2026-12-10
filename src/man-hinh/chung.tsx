@@ -31,9 +31,31 @@ export function NutLoa(props: { noiDung: string | string[]; nhan?: string }) {
   )
 }
 
-/** Ký hiệu thanh cho bé: dấu đặt trên chữ a mẫu (dễ nhìn hơn dấu đứng một mình). */
-export const KY_HIEU_THANH: Record<string, string> = {
-  ngang: 'a', huyen: 'à', sac: 'á', hoi: 'ả', nga: 'ã', nang: 'ạ',
+/** Tên dấu đọc cho người lớn/trình đọc màn hình. */
+const TEN_DAU: Record<string, string> = {
+  ngang: 'không dấu', huyen: 'dấu huyền', sac: 'dấu sắc', hoi: 'dấu hỏi', nga: 'dấu ngã', nang: 'dấu nặng',
+}
+
+/**
+ * Dấu thanh đứng riêng, không kèm chữ a (kèm chữ a dễ làm bé tưởng phải chọn "à", "á").
+ * Vẽ bằng SVG nét đậm để dấu nặng, dấu hỏi to rõ như nhau trên điện thoại, không phụ thuộc phông.
+ * Thanh ngang không có dấu: vòng tròn nét đứt ◌, cùng cách hiện "không có âm đầu".
+ */
+export function DauThanh(props: { thanh: string }) {
+  const net = { fill: 'none', stroke: 'currentColor', strokeWidth: 3.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+  const hinh: Record<string, ReactNode> = {
+    ngang: <circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeDasharray="3.2 2.6" opacity="0.55" />,
+    huyen: <path d="M8.5 5 L15.5 19" {...net} />,
+    sac: <path d="M15.5 5 L8.5 19" {...net} />,
+    hoi: <path d="M8 8.2 A4.2 4.2 0 1 1 13.4 12.2 Q12 12.8 12 14.2 V18" {...net} />,
+    nga: <path d="M3.5 14.5 C5.5 8.5 9 8.5 12 12 S18.5 15.5 20.5 9.5" {...net} />,
+    nang: <circle cx="12" cy="12" r="3.6" fill="currentColor" />,
+  }
+  return (
+    <svg className="dau-thanh" viewBox="0 0 24 24" role="img" aria-label={TEN_DAU[props.thanh]}>
+      {hinh[props.thanh]}
+    </svg>
+  )
 }
 
 /** Nút quay về danh sách trò ghép vần. */
