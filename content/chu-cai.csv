@@ -1,30 +1,30 @@
-chu,hoa,ten_chu,ten_am,loai
-a,A,a,a,nguyen_am
-ă,Ă,á,á,nguyen_am
-â,Â,ớ,ớ,nguyen_am
-b,B,bê,bờ,phu_am
-c,C,xê,cờ,phu_am
-d,D,dê,dờ,phu_am
-đ,Đ,đê,đờ,phu_am
-e,E,e,e,nguyen_am
-ê,Ê,ê,ê,nguyen_am
-g,G,giê,gờ,phu_am
-h,H,hát,hờ,phu_am
-i,I,i,i,nguyen_am
-k,K,ca,cờ,phu_am
-l,L,e-lờ,lờ,phu_am
-m,M,em-mờ,mờ,phu_am
-n,N,en-nờ,nờ,phu_am
-o,O,o,o,nguyen_am
-ô,Ô,ô,ô,nguyen_am
-ơ,Ơ,ơ,ơ,nguyen_am
-p,P,pê,pờ,phu_am
-q,Q,quy,cu,phu_am
-r,R,e-rờ,rờ,phu_am
-s,S,ét-sì,sờ,phu_am
-t,T,tê,tờ,phu_am
-u,U,u,u,nguyen_am
-ư,Ư,ư,ư,nguyen_am
-v,V,vê,vờ,phu_am
-x,X,ích-xì,xờ,phu_am
-y,Y,i dài,i,nguyen_am
+chu,hoa,ten_chu,ten_am,loai,vi_du,hinh
+a,A,a,a,nguyen_am,anh trai,👦
+ă,Ă,á,á,nguyen_am,ăn,🍚
+â,Â,ớ,ớ,nguyen_am,ấm,🫖
+b,B,bê,bờ,phu_am,bò,🐄
+c,C,xê,cờ,phu_am,cá,🐟
+d,D,dê,dờ,phu_am,dê,🐐
+đ,Đ,đê,đờ,phu_am,đèn,💡
+e,E,e,e,nguyen_am,em bé,👶
+ê,Ê,ê,ê,nguyen_am,ếch,🐸
+g,G,giê,gờ,phu_am,gà,🐔
+h,H,hát,hờ,phu_am,hổ,🐯
+i,I,i,i,nguyen_am,chim,🐦
+k,K,ca,cờ,phu_am,kéo,✂️
+l,L,e-lờ,lờ,phu_am,lá,🍃
+m,M,em-mờ,mờ,phu_am,mẹ,👩
+n,N,en-nờ,nờ,phu_am,nơ,🎀
+o,O,o,o,nguyen_am,ong,🐝
+ô,Ô,ô,ô,nguyen_am,ô,☂️
+ơ,Ơ,ơ,ơ,nguyen_am,ớt,🌶️
+p,P,pê,pờ,phu_am,dép,🩴
+q,Q,quy,cu,phu_am,quà,🎁
+r,R,e-rờ,rờ,phu_am,rùa,🐢
+s,S,ét-sì,sờ,phu_am,sao,⭐
+t,T,tê,tờ,phu_am,tôm,🦐
+u,U,u,u,nguyen_am,ủng,🥾
+ư,Ư,ư,ư,nguyen_am,sư tử,🦁
+v,V,vê,vờ,phu_am,voi,🐘
+x,X,ích-xì,xờ,phu_am,xe,🚗
+y,Y,i dài,i,nguyen_am,y tá,👩‍⚕️

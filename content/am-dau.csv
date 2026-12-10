@@ -1,28 +1,28 @@
-am,ten_doc,loai,tu_vi_du
-,,khong_am_dau,ăn
-b,bờ,don,bé
-c,cờ,don,cá
-ch,chờ,ghep,chó
-d,dờ,don,dê
-đ,đờ,don,đá
-g,gờ,don,gà
-gh,gờ kép,ghep,ghế
-gi,giờ,ghep,giỏ
-h,hờ,don,hổ
-k,ca,don,kẻ
-kh,khờ,ghep,khỉ
-l,lờ,don,lá
-m,mờ,don,mẹ
-n,nờ,don,na
-ng,ngờ,ghep,ngô
-ngh,ngờ kép,ghep,nghé
-nh,nhờ,ghep,nhà
-ph,phờ,ghep,phố
-qu,quờ,ghep,quả
-r,rờ,don,rổ
-s,sờ,don,sẻ
-t,tờ,don,tổ
-th,thờ,ghep,thỏ
-tr,trờ,ghep,tre
-v,vờ,don,vẽ
-x,xờ,don,xe
+am,ten_doc,loai,tu_vi_du,hinh
+,,khong_am_dau,ăn,
+b,bờ,don,bé,
+c,cờ,don,cá,
+ch,chờ,ghep,chó,🐕
+d,dờ,don,dê,
+đ,đờ,don,đá,
+g,gờ,don,gà,
+gh,gờ kép,ghep,ghế,🪑
+gi,giờ,ghep,giỏ,🧺
+h,hờ,don,hổ,
+k,ca,don,kẻ,
+kh,khờ,ghep,khỉ,🐒
+l,lờ,don,lá,
+m,mờ,don,mẹ,
+n,nờ,don,na,
+ng,ngờ,ghep,ngô,🌽
+ngh,ngờ kép,ghep,nghé,🐃
+nh,nhờ,ghep,nhà,🏠
+ph,phờ,ghep,phở,🍜
+qu,quờ,ghep,quả,🍎
+r,rờ,don,rổ,
+s,sờ,don,sẻ,
+t,tờ,don,tổ,
+th,thờ,ghep,thỏ,🐇
+tr,trờ,ghep,tre,🎋
+v,vờ,don,vẽ,
+x,xờ,don,xe,

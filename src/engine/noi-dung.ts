@@ -5,9 +5,18 @@
 import { docCsv, tachNhieu } from './csv.ts'
 import { ghep, type NhomVan, type VanVao } from './ghep.ts'
 import { CAC_THANH, type KieuDatDau, type ThanhId } from './thanh.ts'
+import { viTriChu } from './vi-tri-chu.ts'
 
-export interface ChuCai { chu: string; hoa: string; tenChu: string; tenAm: string; loai: 'nguyen_am' | 'phu_am' }
-export interface AmDau { am: string; tenDoc: string; loai: 'khong_am_dau' | 'don' | 'ghep'; tuViDu: string }
+export interface ChuCai {
+  chu: string; hoa: string; tenChu: string; tenAm: string; loai: 'nguyen_am' | 'phu_am'
+  /** Từ ví dụ có chữ này (vd a → "anh trai") và hình minh hoạ, hiện khi bé chạm chữ. */
+  viDu: string; hinh: string
+}
+export interface AmDau {
+  am: string; tenDoc: string; loai: 'khong_am_dau' | 'don' | 'ghep'; tuViDu: string
+  /** Hình cho từ ví dụ (bắt buộc với chữ ghép, hiện ở Bảng chữ cái). */
+  hinh: string
+}
 export interface Van extends VanVao { hocKy: 1 | 2; viDu: string }
 export interface Thanh { id: ThanhId; ten: string; kyHieu: string }
 export interface BaiHoc {
@@ -60,10 +69,10 @@ const NHOM_VAN: NhomVan[] = ['nguyen_am', 'am_cuoi', 'nguyen_am_doi', 'am_dem']
 
 export function docNoiDung(nguon: NguonCsv): NoiDung {
   const chuCai = docCsv(nguon.chuCai).map((d) => ({
-    chu: d.chu, hoa: d.hoa, tenChu: d.ten_chu, tenAm: d.ten_am, loai: d.loai as ChuCai['loai'],
+    chu: d.chu, hoa: d.hoa, tenChu: d.ten_chu, tenAm: d.ten_am, loai: d.loai as ChuCai['loai'], viDu: d.vi_du, hinh: d.hinh,
   }))
   const amDau = docCsv(nguon.amDau).map((d) => ({
-    am: d.am, tenDoc: d.ten_doc, loai: d.loai as AmDau['loai'], tuViDu: d.tu_vi_du,
+    am: d.am, tenDoc: d.ten_doc, loai: d.loai as AmDau['loai'], tuViDu: d.tu_vi_du, hinh: d.hinh,
   }))
   const van = docCsv(nguon.van).map((d, i) => {
     if (!NHOM_VAN.includes(d.nhom as NhomVan)) throw new Error(`van.csv dòng ${i + 2}: nhóm "${d.nhom}" không hợp lệ`)
@@ -224,6 +233,12 @@ export function kiemTraNoiDung(
     const t = traCuu.get(a.tuViDu)
     if (!t) loi.push(`am-dau.csv: ví dụ "${a.tuViDu}" của âm "${a.am}" không ghép được`)
     else if (t.amDau !== a.am) loi.push(`am-dau.csv: ví dụ "${a.tuViDu}" có âm đầu "${t.amDau}", không phải "${a.am}"`)
+    if (a.loai === 'ghep' && !a.hinh) loi.push(`am-dau.csv: chữ ghép "${a.am}" chưa có hình`)
+  }
+  for (const c of nd.chuCai) {
+    if (!c.viDu || !c.hinh) { loi.push(`chu-cai.csv: chữ "${c.chu}" thiếu từ ví dụ hoặc hình`); continue }
+    for (const tieng of tachTieng(c.viDu)) if (!traCuu.has(tieng)) loi.push(`chu-cai.csv: tiếng "${tieng}" trong "${c.viDu}" không ghép được`)
+    if (!viTriChu(c.viDu, c.chu)) loi.push(`chu-cai.csv: ví dụ "${c.viDu}" không có chữ "${c.chu}"`)
   }
 
   for (const t of tuCoHinh) {
