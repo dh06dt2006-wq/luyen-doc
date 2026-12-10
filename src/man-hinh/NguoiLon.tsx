@@ -95,7 +95,7 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
           </label>
           <label>Mở tới bài{' '}
             <select value={td.baiDaXong} onChange={(e) => datBaiDaXong(Number(e.target.value))}>
-              {[0, ...dsBai.map((b) => b.bai)].map((n) => <option key={n} value={n}>{n === 0 ? 'chưa học' : `${n} (đã xong)`}</option>)}
+              {[0, ...dsBai.map((b) => b.bai)].map((n) => <option key={n} value={n}>{n === 0 ? 'chưa học' : `xong tới bài ${n}`}</option>)}
             </select>
           </label>
           <label>Mỗi phiên học{' '}
@@ -178,7 +178,7 @@ function CaiDatBai(props: { cd: CaiDat }) {
       <div className="hang-cai-dat">
         <label htmlFor="cd-toc">Tốc độ đọc</label>
         <select id="cd-toc" value={cd.tocDoDoc} onChange={(e) => dat({ tocDoDoc: Number(e.target.value) })}>
-          {[0.6, 0.7, 0.8, 1, 1.2].map((n) => <option key={n} value={n}>{n <= 0.7 ? 'chậm' : n >= 1.2 ? 'nhanh' : 'vừa'}</option>)}
+          {[0.6, 0.7, 0.8, 1, 1.2].map((n) => <option key={n} value={n}>{n === 0.6 ? 'rất chậm' : n === 0.7 ? 'chậm' : n === 0.8 ? 'hơi chậm' : n >= 1.2 ? 'nhanh' : 'vừa'}</option>)}
         </select>
       </div>
       <div className="hang-cai-dat">

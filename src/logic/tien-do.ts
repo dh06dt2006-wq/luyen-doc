@@ -4,7 +4,7 @@
  * Migration: máy cũ chỉ có khoá chung `luyen-doc:tien-do` → hồ sơ đầu tiên dùng lại.
  */
 import { useSyncExternalStore } from 'react'
-import { capNhatThe, type KhoaThe, type MucNhac, type The } from './leitner.ts'
+import { capNhatThe, chuanHoaThe, type KhoaThe, type MucNhac, type The } from './leitner.ts'
 
 export interface TienDo {
   phienBan: 1
@@ -42,10 +42,14 @@ function docKhoa(s: string | null): TienDo | undefined {
   if (!s) return undefined
   try {
     const d = JSON.parse(s) as TienDo
-    if (d.phienBan !== 1) return undefined
+    if (!d || d.phienBan !== 1) return undefined
+    // Thẻ lưu từ bản trước PR #9 thiếu ganNhat/ngayDocLap/lienTiep → bù cho đủ,
+    // nếu không khu phụ huynh (bảng báo cáo) sẽ lỗi và trắng màn hình.
+    const the: Record<string, The> = {}
+    for (const [k, t] of Object.entries(d.the ?? {})) if (t && typeof t === 'object') the[k] = chuanHoaThe(t)
     // Lộ trình tạm cũ đã bỏ: chuyển sang lộ trình mặc định, học lại từ bài 1 (thẻ ôn tập giữ nguyên).
-    if (d.loTrinh === 'tam-thoi') return { ...MAC_DINH, ...d, loTrinh: MAC_DINH.loTrinh, baiDaXong: 0 }
-    return { ...MAC_DINH, ...d }
+    if (d.loTrinh === 'tam-thoi') return { ...MAC_DINH, ...d, the, loTrinh: MAC_DINH.loTrinh, baiDaXong: 0 }
+    return { ...MAC_DINH, ...d, the, phutTheoNgay: d.phutTheoNgay ?? {} }
   } catch {
     return undefined
   }
