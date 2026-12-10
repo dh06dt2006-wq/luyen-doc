@@ -1,4 +1,5 @@
-import { khaiBaoFileAm, doc } from './am-thanh.ts'
+import { khaiBaoFileAm, doc, moKhoaAmThanh } from './am-thanh.ts'
+import { napGiong } from './logic/giong-phu-huynh.ts'
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { taiDuLieu, type DuLieuApp } from './du-lieu.ts'
 import { useCaiDat } from './logic/cai-dat.ts'
@@ -45,6 +46,9 @@ export function App() {
 
   // GĐ5.1: nạp hồ sơ bé đang chọn (tiến độ + cài đặt) 1 lần khi mở app.
   useEffect(() => { khoiDongHoSo() }, [])
+
+  // Mở khoá loa ở lần chạm đầu (iPhone/iPad) và nạp sẵn giọng phụ huynh để đọc không phải chờ.
+  useEffect(() => { moKhoaAmThanh(); napGiong().catch(() => {}) }, [])
 
   const td = useTienDo()
 

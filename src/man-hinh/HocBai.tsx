@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { doc, loiKhen, rung } from '../am-thanh.ts'
+import { doc, dungDoc, loiKhen, rung } from '../am-thanh.ts'
 import { useCaiDat } from '../logic/cai-dat.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { layHoSoHienTai } from '../logic/ho-so.ts'
@@ -7,7 +7,7 @@ import { taoTraCuu, tachTieng, type BaiHoc, type Tieng, type TuCoHinh } from '..
 import { taoCauHoi, type CauHoi } from '../logic/nghe-tim.ts'
 import { chayMayGhep } from '../logic/may-ghep.ts'
 import { chuaDonVi, daMoToiBai, tuDocDuoc } from '../logic/mo-khoa.ts'
-import { ghiTraLoi, useTienDo, xongBai } from '../logic/tien-do.ts'
+import { ghiTraLoi, layTienDo, useTienDo, xongBai } from '../logic/tien-do.ts'
 import { KhungMan, AnhTu, lopTongQuat, mucNhac, NutLoa, ThanhBuoc, useGoiY, type Di } from './chung.tsx'
 
 type Buoc = 'lam-quen' | 'tim-hinh' | 'noi' | 'doc-cau' | 'ghi-am' | 'nghe-chi' | 'xong'
@@ -37,13 +37,16 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
   const mo = useMemo(() => daMoToiBai(dsBai, props.bai), [dsBai, props.bai])
 
   const donVi = { amDau: b?.amDauMoi ?? [], van: b?.vanMoi ?? [], chu: b?.chuMoi ?? [] }
+  // Đọc đủ mọi âm/vần mới của bài (vd bài "ch, kh" đọc "chờ và khờ"): hình nào có
+  // một trong các âm đó đều tính là đúng, nên lời hỏi phải nêu hết.
   const tenDonVi = useMemo(() => {
     if (!b) return ''
-    const a = b.amDauMoi[0]
-    if (a) return dl.amDau.find((x) => x.am === a)?.tenDoc ?? a
-    const c = b.chuMoi[0]
-    if (c) return dl.chuCai.find((x) => x.chu === c)?.tenAm ?? c
-    return b.vanMoi[0] ?? ''
+    const ten = b.amDauMoi.length
+      ? b.amDauMoi.map((a) => dl.amDau.find((x) => x.am === a)?.tenDoc ?? a)
+      : b.chuMoi.length
+        ? b.chuMoi.map((c) => dl.chuCai.find((x) => x.chu === c)?.tenAm ?? c)
+        : b.vanMoi
+    return ten.join(' và ')
   }, [b, dl])
 
   const coDonVi = (tu: string) => tachTieng(tu).some((x) => { const t = traCuu.get(x); return !!t && chuaDonVi(t, x, donVi) })
@@ -68,11 +71,22 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
   const [iBuoc, setIBuoc] = useState(0)
   const [choTiep, setChoTiep] = useState(false)
   const buoc = cacBuoc[iBuoc]
-  const tiep = () => setIBuoc((i) => Math.min(i + 1, cacBuoc.length - 1))
+  // Sang bước kế luôn tắt nút ▶️ chờ (kể cả khi bấm ▶️ trên thanh), không thì bước sau hiện sẵn ▶️.
+  const tiep = () => { setChoTiep(false); setIBuoc((i) => Math.min(i + 1, cacBuoc.length - 1)) }
   // GĐ3.1: xong bước KHÔNG tự nhảy — hiện nút ▶️, lời khen phát xong, màn đứng yên.
   const ketThuc = () => { if (cd.khongTuNhayBuoc) setChoTiep(true); else tiep() }
 
-  useEffect(() => { if (buoc === 'xong' && b) { xongBai(b.bai); doc(['Con giỏi lắm!', 'Xong bài', String(b.bai)]) } }, [buoc, b])
+  // Học lại bài cũ thì không được thêm sao: chỉ báo "thêm 1 sao" khi thật sự có.
+  const [duocSao, setDuocSao] = useState(false)
+  useEffect(() => {
+    if (buoc === 'xong' && b) {
+      setDuocSao(b.bai > layTienDo().baiDaXong)
+      xongBai(b.bai)
+      doc(['Con giỏi lắm!', 'Xong bài', String(b.bai)])
+    }
+  }, [buoc, b])
+  // Rời bài (về danh sách, về nhà, hết giờ) thì tắt tiếng đang đọc.
+  useEffect(() => () => dungDoc(), [])
 
   if (!b) return <KhungMan di={props.di} tieuDe="Bài học"><p>Không tìm thấy bài.</p></KhungMan>
 
@@ -94,7 +108,7 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
       {buoc === 'xong' && (
         <section className="hoan-thanh">
           <p className="sao-lon">⭐⭐⭐</p>
-          <p className="ghi-chu-nho">Con được thêm 1 sao — đang có {td.sao} sao</p>
+          <p className="ghi-chu-nho">{duocSao ? `Con được thêm 1 sao — đang có ${td.sao} sao` : `Con đang có ${td.sao} sao`}</p>
           <button type="button" className="nut-chinh" aria-label="Về danh sách bài" onClick={props.veDanhSach}>📖</button>
         </section>
       )}
@@ -147,7 +161,7 @@ function LamQuen(props: { dl: DuLieuApp; b: BaiHoc; traCuu: Map<string, Tieng> }
 /** GĐ1.3: tìm hình theo nguyên tắc "không sai" — sai lần 1 chỉ được gợi ý, không bị phạt. */
 function TimHinh(props: { ds: TuCoHinh[]; dung: (tu: string) => boolean; tenDonVi: string; xong: () => void; choGiay: number }) {
   const [daTim, setDaTim] = useState<Set<string>>(new Set())
-  const { goiY, daGoiY, goi, giu } = useGoiY(props.choGiay)
+  const { goiY, daGoiY, goi, giu, reset } = useGoiY(props.choGiay)
   const canTim = props.ds.filter((t) => props.dung(t.tu)).length
   const loiHoi = ['Con chạm vào hình có', props.tenDonVi]
   useEffect(() => { doc(loiHoi) }, [])
@@ -159,6 +173,7 @@ function TimHinh(props: { ds: TuCoHinh[]; dung: (tu: string) => boolean; tenDonV
       ghiTraLoi(`tieng:${t.tu}`, true, Date.now(), mucNhac(goiY, daGoiY))
       const moi = new Set(daTim).add(t.tu)
       setDaTim(moi)
+      reset() // bỏ tô sáng gợi ý cũ, không thì khung cam đứng mãi trên hình đã tìm
       if (moi.size >= canTim) doc([t.tu, loiKhen()]).then(props.xong)
       else doc(t.tu)
     } else {
@@ -245,6 +260,7 @@ function DocCau(props: { cau: string[]; dung: (tu: string) => boolean; tenDonVi:
   const [dangDoc, setDangDoc] = useState<number>()
   const [gach, setGach] = useState<Set<number>>(new Set())
   const [lac, setLac] = useState<number>()
+  const [daXong, setDaXong] = useState(false)
   const cau = props.cau[iCau]
   const tieng = cau.split(/\s+/)
   const canGach = tieng.map((t, i) => (props.dung(t) ? i : -1)).filter((i) => i >= 0)
@@ -282,9 +298,9 @@ function DocCau(props: { cau: string[]; dung: (tu: string) => boolean; tenDonVi:
         ))}
         <span className="cham-cau">.</span>
       </p>
-      {xongCau && (
+      {xongCau && !daXong && (
         <button type="button" className="nut-chinh" aria-label="Tiếp"
-          onClick={() => (iCau + 1 < props.cau.length ? setICau(iCau + 1) : props.xong())}>▶️</button>
+          onClick={() => { if (iCau + 1 < props.cau.length) setICau(iCau + 1); else { setDaXong(true); props.xong() } }}>▶️</button>
       )}
     </section>
   )
