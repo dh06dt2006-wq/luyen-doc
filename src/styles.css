@@ -265,11 +265,16 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .hang-chu {
   width: 100%; min-height: 168px; border-radius: 28px; border: 4px solid var(--vien); background: #fff;
   font-size: 128px; line-height: 1.1; font-weight: 700; padding: 8px 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
   transition: transform 150ms ease-out, background 150ms;
 }
+.the-vi-du { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 44px; font-weight: 400; padding: 4px 0 12px; }
+.hinh-vi-du { font-size: 88px; line-height: 1; animation: hien-ra 250ms ease-out; }
+.tu-vi-du b { color: #e85d04; font-weight: 700; }
+@keyframes hien-ra { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .hang-chu:active { transform: scale(0.98); }
 .hang-chu.dang-chon { background: var(--cam-nhat); border-color: var(--cam); }
-@media (max-width: 720px) { .hang-chu { min-height: 140px; font-size: 104px; } }
+@media (max-width: 720px) { .hang-chu { min-height: 140px; font-size: 104px; } .the-vi-du { font-size: 36px; } .hinh-vi-du { font-size: 72px; } }
 
 /* Số đếm 1–100 */
 .hang-nhom-so { display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 12px; margin-bottom: 8px; scrollbar-width: thin; }
