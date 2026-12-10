@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { doc, loiKhen, rung } from '../am-thanh.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { tachTieng, type Tieng } from '../engine/noi-dung.ts'
@@ -6,7 +6,7 @@ import type { ThanhId } from '../engine/thanh.ts'
 import { chayMayGhep, goiYGan, loiKetQua } from '../logic/may-ghep.ts'
 import { docDuoc, phamViGhep, type DaMo, type PhamViGhep } from '../logic/mo-khoa.ts'
 import { ghiTraLoi, useTienDo } from '../logic/tien-do.ts'
-import { KhungMan, KY_HIEU_THANH, NutLoa, NutVeGhepVan, type Di } from './chung.tsx'
+import { DauThanh, KhungMan, NutLoa, NutVeGhepVan, type Di } from './chung.tsx'
 
 type Lan = 'amDau' | 'van' | 'thanh'
 type Chon = { amDau?: string; van?: string; thanh?: ThanhId }
@@ -73,7 +73,7 @@ function TuDo(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep }) {
           thanh: (t) => { setChon((c) => ({ ...c, thanh: t })); doc(dl.thanh.find((x) => x.id === t)!.ten) },
         }} />
       <section className={`ket-qua-be ${ketQua ? (ketQua.hopLe && ketQua.muc !== 'khong' ? 'dung' : 'chua') : ''}`} aria-live="polite">
-        {!ketQua && <span className="goi-y-be" aria-hidden>{amDau !== undefined ? amDau || '◌' : '?'} + {van ?? '?'} + {thanh ? KY_HIEU_THANH[thanh] : '?'}</span>}
+        {!ketQua && <span className="goi-y-be" aria-hidden>{amDau !== undefined ? amDau || '◌' : '?'} + {van ?? '?'} + {thanh ? <DauThanh thanh={thanh} /> : '?'}</span>}
         {ketQua?.hopLe && ketQua.muc !== 'khong' && (
           <>
             {ketQua.hinh && <span className="hinh-ket-qua pop" aria-hidden key={`h${ketQua.tieng}`}>{ketQua.hinh}</span>}
@@ -231,7 +231,7 @@ function BaLan(props: {
         doi={(v) => { rung(); props.doi.van(v) }} />
       <div className="dau-cong" aria-hidden>+</div>
       <LanChon ten="Thanh" nhay={props.nhayLan === 'thanh'} chon={chon.thanh}
-        luaChon={thanh.map((t) => ({ id: t.id, nhan: KY_HIEU_THANH[t.id], tat: mo('thanh', t.id) }))}
+        luaChon={thanh.map((t) => ({ id: t.id, nhan: <DauThanh thanh={t.id} />, tat: mo('thanh', t.id) }))}
         doi={(t) => { rung(); props.doi.thanh(t as ThanhId) }} />
     </section>
   )
@@ -239,7 +239,7 @@ function BaLan(props: {
 
 function LanChon(props: {
   ten: string
-  luaChon: { id: string; nhan: string; tat?: boolean }[]
+  luaChon: { id: string; nhan: ReactNode; tat?: boolean }[]
   /** Các nút hiện sẵn; còn lại ẩn sau nút "＋". Không truyền = hiện hết. */
   san?: string[]
   chon?: string

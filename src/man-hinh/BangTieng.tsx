@@ -3,7 +3,7 @@ import { doc } from '../am-thanh.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import type { Tieng } from '../engine/noi-dung.ts'
 import { CAC_THANH } from '../engine/thanh.ts'
-import { KhungMan, KY_HIEU_THANH, type Di } from './chung.tsx'
+import { DauThanh, KhungMan, type Di } from './chung.tsx'
 
 /**
  * Module 2: bảng lưới tiếng như trong sách (ba bà bá bả bã bạ), chạm ô nào đọc ô đó.
@@ -46,7 +46,7 @@ export function BangTieng(props: { dl: DuLieuApp; di: Di }) {
           <thead>
             <tr>
               <th />
-              {CAC_THANH.map((t) => <th key={t} scope="col">{KY_HIEU_THANH[t]}</th>)}
+              {CAC_THANH.map((t) => <th key={t} scope="col"><DauThanh thanh={t} /></th>)}
               <th />
             </tr>
           </thead>

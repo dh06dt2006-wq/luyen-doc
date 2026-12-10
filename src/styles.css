@@ -254,3 +254,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .tieng-cau.dang-doc { border-color: var(--cam); background: var(--cam-nhat); }
 .tu-doc { white-space: nowrap; }
 @media (max-width: 720px) { .tu-doc { font-size: 60px; } }
+
+/* Dấu thanh đứng riêng (SVG): to cỡ chữ, dấu nặng/hỏi vẫn rõ trên điện thoại. */
+.dau-thanh { width: 1.15em; height: 1.15em; vertical-align: middle; display: inline-block; }
+.chip .dau-thanh { width: 1.3em; height: 1.3em; }
