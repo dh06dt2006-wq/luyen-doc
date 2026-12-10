@@ -11,7 +11,7 @@ export function KhungMan(props: { di: Di; tieuDe: string; children: ReactNode; b
   return (
     <main className="man">
       <header className="thanh-tren">
-        <button type="button" className="nut-tron" aria-label="Về nhà" onClick={() => { dungDoc(); props.di('trang-chu') }}>
+        <button type="button" className="nut-tron nut-ve-nha" aria-label="Về nhà" onClick={() => { dungDoc(); props.di('trang-chu') }}>
           🏠
         </button>
         <h1 className="tieu-de">{props.tieuDe}</h1>

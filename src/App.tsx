@@ -24,6 +24,8 @@ import { XepLop } from './man-hinh/XepLop.tsx'
 import { SoDem } from './man-hinh/SoDem.tsx'
 import { ThanhDieu } from './man-hinh/ThanhDieu.tsx'
 import { TrangChu } from './man-hinh/TrangChu.tsx'
+import { NutKhoa, vaoToanManHinh } from './man-hinh/NutKhoa.tsx'
+import { choPhep, datKhoa, khoaDuoc, layKhoa, nhomCua, useKhoa } from './logic/khoa-man.ts'
 
 export type ManHinh = 'trang-chu' | 'bai-hoc' | 'tro-choi' | 'lat-the' | 'nho-chuoi' | 'xep-cau' | 'sao-bang' | 'chu-cai' | 'nghe-tim' | 'phan-biet' | 'thanh-dieu' | 'ghep-van' | 'bang-tieng' | 'cong' | 'nguoi-lon' | 'xep-lop'
   | 'may-ghep' | 'nghe-ghep' | 'tranh-ghep' | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'so-dem'
@@ -38,12 +40,25 @@ function manTuHash(): ManHinh {
   return CAC_MAN.includes(h) ? h : 'trang-chu'
 }
 
+const hashCua = (m: ManHinh) => (m === 'trang-chu' ? location.pathname + location.search : `#/${m}`)
+
+/** Màn mở lúc đầu: nếu đang khoá mà địa chỉ trỏ ra ngoài thì về chức năng đang khoá. */
+function manBanDau(): ManHinh {
+  const m = manTuHash()
+  const k = layKhoa()
+  if (k && !choPhep(k, m)) { history.replaceState(history.state, '', hashCua(k)); return k }
+  return m
+}
+
 export function App() {
   const [dl, setDl] = useState<DuLieuApp>()
   const [loi, setLoi] = useState<string>()
-  const [man, setMan] = useState<ManHinh>(manTuHash)
+  const [man, setMan] = useState<ManHinh>(manBanDau)
   const [baiDangHoc, setBaiDangHoc] = useState<number>()
   const cd = useCaiDat()
+  const khoa = useKhoa()
+  const manRef = useRef(man)
+  manRef.current = man
 
   // GĐ5.1: nạp hồ sơ bé đang chọn (tiến độ + cài đặt) 1 lần khi mở app.
   useEffect(() => { khoiDongHoSo() }, [])
@@ -72,8 +87,9 @@ export function App() {
   // GĐ3.2: đồng hồ buổi học — chỉ chạy ở màn bài học.
   const [giayDaHoc, setGiayDaHoc] = useState(0)
   const daBao = useRef(false)
-  const trongBuoi = cd.phutBuoiHoc > 0 && man === 'bai-hoc' && baiDangHoc !== undefined
-  useEffect(() => { setGiayDaHoc(0); daBao.current = false }, [man, baiDangHoc])
+  const [daHetGio, setDaHetGio] = useState(false)
+  const trongBuoi = cd.phutBuoiHoc > 0 && man === 'bai-hoc' && baiDangHoc !== undefined && !daHetGio
+  useEffect(() => { setGiayDaHoc(0); daBao.current = false; setDaHetGio(false) }, [man, baiDangHoc])
   useEffect(() => {
     if (!trongBuoi) return
     const id = setInterval(() => setGiayDaHoc((s) => s + 1), 1000)
@@ -84,8 +100,10 @@ export function App() {
     if (!trongBuoi) return
     if (conLai <= 60 && conLai > 0 && !daBao.current) { daBao.current = true; doc(['Sắp hết giờ nhé']) }
     if (conLai <= 0) {
-      doc(['Hết giờ rồi! Con về nhà nhé'])
       themSao(1) // kết thúc buổi êm → vẫn có phần thưởng
+      // Đang khoá màn hình: không tự đưa bé về nhà, chỉ báo hết giờ và dừng đồng hồ.
+      if (layKhoa()) { doc(['Hết giờ rồi! Con gọi ba mẹ nhé']); setDaHetGio(true); return }
+      doc(['Hết giờ rồi! Con về nhà nhé'])
       setBaiDangHoc(undefined)
       location.hash = ''
       setMan('trang-chu')
@@ -95,11 +113,43 @@ export function App() {
   useEffect(() => {
     taiDuLieu().then((d) => { khaiBaoFileAm(d.fileAm, import.meta.env.BASE_URL); setDl(d) }, (e: Error) => setLoi(e.message))
     const nghe = () => setMan(manTuHash())
+    // Nút Back (điện thoại, trình duyệt) khi đang khoá: không cho ra khỏi chức năng đang khoá.
+    const quayLai = () => {
+      const k = layKhoa()
+      if (!k) return
+      const m = manTuHash()
+      if (choPhep(k, m) && m !== 'cong' && m !== 'nguoi-lon') {
+        // Vẫn trong chức năng: bù lại một mục lịch sử để lần Back sau không đóng app.
+        history.pushState(history.state, '', location.href)
+        return
+      }
+      const ve = nhomCua(manRef.current) === nhomCua(k) ? manRef.current : k
+      history.pushState(history.state, '', hashCua(ve))
+      setMan(ve)
+    }
+    addEventListener('popstate', quayLai)
     addEventListener('hashchange', nghe)
-    return () => removeEventListener('hashchange', nghe)
+    return () => { removeEventListener('popstate', quayLai); removeEventListener('hashchange', nghe) }
   }, [])
 
+  // Khi khoá: ẩn nút về nhà ở màn của chức năng đang khoá; chạm bất kỳ thì vào lại toàn màn hình nếu bé lỡ thoát.
+  const trongKhoa = !!khoa && man !== 'cong' && man !== 'nguoi-lon' && choPhep(khoa, man)
+  useEffect(() => { document.body.classList.toggle('dang-khoa', trongKhoa) }, [trongKhoa])
+  useEffect(() => {
+    if (!trongKhoa) return
+    const cham = () => vaoToanManHinh()
+    addEventListener('pointerdown', cham)
+    return () => removeEventListener('pointerdown', cham)
+  }, [trongKhoa])
+
   const di = (m: ManHinh) => {
+    const k = layKhoa()
+    if (k && !choPhep(k, m)) {
+      // Đang trong chức năng khoá: bỏ qua. Đang ở cổng phụ huynh (từ màn nghỉ) mà bấm về: về lại chức năng.
+      if (nhomCua(manRef.current) === nhomCua(k)) return
+      m = k
+    }
+    if (m === 'nguoi-lon' && k) datKhoa(undefined) // ba mẹ đã qua cổng → mở khoá luôn
     if (m === 'nguoi-lon') { setMan(m); return } // không ghi vào địa chỉ
     location.hash = m === 'trang-chu' ? '' : `/${m}`
     setMan(m)
@@ -118,11 +168,6 @@ export function App() {
 
   let manHinh: ReactElement
   switch (man) {
-    case 'tro-choi': return <TroChoi di={di} />
-    case 'lat-the': return <LatThe dl={dl} di={di} />
-    case 'nho-chuoi': return <NhoChuoi dl={dl} di={di} />
-    case 'xep-cau': return <XepCau dl={dl} di={di} />
-    case 'sao-bang': return <SaoBang dl={dl} di={di} />
     case 'bai-hoc':
       manHinh = baiDangHoc
         ? <HocBai key={baiDangHoc} dl={dl} di={(m) => { setBaiDangHoc(undefined); di(m) }} bai={baiDangHoc} veDanhSach={() => setBaiDangHoc(undefined)} />
@@ -152,5 +197,6 @@ export function App() {
     case 'xep-lop': manHinh = <XepLop dl={dl} di={di} />; break
     default: manHinh = <TrangChu di={di} />
   }
-  return <>{thanhGio}{manHinh}</>
+  const nutKhoa = khoaDuoc(man) && (!khoa || trongKhoa) ? <NutKhoa man={man} khoa={khoa} /> : null
+  return <>{thanhGio}{manHinh}{nutKhoa}</>
 }
