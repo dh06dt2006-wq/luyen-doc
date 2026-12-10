@@ -1,15 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { doc, loiKhen, rung } from '../am-thanh.ts'
+import { useCaiDat } from '../logic/cai-dat.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { theDenHan } from '../logic/leitner.ts'
 import { taoCauHoi, type CauHoi, type MucChu } from '../logic/nghe-tim.ts'
 import { ghiTraLoi, layTienDo } from '../logic/tien-do.ts'
-import { KhungMan, NutLoa, type Di } from './chung.tsx'
+import { KhungMan, mucNhac, NutLoa, useGoiY, type Di } from './chung.tsx'
 
 const SO_CAU = 10
 
-/** Module 1: nghe âm, chạm đúng chữ. Chế độ "phân biệt" dùng các chữ dễ lẫn. */
+/**
+ * Module 1: nghe âm, chạm đúng chữ. Chế độ "phân biệt" dùng các chữ dễ lẫn.
+ * GĐ1.3: sai lần 1 → gợi ý (đọc tên + tô sáng sau choGiay giây), không phạt;
+ * chạm theo tô sáng → theo-mau; đúng sau gợi ý → co-nhac; đúng ngay → doc-lap.
+ */
 export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean }) {
+  const cd = useCaiDat()
   const kho: MucChu[] = useMemo(() => {
     const ds = new Map<string, MucChu>()
     for (const c of props.dl.chuCai) if (c.chu !== 'q') ds.set(c.chu, { chu: c.chu, tenAm: c.tenAm })
@@ -17,14 +23,14 @@ export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean }) {
     return [...ds.values()]
   }, [props.dl])
 
-  const soLuaChon = props.phanBiet ? 3 : 4
+  const soLuaChon = cd.soLuaChon
   const denHan = () => theDenHan(layTienDo().the, Date.now(), 'chu').map((k) => k.slice(4))
   const [cau, setCau] = useState(0)
   const [sao, setSao] = useState(0)
   const [q, setQ] = useState<CauHoi>(() => taoCauHoi(kho, soLuaChon, props.phanBiet, Math.random, undefined, denHan()))
   const [lac, setLac] = useState<string>()
   const [dung, setDung] = useState<string>()
-  const [lanSai, setLanSai] = useState(0)
+  const { goiY, daGoiY, goi, giu, reset } = useGoiY(cd.choGiay)
 
   const hoi = useCallback((c: CauHoi) => doc(['Con tìm chữ', c.dich.tenAm]), [])
   useEffect(() => { hoi(q) }, [q, hoi])
@@ -32,8 +38,8 @@ export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean }) {
   const chon = (m: MucChu) => {
     if (dung) return
     if (m.chu === q.dich.chu) {
-      ghiTraLoi(`chu:${q.dich.chu}`, lanSai === 0)
-      setLanSai(0)
+      ghiTraLoi(`chu:${q.dich.chu}`, true, Date.now(), mucNhac(goiY, daGoiY))
+      reset()
       setDung(m.chu)
       setSao((s) => s + 1)
       doc([loiKhen(), m.tenAm]).then(() => {
@@ -43,9 +49,13 @@ export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean }) {
       })
     } else {
       setLac(m.chu)
-      setLanSai((n) => n + 1)
       rung([30, 40, 30])
-      doc(['Chữ này là', m.tenAm, 'Con tìm chữ', q.dich.tenAm])
+      if (!daGoiY) goi(q.dich.chu, ['Chữ này là', q.dich.tenAm, 'Con tìm chữ', q.dich.tenAm])
+      else {
+        ghiTraLoi(`chu:${q.dich.chu}`, false, Date.now())
+        giu(q.dich.chu)
+        doc(['Chữ này là', m.tenAm])
+      }
       setTimeout(() => setLac(undefined), 500)
     }
   }
@@ -67,7 +77,7 @@ export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean }) {
       <section className={`luoi-lua-chon so-${q.luaChon.length}`}>
         {q.luaChon.map((m) => (
           <button key={m.chu} type="button" onClick={() => chon(m)}
-            className={`o-chu to ${lac === m.chu ? 'lac' : ''} ${dung === m.chu ? 'dung' : ''}`}>
+            className={`o-chu to ${lac === m.chu ? 'lac' : ''} ${dung === m.chu ? 'dung' : ''} ${goiY === m.chu ? 'goi-y' : ''}`}>
             {m.chu}
           </button>
         ))}
