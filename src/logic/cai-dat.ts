@@ -25,6 +25,11 @@ export interface CaiDat {
   phutBuoiHoc: 5 | 10 | 15 | 0
   /** Tổng quát hoá chữ (GĐ6.2): 0 tắt · 1 nhẹ (cỡ chữ) · 2 vừa (hoa–thường) · 3 khó (font khác). */
   thachThucChu: 0 | 1 | 2 | 3
+  /**
+   * Bảng tiếng: sau khi bé chạm một tiếng, khoá các ô khác để bé nghe hết đánh vần
+   * thay vì chạm liên tục. 0 = không khoá · -1 = đến khi đọc xong · n = n giây.
+   */
+  khoaBangTieng: -1 | 0 | 3 | 5 | 8 | 10
   /** Kho báu: quà bé đổi bằng sao, phụ huynh sửa được (GĐ4.1). */
   khoBau: string[]
 }
@@ -40,14 +45,16 @@ export const MAC_DINH: CaiDat = {
   khongTuNhayBuoc: true,
   phutBuoiHoc: 0,
   thachThucChu: 0,
+  khoaBangTieng: -1,
   khoBau: ['🎈', '🍪', '🚗', '🧸', '🎨', '⚽', '🍦', '🐶', '🎁', '🌟'],
 }
 
-const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu', readonly number[]> = {
+const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu' | 'khoaBangTieng', readonly number[]> = {
   soLuaChon: [2, 4, 6],
   choGiay: [0, 3, 5, 10],
   phutBuoiHoc: [0, 5, 10, 15],
   thachThucChu: [0, 1, 2, 3],
+  khoaBangTieng: [-1, 0, 3, 5, 8, 10],
 }
 
 /** Trộn dữ liệu máy với mặc định, chặn giá trị kiểu sai / ngoài vùng. */
