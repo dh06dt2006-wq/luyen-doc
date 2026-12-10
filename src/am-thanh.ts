@@ -6,7 +6,7 @@
  * Tốc độ đọc, nghỉ giữa nhịp và bật/tắt rung lấy từ cài đặt của bé (GĐ2.3).
  */
 import { layCaiDat } from './logic/cai-dat.ts'
-import { fileGiong } from './logic/giong-phu-huynh.ts'
+import { giongNgay } from './logic/giong-phu-huynh.ts'
 
 let giongViet: SpeechSynthesisVoice | undefined
 let daTimGiong = false
@@ -60,18 +60,52 @@ function phatFile(url: string, laLuotHienTai: () => boolean): Promise<void> {
   })
 }
 
+/**
+ * Giữ tham chiếu tới câu đang đọc: Chrome/Android có lỗi dọn rác mất utterance
+ * nên không bao giờ gọi onend → bài học treo, không sang bước được.
+ */
+let cauDangDoc: SpeechSynthesisUtterance | undefined
+
 function noiMay(cau: string, tocDo: number, laLuotHienTai: () => boolean): Promise<void> {
   return new Promise((xong) => {
     if (typeof speechSynthesis === 'undefined' || !laLuotHienTai()) return xong()
+    let daXong = false
+    let hen: ReturnType<typeof setTimeout> | undefined
+    const ket = () => { if (daXong) return; daXong = true; clearTimeout(hen); if (cauDangDoc === u) cauDangDoc = undefined; xong() }
     const u = new SpeechSynthesisUtterance(cau)
     u.lang = 'vi-VN'
     const giong = timGiong()
     if (giong) u.voice = giong
     u.rate = tocDo
-    u.onend = () => xong()
-    u.onerror = () => xong()
+    u.onend = ket
+    u.onerror = ket
+    // Lưới an toàn: máy không báo đọc xong thì sau một lúc vẫn coi như xong.
+    hen = setTimeout(ket, 2500 + (cau.length * 180) / tocDo)
+    cauDangDoc = u
+    if (speechSynthesis.paused) speechSynthesis.resume()
     speechSynthesis.speak(u)
   })
+}
+
+let daMoKhoa = false
+
+/**
+ * iPhone/iPad/Safari chỉ mở giọng đọc khi lệnh đọc đầu tiên nằm trong một lần chạm.
+ * Gắn một lần lúc mở app: lần chạm đầu đọc một câu rỗng để "mở khoá" loa.
+ */
+export function moKhoaAmThanh(): void {
+  if (typeof window === 'undefined' || typeof speechSynthesis === 'undefined') return
+  const mo = () => {
+    if (daMoKhoa) return
+    daMoKhoa = true
+    try {
+      const u = new SpeechSynthesisUtterance(' ')
+      u.volume = 0
+      speechSynthesis.speak(u)
+    } catch { /* bỏ qua */ }
+    for (const ev of ['pointerdown', 'touchend', 'keydown'] as const) window.removeEventListener(ev, mo, true)
+  }
+  for (const ev of ['pointerdown', 'touchend', 'keydown'] as const) window.addEventListener(ev, mo, true)
 }
 
 export interface TuyChonDoc {
@@ -99,19 +133,18 @@ export async function doc(nhip: string | string[], tuyChon: TuyChonDoc | number 
   for (let i = 0; i < ds.length; i++) {
     if (!laLuotHienTai()) return
     tc.khiDocNhip?.(i)
-    const file = timFile(ds[i])
+    // Không được có `await` nào trước lệnh đọc nhịp đầu: iPhone/iPad/Safari chỉ cho
+    // phát tiếng khi lệnh đọc chạy ngay trong lần bé chạm.
+    const file = timFile(ds[i]) ?? giongNgay(ds[i])
     if (file) await phatFile(file, laLuotHienTai)
-    else {
-      const giongPhuHuynh = await fileGiong(ds[i])
-      if (giongPhuHuynh) await phatFile(giongPhuHuynh, laLuotHienTai)
-      else await noiMay(ds[i], tocDo, laLuotHienTai)
-    }
+    else await noiMay(ds[i], tocDo, laLuotHienTai)
     if (nghi && i < ds.length - 1) await new Promise((r) => setTimeout(r, nghi))
   }
 }
 
 export function dungDoc(): void {
   luot++
+  cauDangDoc = undefined
   if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel()
   if (audioDangPhat) { audioDangPhat.pause(); audioDangPhat = undefined }
 }
