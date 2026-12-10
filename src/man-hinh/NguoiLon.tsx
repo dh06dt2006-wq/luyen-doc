@@ -110,6 +110,21 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
           </button>
         </div>
 
+        <h2>Khoá bé trong màn đang học</h2>
+        <div className="huong-dan-khoa">
+          <p><strong>Trong app:</strong> mở chức năng muốn cho bé học (Bài học, Ghép vần, Trò chơi…), rồi <strong>giữ nút 🔓 ở góc dưới bên phải 2 giây</strong>.
+            Khi khoá, nút 🏠 biến mất, nút Back không ra được, bé chỉ đi lại trong chức năng đó. Muốn mở: chạm 🔒 và trả lời phép nhân.</p>
+          <p>Web không chặn được nút Home hay thao tác vuốt của máy. Để bé <strong>không thoát ra khỏi app</strong>, bật thêm khoá của máy:</p>
+          <p><strong>iPad / iPhone – Truy cập được hướng dẫn (Guided Access):</strong></p>
+          <ol>
+            <li>Mở Cài đặt → Trợ năng → Truy cập được hướng dẫn → bật, rồi vào Cài đặt mật mã để đặt mã riêng.</li>
+            <li>Mở app Luyện Đọc (tốt nhất là biểu tượng đã “Thêm vào MH chính”), vào chức năng cần học, khoá 🔓 như trên.</li>
+            <li>Bấm nhanh 3 lần nút sườn (máy Face ID) hoặc nút Home (máy có nút Home) → Bắt đầu.</li>
+            <li>Muốn thoát: bấm 3 lần lại, nhập mã → Kết thúc. Có thể đặt Giới hạn thời gian trong mục Tuỳ chọn.</li>
+          </ol>
+          <p><strong>Android – Ghim ứng dụng:</strong> Cài đặt → Bảo mật → Ghim ứng dụng → bật, chọn “Hỏi mã PIN trước khi bỏ ghim”. Mở màn đa nhiệm, chạm biểu tượng app → Ghim.</p>
+        </div>
+
         <h2>Giọng ba mẹ</h2>
         <GhiGiongPhuHuynh />
 
