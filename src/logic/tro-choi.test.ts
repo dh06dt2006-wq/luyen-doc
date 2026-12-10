@@ -55,8 +55,8 @@ describe('Nhớ chuỗi', () => {
 describe('Xếp câu', () => {
   it('xáo khác thứ tự gốc', () => {
     for (let s = 1; s < 50; s++) {
-      const x = taoXepCau('bố bế bé', rng(s))
-      expect(x.map((t) => t.tieng).join(' ')).not.toBe('bố bế bé')
+      const x = taoXepCau('ba bế bé', rng(s))
+      expect(x.map((t) => t.tieng).join(' ')).not.toBe('ba bế bé')
     }
   })
 

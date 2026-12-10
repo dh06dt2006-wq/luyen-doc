@@ -16,7 +16,7 @@ export class BatLoi extends Component<{ children: ReactNode }, { loi?: Error }> 
     if (!this.state.loi) return this.props.children
     return (
       <main className="man">
-        <p>Có lỗi khi mở màn này. Bố mẹ thử về trang chủ rồi mở lại nhé.</p>
+        <p>Có lỗi khi mở màn này. Ba mẹ thử về trang chủ rồi mở lại nhé.</p>
         <p className="ghi-chu-nho">{this.state.loi.message}</p>
         <button type="button" className="nut-chinh" onClick={() => { location.hash = ''; location.reload() }}>Về trang chủ</button>
       </main>

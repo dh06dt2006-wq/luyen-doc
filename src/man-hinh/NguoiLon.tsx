@@ -110,7 +110,7 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
           </button>
         </div>
 
-        <h2>Giọng bố mẹ</h2>
+        <h2>Giọng ba mẹ</h2>
         <GhiGiongPhuHuynh />
 
         <h2>Ảnh thật cho từ khoá</h2>
@@ -253,7 +253,7 @@ function QuanLyAnh() {
   )
 }
 
-/** GĐ4.2: ghi 4 lời khen bằng giọng bố mẹ (lưu trong máy, không gửi đi đâu). */
+/** GĐ4.2: ghi 4 lời khen bằng giọng ba mẹ (lưu trong máy, không gửi đi đâu). */
 function GhiGiongPhuHuynh() {
   const [daGhi, setDaGhi] = useState<string[]>([])
   const [dangGhi, setDangGhi] = useState<string>()
@@ -282,7 +282,7 @@ function GhiGiongPhuHuynh() {
 
   return (
     <div>
-      <p className="ghi-chu-nmo">Ghi giọng bố mẹ cho lời khen — bé nghe giọng người quen, hiệu quả hơn giọng máy. Giữ nút 3 giây không cần, bấm là ghi.</p>
+      <p className="ghi-chu-nmo">Ghi giọng ba mẹ cho lời khen — bé nghe giọng người quen, hiệu quả hơn giọng máy. Giữ nút 3 giây không cần, bấm là ghi.</p>
       <div className="hang-nut-nl">
         {CAU_GOI_Y.slice(0, 4).map((cau) => (
           <span key={cau} style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>

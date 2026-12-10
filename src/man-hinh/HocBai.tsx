@@ -392,7 +392,7 @@ function GhiAm(props: { cau: string }) {
           : <button type="button" className="nut-ghi dang-ghi" aria-label="Dừng ghi" onClick={() => rec.current?.stop()}>⏹️</button>}
         {trangThai === 'co-ban-ghi' && <button type="button" className="nut-ghi" aria-label="Nghe lại giọng con" onClick={() => url.current && new Audio(url.current).play()}>👂</button>}
       </div>
-      {trangThai === 'loi' && <p className="ghi-chu-nho">Máy chưa cho dùng micro. Bố mẹ có thể bấm ▶️ để bỏ qua.</p>}
+      {trangThai === 'loi' && <p className="ghi-chu-nho">Máy chưa cho dùng micro. Ba mẹ có thể bấm ▶️ để bỏ qua.</p>}
       <p className="ghi-chu-nho">Bản ghi chỉ nằm trong máy, tự mất khi rời bài.</p>
     </section>
   )

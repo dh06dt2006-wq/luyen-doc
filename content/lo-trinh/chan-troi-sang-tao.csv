@@ -4,8 +4,8 @@ bai,ten,chu_moi,am_dau_moi,van_moi,thanh_moi,tu_khoa,cau_doc
 3,Chủ đề 1: C c · dấu huyền · dấu sắc,c,c,,huyen|sac,ca|cá|bà|cà,
 4,Chủ đề 1: O o · dấu hỏi,o,,o,hoi,cò|bò|cỏ,bò có cỏ
 5,Chủ đề 2: Ơ ơ · dấu nặng,ơ,,ơ,nang,cờ|bơ|bọ,bà có bơ
-6,Chủ đề 2: Ô ô · dấu ngã,ô,,ô,nga,ô|cô|cỗ|bố,bố có ô|cô có cờ
-7,Chủ đề 2: V v,v,v,,,vó|vở|vô,bố có vở
+6,Chủ đề 2: Ô ô · dấu ngã,ô,,ô,nga,ô|cô|cỗ|cổ,ba có ô|cô có cờ
+7,Chủ đề 2: V v,v,v,,,vó|vở|vô,ba có vở
 8,Chủ đề 2: E e · Ê ê,e|ê,,e|ê,,bé|bê|vẽ,bé vẽ bê
 9,Chủ đề 3: D d · Đ đ,d|đ,d|đ,,,dê|đá|đỗ|đò,bé có đỗ đỏ|dê có cỏ
 10,Chủ đề 3: I i · K k,i|k,k,i,,bi|kẻ|đi,bà đi đò|bé kẻ vở
@@ -13,23 +13,23 @@ bai,ten,chu_moi,am_dau_moi,van_moi,thanh_moi,tu_khoa,cau_doc
 12,Chủ đề 3: Ch ch · Kh kh,,ch|kh,,,chó|chè|khế|kho,chị đi chợ|bà kho cá
 13,Chủ đề 4: N n · M m,n|m,n|m,,,na|me|mẹ|nơ,mẹ bế bé|bé có nơ đỏ
 14,Chủ đề 4: U u · Ư ư,u|ư,,u|ư,,đu đủ|củ|cừ,bà cho bé đu đủ
-15,Chủ đề 4: G g · Gh gh,g,g|gh,,,gà|gỗ|ghế|ghi,bố có ghế gỗ|bé vẽ gà
+15,Chủ đề 4: G g · Gh gh,g,g|gh,,,gà|gỗ|ghế|ghi,ba có ghế gỗ|bé vẽ gà
 16,Chủ đề 4: Ng ng · Ngh ngh,,ng|ngh,,,ngõ|ngủ|nghé|nghỉ,bà nghỉ ở hồ|nghé có cỏ
 17,Chủ đề 5: T t · Th th · Nh nh,t,t|th|nh,,,tổ|thỏ|nhà|nho,nhà bà có thỏ|bé có nho to
 18,Chủ đề 5: R r · Tr tr,r,r|tr,,,rổ|rễ|tre|trê,mẹ để nho ở rổ|cá trê ở hồ
 19,Chủ đề 5: ia,,,ia,,mía|bia|đĩa|tía tô,bà chẻ mía|bé có đĩa nho
 20,Chủ đề 5: ua · ưa,,,ua|ưa,,cua|rùa|dưa|cửa,mẹ mua cua|bé đi chợ mua dưa
-21,Chủ đề 6: P p · Ph ph,p,ph,,,phố|phở|phà,bố đi phà|mẹ mua phở
+21,Chủ đề 6: P p · Ph ph,p,ph,,,phố|phở|phà,ba đi phà|mẹ mua phở
 22,Chủ đề 6: S s · X x,s|x,s|x,,,sẻ|số|xe|xô,bé đi xe|chú sẻ ở tổ
 23,Chủ đề 6: Q q · Qu qu · Y y,q|y,qu,y,,quả|quê|que|y tá,bà ở quê|y tá cho bé quả na
 24,Chủ đề 6: Gi gi,,gi,,,giỏ|giá|giò,bà có giỏ quả
 25,Chủ đề 7: ao · eo,,,ao|eo,,táo|sao|mèo|kéo,mèo trèo rào|bé có quả táo
 26,Chủ đề 7: au · êu,,,au|êu,,rau|cau|sếu|lều,mẹ mua rau|bé kêu mèo
-27,Chủ đề 7: Â â · âu,â,,âu,,câu|trâu|đậu|sâu,bố đi câu cá|bà có đậu
-28,Chủ đề 7: iu · ưu,,,iu|ưu,,rìu|cừu|bưu,bé vẽ cừu|bố có rìu
+27,Chủ đề 7: Â â · âu,â,,âu,,câu|trâu|đậu|sâu,ba đi câu cá|bà có đậu
+28,Chủ đề 7: iu · ưu,,,iu|ưu,,rìu|cừu|bưu,bé vẽ cừu|ba có rìu
 29,Chủ đề 8: ai · oi,,,ai|oi,,tai|hai|voi|còi,voi có tai to|bé có hai cái còi
 30,Chủ đề 8: ôi · ơi,,,ôi|ơi,,thổi|đồi|bơi|chơi,bé thổi còi|chú voi ở đồi
-31,Chủ đề 8: ui · ưi,,,ui|ưi,,túi|núi|gửi|ngửi,bé ngửi mùi đu đủ|bố có túi to
+31,Chủ đề 8: ui · ưi,,,ui|ưi,,túi|núi|gửi|ngửi,bé ngửi mùi đu đủ|ba có túi to
 32,Chủ đề 8: ay · ây,,,ay|ây,,tay|máy|cây|mây,bé vẫy tay|máy bay bay qua mây
 33,Chủ đề 9: ac · âc,,,ac|âc,,bác|nhạc|gấc|bậc,bác cho bé gấc|bé nghe nhạc
 34,Chủ đề 9: Ă ă · ăc,ă,,ăc,,mắc|tắc kè|chắc,mẹ mắc áo|tắc kè ở cây
@@ -42,7 +42,7 @@ bai,ten,chu_moi,am_dau_moi,van_moi,thanh_moi,tu_khoa,cau_doc
 41,Chủ đề 11: an · ăn · ân,,,an|ăn|ân,,bàn|khăn|chân|ăn,bé ăn chè|mẹ lau bàn
 42,Chủ đề 11: en · ên · in,,,en|ên|in,,đèn|nến|tên|xin,bé bật đèn|bé xin kẹo
 43,Chủ đề 11: on · ôn,,,on|ôn,,con|ngon|thôn|bón,con mèo có ria|cá kho ngon
-44,Chủ đề 11: ơn · un,,,ơn|un,,sơn|lợn|giun|bún,bé ăn bún|bố sơn tủ
+44,Chủ đề 11: ơn · un,,,ơn|un,,sơn|lợn|giun|bún,bé ăn bún|ba sơn tủ
 45,Chủ đề 12: ang · ăng · âng,,,ang|ăng|âng,,bàng|măng|tầng|vàng,lá bàng đỏ|bé ở tầng hai
 46,Chủ đề 12: ong · ông,,,ong|ông,,ong|bóng|sông|công,bé đá bóng|cá ở sông
 47,Chủ đề 12: ung · ưng,,,ung|ưng,,trứng|súng|thùng|lưng,gà đẻ trứng|bé có thùng to
@@ -71,7 +71,7 @@ bai,ten,chu_moi,am_dau_moi,van_moi,thanh_moi,tu_khoa,cau_doc
 70,Chủ đề 19: uê · uy,,,uê|uy,,huệ|thuỷ|luỹ,bé đi tàu thuỷ
 71,Chủ đề 19: oai · oay · oac,,,oai|oay|oac,,khoai|xoay|khoác,bé mặc áo khoác|bà có khoai
 72,Chủ đề 19: oat · oan · oang,,,oat|oan|oang,,hoạt|toán|khoang,bé học toán
-73,Chủ đề 20: uân · uyên · uyt,,,uân|uyên|uyt,,tuần|thuyền|huýt,bố chèo thuyền
+73,Chủ đề 20: uân · uyên · uyt,,,uân|uyên|uyt,,tuần|thuyền|huýt,ba chèo thuyền
 74,Chủ đề 20: oăt · uât · uyêt,,,oăt|uât|uyêt,,hoắt|thuật|tuyết,tuyết rơi
 75,Chủ đề 20: oanh · uynh · uych,,,oanh|uynh|uych,,khoanh|huynh|huỵch,bé khoanh tay
 76,Chủ đề 20: oăng · oam · oap,,,oăng|oam|oap,,hoẵng|ngoạm|oạp,chó ngoạm xương
