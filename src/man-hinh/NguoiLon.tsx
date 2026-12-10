@@ -64,14 +64,14 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
         <h2>Tiến độ của bé</h2>
         <ul>
           <li>Đã học xong {td.baiDaXong}/{dsBai.length} bài{td.baiDaXong < dsBai.length && dsBai[td.baiDaXong] ? `; bài tiếp theo: ${dsBai[td.baiDaXong].ten}` : ''}; đang có {td.sao} sao</li>
-          <li>Đúng độc lập {tongDocLap + tongSai ? Math.round((100 * tongDocLap) / (tongDocLap + tongSai)) : 0}% ({tongDocLap} lần); {daNho} chữ/tiếng đã nhớ chắc (hộp 3 trở lên)</li>
+          <li>Đúng {tongDocLap + tongSai ? Math.round((100 * tongDocLap) / (tongDocLap + tongSai)) : 0}% ({tongDocLap} lần, tính cả lượt đúng có nhắc; mức độc lập xem cột ●○); {daNho} chữ/tiếng đã nhớ chắc (hộp 3 trở lên)</li>
           <li>Phút học 7 ngày qua: {bayNgay.map((d) => `${d.ngay}: ${d.phut}`).join(' · ')}</li>
         </ul>
 
         <h2>Báo cáo theo kỹ năng (họp IEP)</h2>
         <table className="bang-bao-cao">
           <thead>
-            <tr><th>Chữ/tiếng</th><th>Hộp</th><th>Độc lập</th><th>Chuỗi</th><th>10 lần gần nhất</th></tr>
+            <tr><th>Chữ/tiếng</th><th>Hộp</th><th>Đúng / số lần</th><th>Chuỗi độc lập</th><th>10 lượt gần nhất</th></tr>
           </thead>
           <tbody>
             {bang.slice(0, 15).map(({ khoa, the }) => (
@@ -91,7 +91,7 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
           <button type="button" onClick={() => taiJSON(xuatDuLieu())}>Tải bản lưu (JSON)</button>
           <label className="nut-phu">Nhập bản lưu{' '}
             <input type="file" accept="application/json" style={{ width: 200 }}
-              onChange={(e) => { const f = e.target.files?.[0]; if (f) nhapDuLieu(f) }} />
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) nhapDuLieu(f).catch(() => doc(['File không đúng định dạng bản lưu của app'])) }} />
           </label>
           <label>Mở tới bài{' '}
             <select value={td.baiDaXong} onChange={(e) => datBaiDaXong(Number(e.target.value))}>

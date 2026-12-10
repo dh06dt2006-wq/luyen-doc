@@ -82,7 +82,7 @@ export function mucNhac(goiY: string | undefined, daGoiY: boolean): MucNhac {
 /** GĐ6.2: class tổng quát hoá chữ — chỉ áp cho thẻ bé đã thành thạo. */
 export function lopTongQuat(the: The | undefined, cap: 0 | 1 | 2 | 3): string {
   if (!cap || !the || !daThanhThao(the)) return ''
-  return cap === 1 ? ' chu-dai' : cap === 2 ? ' chu-hoa' : ' chu-nghieng'
+  return cap === 1 ? ' chu-dai' : cap === 2 ? ' tt-hoa' : ' chu-nghieng'
 }
 
 /** GĐ4.3: ảnh thật của bé nếu đã upload, không thì hiện emoji/để trống. */
