@@ -1,5 +1,8 @@
-import { doc } from '../am-thanh.ts'
+import { useState } from 'react'
+import { doc, loiKhen } from '../am-thanh.ts'
 import type { ManHinh } from '../App.tsx'
+import { useCaiDat } from '../logic/cai-dat.ts'
+import { muaQua, GIA_QUA, useTienDo } from '../logic/tien-do.ts'
 import type { Di } from './chung.tsx'
 
 const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
@@ -13,7 +16,22 @@ const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
   { man: 'tro-choi', bieuTuong: '🎮', ten: 'Trò chơi', mau: '#a0c4ff' },
 ]
 
+/** Trang chủ: first–then (GĐ3.4) + Kho báu đổi quà bằng sao (GĐ4.1). */
 export function TrangChu(props: { di: Di }) {
+  const td = useTienDo()
+  const cd = useCaiDat()
+  const [quaVuaMua, setQuaVuaMua] = useState<string>()
+
+  const mua = (qua: string) => {
+    if (muaQua()) {
+      setQuaVuaMua(qua)
+      doc([loiKhen(), 'Con được', qua])
+      setTimeout(() => setQuaVuaMua(undefined), 3000)
+    } else {
+      doc([`Chưa đủ ${GIA_QUA} sao`, 'Mình học thêm nhé'])
+    }
+  }
+
   return (
     <main className="man trang-chu">
       <header className="thanh-tren">
@@ -21,6 +39,13 @@ export function TrangChu(props: { di: Di }) {
         <h1 className="tieu-de lon">Luyện Đọc</h1>
         <button type="button" className="nut-tron nho" aria-label="Dành cho người lớn" onClick={() => props.di('cong')}>⚙️</button>
       </header>
+      <div className="first-then">
+        <button type="button" className="o dau-tien" onClick={() => { doc('Bài học'); props.di('bai-hoc') }}>
+          📖 Bài học
+        </button>
+        <span className="mui-ten" aria-hidden>→</span>
+        <span className="o sau-do" aria-label="Sau đó nhận phần thưởng">{cd.khoBau[0] ?? '🎁'}</span>
+      </div>
       <nav className="luoi-o">
         {O.map((o) => (
           <button key={o.man} type="button" className="o-lon" style={{ background: o.mau }}
@@ -30,6 +55,26 @@ export function TrangChu(props: { di: Di }) {
           </button>
         ))}
       </nav>
+      <section className="kho-bau">
+        <p className="sao-box" aria-label={`Đang có ${td.sao} sao`}>{'⭐'.repeat(Math.min(td.sao, 10))} {td.sao} sao</p>
+        <div className="luoi-hinh">
+          {cd.khoBau.map((qua, i) => (
+            <button key={`${qua}-${i}`} type="button" aria-label={`Đổi ${qua} bằng ${GIA_QUA} sao`}
+              className={`o-hinh ${td.sao >= GIA_QUA ? '' : 'mo'}`} onClick={() => mua(qua)}>
+              <span aria-hidden>{qua}</span>
+            </button>
+          ))}
+        </div>
+        <p className="ghi-chu-nmo">{GIA_QUA} sao đổi một phần thưởng — con tự chọn lúc nào</p>
+      </section>
+      {quaVuaMua && (
+        <div className="modal-nen" onClick={() => setQuaVuaMua(undefined)}>
+          <div className="modal-hop" role="dialog" aria-label="Phần thưởng">
+            <p style={{ fontSize: 72, textAlign: 'center', margin: 0 }}>{quaVuaMua}</p>
+            <p className="sao-box">Quà của con!</p>
+          </div>
+        </div>
+      )}
     </main>
   )
 }

@@ -33,11 +33,12 @@ describe('Leitner', () => {
   })
 
   it('thẻ đến hạn xếp hộp thấp trước, lọc theo loại', () => {
-    const bo = {
-      'chu:b': { hop: 3, han: 0, dung: 3, sai: 0, lanCuoi: 0 },
-      'chu:c': { hop: 1, han: 5, dung: 0, sai: 1, lanCuoi: 0 },
-      'tieng:bà': { hop: 1, han: 0, dung: 0, sai: 1, lanCuoi: 0 },
-      'chu:d': { hop: 1, han: 99, dung: 0, sai: 1, lanCuoi: 0 },
+    const moi = { lienTiep: 0, ngayDocLap: [], ganNhat: [] }
+    const bo: Record<string, The> = {
+      'chu:b': { hop: 3, han: 0, dung: 3, sai: 0, lanCuoi: 0, ...moi },
+      'chu:c': { hop: 1, han: 5, dung: 0, sai: 1, lanCuoi: 0, ...moi },
+      'tieng:bà': { hop: 1, han: 0, dung: 0, sai: 1, lanCuoi: 0, ...moi },
+      'chu:d': { hop: 1, han: 99, dung: 0, sai: 1, lanCuoi: 0, ...moi },
     }
     expect(theDenHan(bo, 10)).toEqual(['tieng:bà', 'chu:c', 'chu:b'])
     expect(theDenHan(bo, 10, 'chu')).toEqual(['chu:c', 'chu:b'])

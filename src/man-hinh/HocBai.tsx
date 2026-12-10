@@ -1,13 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { doc, loiKhen, rung } from '../am-thanh.ts'
+import { useCaiDat } from '../logic/cai-dat.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
+import { layHoSoHienTai } from '../logic/ho-so.ts'
 import { taoTraCuu, tachTieng, type BaiHoc, type Tieng, type TuCoHinh } from '../engine/noi-dung.ts'
+import { taoCauHoi, type CauHoi } from '../logic/nghe-tim.ts'
 import { chayMayGhep } from '../logic/may-ghep.ts'
 import { chuaDonVi, daMoToiBai, tuDocDuoc } from '../logic/mo-khoa.ts'
 import { ghiTraLoi, useTienDo, xongBai } from '../logic/tien-do.ts'
-import { KhungMan, NutLoa, type Di } from './chung.tsx'
+import { KhungMan, AnhTu, lopTongQuat, mucNhac, NutLoa, ThanhBuoc, useGoiY, type Di } from './chung.tsx'
 
-type Buoc = 'lam-quen' | 'tim-hinh' | 'noi' | 'doc-cau' | 'ghi-am' | 'xong'
+type Buoc = 'lam-quen' | 'tim-hinh' | 'noi' | 'doc-cau' | 'ghi-am' | 'nghe-chi' | 'xong'
+
+const ICON_BUOC: Record<Buoc, string> = {
+  'lam-quen': '👀', 'tim-hinh': '🔍', 'noi': '🧩', 'doc-cau': '📖', 'ghi-am': '🎙️', 'nghe-chi': '👂', 'xong': '⭐',
+}
 
 function tron<T>(a: T[]): T[] {
   const b = [...a]
@@ -15,10 +22,15 @@ function tron<T>(a: T[]): T[] {
   return b
 }
 
-/** Module 3: một bài học 5 bước. Bước nào không đủ dữ liệu thì tự bỏ qua. */
+/**
+ * Module 3: một bài học 5 bước. Bước nào không đủ dữ liệu thì tự bỏ qua.
+ * GĐ6.1: bé "chưa nói" thì bước ghi âm thay bằng nghe–chỉ, không bao giờ hỏi micro.
+ */
 export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: () => void }) {
   const { dl } = props
   const td = useTienDo()
+  const cd = useCaiDat()
+  const chuaNoi = layHoSoHienTai().chuaNoi
   const dsBai = dl.loTrinh[td.loTrinh] ?? []
   const b = dsBai[props.bai - 1]
   const traCuu = useMemo(() => taoTraCuu(dl.tieng), [dl])
@@ -36,44 +48,53 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
 
   const coDonVi = (tu: string) => tachTieng(tu).some((x) => { const t = traCuu.get(x); return !!t && chuaDonVi(t, x, donVi) })
 
+  // GĐ2.3: số hình/từ theo cài đặt từng bé (2 → 4 → 6).
   const hinhTimDuoc = useMemo(() => {
     const co = tron(dl.tuCoHinh.filter((t) => coDonVi(t.tu))).slice(0, 3)
-    const khong = tron(dl.tuCoHinh.filter((t) => !coDonVi(t.tu))).slice(0, 6 - co.length)
+    const khong = tron(dl.tuCoHinh.filter((t) => !coDonVi(t.tu))).slice(0, Math.max(0, cd.soLuaChon - co.length))
     return co.length >= 2 ? tron([...co, ...khong]) : []
-  }, [dl, props.bai])
-  const tuNoi = useMemo(() => tron(tuDocDuoc(dl, traCuu, mo)).slice(0, 3), [dl, traCuu, mo])
-  const coGhiAm = typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
+  }, [dl, props.bai, cd.soLuaChon])
+  const tuNoi = useMemo(() => tron(tuDocDuoc(dl, traCuu, mo)).slice(0, Math.max(2, cd.soLuaChon)), [dl, traCuu, mo, cd.soLuaChon])
+  const coGhiAm = !chuaNoi && typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
 
   const cacBuoc: Buoc[] = [
     'lam-quen',
     ...(hinhTimDuoc.length ? ['tim-hinh' as const] : []),
     ...(tuNoi.length >= 2 ? ['noi' as const] : []),
     'doc-cau',
-    ...(coGhiAm ? ['ghi-am' as const] : []),
+    ...(coGhiAm ? ['ghi-am' as const] : chuaNoi ? ['nghe-chi' as const] : []),
     'xong',
   ]
   const [iBuoc, setIBuoc] = useState(0)
+  const [choTiep, setChoTiep] = useState(false)
   const buoc = cacBuoc[iBuoc]
   const tiep = () => setIBuoc((i) => Math.min(i + 1, cacBuoc.length - 1))
+  // GĐ3.1: xong bước KHÔNG tự nhảy — hiện nút ▶️, lời khen phát xong, màn đứng yên.
+  const ketThuc = () => { if (cd.khongTuNhayBuoc) setChoTiep(true); else tiep() }
 
   useEffect(() => { if (buoc === 'xong' && b) { xongBai(b.bai); doc(['Con giỏi lắm!', 'Xong bài', String(b.bai)]) } }, [buoc, b])
 
   if (!b) return <KhungMan di={props.di} tieuDe="Bài học"><p>Không tìm thấy bài.</p></KhungMan>
 
   const nutTiep = <button type="button" className="nut-tron" aria-label="Tiếp" onClick={tiep}>▶️</button>
-  const tienDo = <p className="cham-buoc" aria-label={`Bước ${iBuoc + 1}`}>{cacBuoc.slice(0, -1).map((_, i) => <span key={i} className={i <= iBuoc ? 'sang' : ''} />)}</p>
+  const thanhBuoc = <ThanhBuoc buoc={cacBuoc.map((x) => ({ id: x, icon: ICON_BUOC[x] }))} iBuoc={iBuoc} />
 
   return (
     <KhungMan di={props.di} tieuDe={`Bài ${b.bai}`} ben={buoc !== 'xong' ? nutTiep : undefined}>
-      {tienDo}
+      {thanhBuoc}
       {buoc === 'lam-quen' && <LamQuen dl={dl} b={b} traCuu={traCuu} />}
-      {buoc === 'tim-hinh' && <TimHinh ds={hinhTimDuoc} dung={coDonVi} tenDonVi={tenDonVi} xong={tiep} />}
-      {buoc === 'noi' && <NoiTuHinh ds={tuNoi} xong={tiep} />}
-      {buoc === 'doc-cau' && <DocCau cau={b.cauDoc.length ? b.cauDoc : [b.tuKhoa.join(' ')]} dung={coDonVi} tenDonVi={tenDonVi} xong={tiep} />}
+      {buoc === 'tim-hinh' && <TimHinh ds={hinhTimDuoc} dung={coDonVi} tenDonVi={tenDonVi} xong={ketThuc} choGiay={cd.choGiay} />}
+      {buoc === 'noi' && <NoiTuHinh ds={tuNoi} xong={ketThuc} choGiay={cd.choGiay} chuaNoi={chuaNoi} />}
+      {buoc === 'doc-cau' && <DocCau cau={b.cauDoc.length ? b.cauDoc : [b.tuKhoa.join(' ')]} dung={coDonVi} tenDonVi={tenDonVi} xong={ketThuc} />}
       {buoc === 'ghi-am' && <GhiAm cau={b.cauDoc[0] ?? b.tuKhoa.join(' ')} />}
+      {buoc === 'nghe-chi' && <NgheChi dl={dl} tu={b.tuKhoa} choGiay={cd.choGiay} xong={ketThuc} />}
+      {choTiep && buoc !== 'xong' && (
+        <button type="button" className="nut-chinh" aria-label="Tiếp" onClick={() => { setChoTiep(false); tiep() }}>▶️</button>
+      )}
       {buoc === 'xong' && (
         <section className="hoan-thanh">
           <p className="sao-lon">⭐⭐⭐</p>
+          <p className="ghi-chu-nho">Con được thêm 1 sao — đang có {td.sao} sao</p>
           <button type="button" className="nut-chinh" aria-label="Về danh sách bài" onClick={props.veDanhSach}>📖</button>
         </section>
       )}
@@ -83,6 +104,8 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
 
 function LamQuen(props: { dl: DuLieuApp; b: BaiHoc; traCuu: Map<string, Tieng> }) {
   const { dl, b } = props
+  const td = useTienDo()
+  const cd = useCaiDat()
   const moi = [...new Set([...b.chuMoi, ...b.amDauMoi.filter((a) => !b.chuMoi.includes(a)), ...b.vanMoi.filter((v) => !b.chuMoi.includes(v))])]
   const tenAm = (x: string) => dl.amDau.find((a) => a.am === x)?.tenDoc || dl.chuCai.find((c) => c.chu === x)?.tenAm || x
   const thanhMoi = b.thanhMoi.filter((t) => t !== 'ngang')
@@ -93,21 +116,25 @@ function LamQuen(props: { dl: DuLieuApp; b: BaiHoc; traCuu: Map<string, Tieng> }
     const kq = t && chayMayGhep(dl, t.amDau, t.van, t.thanh)
     doc(kq?.hopLe ? [...kq.nhipVan, ...kq.nhip] : tu)
   }
+  const lop = (the: Parameters<typeof lopTongQuat>[0]) => lopTongQuat(the, cd.thachThucChu)
   return (
     <section className="lam-quen">
       <div className="hang-chu-moi">
-        {moi.map((x) => (
-          <button key={x} type="button" className="o-chu to" onClick={() => { rung(); doc(tenAm(x)) }}>
-            {x}<small className="chu-hoa">{x.length === 1 ? x.toUpperCase() : ''}</small>
-          </button>
-        ))}
+        {moi.map((x) => {
+          const khoaThe = b.vanMoi.includes(x) ? `van:${x}` : `chu:${x}`
+          return (
+            <button key={x} type="button" className={`o-chu to${lop(td.the[khoaThe])}`} onClick={() => { rung(); doc(tenAm(x)) }}>
+              {x}<small className="chu-hoa">{x.length === 1 ? x.toUpperCase() : ''}</small>
+            </button>
+          )
+        })}
       </div>
       <div className="hang-tu-khoa">
         {b.tuKhoa.map((tu) => {
           const hinh = dl.tuCoHinh.find((h) => h.tu === tu)?.hinh
           return (
-            <button key={tu} type="button" className="the-tu" onClick={() => docTu(tu)}>
-              {hinh && <span className="hinh" aria-hidden>{hinh}</span>}
+            <button key={tu} type="button" className={`the-tu${lop(td.the[`tieng:${tu}`])}`} onClick={() => docTu(tu)}>
+              {hinh && <span className="hinh"><AnhTu tu={tu} emoji={hinh} /></span>}
               <span className="chu-tu">{tu}</span>
             </button>
           )
@@ -117,25 +144,32 @@ function LamQuen(props: { dl: DuLieuApp; b: BaiHoc; traCuu: Map<string, Tieng> }
   )
 }
 
-function TimHinh(props: { ds: TuCoHinh[]; dung: (tu: string) => boolean; tenDonVi: string; xong: () => void }) {
+/** GĐ1.3: tìm hình theo nguyên tắc "không sai" — sai lần 1 chỉ được gợi ý, không bị phạt. */
+function TimHinh(props: { ds: TuCoHinh[]; dung: (tu: string) => boolean; tenDonVi: string; xong: () => void; choGiay: number }) {
   const [daTim, setDaTim] = useState<Set<string>>(new Set())
-  const [lac, setLac] = useState<string>()
+  const { goiY, daGoiY, goi, giu } = useGoiY(props.choGiay)
   const canTim = props.ds.filter((t) => props.dung(t.tu)).length
   const loiHoi = ['Con chạm vào hình có', props.tenDonVi]
   useEffect(() => { doc(loiHoi) }, [])
+  const dapAnTiep = () => props.ds.find((t) => props.dung(t.tu) && !daTim.has(t.tu))?.tu
 
   const cham = (t: TuCoHinh) => {
     if (daTim.has(t.tu)) return
     if (props.dung(t.tu)) {
+      ghiTraLoi(`tieng:${t.tu}`, true, Date.now(), mucNhac(goiY, daGoiY))
       const moi = new Set(daTim).add(t.tu)
       setDaTim(moi)
-      ghiTraLoi(`tieng:${t.tu}`, true)
       if (moi.size >= canTim) doc([t.tu, loiKhen()]).then(props.xong)
       else doc(t.tu)
     } else {
-      setLac(t.tu); rung([30, 40, 30])
-      doc([t.tu, 'không có', props.tenDonVi])
-      setTimeout(() => setLac(undefined), 500)
+      const dapAn = dapAnTiep()
+      if (dapAn === undefined) return
+      if (!daGoiY) goi(dapAn, ['Đây là', dapAn]) // không rung, không "không có"
+      else {
+        ghiTraLoi(`tieng:${dapAn}`, false, Date.now()) // vẫn nhầm dù đã gợi ý → ghi 'sai'
+        giu(dapAn) // giữ tô sáng, chờ bé chạm theo
+        doc([t.tu])
+      }
     }
   }
   return (
@@ -144,8 +178,8 @@ function TimHinh(props: { ds: TuCoHinh[]; dung: (tu: string) => boolean; tenDonV
       <div className="luoi-hinh">
         {props.ds.map((t) => (
           <button key={t.tu} type="button" aria-label={t.tu} onClick={() => cham(t)}
-            className={`o-hinh ${daTim.has(t.tu) ? 'dung' : ''} ${lac === t.tu ? 'lac' : ''}`}>
-            <span aria-hidden>{t.hinh}</span>
+            className={`o-hinh ${daTim.has(t.tu) ? 'dung' : ''} ${goiY === t.tu ? 'goi-y' : ''}`}>
+            <AnhTu tu={t.tu} emoji={t.hinh} />
           </button>
         ))}
       </div>
@@ -153,34 +187,41 @@ function TimHinh(props: { ds: TuCoHinh[]; dung: (tu: string) => boolean; tenDonV
   )
 }
 
-function NoiTuHinh(props: { ds: TuCoHinh[]; xong: () => void }) {
+function NoiTuHinh(props: { ds: TuCoHinh[]; xong: () => void; choGiay: number; chuaNoi: boolean }) {
   const hinh = useMemo(() => tron(props.ds), [props.ds])
   const [chonTu, setChonTu] = useState<string>()
   const [daNoi, setDaNoi] = useState<Set<string>>(new Set())
-  const [lac, setLac] = useState<string>()
-  useEffect(() => { doc('Con nối chữ với hình nhé') }, [])
+  const { goiY, daGoiY, goi, giu, reset } = useGoiY(props.choGiay)
+  const loiHoi = props.chuaNoi ? ['Nghe rồi chỉ'] : ['Con nối chữ với hình nhé']
+  useEffect(() => { doc(loiHoi) }, [])
 
+  const chon = (t: TuCoHinh) => { setChonTu(t.tu); reset(); doc(t.tu) }
   const chamHinh = (t: TuCoHinh) => {
     if (!chonTu || daNoi.has(t.tu)) { doc(t.tu); return }
     if (chonTu === t.tu) {
+      ghiTraLoi(`tieng:${t.tu}`, true, Date.now(), mucNhac(goiY, daGoiY))
       const moi = new Set(daNoi).add(t.tu)
-      setDaNoi(moi); setChonTu(undefined)
-      ghiTraLoi(`tieng:${t.tu}`, true)
+      setDaNoi(moi); setChonTu(undefined); reset()
       if (moi.size === props.ds.length) doc([t.tu, loiKhen()]).then(props.xong)
       else doc(t.tu)
     } else {
-      ghiTraLoi(`tieng:${chonTu}`, false)
-      setLac(t.tu); rung([30, 40, 30]); doc(['Đây là', t.tu])
-      setTimeout(() => setLac(undefined), 500)
+      const dapAn = chonTu
+      if (!daGoiY) goi(dapAn, ['Đây là', dapAn])
+      else {
+        ghiTraLoi(`tieng:${dapAn}`, false, Date.now())
+        giu(dapAn)
+        doc(['Đây là', t.tu])
+      }
     }
   }
   return (
     <section className="hai-cot">
+      <div className="dong-hoi"><NutLoa noiDung={loiHoi} /></div>
       <div className="cot">
         {props.ds.map((t) => (
           <button key={t.tu} type="button" aria-pressed={chonTu === t.tu} disabled={daNoi.has(t.tu)}
             className={`the-tu chi-chu ${chonTu === t.tu ? 'dang-chon' : ''} ${daNoi.has(t.tu) ? 'dung' : ''}`}
-            onClick={() => setChonTu(t.tu)}>
+            onClick={() => chon(t)}>
             <span className="chu-tu">{t.tu}</span>
           </button>
         ))}
@@ -188,8 +229,8 @@ function NoiTuHinh(props: { ds: TuCoHinh[]; xong: () => void }) {
       <div className="cot">
         {hinh.map((t) => (
           <button key={t.tu} type="button" aria-label={`Hình ${t.tu}`} onClick={() => chamHinh(t)}
-            className={`o-hinh ${daNoi.has(t.tu) ? 'dung' : ''} ${lac === t.tu ? 'lac' : ''}`}>
-            <span aria-hidden>{t.hinh}</span>
+            className={`o-hinh ${daNoi.has(t.tu) ? 'dung' : ''} ${goiY === t.tu ? 'goi-y' : ''}`}>
+            <AnhTu tu={t.tu} emoji={t.hinh} />
           </button>
         ))}
       </div>
@@ -198,6 +239,8 @@ function NoiTuHinh(props: { ds: TuCoHinh[]; xong: () => void }) {
 }
 
 function DocCau(props: { cau: string[]; dung: (tu: string) => boolean; tenDonVi: string; xong: () => void }) {
+  const td = useTienDo()
+  const cd = useCaiDat()
   const [iCau, setICau] = useState(0)
   const [dangDoc, setDangDoc] = useState<number>()
   const [gach, setGach] = useState<Set<number>>(new Set())
@@ -218,6 +261,7 @@ function DocCau(props: { cau: string[]; dung: (tu: string) => boolean; tenDonVi:
       doc(tieng[i])
       if (canGach.every((j) => moi.has(j))) setTimeout(() => doc(loiKhen()), 600)
     } else {
+      // GĐ1.4: chạm nhầm → đọc nhịp đó + gạch nhạt tạm thời, KHÔNG rung.
       setLac(i); doc(tieng[i]); setTimeout(() => setLac(undefined), 500)
     }
   }
@@ -232,7 +276,7 @@ function DocCau(props: { cau: string[]; dung: (tu: string) => boolean; tenDonVi:
       <p className="cau-lon">
         {tieng.map((t, i) => (
           <button key={i} type="button" onClick={() => chamTieng(i)}
-            className={`tieng-cau ${dangDoc === i ? 'dang-doc' : ''} ${gach.has(i) ? 'gach' : ''} ${lac === i ? 'lac' : ''}`}>
+            className={`tieng-cau ${dangDoc === i ? 'dang-doc' : ''} ${gach.has(i) ? 'gach' : ''} ${lac === i ? 'lac' : ''}${lopTongQuat(td.the[`tieng:${t}`], cd.thachThucChu)}`}>
             {i === 0 ? t[0].toUpperCase() + t.slice(1) : t}
           </button>
         ))}
@@ -242,6 +286,55 @@ function DocCau(props: { cau: string[]; dung: (tu: string) => boolean; tenDonVi:
         <button type="button" className="nut-chinh" aria-label="Tiếp"
           onClick={() => (iCau + 1 < props.cau.length ? setICau(iCau + 1) : props.xong())}>▶️</button>
       )}
+    </section>
+  )
+}
+
+/** GĐ6.1: bé chưa nói — nghe rồi chỉ hình thay cho bước đọc to. Không dùng micro. */
+function NgheChi(props: { dl: DuLieuApp; tu: string[]; choGiay: number; xong: () => void }) {
+  const { goiY, daGoiY, goi, giu, reset } = useGoiY(props.choGiay)
+  const kho = useMemo(() => props.tu.map((t) => ({ chu: t, tenAm: t })), [props.tu])
+  const soLuaChon = Math.min(4, Math.max(2, kho.length))
+  const [q, setQ] = useState<CauHoi>(() => taoCauHoi(kho, soLuaChon, false, Math.random))
+  const [soCau, setSoCau] = useState(0)
+  const hinhCua = (tu: string) => props.dl.tuCoHinh.find((h) => h.tu === tu)?.hinh
+  const hoi = ['Con nghe rồi chỉ', q.dich.tenAm]
+  useEffect(() => { doc(hoi) }, [q.dich.chu])
+
+  const cham = (m: { chu: string; tenAm: string }) => {
+    if (m.chu === q.dich.chu) {
+      ghiTraLoi(`tieng:${m.chu}`, true, Date.now(), mucNhac(goiY, daGoiY))
+      reset()
+      const xongBayGio = soCau + 1 >= 3
+      if (xongBayGio) doc([loiKhen()]).then(props.xong)
+      else {
+        doc([loiKhen(), m.tenAm])
+        setSoCau((n) => n + 1)
+        setQ((cu) => taoCauHoi(kho, soLuaChon, false, Math.random, cu.dich.chu))
+      }
+    } else {
+      if (!daGoiY) goi(q.dich.chu, ['Đây là', q.dich.tenAm])
+      else {
+        ghiTraLoi(`tieng:${q.dich.chu}`, false, Date.now())
+        giu(q.dich.chu)
+        doc([m.tenAm])
+      }
+    }
+  }
+
+  return (
+    <section>
+      <div className="dong-hoi"><NutLoa noiDung={hoi} /></div>
+      <p className="ghi-chu-nmo">{soCau + 1}/3</p>
+      <div className="luoi-hinh">
+        {q.luaChon.map((m) => (
+          <button key={m.chu} type="button" aria-label={m.tenAm} onClick={() => cham(m)}
+            className={`o-hinh ${goiY === m.chu ? 'goi-y' : ''}`}>
+            <AnhTu tu={m.chu} emoji={hinhCua(m.chu) ?? '🔤'} />
+            <span className="chu-tu">{m.chu}</span>
+          </button>
+        ))}
+      </div>
     </section>
   )
 }
