@@ -6,7 +6,7 @@ import { dungThuTu, taoXepCau, tron, type TheTieng } from '../logic/tro-choi.ts'
 import { KhungMan, NutLoa, type Di } from './chung.tsx'
 import { NutVeTroChoi } from './TroChoi.tsx'
 
-/** Xếp câu: chạm các thẻ tiếng theo đúng thứ tự để thành câu (bố / bé / có / bể / cá). */
+/** Xếp câu: chạm các thẻ tiếng theo đúng thứ tự để thành câu (ba / bé / có / bể / cá). */
 export function XepCau(props: { dl: DuLieuApp; di: Di }) {
   const { cauDaHoc } = useDaHoc(props.dl)
   const dsCau = useMemo(() => tron(cauDaHoc), [cauDaHoc])
