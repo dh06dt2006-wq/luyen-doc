@@ -102,6 +102,17 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .bang-tieng tbody th { position: static; }
 .o-tieng { min-width: 88px; min-height: 64px; border-radius: 14px; border: 3px solid var(--vien); background: #fff; font-size: 34px; }
 .o-tieng.da-nghe { background: #eef8f1; border-color: #a9dcbc; }
+.o-tieng[aria-pressed="true"] { border-color: var(--xanh); box-shadow: 0 0 0 3px #a9dcbc; }
+.o-danh-van { display: flex; justify-content: center; min-height: 132px; margin: 8px 0 12px; }
+.nut-danh-van { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 20px; border-radius: 18px; border: 3px solid var(--vien); background: #fff; font: inherit; cursor: pointer; }
+.danh-van-tieng { font-size: 48px; line-height: 1.1; }
+.dong-nhip { font-size: 28px; line-height: 1.3; }
+.dong-nhip .nhip { padding: 0 4px; border-radius: 8px; transition: background .15s; }
+.dong-nhip .nhip-cuoi { font-weight: 700; }
+.dong-nhip .nhip.dang-doc { background: #ffe08a; }
+.gach-nhip { color: #b9a68a; }
+.dong-nhip > span { white-space: nowrap; }
+.goi-y-danh-van { align-self: center; font-size: 36px; opacity: .5; }
 .o-trong { display: block; min-width: 88px; min-height: 64px; border-radius: 14px; background: #f3ebdd; }
 
 /* Người lớn */
@@ -116,6 +127,9 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 
 @media (max-width: 720px) {
   .cuon { max-height: 160px; }
+  .o-danh-van { min-height: 116px; }
+  .danh-van-tieng { font-size: 40px; }
+  .dong-nhip { font-size: 22px; }
   .chip { min-width: 68px; min-height: 68px; font-size: 34px; }
   .ket-qua-be { position: sticky; bottom: 8px; min-height: 130px; box-shadow: 0 -6px 16px rgba(59, 42, 20, 0.08); }
   .tieng-lon { font-size: 96px; }
