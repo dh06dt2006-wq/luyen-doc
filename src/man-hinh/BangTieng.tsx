@@ -1,33 +1,40 @@
 import { useMemo, useState } from 'react'
 import { doc } from '../am-thanh.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
+import type { Tieng } from '../engine/noi-dung.ts'
 import { CAC_THANH } from '../engine/thanh.ts'
 import { KhungMan, KY_HIEU_THANH, type Di } from './chung.tsx'
 
-/** Module 2: bảng lưới tiếng như trong sách (ba bà bá bả bã bạ), chạm ô nào đọc ô đó. */
+/**
+ * Module 2: bảng lưới tiếng như trong sách (ba bà bá bả bã bạ), chạm ô nào đọc ô đó.
+ * Mặc định chỉ hiện tiếng có thật (tiếng ít gặp in nhạt); nút 👁 hiện thêm tiếng chỉ đúng chính tả.
+ */
 export function BangTieng(props: { dl: DuLieuApp; di: Di }) {
   const { dl } = props
   const dsVan = useMemo(() => dl.van.filter((v) => v.hocKy === 1), [dl])
   const [van, setVan] = useState('a')
   const [daNghe, setDaNghe] = useState<Set<string>>(new Set())
+  const [hienHet, setHienHet] = useState(false)
 
   const hang = useMemo(() => {
-    const theoAm = new Map<string, Map<string, string>>()
+    const theoAm = new Map<string, Map<string, Tieng>>()
     for (const t of dl.tieng) {
-      if (t.van !== van) continue
+      if (t.van !== van || (!hienHet && t.muc === 'khong')) continue
       if (!theoAm.has(t.amDau)) theoAm.set(t.amDau, new Map())
-      theoAm.get(t.amDau)!.set(t.thanh, t.tieng)
+      theoAm.get(t.amDau)!.set(t.thanh, t)
     }
     return dl.amDau.filter((a) => theoAm.has(a.am)).map((a) => ({ am: a.am, o: theoAm.get(a.am)! }))
-  }, [dl, van])
+  }, [dl, van, hienHet])
 
-  const nghe = (tieng: string) => {
-    doc(tieng)
-    setDaNghe((s) => new Set(s).add(tieng))
+  const nghe = (t: Tieng) => {
+    doc([t.tieng, t.viDu ?? ''])
+    setDaNghe((s) => new Set(s).add(t.tieng))
   }
 
   return (
-    <KhungMan di={props.di} tieuDe="Bảng tiếng">
+    <KhungMan di={props.di} tieuDe="Bảng tiếng"
+      ben={<button type="button" className="nut-tron" aria-pressed={hienHet} onClick={() => setHienHet((x) => !x)}
+        aria-label={hienHet ? 'Chỉ hiện tiếng có nghĩa' : 'Hiện cả tiếng không dùng'}>{hienHet ? '🙈' : '👁'}</button>}>
       <nav className="hang-van" aria-label="Chọn vần">
         {dsVan.map((v) => (
           <button key={v.van} type="button" className={`chip ${v.van === van ? 'dang-chon' : ''}`}
@@ -45,17 +52,20 @@ export function BangTieng(props: { dl: DuLieuApp; di: Di }) {
           </thead>
           <tbody>
             {hang.map((h) => {
-              const caDong = CAC_THANH.map((t) => h.o.get(t)).filter((x): x is string => !!x)
+              const caDong = CAC_THANH.map((t) => h.o.get(t)).filter((x): x is Tieng => !!x && x.muc !== 'khong').map((x) => x.tieng)
               return (
                 <tr key={h.am}>
                   <th scope="row">{h.am || '◌'}</th>
                   {CAC_THANH.map((t) => {
-                    const tieng = h.o.get(t)
+                    const o = h.o.get(t)
                     return (
                       <td key={t}>
-                        {tieng
-                          ? <button type="button" className={`o-tieng ${daNghe.has(tieng) ? 'da-nghe' : ''}`} onClick={() => nghe(tieng)}>{tieng}</button>
-                          : <span className="o-trong" aria-hidden />}
+                        {!o && <span className="o-trong" aria-hidden />}
+                        {o && o.muc === 'khong' && <span className="o-tieng khong-dung" aria-label={`${o.tieng}, không dùng`}>{o.tieng}</span>}
+                        {o && o.muc !== 'khong' && (
+                          <button type="button" className={`o-tieng ${o.muc === 'it_gap' ? 'it-gap' : ''} ${daNghe.has(o.tieng) ? 'da-nghe' : ''}`}
+                            title={o.viDu} onClick={() => nghe(o)}>{o.tieng}</button>
+                        )}
                       </td>
                     )
                   })}

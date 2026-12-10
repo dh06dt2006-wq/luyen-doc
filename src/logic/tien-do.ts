@@ -14,6 +14,10 @@ export interface TienDo {
   the: Record<string, The>
   /** Số phút học theo ngày "YYYY-MM-DD". */
   phutTheoNgay: Record<string, number>
+  /** Số phút mỗi phiên học, hết thì app nghỉ. 0 = không giới hạn. */
+  phutMoiPhien: number
+  /** Đang nghỉ tới thời điểm này (ms). */
+  nghiDen: number
   /** Sao tích luỹ để đổi quà ở Kho báu (GĐ4.1). */
   sao: number
 }
@@ -21,7 +25,10 @@ export interface TienDo {
 const KHOA_TIEN_DO_CU = 'luyen-doc:tien-do'
 const TIEN_TO_MOI = 'luyen-doc:tien-do:'
 const ID_MAC_DINH = 'hs-mac-dinh'
-const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'tam-thoi', baiDaXong: 0, the: {}, phutTheoNgay: {}, sao: 0 }
+const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, nghiDen: 0, sao: 0 }
+
+/** Nghỉ bao lâu sau khi hết phiên. */
+export const PHUT_NGHI = 60
 
 let idDangChon = ID_MAC_DINH
 let hienTai: TienDo = MAC_DINH
@@ -35,7 +42,10 @@ function docKhoa(s: string | null): TienDo | undefined {
   if (!s) return undefined
   try {
     const d = JSON.parse(s) as TienDo
-    return d.phienBan === 1 ? { ...MAC_DINH, ...d } : undefined
+    if (d.phienBan !== 1) return undefined
+    // Lộ trình tạm cũ đã bỏ: chuyển sang lộ trình mặc định, học lại từ bài 1 (thẻ ôn tập giữ nguyên).
+    if (d.loTrinh === 'tam-thoi') return { ...MAC_DINH, ...d, loTrinh: MAC_DINH.loTrinh, baiDaXong: 0 }
+    return { ...MAC_DINH, ...d }
   } catch {
     return undefined
   }
@@ -113,5 +123,17 @@ export function muaQua(gia = GIA_QUA): boolean {
 }
 
 export function xoaTienDo(): void {
-  ghi({ ...MAC_DINH })
+  ghi({ ...MAC_DINH, phutMoiPhien: hienTai.phutMoiPhien })
+}
+
+export function datPhutMoiPhien(phut: number): void {
+  ghi({ ...hienTai, phutMoiPhien: Math.max(0, phut) })
+}
+
+export function batDauNghi(bayGio = Date.now()): void {
+  ghi({ ...hienTai, nghiDen: bayGio + PHUT_NGHI * 60_000 })
+}
+
+export function hetNghi(): void {
+  ghi({ ...hienTai, nghiDen: 0 })
 }

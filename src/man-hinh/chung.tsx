@@ -36,6 +36,22 @@ export const KY_HIEU_THANH: Record<string, string> = {
   ngang: 'a', huyen: 'à', sac: 'á', hoi: 'ả', nga: 'ã', nang: 'ạ',
 }
 
+/** Nút quay về danh sách trò ghép vần. */
+export function NutVeGhepVan(props: { di: Di }) {
+  return <button type="button" className="nut-tron" aria-label="Các trò ghép vần" onClick={() => { dungDoc(); props.di('ghep-van') }}>🧩</button>
+}
+
+/** Màn xong lượt: sao và nút chơi lại. */
+export function HoanThanh(props: { di: Di; tieuDe: string; sao: number; choiLai: () => void; ben?: ReactNode }) {
+  return (
+    <KhungMan di={props.di} tieuDe={props.tieuDe} ben={props.ben}>
+      <section className="hoan-thanh">
+        <p className="sao-lon">{props.sao > 0 ? '⭐'.repeat(Math.min(props.sao, 10)) : '📖'}</p>
+        <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={props.choiLai}>🔁</button>
+      </section>
+    </KhungMan>
+  )
+}
 /** GĐ3.3: dãy icon bước — bé chưa đọc chữ vẫn biết còn mấy bước. */
 export function ThanhBuoc(props: { buoc: { id: string; icon: string }[]; iBuoc: number }) {
   return (

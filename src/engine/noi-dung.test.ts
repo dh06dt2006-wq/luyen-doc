@@ -1,7 +1,9 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { docLoTrinh, docNoiDung, dungBangTieng, kiemTraNoiDung, taoTraCuu, type BaiHoc } from './noi-dung.ts'
+import {
+  docCau, docLoTrinh, docNoiDung, docTiengItGap, docTuCoHinh, docTuNgu, dungBangTieng, ganNghia, kiemTraNoiDung, taoTraCuu, type BaiHoc,
+} from './noi-dung.ts'
 
 const doc = (p: string) => readFileSync(join(__dirname, '../../content', p), 'utf8')
 const nd = docNoiDung({ chuCai: doc('chu-cai.csv'), amDau: doc('am-dau.csv'), van: doc('van.csv'), thanh: doc('thanh.csv') })
@@ -11,10 +13,37 @@ const loTrinh: Record<string, BaiHoc[]> = Object.fromEntries(
     .map((f) => [f, docLoTrinh(doc(`lo-trinh/${f}`))]),
 )
 const bang = dungBangTieng(nd)
+const tuNgu = docTuNgu(doc('tu-ngu.csv')).flatMap((n) => n.tu)
+const tiengItGap = docTiengItGap(doc('tieng-it-gap.csv'))
+const cau = docCau(doc('cau.csv'))
+const tuCoHinh = docTuCoHinh(doc('tu-khoa.csv'))
 
 describe('dữ liệu nội dung trong content/', () => {
+  it('có lộ trình mặc định Chân trời sáng tạo', () => {
+    expect(loTrinh['chan-troi-sang-tao.csv']?.length).toBe(76)
+  })
+
   it('không có lỗi', () => {
-    expect(kiemTraNoiDung(nd, bang, loTrinh)).toEqual([])
+    expect(kiemTraNoiDung(nd, bang, loTrinh, tuCoHinh, { tuNgu, tiengItGap, cau })).toEqual([])
+  })
+
+  it('kho tiếng có nghĩa đủ lớn, có ví dụ và hình', () => {
+    const b = dungBangTieng(nd)
+    ganNghia(b, { tuThongDung: [...tuNgu, ...cau], tiengItGap, tuCoHinh })
+    const tra = taoTraCuu(b)
+    expect(b.filter((t) => t.muc === 'thong_dung').length).toBeGreaterThan(1400)
+    expect(tra.get('gà')).toMatchObject({ muc: 'thong_dung', viDu: 'con gà', hinh: '🐔' })
+    expect(tra.get('cam')).toMatchObject({ viDu: 'quả cam' })
+    expect(tra.get('gững')?.muc).toBe('khong')
+    expect(tra.get('cã')?.muc).toBe('khong')
+    expect(cau.length).toBeGreaterThan(150)
+  })
+
+  it('bắt được tiếng thô tục hoặc không ghép được trong kho từ', () => {
+    const loi = kiemTraNoiDung(nd, bang, {}, [], { tuNgu: ['đít', 'con gà', 'bàc'] })
+    expect(loi.some((l) => l.includes('không hợp với bé'))).toBe(true)
+    expect(loi.some((l) => l.includes('"bàc"'))).toBe(true)
+    expect(loi).toHaveLength(2)
   })
 
   it('có 29 chữ cái, 6 thanh, và không có "q", "p" đứng riêng trong làn âm đầu', () => {

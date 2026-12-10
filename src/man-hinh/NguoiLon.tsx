@@ -8,7 +8,7 @@ import { CAU_GOI_Y, danhSachDaGhi, luuGiong, xoaGiong } from '../logic/giong-phu
 import { chonHoSo, danhSachHoSo, layHoSoHienTai, taoHoSo, xoaHoSo } from '../logic/ho-so.ts'
 import { dangQuanTam, theTheoKho, theoSaiGiam } from '../logic/bao-cao.ts'
 import { danhSachTuCoAnh, luuAnh, xoaAnh } from '../logic/anh-nguoi-dung.ts'
-import { datBaiDaXong, layTienDo, useTienDo, xoaTienDo } from '../logic/tien-do.ts'
+import { datBaiDaXong, datPhutMoiPhien, hetNghi, layTienDo, useTienDo, xoaTienDo } from '../logic/tien-do.ts'
 import { nhapDuLieu, taiCSV, taiJSON, xuatDuLieu } from '../logic/xuat-nhap-client.ts'
 import { KhungMan, type Di } from './chung.tsx'
 
@@ -98,6 +98,12 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
               {[0, ...dsBai.map((b) => b.bai)].map((n) => <option key={n} value={n}>{n === 0 ? 'chưa học' : `${n} (đã xong)`}</option>)}
             </select>
           </label>
+          <label>Mỗi phiên học{' '}
+            <select value={td.phutMoiPhien} onChange={(e) => datPhutMoiPhien(Number(e.target.value))}>
+              {[5, 10, 15, 20, 30, 0].map((n) => <option key={n} value={n}>{n ? `${n} phút` : 'không giới hạn'}</option>)}
+            </select>
+          </label>
+          {td.nghiDen > Date.now() && <button type="button" onClick={hetNghi}>Cho bé học tiếp</button>}
           <button type="button" onClick={() => props.di('xep-lop')}>Kiểm tra xếp lớp</button>
           <button type="button" onClick={() => { if (xacNhanXoa) { xoaTienDo(); setXacNhanXoa(false) } else setXacNhanXoa(true) }}>
             {xacNhanXoa ? 'Bấm lần nữa để xoá hết tiến độ' : 'Xoá tiến độ'}
