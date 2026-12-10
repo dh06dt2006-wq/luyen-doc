@@ -211,6 +211,15 @@ function CaiDatBai(props: { cd: CaiDat }) {
       </div>
       <p className="ghi-chu-nmo">Tắt = bấm nút ▶️ mới sang bước (bé có thời gian thưởng thức lời khen).</p>
       <div className="hang-cai-dat">
+        <label htmlFor="cd-khoa">Bảng tiếng: chọn tiếng tiếp sau</label>
+        <select id="cd-khoa" value={cd.khoaBangTieng} onChange={(e) => dat({ khoaBangTieng: Number(e.target.value) as CaiDat['khoaBangTieng'] })}>
+          <option value={-1}>khi đọc xong</option>
+          {[3, 5, 8, 10].map((n) => <option key={n} value={n}>{n} giây</option>)}
+          <option value={0}>chọn liên tục</option>
+        </select>
+      </div>
+      <p className="ghi-chu-nmo">Khoá các ô khác một lúc để bé nghe hết đánh vần, không chạm liên tục.</p>
+      <div className="hang-cai-dat">
         <label htmlFor="cd-buoi">Thời lượng buổi học</label>
         <select id="cd-buoi" value={cd.phutBuoiHoc} onChange={(e) => dat({ phutBuoiHoc: Number(e.target.value) as 0 | 5 | 10 | 15 })}>
           {[0, 5, 10, 15].map((n) => <option key={n} value={n}>{n === 0 ? 'không giới hạn' : `${n} phút`}</option>)}

@@ -112,6 +112,10 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .dong-nhip .nhip.dang-doc { background: #ffe08a; }
 .gach-nhip { color: #b9a68a; }
 .dong-nhip > span { white-space: nowrap; }
+.khung-bang.dang-khoa .o-tieng:not([aria-pressed="true"]), .khung-bang.dang-khoa .nut-tron { opacity: .5; }
+.nut-danh-van { position: relative; overflow: hidden; }
+.thanh-cho { position: absolute; left: 0; bottom: 0; height: 6px; width: 100%; background: #ffc35a; transform-origin: left; animation: thanh-cho linear forwards; }
+@keyframes thanh-cho { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .goi-y-danh-van { align-self: center; font-size: 36px; opacity: .5; }
 .o-trong { display: block; min-width: 88px; min-height: 64px; border-radius: 14px; background: #f3ebdd; }
 
