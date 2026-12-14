@@ -12,3 +12,15 @@ describe('khoaBangTieng', () => {
     expect(hopNhat({ khoaBangTieng: 7 }).khoaBangTieng).toBe(-1)
   })
 })
+
+describe('choBeDocLai', () => {
+  it('mặc định bật mức dễ, dữ liệu cũ thiếu field vẫn nạp được', () => {
+    expect(MAC_DINH.choBeDocLai).toBe(1)
+    expect(hopNhat({ khoaBangTieng: 5 }).choBeDocLai).toBe(1)
+  })
+  it('nhận 0/1/2, bỏ giá trị lạ', () => {
+    expect(hopNhat({ choBeDocLai: 0 }).choBeDocLai).toBe(0)
+    expect(hopNhat({ choBeDocLai: 2 }).choBeDocLai).toBe(2)
+    expect(hopNhat({ choBeDocLai: 3 }).choBeDocLai).toBe(1)
+  })
+})
