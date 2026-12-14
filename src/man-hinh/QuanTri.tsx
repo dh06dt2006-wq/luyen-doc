@@ -10,6 +10,9 @@ import { chayMayGhep } from '../logic/may-ghep.ts'
 import { nhapGoiSaoLuu, taoGoiSaoLuu } from '../logic/sao-luu-thu-am.ts'
 import { useTienDo } from '../logic/tien-do.ts'
 import { KhungMan, type Di } from './chung.tsx'
+import { SuaNoiDung, useFileCoNhap } from './SuaNoiDung.tsx'
+import { XuatBan } from './XuatBan.tsx'
+import { dangDungNhap, datDungNhap } from '../logic/noi-dung-nhap.ts'
 
 /** Số bản thu: đổi mỗi khi kho bản thu thay đổi (để vẽ lại tiến độ). */
 function useSoBanThu(): number {
@@ -19,7 +22,7 @@ function useSoBanThu(): number {
 /** Khu Quản trị nội dung: khoá bằng mã PIN, gồm Phòng thu và sao lưu bản thu. */
 export function QuanTri(props: { dl: DuLieuApp; di: Di }) {
   const [mo, setMo] = useState(dangMo())
-  const [trang, setTrang] = useState<'menu' | 'phong-thu'>('menu')
+  const [trang, setTrang] = useState<'menu' | 'phong-thu' | 'sua' | 'xuat-ban'>('menu')
 
   // Tự khoá khi để yên quá 10 phút; mọi lần chạm trong khu này gia hạn thêm.
   useEffect(() => {
@@ -35,13 +38,12 @@ export function QuanTri(props: { dl: DuLieuApp; di: Di }) {
   const ve = <button type="button" onClick={() => (trang === 'menu' ? props.di('nguoi-lon') : setTrang('menu'))}>← {trang === 'menu' ? 'Khu người lớn' : 'Quản trị'}</button>
 
   return (
-    <KhungMan di={props.di} tieuDe={trang === 'phong-thu' ? 'Phòng thu' : 'Quản trị nội dung'} ben={ve}>
+    <KhungMan di={props.di} tieuDe={{ menu: 'Quản trị nội dung', 'phong-thu': 'Phòng thu', sua: 'Sửa nội dung', 'xuat-ban': 'Xuất bản' }[trang]} ben={ve}>
       <section className="nguoi-lon quan-tri">
-        {trang === 'menu' ? (
-          <MenuQuanTri vaoPhongThu={() => setTrang('phong-thu')} khoa={() => { khoaLai(); setMo(false) }} />
-        ) : (
-          <PhongThu dl={props.dl} />
-        )}
+        {trang === 'menu' && <MenuQuanTri dl={props.dl} di={setTrang} khoa={() => { khoaLai(); setMo(false) }} />}
+        {trang === 'phong-thu' && <PhongThu dl={props.dl} />}
+        {trang === 'sua' && <SuaNoiDung dl={props.dl} />}
+        {trang === 'xuat-ban' && <XuatBan dl={props.dl} />}
       </section>
     </KhungMan>
   )
@@ -95,8 +97,10 @@ function CongPin(props: { moKhoa: () => void }) {
   )
 }
 
-function MenuQuanTri(props: { vaoPhongThu: () => void; khoa: () => void }) {
+function MenuQuanTri(props: { dl: DuLieuApp; di: (t: 'phong-thu' | 'sua' | 'xuat-ban') => void; khoa: () => void }) {
   const so = useSoBanThu()
+  const coNhap = useFileCoNhap(props.dl, null)
+  const [dungNhap, setDungNhap] = useState(dangDungNhap())
   const [bao, setBao] = useState<string>()
   const [doiPin, setDoiPin] = useState(false)
   const [pinMoi, setPinMoi] = useState('')
@@ -120,7 +124,19 @@ function MenuQuanTri(props: { vaoPhongThu: () => void; khoa: () => void }) {
     <>
       <h2>Phòng thu</h2>
       <p>Thu giọng ba mẹ đọc âm, vần, tiếng, từ và câu để thay giọng máy. Đã thu: <strong>{so}</strong> bản.</p>
-      <button type="button" className="nut-chinh" onClick={props.vaoPhongThu}>🎙️ Vào Phòng thu</button>
+      <button type="button" className="nut-chinh" onClick={() => props.di('phong-thu')}>🎙️ Vào Phòng thu</button>
+
+      <h2>Nội dung bài học</h2>
+      <p>Sửa từ ngữ, câu, tranh và lộ trình; duyệt nội dung Claude soạn sẵn. Chỗ sửa lưu thành bản nháp trên máy này.
+        {coNhap.length > 0 && <> Đang có nháp: {coNhap.join(', ')}.</>}</p>
+      <div className="hang-nut-nl">
+        <button type="button" className="nut-chinh" onClick={() => props.di('sua')}>✏️ Sửa nội dung</button>
+        <button type="button" onClick={() => props.di('xuat-ban')}>🚀 Xuất bản lên GitHub</button>
+      </div>
+      <p>
+        <label><input type="checkbox" checked={dungNhap} onChange={(e) => { datDungNhap(e.target.checked); setDungNhap(e.target.checked) }} />{' '}
+          Cho bé dùng bản nháp trên máy này (để thử trước khi xuất bản; mở lại app để áp dụng)</label>
+      </p>
 
       <h2>Sao lưu bản thu</h2>
       <p className="ghi-chu-nmo">Bản thu đang lưu trong trình duyệt của máy này. Xoá dữ liệu trình duyệt là mất, nên thỉnh thoảng xuất gói .zip để giữ.

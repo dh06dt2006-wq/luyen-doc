@@ -1,6 +1,7 @@
 import { khaiBaoFileAm, doc, moKhoaAmThanh } from './am-thanh.ts'
 import { napGiong } from './logic/giong-phu-huynh.ts'
 import { napThuAm } from './logic/kho-thu-am.ts'
+import { apDungNhap, dangDungNhap, donNhap, tatCaNhap } from './logic/noi-dung-nhap.ts'
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { taiDuLieu, type DuLieuApp } from './du-lieu.ts'
 import { useCaiDat } from './logic/cai-dat.ts'
@@ -116,7 +117,12 @@ export function App() {
   }, [conLai, trongBuoi])
 
   useEffect(() => {
-    taiDuLieu().then((d) => { khaiBaoFileAm(d.fileAm, import.meta.env.BASE_URL); setDl(d) }, (e: Error) => setLoi(e.message))
+    taiDuLieu().then(async (d) => {
+      khaiBaoFileAm(d.fileAm, import.meta.env.BASE_URL)
+      // Khu Quản trị: dọn nháp đã lên web; ba mẹ bật "dùng bản nháp" thì đè nháp lên dữ liệu.
+      const conNhap = await donNhap(d).catch(() => [])
+      setDl(dangDungNhap() && conNhap.length ? apDungNhap(d, tatCaNhap(d)) : d)
+    }, (e: Error) => setLoi(e.message))
     const nghe = () => setMan(manTuHash())
     // Nút Back (điện thoại, trình duyệt) khi đang khoá: không cho ra khỏi chức năng đang khoá.
     const quayLai = () => {

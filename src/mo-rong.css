@@ -262,3 +262,23 @@ body.dang-khoa .nut-ve-nha { visibility: hidden; }
 .quan-tri .nut-file { display: inline-flex; align-items: center; cursor: pointer; padding: 6px 10px; border: 1px solid var(--vien); border-radius: 6px; }
 .quan-tri .nut-file input { display: none; }
 .cong .nut-chu { background: none; border: 0; text-decoration: underline; font: inherit; font-size: 16px; cursor: pointer; }
+
+/* Khu Quản trị – Sửa nội dung, Xuất bản */
+.quan-tri .tab-sua { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+.quan-tri .tab-sua button { font: inherit; font-size: 18px; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--vien); background: none; }
+.quan-tri .tab-sua button.dang-chon { background: var(--cam); border-color: var(--cam); font-weight: 700; }
+.quan-tri .the-nhap { background: #fff3c4; padding: 2px 8px; border-radius: 6px; }
+.quan-tri .chip-tu { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.quan-tri .chip-tu li { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border: 1px solid var(--vien); border-radius: 999px; }
+.quan-tri .chip-tu li button, .quan-tri .ds-sua button, .quan-tri .luoi-tranh button { border: 0; background: none; cursor: pointer; font-size: 14px; }
+.quan-tri .sai { outline: 2px solid #e5484d; }
+.quan-tri .ds-sua { list-style: none; padding: 0; }
+.quan-tri .ds-sua li { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+.quan-tri .ds-sua li input:not([type]) { flex: 1; font: inherit; font-size: 18px; padding: 4px 8px; }
+.quan-tri .luoi-tranh { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.quan-tri .luoi-tranh li { display: flex; align-items: center; gap: 6px; }
+.quan-tri .o-emoji { width: 2.4em; font-size: 22px; text-align: center; }
+.quan-tri .ds-bai .ten-bai { font: inherit; background: none; border: 0; cursor: pointer; text-align: left; padding: 4px 0; }
+.quan-tri .form-bai { display: grid; gap: 6px; padding: 8px 0 16px; }
+.quan-tri .form-bai label { display: grid; gap: 2px; font-size: 15px; }
+.quan-tri .form-bai input { font: inherit; font-size: 17px; padding: 4px 8px; }
