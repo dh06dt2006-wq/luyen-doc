@@ -21,4 +21,4 @@ Muốn thêm bộ sách khác: tạo file mới cùng cột (ví dụ `ket-noi-t
 
 `npm run data` kiểm tra mọi file ở đây: mã phải có thật, và từ khoá, câu đọc của bài nào cũng chỉ dùng âm, vần, thanh đã mở khoá tới bài đó.
 
-Lưu ý: file CSV ở đây không hỗ trợ dấu ngoặc kép, nên tên bài không được có dấu phẩy (dùng ` · ` thay cho dấu phẩy).
+Lưu ý: ô có dấu phẩy phải bọc trong dấu ngoặc kép (Excel/Google Sheets tự làm khi lưu CSV); một ô không được xuống dòng.

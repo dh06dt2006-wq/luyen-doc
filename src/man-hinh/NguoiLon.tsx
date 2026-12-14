@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { coGiongViet, doc } from '../am-thanh.ts'
 import { coNhanGiong } from '../nghe-giong.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import type { ThanhId } from '../engine/thanh.ts'
 import { chayMayGhep } from '../logic/may-ghep.ts'
 import { datCaiDat, useCaiDat, type CaiDat } from '../logic/cai-dat.ts'
-import { CAU_GOI_Y, danhSachDaGhi, luuGiong, xoaGiong } from '../logic/giong-phu-huynh.ts'
 import { chonHoSo, danhSachHoSo, layHoSoHienTai, taoHoSo, xoaHoSo } from '../logic/ho-so.ts'
 import { dangQuanTam, theTheoKho, theoSaiGiam } from '../logic/bao-cao.ts'
 import { danhSachTuCoAnh, luuAnh, xoaAnh } from '../logic/anh-nguoi-dung.ts'
@@ -126,8 +125,9 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
           <p><strong>Android – Ghim ứng dụng:</strong> Cài đặt → Bảo mật → Ghim ứng dụng → bật, chọn “Hỏi mã PIN trước khi bỏ ghim”. Mở màn đa nhiệm, chạm biểu tượng app → Ghim.</p>
         </div>
 
-        <h2>Giọng ba mẹ</h2>
-        <GhiGiongPhuHuynh />
+        <h2>Giọng ba mẹ và nội dung</h2>
+        <p className="ghi-chu-nmo">Thu giọng ba mẹ đọc âm, vần, tiếng, từ, câu và lời khen để thay giọng máy. Khu này có mã PIN riêng.</p>
+        <button type="button" onClick={() => props.di('quan-tri')}>🎙️ Quản trị nội dung (Phòng thu)</button>
 
         <h2>Ảnh thật cho từ khoá</h2>
         <QuanLyAnh />
@@ -294,45 +294,3 @@ function QuanLyAnh() {
 }
 
 /** GĐ4.2: ghi 4 lời khen bằng giọng ba mẹ (lưu trong máy, không gửi đi đâu). */
-function GhiGiongPhuHuynh() {
-  const [daGhi, setDaGhi] = useState<string[]>([])
-  const [dangGhi, setDangGhi] = useState<string>()
-  const rec = useRef<MediaRecorder | undefined>(undefined)
-
-  useEffect(() => { danhSachDaGhi().then(setDaGhi) }, [])
-
-  const ghi = async (cau: string) => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const r = new MediaRecorder(stream)
-      const phan: Blob[] = []
-      r.ondataavailable = (e) => phan.push(e.data)
-      r.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop())
-        await luuGiong(cau, new Blob(phan, { type: r.mimeType }))
-        setDaGhi(await danhSachDaGhi())
-        setDangGhi(undefined)
-      }
-      rec.current = r
-      r.start()
-      setDangGhi(cau)
-      setTimeout(() => { if (r.state === 'recording') r.stop() }, 3000)
-    } catch { doc(['Máy chưa cho dùng micro']) }
-  }
-
-  return (
-    <div>
-      <p className="ghi-chu-nmo">Ghi giọng ba mẹ cho lời khen — bé nghe giọng người quen, hiệu quả hơn giọng máy. Giữ nút 3 giây không cần, bấm là ghi.</p>
-      <div className="hang-nut-nl">
-        {CAU_GOI_Y.slice(0, 4).map((cau) => (
-          <span key={cau} style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
-            <button type="button" onClick={() => (dangGhi === cau ? rec.current?.stop() : ghi(cau))}>
-              {dangGhi === cau ? '⏹ Đang ghi' : daGhi.includes(cau) ? `🎙️ ${cau} (đã ghi)` : `🎙️ ${cau}`}
-            </button>
-            {daGhi.includes(cau) && <button type="button" aria-label={`Xoá bản ghi ${cau}`} onClick={async () => { await xoaGiong(cau); setDaGhi(await danhSachDaGhi()) }}>✖</button>}
-          </span>
-        ))}
-      </div>
-    </div>
-  )
-}

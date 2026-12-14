@@ -10,7 +10,7 @@
 import type { NhomVan } from './ghep.ts'
 import type { ThanhId } from './thanh.ts'
 
-const TEN_THANH: Record<ThanhId, string> = {
+export const TEN_THANH: Record<ThanhId, string> = {
   ngang: '',
   huyen: 'huyền',
   sac: 'sắc',
@@ -20,7 +20,7 @@ const TEN_THANH: Record<ThanhId, string> = {
 }
 
 /** Tên đọc âm cuối. */
-const TEN_AM_CUOI: Record<string, string> = {
+export const TEN_AM_CUOI: Record<string, string> = {
   c: 'cờ', ch: 'chờ', m: 'mờ', n: 'nờ', ng: 'ngờ', nh: 'nhờ', p: 'pờ', t: 'tờ',
   i: 'i', y: 'i', o: 'o', u: 'u',
 }

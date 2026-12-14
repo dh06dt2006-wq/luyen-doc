@@ -1,5 +1,6 @@
 import { khaiBaoFileAm, doc, moKhoaAmThanh } from './am-thanh.ts'
 import { napGiong } from './logic/giong-phu-huynh.ts'
+import { napThuAm } from './logic/kho-thu-am.ts'
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { taiDuLieu, type DuLieuApp } from './du-lieu.ts'
 import { useCaiDat } from './logic/cai-dat.ts'
@@ -20,6 +21,7 @@ import { GhepVan } from './man-hinh/GhepVan.tsx'
 import { DocTu, LuyenVan, TachTieng, ThangChu, TimVan } from './man-hinh/LuyenVan.tsx'
 import { NgheTim } from './man-hinh/NgheTim.tsx'
 import { NguoiLon } from './man-hinh/NguoiLon.tsx'
+import { QuanTri } from './man-hinh/QuanTri.tsx'
 import { XepLop } from './man-hinh/XepLop.tsx'
 import { SoDem } from './man-hinh/SoDem.tsx'
 import { ThanhDieu } from './man-hinh/ThanhDieu.tsx'
@@ -27,7 +29,7 @@ import { TrangChu } from './man-hinh/TrangChu.tsx'
 import { NutKhoa, vaoToanManHinh } from './man-hinh/NutKhoa.tsx'
 import { choPhep, datKhoa, khoaDuoc, layKhoa, nhomCua, useKhoa } from './logic/khoa-man.ts'
 
-export type ManHinh = 'trang-chu' | 'bai-hoc' | 'tro-choi' | 'lat-the' | 'nho-chuoi' | 'xep-cau' | 'sao-bang' | 'chu-cai' | 'nghe-tim' | 'phan-biet' | 'thanh-dieu' | 'ghep-van' | 'bang-tieng' | 'cong' | 'nguoi-lon' | 'xep-lop'
+export type ManHinh = 'trang-chu' | 'bai-hoc' | 'tro-choi' | 'lat-the' | 'nho-chuoi' | 'xep-cau' | 'sao-bang' | 'chu-cai' | 'nghe-tim' | 'phan-biet' | 'thanh-dieu' | 'ghep-van' | 'bang-tieng' | 'cong' | 'nguoi-lon' | 'quan-tri' | 'xep-lop'
   | 'may-ghep' | 'nghe-ghep' | 'tranh-ghep' | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'so-dem'
 
 const CAC_MAN: ManHinh[] = ['trang-chu', 'bai-hoc', 'tro-choi', 'lat-the', 'nho-chuoi', 'xep-cau', 'sao-bang', 'chu-cai', 'nghe-tim', 'phan-biet', 'thanh-dieu', 'ghep-van', 'bang-tieng', 'cong', 'nguoi-lon', 'xep-lop',
@@ -36,9 +38,12 @@ const CAC_MAN: ManHinh[] = ['trang-chu', 'bai-hoc', 'tro-choi', 'lat-the', 'nho-
 function manTuHash(): ManHinh {
   const h = location.hash.replace(/^#\/?/, '') as ManHinh
   // Khu người lớn chỉ vào được qua cổng phụ huynh, không vào thẳng bằng địa chỉ.
-  if (h === 'nguoi-lon') return 'cong'
+  if (h === 'nguoi-lon' || h === 'quan-tri') return 'cong'
   return CAC_MAN.includes(h) ? h : 'trang-chu'
 }
+
+/** Các màn của người lớn: không khoá, không ghi vào địa chỉ, chỉ vào qua cổng phụ huynh. */
+const laManNguoiLon = (m: ManHinh) => m === 'cong' || m === 'nguoi-lon' || m === 'quan-tri'
 
 const hashCua = (m: ManHinh) => (m === 'trang-chu' ? location.pathname + location.search : `#/${m}`)
 
@@ -64,7 +69,7 @@ export function App() {
   useEffect(() => { khoiDongHoSo() }, [])
 
   // Mở khoá loa ở lần chạm đầu (iPhone/iPad) và nạp sẵn giọng phụ huynh để đọc không phải chờ.
-  useEffect(() => { moKhoaAmThanh(); napGiong().catch(() => {}) }, [])
+  useEffect(() => { moKhoaAmThanh(); napGiong().catch(() => {}); napThuAm().catch(() => {}) }, [])
 
   const td = useTienDo()
 
@@ -118,7 +123,7 @@ export function App() {
       const k = layKhoa()
       if (!k) return
       const m = manTuHash()
-      if (choPhep(k, m) && m !== 'cong' && m !== 'nguoi-lon') {
+      if (choPhep(k, m) && !laManNguoiLon(m)) {
         // Vẫn trong chức năng: bù lại một mục lịch sử để lần Back sau không đóng app.
         history.pushState(history.state, '', location.href)
         return
@@ -133,7 +138,7 @@ export function App() {
   }, [])
 
   // Khi khoá: ẩn nút về nhà ở màn của chức năng đang khoá; chạm bất kỳ thì vào lại toàn màn hình nếu bé lỡ thoát.
-  const trongKhoa = !!khoa && man !== 'cong' && man !== 'nguoi-lon' && choPhep(khoa, man)
+  const trongKhoa = !!khoa && !laManNguoiLon(man) && choPhep(khoa, man)
   useEffect(() => { document.body.classList.toggle('dang-khoa', trongKhoa) }, [trongKhoa])
   useEffect(() => {
     if (!trongKhoa) return
@@ -150,7 +155,7 @@ export function App() {
       m = k
     }
     if (m === 'nguoi-lon' && k) datKhoa(undefined) // ba mẹ đã qua cổng → mở khoá luôn
-    if (m === 'nguoi-lon') { setMan(m); return } // không ghi vào địa chỉ
+    if (m === 'nguoi-lon' || m === 'quan-tri') { setMan(m); return } // không ghi vào địa chỉ
     location.hash = m === 'trang-chu' ? '' : `/${m}`
     setMan(m)
   }
@@ -158,7 +163,7 @@ export function App() {
   if (loi) return <main className="man"><p>{loi}</p></main>
   if (!dl) return <main className="man dang-tai" aria-busy="true">⏳</main>
 
-  if (td.nghiDen > Date.now() && man !== 'cong' && man !== 'nguoi-lon') return <Nghi di={di} nghiDen={td.nghiDen} />
+  if (td.nghiDen > Date.now() && !laManNguoiLon(man)) return <Nghi di={di} nghiDen={td.nghiDen} />
 
   const thanhGio = trongBuoi ? (
     <div className={`thanh-gio ${conLai <= 60 ? 'canh-bao' : ''}`} aria-hidden>
@@ -194,6 +199,7 @@ export function App() {
     case 'bang-tieng': manHinh = <BangTieng dl={dl} di={di} />; break
     case 'cong': manHinh = <CongPhuHuynh di={di} />; break
     case 'nguoi-lon': manHinh = <NguoiLon dl={dl} di={di} />; break
+    case 'quan-tri': manHinh = <QuanTri dl={dl} di={di} />; break
     case 'xep-lop': manHinh = <XepLop dl={dl} di={di} />; break
     default: manHinh = <TrangChu di={di} />
   }
