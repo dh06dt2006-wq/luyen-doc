@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { coGiongViet, doc } from '../am-thanh.ts'
+import { coNhanGiong } from '../nghe-giong.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import type { ThanhId } from '../engine/thanh.ts'
 import { chayMayGhep } from '../logic/may-ghep.ts'
@@ -219,6 +220,21 @@ function CaiDatBai(props: { cd: CaiDat }) {
         </select>
       </div>
       <p className="ghi-chu-nmo">Khoá các ô khác một lúc để bé nghe hết đánh vần, không chạm liên tục.</p>
+      <div className="hang-cai-dat">
+        <label htmlFor="cd-doc-lai">Chờ bé đọc lại đúng mới sang chữ kế</label>
+        <select id="cd-doc-lai" value={cd.choBeDocLai} onChange={(e) => dat({ choBeDocLai: Number(e.target.value) as CaiDat['choBeDocLai'] })}>
+          <option value={1}>bật — dễ (bỏ qua dấu thanh)</option>
+          <option value={2}>bật — chuẩn (đúng cả dấu thanh)</option>
+          <option value={0}>tắt</option>
+        </select>
+      </div>
+      <p className="ghi-chu-nmo">
+        Ở Chữ cái và Bảng tiếng: app đọc mẫu, bé chạm 🎤 rồi đọc to, máy nghe đúng mới sang chữ tiếp theo.
+        Bé đọc sai 2 lần (hoặc máy không nghe được) thì hiện nút 👍 để ba mẹ xác nhận.
+        {coNhanGiong()
+          ? ' iPhone/iPad: cần bật Đọc chính tả (Cài đặt › Cài đặt chung › Bàn phím) và cho phép micro.'
+          : ' Trình duyệt này không nhận được giọng nói: chỉ dùng nút 👍 của ba mẹ.'}
+      </p>
       <div className="hang-cai-dat">
         <label htmlFor="cd-buoi">Thời lượng buổi học</label>
         <select id="cd-buoi" value={cd.phutBuoiHoc} onChange={(e) => dat({ phutBuoiHoc: Number(e.target.value) as 0 | 5 | 10 | 15 })}>

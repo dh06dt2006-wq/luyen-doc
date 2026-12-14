@@ -30,6 +30,11 @@ export interface CaiDat {
    * thay vì chạm liên tục. 0 = không khoá · -1 = đến khi đọc xong · n = n giây.
    */
   khoaBangTieng: -1 | 0 | 3 | 5 | 8 | 10
+  /**
+   * Chữ cái, Bảng tiếng: sau khi app đọc mẫu, chờ bé đọc lại đúng mới sang chữ/tiếng kế.
+   * 0 = tắt · 1 = dễ (bỏ qua dấu thanh, máy hay nghe sai thanh của trẻ) · 2 = chuẩn (đúng cả thanh).
+   */
+  choBeDocLai: 0 | 1 | 2
   /** Kho báu: quà bé đổi bằng sao, phụ huynh sửa được (GĐ4.1). */
   khoBau: string[]
 }
@@ -46,15 +51,17 @@ export const MAC_DINH: CaiDat = {
   phutBuoiHoc: 0,
   thachThucChu: 0,
   khoaBangTieng: -1,
+  choBeDocLai: 1,
   khoBau: ['🎈', '🍪', '🚗', '🧸', '🎨', '⚽', '🍦', '🐶', '🎁', '🌟'],
 }
 
-const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu' | 'khoaBangTieng', readonly number[]> = {
+const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu' | 'khoaBangTieng' | 'choBeDocLai', readonly number[]> = {
   soLuaChon: [2, 4, 6],
   choGiay: [0, 3, 5, 10],
   phutBuoiHoc: [0, 5, 10, 15],
   thachThucChu: [0, 1, 2, 3],
   khoaBangTieng: [-1, 0, 3, 5, 8, 10],
+  choBeDocLai: [0, 1, 2],
 }
 
 /** Trộn dữ liệu máy với mặc định, chặn giá trị kiểu sai / ngoài vùng. */

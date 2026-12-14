@@ -1,10 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { doc, rung } from '../am-thanh.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { viTriChu } from '../engine/vi-tri-chu.ts'
+import { useCaiDat } from '../logic/cai-dat.ts'
+import { ChoDocLai } from './ChoDocLai.tsx'
 import { KhungMan, type Di } from './chung.tsx'
 
-interface MucChu { khoa: string; chu: string; hoa: string; tenAm: string; viDu: string; hinh: string }
+interface MucChu { khoa: string; chu: string; hoa: string; tenAm: string; tenChu?: string; viDu: string; hinh: string }
+
+/** Cách đọc chấp nhận khi bé đọc lại một chữ: tên âm (bờ), tên chữ (bê), chữ (b); "gờ kép" nhận cả "gờ". */
+function dapAnChu(m: MucChu): string[] {
+  return [...new Set([m.tenAm, m.tenAm.split(' ')[0], m.tenChu, m.chu].filter((x): x is string => !!x))]
+}
 
 /** Từ ví dụ, tô màu chữ đang học (vd "anh trai" tô chữ a đầu tiên). */
 function TuViDu(props: { tu: string; chu: string }) {
@@ -26,30 +33,63 @@ export function BangChuCai(props: { dl: DuLieuApp; di: Di }) {
   const [hoa, setHoa] = useState(false)
   const [dangChon, setDangChon] = useState<string>()
 
-  const chuDon: MucChu[] = props.dl.chuCai.map((c) => ({ khoa: c.chu, chu: c.chu, hoa: c.hoa, tenAm: c.tenAm, viDu: c.viDu, hinh: c.hinh }))
+  const { choBeDocLai } = useCaiDat()
+  /** Chữ đang chờ bé đọc lại: các chữ khác bị khoá tới khi bé đọc đúng. */
+  const [choDoc, setChoDoc] = useState<string>()
+  const [lac, setLac] = useState<string>()
+
+  const chuDon: MucChu[] = props.dl.chuCai.map((c) => ({ khoa: c.chu, chu: c.chu, hoa: c.hoa, tenAm: c.tenAm, tenChu: c.tenChu, viDu: c.viDu, hinh: c.hinh }))
   const chuGhep: MucChu[] = props.dl.amDau.filter((a) => a.loai === 'ghep').map((a) => ({
     khoa: `ghep-${a.am}`, chu: a.am, hoa: a.am[0].toUpperCase() + a.am.slice(1), tenAm: a.tenDoc, viDu: a.tuViDu, hinh: a.hinh,
   }))
 
+  const tatCa = [...chuDon, ...chuGhep]
+  const docMau = (m: MucChu) => doc([m.tenAm, m.viDu])
+
+  // Tắt chế độ chờ trong khu người lớn thì bỏ khoá ngay.
+  useEffect(() => { if (choBeDocLai === 0) setChoDoc(undefined) }, [choBeDocLai])
+
   const cham = (m: MucChu) => {
+    if (choDoc && choDoc !== m.khoa) {
+      // Đang chờ bé đọc lại chữ khác: lắc nhẹ, không đổi chữ.
+      setLac(m.khoa); rung([10, 30, 10]); setTimeout(() => setLac(undefined), 400)
+      return
+    }
     setDangChon(m.khoa)
     rung()
-    doc([m.tenAm, m.viDu])
+    docMau(m)
+    if (choBeDocLai !== 0) setChoDoc(m.khoa)
+  }
+
+  /** Bé đọc đúng: sang chữ kế tiếp, tự đọc mẫu và cuộn tới. */
+  const sangChuKe = (m: MucChu) => {
+    const ke = tatCa[tatCa.findIndex((x) => x.khoa === m.khoa) + 1]
+    if (!ke) { setChoDoc(undefined); return }
+    setDangChon(ke.khoa)
+    setChoDoc(ke.khoa)
+    docMau(ke)
+    requestAnimationFrame(() => document.getElementById(`chu-${ke.khoa}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
 
   const hang = (m: MucChu) => {
     const chon = dangChon === m.khoa
+    const khoa = choDoc !== undefined && choDoc !== m.khoa
     return (
-      <button key={m.khoa} type="button" className={`hang-chu ${chon ? 'dang-chon' : ''}`}
-        aria-label={`${m.chu}, ${m.viDu}`} aria-expanded={chon} onClick={() => cham(m)}>
-        <span className="chu-to">{hoa ? m.hoa : m.chu}</span>
-        {chon && m.viDu && (
-          <span className="the-vi-du">
-            <span className="hinh-vi-du" aria-hidden>{m.hinh}</span>
-            <TuViDu tu={m.viDu} chu={m.chu} />
-          </span>
+      <div key={m.khoa} id={`chu-${m.khoa}`} className="o-hang-chu">
+        <button type="button" className={`hang-chu ${chon ? 'dang-chon' : ''} ${khoa ? 'bi-khoa' : ''} ${lac === m.khoa ? 'lac' : ''}`}
+          aria-label={`${m.chu}, ${m.viDu}`} aria-expanded={chon} aria-disabled={khoa} onClick={() => cham(m)}>
+          <span className="chu-to">{hoa ? m.hoa : m.chu}</span>
+          {chon && m.viDu && (
+            <span className="the-vi-du">
+              <span className="hinh-vi-du" aria-hidden>{m.hinh}</span>
+              <TuViDu tu={m.viDu} chu={m.chu} />
+            </span>
+          )}
+        </button>
+        {choDoc === m.khoa && (
+          <ChoDocLai key={m.khoa} chu={hoa ? m.hoa : m.chu} dapAn={dapAnChu(m)} docMau={() => docMau(m)} khiDung={() => sangChuKe(m)} />
         )}
-      </button>
+      </div>
     )
   }
 
