@@ -59,7 +59,7 @@ if (loi.length) {
 // File thu âm thật: public/am-thanh/<nội dung đọc>.mp3 (vd "bờ.mp3", "bà bế bé.mp3").
 const thuMucAm = join(goc, 'public/am-thanh')
 const fileAm = existsSync(thuMucAm)
-  ? readdirSync(thuMucAm).filter((f) => /\.(mp3|m4a|ogg)$/.test(f)).map((f) => f.normalize('NFC'))
+  ? readdirSync(thuMucAm).filter((f) => /\.(mp3|m4a|ogg|wav)$/.test(f)).map((f) => f.normalize('NFC'))
   : []
 
 const ra = join(goc, 'public/data/noi-dung.json')

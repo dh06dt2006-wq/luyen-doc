@@ -1,11 +1,13 @@
 /**
- * Đọc to cho bé. Ưu tiên: file thu âm thật (public/am-thanh/) → giọng phụ huynh
- * đã ghi (IndexedDB, GĐ4.2) → giọng đọc tiếng Việt của máy.
+ * Đọc to cho bé. Ưu tiên: bản thu trong Phòng thu trên máy này (IndexedDB) → file
+ * thu âm đã xuất bản (public/am-thanh/) → giọng khen phụ huynh ghi kiểu cũ → giọng máy.
  *
  * Quy tắc: không bao giờ phát hai âm chồng nhau, cái sau cắt cái trước.
  * Tốc độ đọc, nghỉ giữa nhịp và bật/tắt rung lấy từ cài đặt của bé (GĐ2.3).
  */
 import { layCaiDat } from './logic/cai-dat.ts'
+import { LOI_KHEN } from './logic/loi-noi.ts'
+import { thuAmNgay } from './logic/kho-thu-am.ts'
 import { giongNgay } from './logic/giong-phu-huynh.ts'
 
 let giongViet: SpeechSynthesisVoice | undefined
@@ -40,7 +42,7 @@ export function khaiBaoFileAm(ds: string[], baseUrl: string): void {
 
 function timFile(cau: string): string | undefined {
   const ten = cau.normalize('NFC').toLowerCase()
-  for (const duoi of ['mp3', 'm4a', 'ogg']) {
+  for (const duoi of ['mp3', 'm4a', 'ogg', 'wav']) {
     if (fileCoSan.has(`${ten}.${duoi}`)) return `${goc}am-thanh/${encodeURIComponent(ten)}.${duoi}`
   }
   return undefined
@@ -135,7 +137,7 @@ export async function doc(nhip: string | string[], tuyChon: TuyChonDoc | number 
     tc.khiDocNhip?.(i)
     // Không được có `await` nào trước lệnh đọc nhịp đầu: iPhone/iPad/Safari chỉ cho
     // phát tiếng khi lệnh đọc chạy ngay trong lần bé chạm.
-    const file = timFile(ds[i]) ?? giongNgay(ds[i])
+    const file = thuAmNgay(ds[i]) ?? timFile(ds[i]) ?? giongNgay(ds[i])
     if (file) await phatFile(file, laLuotHienTai)
     else await noiMay(ds[i], tocDo, laLuotHienTai)
     if (nghi && i < ds.length - 1) await new Promise((r) => setTimeout(r, nghi))
@@ -149,7 +151,6 @@ export function dungDoc(): void {
   if (audioDangPhat) { audioDangPhat.pause(); audioDangPhat = undefined }
 }
 
-const LOI_KHEN = ['Giỏi quá!', 'Con làm đúng rồi!', 'Tuyệt vời!', 'Đúng rồi, siêu thật!', 'Hay lắm!']
 let khenTruoc = -1
 
 /** Lời khen ngẫu nhiên, không lặp lại câu vừa nói. */

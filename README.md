@@ -62,7 +62,7 @@ Lưu ý: project site có base path là `/luyen-doc/` — workflow tự đặt q
 | `src/logic/` | Logic trò chơi, máy ghép |
 | `src/am-thanh.ts` | Đọc to (một âm tại một thời điểm) |
 
-Nội dung (âm, vần, ví dụ, bài học) sửa trong file CSV, không sửa trong code. Mở bằng Excel hoặc Google Sheets được; không dùng dấu phẩy trong ô.
+Nội dung (âm, vần, ví dụ, bài học) sửa trong file CSV, không sửa trong code. Mở bằng Excel hoặc Google Sheets được; ô có dấu phẩy thì bọc trong ngoặc kép ("Bài 1, ôn tập") — Excel và Google Sheets tự làm việc này khi lưu CSV.
 
 ## Quy tắc chính tả engine áp dụng
 
