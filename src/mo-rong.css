@@ -262,3 +262,41 @@ body.dang-khoa .nut-ve-nha { visibility: hidden; }
 .quan-tri .nut-file { display: inline-flex; align-items: center; cursor: pointer; padding: 6px 10px; border: 1px solid var(--vien); border-radius: 6px; }
 .quan-tri .nut-file input { display: none; }
 .cong .nut-chu { background: none; border: 0; text-decoration: underline; font: inherit; font-size: 16px; cursor: pointer; }
+
+/* Bảng tuần cho phụ huynh */
+.bang-tuan { max-width: 520px; }
+.bang-tuan h3 { font-size: 17px; margin: 14px 0 6px; }
+.o-so-lieu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.o-so-lieu > div {
+  background: #fff;
+  border: 1px solid #f1e2c6;
+  border-radius: 12px;
+  padding: 8px;
+  text-align: center;
+}
+.o-so-lieu b { display: block; font-size: 28px; color: #3b2a12; }
+.o-so-lieu span { font-size: 13px; color: #6b5a3e; }
+.cot-phut { margin: 10px 0 0; }
+.cot-phut svg { width: 100%; max-width: 420px; display: block; }
+.cot-phut .truc { stroke: #e5d3b3; stroke-width: 1; }
+.cot-phut .cot { fill: #2f6fdb; }
+.cot-phut .cot.chon { fill: #1d4fa8; }
+.cot-phut .so { font-size: 12px; fill: #3b2a12; font-weight: 600; }
+.cot-phut .nhan { font-size: 11px; fill: #6b5a3e; }
+.cot-phut .nhan.hom-nay { font-weight: 700; fill: #3b2a12; }
+.chu-nham { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.chu-nham span {
+  min-width: 44px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: #fff;
+  border: 2px solid #fdba74;
+  font-size: 24px;
+  text-align: center;
+}
+.goi-y-choi { padding-left: 22px; margin: 0; }
+.goi-y-choi li { margin: 6px 0; line-height: 1.45; }
