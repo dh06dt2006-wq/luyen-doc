@@ -76,3 +76,28 @@ body.yen-tinh .dau-net .cham-dau { animation: none; }
 .so-lan { display: flex; gap: 8px; justify-content: center; margin: 0 0 6px; }
 .so-lan span { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--xanh); }
 .so-lan span.xong { background: var(--xanh); }
+
+/* Chữ nhám (Montessori PR 4): bảng hồng cho phụ âm, xanh cho nguyên âm như học cụ thật. */
+.bang-nham { stroke: none; }
+.bang-nham.phu-am { fill: #f9c9d4; }
+.bang-nham.nguyen-am { fill: #b9d8f5; }
+.net-nham { fill: none; stroke: url(#van-nham); stroke-width: 0.7; stroke-linecap: round; stroke-linejoin: round; }
+.nen-nham { fill: #8c7a63; }
+.hat-nham { fill: #b8a68c; }
+.chu-nham-am { font-size: 30px; text-align: center; margin: 4px 0; }
+.luoi-nham { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px; }
+.o-nham { font-size: 44px; min-height: 84px; border-radius: 16px; border: 3px solid transparent; }
+.o-nham.phu-am { background: #f9c9d4; }
+.o-nham.nguyen-am { background: #b9d8f5; }
+.o-nham.da-to { border-color: #2f9e6b; }
+
+/* Thẻ chữ để in, dán giấy nhám làm học cụ thật. */
+.the-chu-in { display: none; }
+@media print {
+  body.dang-in-the #root { display: none !important; }
+  body.dang-in-the .the-chu-in { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
+  body.dang-in-the .the-chu-in .the { break-inside: avoid; height: 80mm; border: 1px dashed #999; border-radius: 4mm;
+    display: flex; align-items: center; justify-content: center; font-size: 170px; font-family: Andika, sans-serif;
+    color: transparent; -webkit-text-stroke: 2px #333; }
+  @page { size: A4 portrait; margin: 10mm; }
+}

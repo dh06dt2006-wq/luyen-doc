@@ -1,0 +1,5 @@
+/* Trò chơi âm (Montessori PR 2): chỉ tranh, không chữ. Tiền tố ta- để khỏi đè CSS khác. */
+.ta-mau { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 4px 0 12px; }
+.ta-mau .o-hinh.mau { width: 160px; border-color: var(--xanh); background: #eef9ff; }
+.ta-goi { font-size: 48px; margin: 0; text-align: center; }
+.ta-goi.lon { font-size: 56px; }

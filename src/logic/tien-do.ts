@@ -5,6 +5,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import { ngayKhoa } from './chuyen-can.ts'
+import { PHUT_MOI_NGAY_MAC_DINH } from './gio-hoc.ts'
 import { capNhatThe, chuanHoaThe, type KhoaThe, type MucNhac, type The } from './leitner.ts'
 
 export interface TienDo {
@@ -17,6 +18,8 @@ export interface TienDo {
   phutTheoNgay: Record<string, number>
   /** Số phút mỗi phiên học, hết thì app nghỉ. 0 = không giới hạn. */
   phutMoiPhien: number
+  /** Số phút tối đa mỗi ngày (WHO: trẻ nhỏ ≤ 1 giờ màn hình/ngày). 0 = không giới hạn. */
+  phutMoiNgay: number
   /** Đang nghỉ tới thời điểm này (ms). */
   nghiDen: number
   /** Sao tích luỹ để đổi quà ở Kho báu (GĐ4.1). */
@@ -28,7 +31,7 @@ export interface TienDo {
 const KHOA_TIEN_DO_CU = 'luyen-doc:tien-do'
 const TIEN_TO_MOI = 'luyen-doc:tien-do:'
 const ID_MAC_DINH = 'hs-mac-dinh'
-const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, nghiDen: 0, sao: 0, tapViet: {} }
+const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, phutMoiNgay: PHUT_MOI_NGAY_MAC_DINH, nghiDen: 0, sao: 0, tapViet: {} }
 
 /** Nghỉ bao lâu sau khi hết phiên. */
 export const PHUT_NGHI = 60
@@ -136,15 +139,24 @@ export function muaQua(gia = GIA_QUA): boolean {
 }
 
 export function xoaTienDo(): void {
-  ghi({ ...MAC_DINH, phutMoiPhien: hienTai.phutMoiPhien })
+  ghi({ ...MAC_DINH, phutMoiPhien: hienTai.phutMoiPhien, phutMoiNgay: hienTai.phutMoiNgay })
 }
 
 export function datPhutMoiPhien(phut: number): void {
   ghi({ ...hienTai, phutMoiPhien: Math.max(0, phut) })
 }
 
+export function datPhutMoiNgay(phut: number): void {
+  ghi({ ...hienTai, phutMoiNgay: Math.max(0, phut) })
+}
+
 export function batDauNghi(bayGio = Date.now()): void {
   ghi({ ...hienTai, nghiDen: bayGio + PHUT_NGHI * 60_000 })
+}
+
+/** Nghỉ tới một thời điểm cụ thể (vd 6 giờ sáng mai khi đã học đủ giới hạn của ngày). */
+export function nghiToi(thoiDiem: number): void {
+  ghi({ ...hienTai, nghiDen: thoiDiem })
 }
 
 export function hetNghi(): void {
