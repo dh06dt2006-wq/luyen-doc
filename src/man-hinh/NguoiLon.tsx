@@ -1,5 +1,6 @@
 import '../tap-viet.css'
 import { VoCuaBe } from './VoCuaBe.tsx'
+import { ChuyenMay } from './ChuyenMay.tsx'
 import { useEffect, useMemo, useState } from 'react'
 import { coGiongViet, doc } from '../am-thanh.ts'
 import { coNhanGiong } from '../nghe-giong.ts'
@@ -137,6 +138,9 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
 
         <h2>Ảnh thật cho từ khoá</h2>
         <QuanLyAnh />
+
+        <h2>Bé học trên nhiều máy (iPad ↔ iPhone)</h2>
+        <ChuyenMay />
 
         <h2>Dữ liệu</h2>
         <ul>
