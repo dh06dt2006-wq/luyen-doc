@@ -293,6 +293,9 @@ body.dang-khoa .nut-ve-nha { visibility: hidden; }
 .quan-tri .nut-file input { display: none; }
 .cong .nut-chu { background: none; border: 0; text-decoration: underline; font: inherit; font-size: 16px; cursor: pointer; }
 
+/* Chuyển tiến độ giữa các máy */
+.buoc-chuyen { padding-left: 22px; margin: 0 0 8px; }
+.buoc-chuyen li { margin: 4px 0; line-height: 1.45; }
 /* Nhắc giờ học */
 .nhac-gio input[type='time'] { font-size: 18px; padding: 4px 8px; }
 .chon-thu { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
