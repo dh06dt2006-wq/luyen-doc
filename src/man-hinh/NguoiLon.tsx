@@ -1,6 +1,7 @@
 import '../tap-viet.css'
 import { VoCuaBe } from './VoCuaBe.tsx'
 import { ChuyenMay } from './ChuyenMay.tsx'
+import { NhacGioHoc } from './NhacGioHoc.tsx'
 import { BangTuan } from './BangTuan.tsx'
 import { DanhSachGiayKhen } from './HanhTrinh.tsx'
 import { useEffect, useMemo, useState } from 'react'
@@ -79,6 +80,8 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
           <li>Phút học 7 ngày qua: {bayNgay.map((d) => `${d.ngay}: ${d.phut}`).join(' · ')}</li>
         </ul>
 
+        <h2>Nhắc giờ học</h2>
+        <NhacGioHoc />
         <h2>Giấy khen</h2>
         <p className="ghi-chu-nmo">Mỗi chủ đề bé học xong có một giấy khen. Bấm để in (trên iPhone/iPad chọn Chia sẻ → In, hoặc lưu PDF).</p>
         <DanhSachGiayKhen dl={props.dl} />
