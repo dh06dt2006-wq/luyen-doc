@@ -7,6 +7,7 @@ import chuJson from '../../content/tap-viet/chu.json'
 import netCoBan from '../../content/tap-viet/net-co-ban.json'
 import type { BaiHoc } from '../engine/noi-dung.ts'
 import { khungBao, pathThanhDiem, type Diem } from '../engine/net-viet.ts'
+import { ghepChu } from './ghep-net.ts'
 
 export interface NetCoDiem { ten: string; d: string; diem: Diem[] }
 
@@ -52,8 +53,52 @@ export const DAU_THANH: BaiViet[] = chuJson.dau.map((d) => ({
 
 export const TAT_CA_BAI: BaiViet[] = [...NHOM_NET.flatMap((n) => n.bai), ...CHU_CAI, ...CHU_SO, ...DAU_THANH]
 
+/** Vần (an, ăn, oanh…) viết liền các chữ. */
+export function baiVan(van: string): BaiViet | undefined {
+  const b = ghepChu(van, `van:${van}`)
+  return b && { ...b, ten: `Vần ${van}` }
+}
+
+/** Tiếng có dấu thanh (bà, cá, nghé). */
+export function baiTieng(tieng: string): BaiViet | undefined {
+  return ghepChu(tieng, `tieng:${tieng}`)
+}
+
 export function timBai(id: string): BaiViet | undefined {
+  if (id.startsWith('van:')) return baiVan(id.slice(4))
+  if (id.startsWith('tieng:')) return baiTieng(id.slice(6))
   return TAT_CA_BAI.find((b) => b.id === id)
+}
+
+/** Vần mới theo thứ tự bài, kèm số bài dạy vần đó. */
+export function vanTheoBai(loTrinh: BaiHoc[]): { bai: number; viet: BaiViet }[] {
+  const da = new Set<string>()
+  const ra: { bai: number; viet: BaiViet }[] = []
+  for (const b of loTrinh) for (const v of b.vanMoi) {
+    if (da.has(v) || v.length < 2) continue
+    da.add(v)
+    const viet = baiVan(v)
+    if (viet) ra.push({ bai: b.bai, viet })
+  }
+  return ra
+}
+
+/** Tối đa 2 tiếng khoá (một âm tiết) mỗi bài, kèm số bài. */
+export function tiengTheoBai(loTrinh: BaiHoc[]): { bai: number; viet: BaiViet }[] {
+  const da = new Set<string>()
+  const ra: { bai: number; viet: BaiViet }[] = []
+  for (const b of loTrinh) {
+    let n = 0
+    for (const t of b.tuKhoa) {
+      if (n >= 2 || t.includes(' ') || da.has(t)) continue
+      const viet = baiTieng(t)
+      if (!viet) continue
+      da.add(t)
+      ra.push({ bai: b.bai, viet })
+      n++
+    }
+  }
+  return ra
 }
 
 /** Câu đọc khi mở một chữ: "Chữ a. Gồm nét cong kín và nét móc ngược". */
@@ -67,11 +112,12 @@ export function baiDayChu(loTrinh: BaiHoc[], chu: string): number | undefined {
   return loTrinh.find((b) => b.chuMoi.includes(chu))?.bai
 }
 
-/** Bài viết tập trong một bài học: chữ mới (có dữ liệu) rồi dấu thanh mới. */
+/** Bài viết tập trong một bài học: chữ mới (có dữ liệu), dấu thanh mới, rồi vần mới. */
 export function baiVietCuaBai(b: BaiHoc): BaiViet[] {
   const chu = b.chuMoi.map((c) => timBai(`chu:${c}`)).filter((x): x is BaiViet => !!x)
   const dau = b.thanhMoi.filter((t) => t !== 'ngang').map((t) => timBai(`dau:${t}`)).filter((x): x is BaiViet => !!x)
-  return [...chu, ...dau]
+  const van = b.vanMoi.filter((v) => v.length > 1 && !b.chuMoi.includes(v)).map(baiVan).filter((x): x is BaiViet => !!x)
+  return [...chu, ...dau, ...van]
 }
 
 /**
