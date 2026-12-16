@@ -573,3 +573,13 @@ body.dang-khoa .nut-ve-nha { visibility: hidden; }
 .the-choi { background: #fffaf0; border: 2px solid #f1e3c8; border-radius: 16px; padding: 10px 14px; }
 .the-choi h4 { margin: 0 0 6px; font-size: 18px; }
 .the-choi ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.45; }
+
+/* Hôm nay con đã làm (Montessori PR 6) */
+.hom-nay { background: #fff; border-radius: 20px; padding: 12px 16px; border: 2px solid #f1e3c8; }
+.hom-nay-tieu-de { display: flex; align-items: center; justify-content: space-between; font-size: 22px; margin: 0 0 6px; }
+.hom-nay-phut { margin: 0 0 6px; font-size: 20px; }
+.hom-nay-ds { display: flex; flex-wrap: wrap; gap: 8px; }
+.hom-nay-the { font-size: 28px; min-width: 52px; min-height: 52px; padding: 2px 12px; border-radius: 14px; border: none; font-family: inherit; }
+.hom-nay-the.chu { background: #f9c9d4; }
+.hom-nay-the.van { background: #b9d8f5; }
+.hom-nay-the.tieng { background: #d0f4de; }

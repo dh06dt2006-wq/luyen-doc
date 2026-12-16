@@ -14,6 +14,7 @@ import { HoanThanh, KhungMan, NutLoa, NutVeGhepVan, type Di } from './chung.tsx'
 import { usePhamViGhep } from './GhepVan.tsx'
 
 const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
+  { man: 'bang-chu', bieuTuong: '🔠', ten: 'Bảng chữ di động', mau: '#cde7ff' },
   { man: 'may-ghep', bieuTuong: '🧩', ten: 'Máy ghép vần', mau: '#fdffb6' },
   { man: 'nghe-ghep', bieuTuong: '👂', ten: 'Nghe rồi ghép', mau: '#caffbf' },
   { man: 'tranh-ghep', bieuTuong: '🖼️', ten: 'Nhìn tranh ghép', mau: '#ffd6a5' },
