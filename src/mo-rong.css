@@ -292,3 +292,102 @@ body.dang-khoa .nut-ve-nha { visibility: hidden; }
 .quan-tri .nut-file { display: inline-flex; align-items: center; cursor: pointer; padding: 6px 10px; border: 1px solid var(--vien); border-radius: 6px; }
 .quan-tri .nut-file input { display: none; }
 .cong .nut-chu { background: none; border: 0; text-decoration: underline; font: inherit; font-size: 16px; cursor: pointer; }
+
+/* Lịch chuyên cần */
+.hang-tuan {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: 6px auto 12px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff7e6;
+}
+.hang-tuan .o-ngay {
+  width: 38px;
+  height: 52px;
+  border-radius: 12px;
+  background: #fff;
+  border: 2px solid #f1e2c6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0;
+  font-size: 13px;
+  color: #6b5a3e;
+}
+.hang-tuan .o-ngay .nhan {
+  font-size: 22px;
+  line-height: 28px;
+  min-height: 28px;
+}
+.hang-tuan .o-ngay.dat {
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+.hang-tuan .o-ngay.hom-nay {
+  border-color: #f97316;
+  border-width: 3px;
+}
+.hang-tuan .o-ngay.chua-toi {
+  opacity: 0.45;
+}
+.hang-tuan.lon .o-ngay {
+  width: 44px;
+  height: 64px;
+  font-size: 15px;
+}
+.hang-tuan.lon .o-ngay .nhan {
+  font-size: 28px;
+  line-height: 36px;
+}
+.chuyen-can {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.chuyen-can .dong-hom-nay {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 22px;
+  background: #e0f2fe;
+}
+.tu-huy-hieu {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  max-width: 420px;
+}
+.huy-hieu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 2px solid #f1e2c6;
+  border-radius: 16px;
+  background: #fff;
+  padding: 8px 4px;
+  font-size: 36px;
+}
+.huy-hieu small {
+  font-size: 13px;
+  color: #6b5a3e;
+}
+.huy-hieu.khoa {
+  opacity: 0.5;
+}
+.nhan-moi .nhan-to {
+  font-size: 96px;
+  text-align: center;
+  margin: 0;
+  animation: nhan-nay 0.8s ease-out;
+}
+@keyframes nhan-nay {
+  0% { transform: scale(0.2) rotate(-20deg); }
+  70% { transform: scale(1.15) rotate(6deg); }
+  100% { transform: scale(1); }
+}
+.yen-tinh .nhan-moi .nhan-to { animation: none; }
