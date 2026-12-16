@@ -296,6 +296,98 @@ body.dang-khoa .nut-ve-nha { visibility: hidden; }
 /* Chuyển tiến độ giữa các máy */
 .buoc-chuyen { padding-left: 22px; margin: 0 0 8px; }
 .buoc-chuyen li { margin: 4px 0; line-height: 1.45; }
+/* Bản đồ hành trình */
+.ban-do {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 8px 0 16px;
+}
+/* Đường ngoằn ngoèo: trạm lệch trái, phải xen kẽ; chữ mới nằm phía ngoài. */
+.tram {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  justify-content: center;
+}
+.tram.trai { flex-direction: row-reverse; transform: translateX(-56px); }
+.tram.phai { transform: translateX(56px); }
+.tram .chu-tram { width: 120px; }
+.tram.trai .chu-tram { text-align: right; }
+.tram.dich { transform: none; }
+.tram.dich { align-self: center; width: auto; }
+.diem-tram {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 50%;
+  border: 3px solid #f1e2c6;
+  background: #fff;
+  font-size: 24px;
+  color: #a8957a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.diem-tram .hinh-tram { font-size: 32px; line-height: 1; }
+.diem-tram.chua-moi .hinh-tram, .diem-tram.chua-mo .hinh-tram { font-size: 20px; }
+.diem-tram.xong { background: #fef3c7; border-color: #f59e0b; }
+.diem-tram.dang-hoc { border-color: #f97316; border-width: 4px; box-shadow: 0 0 0 6px #fed7aa; }
+.diem-tram.dich { font-size: 32px; border-color: #86efac; }
+.tien-do-tram {
+  position: absolute;
+  bottom: -16px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #f97316;
+}
+.chu-tram {
+  font-size: 15px;
+  color: #6b5a3e;
+}
+.chu-tram.lon { font-size: 26px; text-align: center; }
+.album {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  max-width: 420px;
+  margin: 0 auto 24px;
+}
+.o-album {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  border: 2px dashed #e5d3b3;
+  background: #fffaf0;
+  font-size: 30px;
+  opacity: 0.55;
+}
+.o-album.co { border-style: solid; border-color: #f59e0b; background: #fef3c7; opacity: 1; }
+
+/* Giấy khen: chỉ hiện khi in */
+.giay-khen-in { display: none; }
+@media print {
+  body.dang-in #root { display: none !important; }
+  body.dang-in .giay-khen-in { display: block; }
+  @page { size: A4 landscape; margin: 12mm; }
+}
+.giay-khen-in .khung-giay {
+  border: 6px double #b45309;
+  border-radius: 16px;
+  padding: 28px 40px;
+  text-align: center;
+  font-size: 22px;
+  color: #3b2a12;
+}
+.giay-khen-in .tieu-de-giay { font-size: 52px; font-weight: 700; letter-spacing: 4px; color: #b91c1c; margin: 0 0 8px; }
+.giay-khen-in .tang { margin: 0; }
+.giay-khen-in .ten-be { font-size: 44px; font-weight: 700; margin: 4px 0 12px; }
+.giay-khen-in .chu-giay { font-size: 34px; letter-spacing: 2px; }
+.giay-khen-in .nhan-giay { font-size: 80px; margin: 4px 0; }
+.giay-khen-in .ngay-giay { font-size: 18px; font-style: italic; }
 /* Lịch chuyên cần */
 .hang-tuan {
   display: flex;
