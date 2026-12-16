@@ -20,12 +20,14 @@ export interface TienDo {
   nghiDen: number
   /** Sao tích luỹ để đổi quà ở Kho báu (GĐ4.1). */
   sao: number
+  /** Tập viết: số sao cao nhất (1–3) của từng nét/chữ đã viết xong, theo id. */
+  tapViet: Record<string, number>
 }
 
 const KHOA_TIEN_DO_CU = 'luyen-doc:tien-do'
 const TIEN_TO_MOI = 'luyen-doc:tien-do:'
 const ID_MAC_DINH = 'hs-mac-dinh'
-const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, nghiDen: 0, sao: 0 }
+const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, nghiDen: 0, sao: 0, tapViet: {} }
 
 /** Nghỉ bao lâu sau khi hết phiên. */
 export const PHUT_NGHI = 60
@@ -49,7 +51,7 @@ function docKhoa(s: string | null): TienDo | undefined {
     for (const [k, t] of Object.entries(d.the ?? {})) if (t && typeof t === 'object') the[k] = chuanHoaThe(t)
     // Lộ trình tạm cũ đã bỏ: chuyển sang lộ trình mặc định, học lại từ bài 1 (thẻ ôn tập giữ nguyên).
     if (d.loTrinh === 'tam-thoi') return { ...MAC_DINH, ...d, the, loTrinh: MAC_DINH.loTrinh, baiDaXong: 0 }
-    return { ...MAC_DINH, ...d, the, phutTheoNgay: d.phutTheoNgay ?? {} }
+    return { ...MAC_DINH, ...d, the, phutTheoNgay: d.phutTheoNgay ?? {}, tapViet: d.tapViet ?? {} }
   } catch {
     return undefined
   }
@@ -114,6 +116,12 @@ export function congPhut(phut: number, ngay = new Date()): void {
 /** Thêm sao (khen ngoài bài học, dùng khi cần). */
 export function themSao(n = 1): void {
   if (n > 0) ghi({ ...hienTai, sao: hienTai.sao + n })
+}
+
+/** Tập viết: ghi sao của một nét/chữ (giữ lần cao nhất). Lần đầu viết xong được 1 sao Kho báu. */
+export function ghiTapViet(id: string, sao: number): void {
+  const cu = hienTai.tapViet[id] ?? 0
+  ghi({ ...hienTai, tapViet: { ...hienTai.tapViet, [id]: Math.max(cu, sao) }, sao: hienTai.sao + (cu ? 0 : 1) })
 }
 
 /** Giá một phần quà ở Kho báu. */

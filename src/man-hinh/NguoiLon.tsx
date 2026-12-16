@@ -236,6 +236,15 @@ function CaiDatBai(props: { cd: CaiDat }) {
           : ' Trình duyệt này không nhận được giọng nói: chỉ dùng nút 👍 của ba mẹ.'}
       </p>
       <div className="hang-cai-dat">
+        <label htmlFor="cd-viet">Tập viết: chấm nét</label>
+        <select id="cd-viet" value={cd.doKhoViet} onChange={(e) => dat({ doKhoViet: Number(e.target.value) as CaiDat['doKhoViet'] })}>
+          <option value={0}>dễ (viết bằng ngón tay)</option>
+          <option value={1}>vừa</option>
+          <option value={2}>chuẩn (viết bằng bút Apple Pencil)</option>
+        </select>
+      </div>
+      <p className="ghi-chu-nmo">Bé viết lệch đường mờ bao nhiêu thì app vẫn nhận. Bé mới tập nên để Dễ.</p>
+      <div className="hang-cai-dat">
         <label htmlFor="cd-buoi">Thời lượng buổi học</label>
         <select id="cd-buoi" value={cd.phutBuoiHoc} onChange={(e) => dat({ phutBuoiHoc: Number(e.target.value) as 0 | 5 | 10 | 15 })}>
           {[0, 5, 10, 15].map((n) => <option key={n} value={n}>{n === 0 ? 'không giới hạn' : `${n} phút`}</option>)}

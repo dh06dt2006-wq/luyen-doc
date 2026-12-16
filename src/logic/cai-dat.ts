@@ -35,6 +35,11 @@ export interface CaiDat {
    * 0 = tắt · 1 = dễ (bỏ qua dấu thanh, máy hay nghe sai thanh của trẻ) · 2 = chuẩn (đúng cả thanh).
    */
   choBeDocLai: 0 | 1 | 2
+  /**
+   * Tập viết: độ khó khi chấm nét. 0 = dễ (mặc định, hợp với bé viết bằng ngón tay)
+   * · 1 = vừa · 2 = chuẩn (hợp với bút Apple Pencil).
+   */
+  doKhoViet: 0 | 1 | 2
   /** Kho báu: quà bé đổi bằng sao, phụ huynh sửa được (GĐ4.1). */
   khoBau: string[]
 }
@@ -52,16 +57,18 @@ export const MAC_DINH: CaiDat = {
   thachThucChu: 0,
   khoaBangTieng: -1,
   choBeDocLai: 1,
+  doKhoViet: 0,
   khoBau: ['🎈', '🍪', '🚗', '🧸', '🎨', '⚽', '🍦', '🐶', '🎁', '🌟'],
 }
 
-const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu' | 'khoaBangTieng' | 'choBeDocLai', readonly number[]> = {
+const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu' | 'khoaBangTieng' | 'choBeDocLai' | 'doKhoViet', readonly number[]> = {
   soLuaChon: [2, 4, 6],
   choGiay: [0, 3, 5, 10],
   phutBuoiHoc: [0, 5, 10, 15],
   thachThucChu: [0, 1, 2, 3],
   khoaBangTieng: [-1, 0, 3, 5, 8, 10],
   choBeDocLai: [0, 1, 2],
+  doKhoViet: [0, 1, 2],
 }
 
 /** Trộn dữ liệu máy với mặc định, chặn giá trị kiểu sai / ngoài vùng. */
