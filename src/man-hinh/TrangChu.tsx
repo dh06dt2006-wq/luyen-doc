@@ -3,6 +3,8 @@ import { doc, loiKhen } from '../am-thanh.ts'
 import type { ManHinh } from '../App.tsx'
 import { useCaiDat } from '../logic/cai-dat.ts'
 import { denGioHoc, docNhacGio } from '../logic/nhac-gio.ts'
+import { ngayKhoa, tuanNay } from '../logic/chuyen-can.ts'
+import { HangTuan } from './ChuyenCan.tsx'
 import { soCanOn } from '../logic/on-tap.ts'
 import { muaQua, GIA_QUA, useTienDo } from '../logic/tien-do.ts'
 import type { Di } from './chung.tsx'
@@ -26,7 +28,7 @@ export function TrangChu(props: { di: Di }) {
   const cd = useCaiDat()
   const [quaVuaMua, setQuaVuaMua] = useState<string>()
   // Tới giờ học (ba mẹ hẹn trong khu người lớn) mà hôm nay chưa học phút nào → nhắc bé.
-  const homNay = new Date().toISOString().slice(0, 10)
+  const homNay = ngayKhoa()
   const nhacHoc = denGioHoc(docNhacGio()) && !(td.phutTheoNgay[homNay] > 0)
   const canOn = soCanOn(td.the, Date.now())
 
@@ -59,6 +61,8 @@ export function TrangChu(props: { di: Di }) {
         <span className="mui-ten" aria-hidden>→</span>
         <span className="o sau-do" aria-label="Sau đó nhận phần thưởng">{cd.khoBau[0] ?? '🎁'}</span>
       </div>
+      <HangTuan tuan={tuanNay(td.phutTheoNgay, cd.mucTieuPhut)} mucTieu={cd.mucTieuPhut}
+        onClick={() => { doc('Lịch của con'); props.di('chuyen-can') }} />
       {canOn > 0 && (
         <button type="button" className="nut-on-tap" aria-label={`Ôn tập hôm nay, ${canOn} chữ`}
           onClick={() => { doc('Ôn tập hôm nay'); props.di('on-tap') }}>
