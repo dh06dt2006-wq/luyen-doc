@@ -4,14 +4,15 @@
  * Hàm thuần, test được.
  */
 import type { BaiHoc } from '../engine/noi-dung.ts'
+import { ngayKhoa } from './chuyen-can.ts'
 import type { The } from './leitner.ts'
 
 const MOT_NGAY = 86_400_000
 const THU = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
 
-/** Khoá ngày giống chỗ ghi phút học (tien-do.ts congPhut). */
+/** Khoá ngày giống chỗ ghi phút học (tien-do.ts congPhut dùng ngayKhoa: giờ trên máy). */
 export type KhoaNgay = (d: Date) => string
-export const khoaNgayMacDinh: KhoaNgay = (d) => d.toISOString().slice(0, 10)
+export const khoaNgayMacDinh: KhoaNgay = ngayKhoa
 
 export interface NgayHoc {
   khoa: string
