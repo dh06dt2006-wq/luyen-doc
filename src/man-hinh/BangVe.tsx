@@ -109,7 +109,11 @@ let daThayBut = false
  * Mức 2–4: bé tô/viết từng nét, chấm ngay khi nhấc bút.
  * Viết xong cả bài thì gọi `xong(sao)`.
  */
-export function BangVe(props: { bai: BaiViet; muc: 2 | 3 | 4; doKho: DoKho; xong: (sao: 1 | 2 | 3, netBe: Diem[][]) => void }) {
+export function BangVe(props: {
+  bai: BaiViet; muc: 2 | 3 | 4; doKho: DoKho; xong: (sao: 1 | 2 | 3, netBe: Diem[][]) => void
+  /** Chữ nhám (Montessori): không ô li, nét to có vân nhám, tô bằng hai ngón. */
+  nham?: 'nguyen-am' | 'phu-am'
+}) {
   const { bai, muc } = props
   const khung = useMemo(() => khungOLi(bai), [bai])
   const svgRef = useRef<SVGSVGElement>(null)
@@ -216,8 +220,26 @@ export function BangVe(props: { bai: BaiViet; muc: 2 | 3 | 4; doKho: DoKho; xong
       onPointerDown={xuong} onPointerMove={di} onPointerUp={len} onPointerCancel={len}
       role="application" aria-label={`Viết ${bai.ten}`}>
       <DinhNghia />
-      <OLi khung={khung} />
-      {hienMau && bai.net.map((n, k) => <path key={k} d={pathLat(n.d)} className={muc === 2 ? 'net-mo' : 'net-mo nhat'} />)}
+      {props.nham ? (
+        <>
+          <defs>
+            <pattern id="van-nham" width="0.3" height="0.3" patternUnits="userSpaceOnUse">
+              <rect width="0.3" height="0.3" className="nen-nham" />
+              <circle cx="0.08" cy="0.1" r="0.045" className="hat-nham" />
+              <circle cx="0.22" cy="0.2" r="0.035" className="hat-nham" />
+              <circle cx="0.16" cy="0.04" r="0.025" className="hat-nham" />
+            </pattern>
+          </defs>
+          <rect x={khung.x0} y={-khung.y1} width={khung.x1 - khung.x0} height={khung.y1 - khung.y0} rx={0.8}
+            className={`bang-nham ${props.nham}`} />
+          {bai.net.map((n, k) => <path key={k} d={pathLat(n.d)} className="net-nham" />)}
+        </>
+      ) : (
+        <>
+          <OLi khung={khung} />
+          {hienMau && bai.net.map((n, k) => <path key={k} d={pathLat(n.d)} className={muc === 2 ? 'net-mo' : 'net-mo nhat'} />)}
+        </>
+      )}
       {demo !== undefined && (
         <path key={`demo-${demo}`} d={pathLat(bai.net[demo].d)} className="net-mau-dam dang-ve" pathLength={1}
           onAnimationEnd={() => setDemo(undefined)} />
@@ -226,7 +248,7 @@ export function BangVe(props: { bai: BaiViet; muc: 2 | 3 | 4; doKho: DoKho; xong
       {netSai && <path d={netSai} className="net-be sai" />}
       <path ref={mucRef} className="net-be" />
       {netDang && demo === undefined && (
-        <DauNet diem={netDang.diem} so={iNet + 1} muiTen={muc === 2} diemCuoi={muc === 2} mo={muc === 4} />
+        <DauNet diem={netDang.diem} so={iNet + 1} muiTen={muc === 2} diemCuoi={muc === 2 && !props.nham} mo={muc === 4} />
       )}
     </svg>
   )
