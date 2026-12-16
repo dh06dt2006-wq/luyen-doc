@@ -40,6 +40,8 @@ export interface CaiDat {
    * · 1 = vừa · 2 = chuẩn (hợp với bút Apple Pencil).
    */
   doKhoViet: 0 | 1 | 2
+  /** Tập viết: mỗi mức (tô theo chấm, tô mờ, tự viết) bé phải viết đúng bao nhiêu lần mới qua. */
+  soLanViet: 1 | 2 | 3
   /** Bài học có bước tập tô chữ mới (sau bước đọc câu). */
   tapToTrongBai: boolean
   /** Mục tiêu mỗi ngày (phút): học đủ thì bé được nhãn dán ở Lịch chuyên cần. */
@@ -62,6 +64,7 @@ export const MAC_DINH: CaiDat = {
   khoaBangTieng: -1,
   choBeDocLai: 1,
   doKhoViet: 0,
+  soLanViet: 2,
   tapToTrongBai: true,
   mucTieuPhut: 10,
   khoBau: ['🎈', '🍪', '🚗', '🧸', '🎨', '⚽', '🍦', '🐶', '🎁', '🌟'],

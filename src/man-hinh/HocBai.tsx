@@ -98,7 +98,7 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
   const thanhBuoc = <ThanhBuoc buoc={cacBuoc.map((x) => ({ id: x, icon: ICON_BUOC[x] }))} iBuoc={iBuoc} />
 
   return (
-    <KhungMan di={props.di} tieuDe={`Bài ${b.bai}`} ben={buoc !== 'xong' ? nutTiep : undefined}>
+    <KhungMan di={props.di} tieuDe={`Bài ${b.bai}`} ben={buoc !== 'xong' && buoc !== 'tap-to' ? nutTiep : undefined}>
       {thanhBuoc}
       {buoc === 'lam-quen' && <LamQuen dl={dl} b={b} traCuu={traCuu} />}
       {buoc === 'tim-hinh' && <TimHinh ds={hinhTimDuoc} dung={coDonVi} tenDonVi={tenDonVi} xong={ketThuc} choGiay={cd.choGiay} />}

@@ -102,6 +102,8 @@ function TapMotBai(props: { bai: BaiViet; di: Di; veDanhSach: () => void; sangBa
   const [lanXem, setLanXem] = useState(0)
   const [saoCacMuc, setSaoCacMuc] = useState<number[]>([])
   const [ketQua, setKetQua] = useState<number>()
+  /** Số lần đã viết đúng ở mức đang tập. */
+  const [lanDung, setLanDung] = useState(0)
 
   useEffect(() => { doc([...loiGioiThieu(bai), 'Con xem mẫu nhé']) }, [bai])
 
@@ -115,8 +117,17 @@ function TapMotBai(props: { bai: BaiViet; di: Di; veDanhSach: () => void; sangBa
     }
     const moi = [...saoCacMuc, sao]
     setSaoCacMuc(moi)
+    if (lanDung + 1 < cd.soLanViet) {
+      // Đúng rồi nhưng chưa đủ số lần: viết lại trên bảng sạch.
+      setLanDung(lanDung + 1)
+      setLanXem((x) => x + 1)
+      doc([loiKhen(), 'Con viết thêm lần nữa nhé'])
+      return
+    }
+    setLanDung(0)
     if (muc === 4) {
-      const tong = Math.round(moi.slice(-3).reduce((s, x) => s + x, 0) / Math.min(3, moi.length)) as 1 | 2 | 3
+      const cuoi = moi.slice(-cd.soLanViet)
+      const tong = Math.round(cuoi.reduce((s, x) => s + x, 0) / cuoi.length) as 1 | 2 | 3
       ghiTapViet(bai.id, tong)
       setKetQua(tong)
       doc([loiKhen(), `Con được ${tong} sao`])
@@ -136,7 +147,7 @@ function TapMotBai(props: { bai: BaiViet; di: Di; veDanhSach: () => void; sangBa
         <section className="hoan-thanh">
           <p className="sao-lon">{'⭐'.repeat(ketQua)}</p>
           <div className="nut-viet">
-            <button type="button" className="nut-chinh" aria-label="Tập lại" onClick={() => { setKetQua(undefined); setSaoCacMuc([]); setMuc(1); setXemXong(false); setLanXem((x) => x + 1) }}>🔁</button>
+            <button type="button" className="nut-chinh" aria-label="Tập lại" onClick={() => { setKetQua(undefined); setSaoCacMuc([]); setLanDung(0); setMuc(1); setXemXong(false); setLanXem((x) => x + 1) }}>🔁</button>
             {props.sangBaiKe && <button type="button" className="nut-chinh" aria-label="Nét tiếp theo" onClick={props.sangBaiKe}>▶️</button>}
           </div>
         </section>
@@ -147,6 +158,7 @@ function TapMotBai(props: { bai: BaiViet; di: Di; veDanhSach: () => void; sangBa
   return (
     <KhungMan di={props.di} tieuDe={bai.ten} ben={nutTiep}>
       <ThanhBuoc buoc={ICON_MUC.map((icon, i) => ({ id: `m${i}`, icon }))} iBuoc={muc - 1} />
+      {muc > 1 && <SoLan da={lanDung} can={cd.soLanViet} />}
       {muc === 1 ? (
         <div className="khu-viet">
           <XemMau bai={bai} lan={lanXem} xong={() => setXemXong(true)} />
@@ -171,6 +183,7 @@ export function TapToBai(props: { cacBai: BaiViet[]; xong: () => void }) {
   const [i, setI] = useState(0)
   const [muc, setMuc] = useState<2 | 3>(2)
   const [lan, setLan] = useState(0)
+  const [lanDung, setLanDung] = useState(0)
   const bai = props.cacBai[i]
 
   useEffect(() => { if (bai) doc(['Mình tập tô', ...loiGioiThieu(bai)]) }, [bai])
@@ -179,6 +192,12 @@ export function TapToBai(props: { cacBai: BaiViet[]; xong: () => void }) {
 
   const xongMuc = (sao: 1 | 2 | 3) => {
     if (sao < 2) { doc(['Gần được rồi', 'Mình làm lại nhé']); setLan((x) => x + 1); return }
+    if (lanDung + 1 < cd.soLanViet) {
+      setLanDung(lanDung + 1); setLan((x) => x + 1)
+      doc([loiKhen(), 'Con viết thêm lần nữa nhé'])
+      return
+    }
+    setLanDung(0)
     if (muc === 2) { doc(loiKhen()); setMuc(3); return }
     ghiTapViet(bai.id, sao)
     doc(loiKhen())
@@ -191,7 +210,18 @@ export function TapToBai(props: { cacBai: BaiViet[]; xong: () => void }) {
       {props.cacBai.length > 1 && (
         <p className="nut-buoc" aria-hidden>{props.cacBai.map((b, k) => <span key={b.id} className={k < i ? 'xong' : k === i ? 'dang' : ''}>{b.nhan ?? '✏️'}</span>)}</p>
       )}
+      <SoLan da={lanDung} can={cd.soLanViet} />
       <BangVe key={`${bai.id}-${muc}-${lan}`} bai={bai} muc={muc} doKho={DO_KHO[cd.doKhoViet]} xong={xongMuc} />
     </section>
+  )
+}
+
+/** Chấm đếm số lần đã viết đúng ở mức này: ●●○. */
+function SoLan(props: { da: number; can: number }) {
+  if (props.can <= 1) return null
+  return (
+    <p className="so-lan" aria-label={`Đã viết đúng ${props.da} trên ${props.can} lần`}>
+      {Array.from({ length: props.can }, (_, k) => <span key={k} className={k < props.da ? 'xong' : ''} />)}
+    </p>
   )
 }
