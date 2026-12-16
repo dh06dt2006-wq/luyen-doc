@@ -1,5 +1,6 @@
 import '../tap-viet.css'
 import { VoCuaBe } from './VoCuaBe.tsx'
+import { DanhSachGiayKhen } from './HanhTrinh.tsx'
 import { useEffect, useMemo, useState } from 'react'
 import { coGiongViet, doc } from '../am-thanh.ts'
 import { coNhanGiong } from '../nghe-giong.ts'
@@ -72,6 +73,10 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
           <li>Đang chờ ôn: {soCanOn(td.the, Date.now())} chữ/tiếng (bé bấm "Ôn tập hôm nay" ở trang chủ, mỗi lần tối đa 8 câu)</li>
           <li>Phút học 7 ngày qua: {bayNgay.map((d) => `${d.ngay}: ${d.phut}`).join(' · ')}</li>
         </ul>
+
+        <h2>Giấy khen</h2>
+        <p className="ghi-chu-nmo">Mỗi chủ đề bé học xong có một giấy khen. Bấm để in (trên iPhone/iPad chọn Chia sẻ → In, hoặc lưu PDF).</p>
+        <DanhSachGiayKhen dl={props.dl} />
 
         <h2>Vở tập viết của bé</h2>
         <p className="ghi-chu-nmo">Đã tập xong {Object.keys(td.tapViet ?? {}).length} nét/chữ ở Tập viết. Nét xanh là chữ bé tự viết, nét mờ là chữ mẫu.</p>

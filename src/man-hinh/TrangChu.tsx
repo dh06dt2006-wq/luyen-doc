@@ -10,6 +10,7 @@ import type { Di } from './chung.tsx'
 
 const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
   { man: 'bai-hoc', bieuTuong: '📖', ten: 'Bài học', mau: '#ffadad' },
+  { man: 'hanh-trinh', bieuTuong: '🗺️', ten: 'Hành trình', mau: '#e9d5ff' },
   { man: 'chu-cai', bieuTuong: '🔤', ten: 'Chữ cái', mau: '#ffd6a5' },
   { man: 'so-dem', bieuTuong: '🔢', ten: 'Số đếm', mau: '#d0f4de' },
   { man: 'nghe-tim', bieuTuong: '👂', ten: 'Nghe và tìm', mau: '#caffbf' },
