@@ -42,6 +42,8 @@ export interface CaiDat {
   doKhoViet: 0 | 1 | 2
   /** Bài học có bước tập tô chữ mới (sau bước đọc câu). */
   tapToTrongBai: boolean
+  /** Mục tiêu mỗi ngày (phút): học đủ thì bé được nhãn dán ở Lịch chuyên cần. */
+  mucTieuPhut: 5 | 10 | 15 | 20
   /** Kho báu: quà bé đổi bằng sao, phụ huynh sửa được (GĐ4.1). */
   khoBau: string[]
 }
@@ -61,10 +63,11 @@ export const MAC_DINH: CaiDat = {
   choBeDocLai: 1,
   doKhoViet: 0,
   tapToTrongBai: true,
+  mucTieuPhut: 10,
   khoBau: ['🎈', '🍪', '🚗', '🧸', '🎨', '⚽', '🍦', '🐶', '🎁', '🌟'],
 }
 
-const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu' | 'khoaBangTieng' | 'choBeDocLai' | 'doKhoViet', readonly number[]> = {
+const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu' | 'khoaBangTieng' | 'choBeDocLai' | 'doKhoViet' | 'mucTieuPhut', readonly number[]> = {
   soLuaChon: [2, 4, 6],
   choGiay: [0, 3, 5, 10],
   phutBuoiHoc: [0, 5, 10, 15],
@@ -72,6 +75,7 @@ const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu' 
   khoaBangTieng: [-1, 0, 3, 5, 8, 10],
   choBeDocLai: [0, 1, 2],
   doKhoViet: [0, 1, 2],
+  mucTieuPhut: [5, 10, 15, 20],
 }
 
 /** Trộn dữ liệu máy với mặc định, chặn giá trị kiểu sai / ngoài vùng. */

@@ -28,14 +28,17 @@ import { SoDem } from './man-hinh/SoDem.tsx'
 import { ThanhDieu } from './man-hinh/ThanhDieu.tsx'
 import { TrangChu } from './man-hinh/TrangChu.tsx'
 import { TapViet } from './man-hinh/TapViet.tsx'
+import { ChuyenCan } from './man-hinh/ChuyenCan.tsx'
+import { layCaiDat } from './logic/cai-dat.ts'
+import { ngayKhoa, nhanCuaNgay, vuaDat } from './logic/chuyen-can.ts'
 import { NutKhoa, vaoToanManHinh } from './man-hinh/NutKhoa.tsx'
 import { choPhep, datKhoa, khoaDuoc, layKhoa, nhomCua, useKhoa } from './logic/khoa-man.ts'
 
 export type ManHinh = 'trang-chu' | 'bai-hoc' | 'tro-choi' | 'lat-the' | 'nho-chuoi' | 'xep-cau' | 'sao-bang' | 'chu-cai' | 'nghe-tim' | 'phan-biet' | 'thanh-dieu' | 'ghep-van' | 'bang-tieng' | 'cong' | 'nguoi-lon' | 'quan-tri' | 'xep-lop'
-  | 'may-ghep' | 'nghe-ghep' | 'tranh-ghep' | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'so-dem' | 'tap-viet' | 'on-tap'
+  | 'may-ghep' | 'nghe-ghep' | 'tranh-ghep' | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'so-dem' | 'tap-viet' | 'on-tap' | 'chuyen-can'
 
 const CAC_MAN: ManHinh[] = ['trang-chu', 'bai-hoc', 'tro-choi', 'lat-the', 'nho-chuoi', 'xep-cau', 'sao-bang', 'chu-cai', 'nghe-tim', 'phan-biet', 'thanh-dieu', 'ghep-van', 'bang-tieng', 'cong', 'nguoi-lon', 'xep-lop',
-  'may-ghep', 'nghe-ghep', 'tranh-ghep', 'tach-tieng', 'thang-chu', 'tim-van', 'doc-tu', 'so-dem', 'tap-viet', 'on-tap']
+  'may-ghep', 'nghe-ghep', 'tranh-ghep', 'tach-tieng', 'thang-chu', 'tim-van', 'doc-tu', 'so-dem', 'tap-viet', 'on-tap', 'chuyen-can']
 
 function manTuHash(): ManHinh {
   const h = location.hash.replace(/^#\/?/, '') as ManHinh
@@ -75,12 +78,22 @@ export function App() {
 
   const td = useTienDo()
 
+  // Lịch chuyên cần: hôm nay vừa học đủ mục tiêu → nhãn dán + 1 sao (một lần mỗi ngày).
+  const [nhanMoi, setNhanMoi] = useState<string>()
+
   // Đếm phút học (chỉ khi app đang mở trên màn hình). Hết số phút của một phiên thì nghỉ.
   useEffect(() => {
     let phutPhien = 0
     const id = setInterval(() => {
       if (document.visibilityState !== 'visible' || layTienDo().nghiDen > Date.now()) return
+      const k = ngayKhoa()
+      const truoc = layTienDo().phutTheoNgay[k] ?? 0
       congPhut(1)
+      if (vuaDat(truoc, truoc + 1, layCaiDat().mucTieuPhut)) {
+        themSao(1)
+        setNhanMoi(nhanCuaNgay(k))
+        doc(['Hôm nay con học đủ rồi', 'Con được một nhãn dán'])
+      }
       phutPhien++
       const gioiHan = layTienDo().phutMoiPhien
       if (gioiHan > 0 && phutPhien >= gioiHan) { phutPhien = 0; batDauNghi() }
@@ -187,6 +200,7 @@ export function App() {
     case 'sao-bang': manHinh = <SaoBang dl={dl} di={di} />; break
     case 'chu-cai': manHinh = <BangChuCai dl={dl} di={di} />; break
     case 'so-dem': manHinh = <SoDem di={di} />; break
+    case 'chuyen-can': manHinh = <ChuyenCan di={di} />; break
     case 'tap-viet': manHinh = <TapViet di={di} dl={dl} />; break
     case 'on-tap': manHinh = <OnTap dl={dl} di={di} />; break
     case 'nghe-tim': manHinh = <NgheTim dl={dl} di={di} phanBiet={false} />; break
@@ -208,5 +222,13 @@ export function App() {
     default: manHinh = <TrangChu di={di} />
   }
   const nutKhoa = khoaDuoc(man) && (!khoa || trongKhoa) ? <NutKhoa man={man} khoa={khoa} /> : null
-  return <>{thanhGio}{manHinh}{nutKhoa}</>
+  const thongBaoNhan = nhanMoi ? (
+    <div className="modal-nen" onClick={() => setNhanMoi(undefined)}>
+      <div className="modal-hop nhan-moi" role="dialog" aria-label="Nhãn dán hôm nay">
+        <p className="nhan-to" aria-hidden>{nhanMoi}</p>
+        <p className="sao-box">Hôm nay con học đủ rồi! ⭐</p>
+      </div>
+    </div>
+  ) : null
+  return <>{thanhGio}{manHinh}{nutKhoa}{thongBaoNhan}</>
 }
