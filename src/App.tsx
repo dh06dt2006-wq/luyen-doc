@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { taiDuLieu, type DuLieuApp } from './du-lieu.ts'
 import { useCaiDat } from './logic/cai-dat.ts'
 import { khoiDongHoSo } from './logic/ho-so.ts'
-import { batDauNghi, congPhut, layTienDo, themSao, useTienDo } from './logic/tien-do.ts'
+import { batDauNghi, congPhut, layTienDo, nghiToi, themSao, useTienDo } from './logic/tien-do.ts'
+import { hetGioNgay, sangMai } from './logic/gio-hoc.ts'
 import { BangChuCai } from './man-hinh/BangChuCai.tsx'
 import { DanhSachBai } from './man-hinh/DanhSachBai.tsx'
 import { HocBai } from './man-hinh/HocBai.tsx'
@@ -100,6 +101,8 @@ export function App() {
         doc(['Hôm nay con học đủ rồi', 'Con được một nhãn dán'])
       }
       phutPhien++
+      // Học đủ giới hạn cả ngày → nghỉ tới sáng mai (ba mẹ mở lại được ở khu người lớn).
+      if (hetGioNgay(truoc + 1, layTienDo().phutMoiNgay)) { phutPhien = 0; nghiToi(sangMai()); return }
       const gioiHan = layTienDo().phutMoiPhien
       if (gioiHan > 0 && phutPhien >= gioiHan) { phutPhien = 0; batDauNghi() }
     }, 60_000)
@@ -188,7 +191,7 @@ export function App() {
   if (loi) return <main className="man"><p>{loi}</p></main>
   if (!dl) return <main className="man dang-tai" aria-busy="true">⏳</main>
 
-  if (td.nghiDen > Date.now() && !laManNguoiLon(man)) return <Nghi di={di} nghiDen={td.nghiDen} />
+  if (td.nghiDen > Date.now() && !laManNguoiLon(man)) return <Nghi di={di} dl={dl} nghiDen={td.nghiDen} />
 
   const thanhGio = trongBuoi ? (
     <div className={`thanh-gio ${conLai <= 60 ? 'canh-bao' : ''}`} aria-hidden>
