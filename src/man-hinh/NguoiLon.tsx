@@ -16,7 +16,8 @@ import { ngayKhoa } from '../logic/chuyen-can.ts'
 import { soCanOn } from '../logic/on-tap.ts'
 import { dangQuanTam, theTheoKho, theoSaiGiam } from '../logic/bao-cao.ts'
 import { danhSachTuCoAnh, luuAnh, xoaAnh } from '../logic/anh-nguoi-dung.ts'
-import { datBaiDaXong, datPhutMoiPhien, hetNghi, layTienDo, useTienDo, xoaTienDo } from '../logic/tien-do.ts'
+import { datBaiDaXong, datPhutMoiNgay, datPhutMoiPhien, hetNghi, layTienDo, useTienDo, xoaTienDo } from '../logic/tien-do.ts'
+import { MUC_PHUT_MOI_NGAY } from '../logic/gio-hoc.ts'
 import { nhapDuLieu, taiCSV, taiJSON, xuatDuLieu } from '../logic/xuat-nhap-client.ts'
 import { KhungMan, type Di } from './chung.tsx'
 
@@ -125,12 +126,18 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
               {[5, 10, 15, 20, 30, 0].map((n) => <option key={n} value={n}>{n ? `${n} phút` : 'không giới hạn'}</option>)}
             </select>
           </label>
+          <label>Mỗi ngày tối đa{' '}
+            <select value={td.phutMoiNgay} onChange={(e) => datPhutMoiNgay(Number(e.target.value))}>
+              {MUC_PHUT_MOI_NGAY.map((n) => <option key={n} value={n}>{n ? `${n} phút` : 'không giới hạn'}</option>)}
+            </select>
+          </label>
           {td.nghiDen > Date.now() && <button type="button" onClick={hetNghi}>Cho bé học tiếp</button>}
           <button type="button" onClick={() => props.di('xep-lop')}>Kiểm tra xếp lớp</button>
           <button type="button" onClick={() => { if (xacNhanXoa) { xoaTienDo(); setXacNhanXoa(false) } else setXacNhanXoa(true) }}>
             {xacNhanXoa ? 'Bấm lần nữa để xoá hết tiến độ' : 'Xoá tiến độ'}
           </button>
         </div>
+        <p className="ghi-chu-nmo">Tổ chức Y tế Thế giới khuyên trẻ 2–4 tuổi xem màn hình tổng cộng không quá 1 giờ mỗi ngày, ít hơn càng tốt. Hết phiên, bé nghỉ 60 phút; học đủ giới hạn cả ngày, bé nghỉ tới 6 giờ sáng mai. Lúc nghỉ, app gợi ý bé đi tìm đồ vật có âm vừa học và vận động một chút.</p>
 
         <h2>Khoá bé trong màn đang học</h2>
         <div className="huong-dan-khoa">
@@ -285,6 +292,10 @@ function CaiDatBai(props: { cd: CaiDat }) {
       <div className="hang-cai-dat">
         <label htmlFor="cd-to-bai">Bài học có bước tập tô chữ mới</label>
         <input id="cd-to-bai" type="checkbox" checked={cd.tapToTrongBai} onChange={(e) => dat({ tapToTrongBai: e.target.checked })} />
+      </div>
+      <div className="hang-cai-dat">
+        <label htmlFor="cd-3gd">Bài học 3 giai đoạn (Montessori): sau Làm quen, bé chạm nhận ra rồi tự gọi tên âm mới</label>
+        <input id="cd-3gd" type="checkbox" checked={cd.baGiaiDoan} onChange={(e) => dat({ baGiaiDoan: e.target.checked })} />
       </div>
       <div className="hang-cai-dat">
         <label htmlFor="cd-buoi">Thời lượng buổi học</label>
