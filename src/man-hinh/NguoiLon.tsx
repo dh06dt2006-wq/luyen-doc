@@ -1,5 +1,6 @@
 import '../tap-viet.css'
 import { VoCuaBe } from './VoCuaBe.tsx'
+import { NhacGioHoc } from './NhacGioHoc.tsx'
 import { useEffect, useMemo, useState } from 'react'
 import { coGiongViet, doc } from '../am-thanh.ts'
 import { coNhanGiong } from '../nghe-giong.ts'
@@ -69,6 +70,9 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
           <li>Đúng độc lập {tongDocLap + tongSai ? Math.round((100 * tongDocLap) / (tongDocLap + tongSai)) : 0}% ({tongDocLap} lần); {daNho} chữ/tiếng đã nhớ chắc (hộp 3 trở lên)</li>
           <li>Phút học 7 ngày qua: {bayNgay.map((d) => `${d.ngay}: ${d.phut}`).join(' · ')}</li>
         </ul>
+
+        <h2>Nhắc giờ học</h2>
+        <NhacGioHoc />
 
         <h2>Vở tập viết của bé</h2>
         <p className="ghi-chu-nmo">Đã tập xong {Object.keys(td.tapViet ?? {}).length} nét/chữ ở Tập viết. Nét xanh là chữ bé tự viết, nét mờ là chữ mẫu.</p>
