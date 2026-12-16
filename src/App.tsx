@@ -26,14 +26,15 @@ import { XepLop } from './man-hinh/XepLop.tsx'
 import { SoDem } from './man-hinh/SoDem.tsx'
 import { ThanhDieu } from './man-hinh/ThanhDieu.tsx'
 import { TrangChu } from './man-hinh/TrangChu.tsx'
+import { TapViet } from './man-hinh/TapViet.tsx'
 import { NutKhoa, vaoToanManHinh } from './man-hinh/NutKhoa.tsx'
 import { choPhep, datKhoa, khoaDuoc, layKhoa, nhomCua, useKhoa } from './logic/khoa-man.ts'
 
 export type ManHinh = 'trang-chu' | 'bai-hoc' | 'tro-choi' | 'lat-the' | 'nho-chuoi' | 'xep-cau' | 'sao-bang' | 'chu-cai' | 'nghe-tim' | 'phan-biet' | 'thanh-dieu' | 'ghep-van' | 'bang-tieng' | 'cong' | 'nguoi-lon' | 'quan-tri' | 'xep-lop'
-  | 'may-ghep' | 'nghe-ghep' | 'tranh-ghep' | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'so-dem'
+  | 'may-ghep' | 'nghe-ghep' | 'tranh-ghep' | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'so-dem' | 'tap-viet'
 
 const CAC_MAN: ManHinh[] = ['trang-chu', 'bai-hoc', 'tro-choi', 'lat-the', 'nho-chuoi', 'xep-cau', 'sao-bang', 'chu-cai', 'nghe-tim', 'phan-biet', 'thanh-dieu', 'ghep-van', 'bang-tieng', 'cong', 'nguoi-lon', 'xep-lop',
-  'may-ghep', 'nghe-ghep', 'tranh-ghep', 'tach-tieng', 'thang-chu', 'tim-van', 'doc-tu', 'so-dem']
+  'may-ghep', 'nghe-ghep', 'tranh-ghep', 'tach-tieng', 'thang-chu', 'tim-van', 'doc-tu', 'so-dem', 'tap-viet']
 
 function manTuHash(): ManHinh {
   const h = location.hash.replace(/^#\/?/, '') as ManHinh
@@ -185,6 +186,7 @@ export function App() {
     case 'sao-bang': manHinh = <SaoBang dl={dl} di={di} />; break
     case 'chu-cai': manHinh = <BangChuCai dl={dl} di={di} />; break
     case 'so-dem': manHinh = <SoDem di={di} />; break
+    case 'tap-viet': manHinh = <TapViet di={di} />; break
     case 'nghe-tim': manHinh = <NgheTim dl={dl} di={di} phanBiet={false} />; break
     case 'phan-biet': manHinh = <NgheTim dl={dl} di={di} phanBiet />; break
     case 'thanh-dieu': manHinh = <ThanhDieu dl={dl} di={di} />; break
