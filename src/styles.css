@@ -361,6 +361,8 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .nghi { align-items: center; justify-content: center; text-align: center; gap: 12px; }
 .bieu-tuong-nghi { font-size: 96px; margin: 0; }
 .loi-nghi { font-size: 36px; margin: 0; }
+.nhiem-vu-ngoai { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 10px; max-width: 640px; }
+.nhiem-vu-ngoai li { font-size: 26px; background: #fff7e6; border-radius: 16px; padding: 12px 18px; text-align: left; }
 
 /* Máy ghép vần: kết quả có nghĩa */
 .cot-ket-qua { display: flex; flex-direction: column; align-items: center; }
