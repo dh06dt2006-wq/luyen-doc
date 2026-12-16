@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { taiDuLieu, type DuLieuApp } from './du-lieu.ts'
 import { useCaiDat } from './logic/cai-dat.ts'
 import { khoiDongHoSo } from './logic/ho-so.ts'
-import { batDauNghi, congPhut, layTienDo, themSao, useTienDo } from './logic/tien-do.ts'
+import { batDauNghi, congPhut, layTienDo, nghiToi, themSao, useTienDo } from './logic/tien-do.ts'
+import { hetGioNgay, sangMai } from './logic/gio-hoc.ts'
 import { BangChuCai } from './man-hinh/BangChuCai.tsx'
 import { DanhSachBai } from './man-hinh/DanhSachBai.tsx'
 import { HocBai } from './man-hinh/HocBai.tsx'
@@ -24,6 +25,7 @@ import { CongPhuHuynh } from './man-hinh/CongPhuHuynh.tsx'
 import { GhepVan } from './man-hinh/GhepVan.tsx'
 import { DocTu, LuyenVan, TachTieng, ThangChu, TimVan } from './man-hinh/LuyenVan.tsx'
 import { NgheTim } from './man-hinh/NgheTim.tsx'
+import { TroAm } from './man-hinh/TroAm.tsx'
 import { OnTap } from './man-hinh/OnTap.tsx'
 import { NguoiLon } from './man-hinh/NguoiLon.tsx'
 import { QuanTri } from './man-hinh/QuanTri.tsx'
@@ -40,10 +42,10 @@ import { NutKhoa, vaoToanManHinh } from './man-hinh/NutKhoa.tsx'
 import { choPhep, datKhoa, khoaDuoc, layKhoa, nhomCua, useKhoa } from './logic/khoa-man.ts'
 
 export type ManHinh = 'trang-chu' | 'bai-hoc' | 'tro-choi' | 'lat-the' | 'nho-chuoi' | 'xep-cau' | 'sao-bang' | 'chu-cai' | 'nghe-tim' | 'phan-biet' | 'thanh-dieu' | 'ghep-van' | 'bang-tieng' | 'cong' | 'nguoi-lon' | 'quan-tri' | 'xep-lop'
-  | 'may-ghep' | 'nghe-ghep' | 'tranh-ghep' | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'so-dem' | 'tap-viet' | 'on-tap' | 'chuyen-can' | 'hanh-trinh' | 'to-mau' | 'hinh-hoc' | 'noi-diem'
+  | 'may-ghep' | 'nghe-ghep' | 'tranh-ghep' | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'so-dem' | 'tap-viet' | 'on-tap' | 'chuyen-can' | 'hanh-trinh' | 'to-mau' | 'hinh-hoc' | 'noi-diem' | 'tro-am'
 
 const CAC_MAN: ManHinh[] = ['trang-chu', 'bai-hoc', 'tro-choi', 'lat-the', 'nho-chuoi', 'xep-cau', 'sao-bang', 'chu-cai', 'nghe-tim', 'phan-biet', 'thanh-dieu', 'ghep-van', 'bang-tieng', 'cong', 'nguoi-lon', 'xep-lop',
-  'may-ghep', 'nghe-ghep', 'tranh-ghep', 'tach-tieng', 'thang-chu', 'tim-van', 'doc-tu', 'so-dem', 'tap-viet', 'on-tap', 'chuyen-can', 'hanh-trinh', 'to-mau', 'hinh-hoc', 'noi-diem']
+  'may-ghep', 'nghe-ghep', 'tranh-ghep', 'tach-tieng', 'thang-chu', 'tim-van', 'doc-tu', 'so-dem', 'tap-viet', 'on-tap', 'chuyen-can', 'hanh-trinh', 'to-mau', 'hinh-hoc', 'noi-diem', 'tro-am']
 
 function manTuHash(): ManHinh {
   const h = location.hash.replace(/^#\/?/, '') as ManHinh
@@ -100,6 +102,8 @@ export function App() {
         doc(['Hôm nay con học đủ rồi', 'Con được một nhãn dán'])
       }
       phutPhien++
+      // Học đủ giới hạn cả ngày → nghỉ tới sáng mai (ba mẹ mở lại được ở khu người lớn).
+      if (hetGioNgay(truoc + 1, layTienDo().phutMoiNgay)) { phutPhien = 0; nghiToi(sangMai()); return }
       const gioiHan = layTienDo().phutMoiPhien
       if (gioiHan > 0 && phutPhien >= gioiHan) { phutPhien = 0; batDauNghi() }
     }, 60_000)
@@ -188,7 +192,7 @@ export function App() {
   if (loi) return <main className="man"><p>{loi}</p></main>
   if (!dl) return <main className="man dang-tai" aria-busy="true">⏳</main>
 
-  if (td.nghiDen > Date.now() && !laManNguoiLon(man)) return <Nghi di={di} nghiDen={td.nghiDen} />
+  if (td.nghiDen > Date.now() && !laManNguoiLon(man)) return <Nghi di={di} dl={dl} nghiDen={td.nghiDen} />
 
   const thanhGio = trongBuoi ? (
     <div className={`thanh-gio ${conLai <= 60 ? 'canh-bao' : ''}`} aria-hidden>
@@ -217,6 +221,7 @@ export function App() {
     case 'chuyen-can': manHinh = <ChuyenCan di={di} />; break
     case 'tap-viet': manHinh = <TapViet di={di} dl={dl} />; break
     case 'on-tap': manHinh = <OnTap dl={dl} di={di} />; break
+    case 'tro-am': manHinh = <TroAm dl={dl} di={di} />; break
     case 'nghe-tim': manHinh = <NgheTim dl={dl} di={di} phanBiet={false} />; break
     case 'phan-biet': manHinh = <NgheTim dl={dl} di={di} phanBiet />; break
     case 'thanh-dieu': manHinh = <ThanhDieu dl={dl} di={di} />; break

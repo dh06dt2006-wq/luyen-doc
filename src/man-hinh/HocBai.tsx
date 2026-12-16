@@ -11,12 +11,14 @@ import { ghiTraLoi, layTienDo, useTienDo, xongBai } from '../logic/tien-do.ts'
 import { baiVietCuaBai } from '../tap-viet/mau.ts'
 import { TapToBai } from './TapViet.tsx'
 import { NutChoiCung } from './ChoiCung.tsx'
+import { GoiTen, NhanRa } from './BaGiaiDoan.tsx'
+import { mucDaHoc, mucMoiCuaBai } from '../logic/ba-giai-doan.ts'
 import { KhungMan, AnhTu, lopTongQuat, mucNhac, NutLoa, ThanhBuoc, useGoiY, type Di } from './chung.tsx'
 
-type Buoc = 'lam-quen' | 'tim-hinh' | 'noi' | 'doc-cau' | 'tap-to' | 'ghi-am' | 'nghe-chi' | 'xong'
+type Buoc = 'lam-quen' | 'nhan-ra' | 'goi-ten' | 'tim-hinh' | 'noi' | 'doc-cau' | 'tap-to' | 'ghi-am' | 'nghe-chi' | 'xong'
 
 const ICON_BUOC: Record<Buoc, string> = {
-  'lam-quen': '👀', 'tim-hinh': '🔍', 'noi': '🧩', 'doc-cau': '📖', 'tap-to': '✏️', 'ghi-am': '🎙️', 'nghe-chi': '👂', 'xong': '⭐',
+  'lam-quen': '👀', 'nhan-ra': '👉', 'goi-ten': '🗣️', 'tim-hinh': '🔍', 'noi': '🧩', 'doc-cau': '📖', 'tap-to': '✏️', 'ghi-am': '🎙️', 'nghe-chi': '👂', 'xong': '⭐',
 }
 
 function tron<T>(a: T[]): T[] {
@@ -64,8 +66,16 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
   const vietDuoc = useMemo(() => (b ? baiVietCuaBai(b) : []), [b])
   const coGhiAm = !chuaNoi && typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
 
+  // Montessori PR 3: bài học 3 giai đoạn (Làm quen = giai đoạn 1).
+  const moi3 = useMemo(() => (b ? mucMoiCuaBai(b) : []), [b])
+  const daHoc3 = useMemo(() => (b ? mucDaHoc(dsBai, b.bai) : []), [dsBai, b])
+  const tenMuc = (x: string) => dl.amDau.find((a) => a.am === x)?.tenDoc || dl.chuCai.find((c) => c.chu === x)?.tenAm || x
+  const coBaGd = cd.baGiaiDoan && moi3.length > 0
+
   const cacBuoc: Buoc[] = [
     'lam-quen',
+    ...(coBaGd && moi3.length + daHoc3.length >= 2 ? ['nhan-ra' as const] : []),
+    ...(coBaGd && !chuaNoi ? ['goi-ten' as const] : []),
     ...(hinhTimDuoc.length ? ['tim-hinh' as const] : []),
     ...(tuNoi.length >= 2 ? ['noi' as const] : []),
     'doc-cau',
@@ -102,6 +112,8 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
     <KhungMan di={props.di} tieuDe={`Bài ${b.bai}`} ben={buoc !== 'xong' && buoc !== 'tap-to' ? nutTiep : undefined}>
       {thanhBuoc}
       {buoc === 'lam-quen' && <LamQuen dl={dl} b={b} traCuu={traCuu} />}
+      {buoc === 'nhan-ra' && <NhanRa moi={moi3} daHoc={daHoc3} ten={tenMuc} xong={ketThuc} />}
+      {buoc === 'goi-ten' && <GoiTen moi={moi3} ten={tenMuc} dungMic={cd.choBeDocLai > 0} xong={ketThuc} />}
       {buoc === 'tim-hinh' && <TimHinh ds={hinhTimDuoc} dung={coDonVi} tenDonVi={tenDonVi} xong={ketThuc} choGiay={cd.choGiay} />}
       {buoc === 'noi' && <NoiTuHinh ds={tuNoi} xong={ketThuc} choGiay={cd.choGiay} chuaNoi={chuaNoi} />}
       {buoc === 'doc-cau' && <DocCau cau={b.cauDoc.length ? b.cauDoc : [b.tuKhoa.join(' ')]} dung={coDonVi} tenDonVi={tenDonVi} xong={ketThuc} />}

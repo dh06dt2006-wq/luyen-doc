@@ -10,6 +10,7 @@ import type { DuLieuApp } from '../du-lieu.ts'
 import { baiDayChu, tiengTheoBai, vanTheoBai, CHU_CAI, CHU_SO, DAU_THANH, loiGioiThieu, NHOM_NET, timBai, type BaiViet, type NhomViet } from '../tap-viet/mau.ts'
 import { BangVe, XemMau, type MucViet } from './BangVe.tsx'
 import { KhungMan, ThanhBuoc, type Di } from './chung.tsx'
+import { ChuNham } from './ChuNham.tsx'
 
 const DO_KHO: DoKho[] = ['de', 'vua', 'chuan']
 const ICON_MUC = ['👀', '✏️', '🖍️', '✍️']
@@ -21,6 +22,7 @@ const ICON_MUC = ['👀', '✏️', '🖍️', '✍️']
 export function TapViet(props: { di: Di; dl: DuLieuApp }) {
   const td = useTienDo()
   const [dangTap, setDangTap] = useState<string>()
+  const [nham, setNham] = useState(false)
   const bai = useMemo(() => (dangTap ? timBai(dangTap) : undefined), [dangTap])
   const loTrinh = props.dl.loTrinh[td.loTrinh] ?? []
   const cacNhom: (NhomViet & { baiCua?: (b: BaiViet) => number | undefined })[] = useMemo(() => {
@@ -41,6 +43,8 @@ export function TapViet(props: { di: Di; dl: DuLieuApp }) {
     ]
   }, [loTrinh, td.baiDaXong])
 
+  if (nham) return <ChuNham di={props.di} dl={props.dl} veTapViet={() => setNham(false)} />
+
   if (bai) {
     const dsPhang = cacNhom.flatMap((n) => n.bai)
     const i = dsPhang.findIndex((b) => b.id === bai.id)
@@ -50,7 +54,8 @@ export function TapViet(props: { di: Di; dl: DuLieuApp }) {
   }
 
   return (
-    <KhungMan di={props.di} tieuDe="Tập viết">
+    <KhungMan di={props.di} tieuDe="Tập viết"
+      ben={<button type="button" className="nut-tron" aria-label="Chữ nhám" onClick={() => { doc('Chữ nhám'); setNham(true) }}>🖐️</button>}>
       {cacNhom.map((nhom) => (
         <section key={nhom.id} className="nhom-viet">
           <h2>{nhom.ten}</h2>
