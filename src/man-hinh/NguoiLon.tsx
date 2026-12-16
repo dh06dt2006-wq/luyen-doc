@@ -287,6 +287,10 @@ function CaiDatBai(props: { cd: CaiDat }) {
         <input id="cd-to-bai" type="checkbox" checked={cd.tapToTrongBai} onChange={(e) => dat({ tapToTrongBai: e.target.checked })} />
       </div>
       <div className="hang-cai-dat">
+        <label htmlFor="cd-3gd">Bài học 3 giai đoạn (Montessori): sau Làm quen, bé chạm nhận ra rồi tự gọi tên âm mới</label>
+        <input id="cd-3gd" type="checkbox" checked={cd.baGiaiDoan} onChange={(e) => dat({ baGiaiDoan: e.target.checked })} />
+      </div>
+      <div className="hang-cai-dat">
         <label htmlFor="cd-buoi">Thời lượng buổi học</label>
         <select id="cd-buoi" value={cd.phutBuoiHoc} onChange={(e) => dat({ phutBuoiHoc: Number(e.target.value) as 0 | 5 | 10 | 15 })}>
           {[0, 5, 10, 15].map((n) => <option key={n} value={n}>{n === 0 ? 'không giới hạn' : `${n} phút`}</option>)}

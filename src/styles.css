@@ -477,3 +477,11 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .loi-cho-doc b { font-size: 34px; color: #e85d04; }
 .nut-ba-me { border: 2px solid var(--vien); background: #fffdf8; border-radius: 14px; padding: 8px 14px; font-size: 16px; }
 .yen-tinh .nut-mic.dang-nghe, .yen-tinh .hang-chu.lac { animation: none; }
+
+/* Bài học 3 giai đoạn (Montessori PR 3) */
+.ba-gd { display: flex; flex-direction: column; flex: 1; gap: 8px; }
+.ba-gd-buoc { text-align: center; font-size: 22px; letter-spacing: 6px; margin: 0; color: var(--xanh); }
+.ba-gd.goi-ten { align-items: center; justify-content: center; text-align: center; }
+.ba-gd-hoi { font-size: 34px; margin: 0; }
+.o-chu.rat-to { font-size: 160px; line-height: 1.1; margin: 0; padding: 12px 48px; }
+.hang-nut-gd { display: flex; gap: 20px; align-items: center; justify-content: center; }
