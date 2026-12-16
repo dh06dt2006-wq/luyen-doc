@@ -23,6 +23,7 @@ const VIEC_XOAY: Viec[] = [
   { man: 'nghe-tim', bieuTuong: '👂', ten: 'Nghe và tìm', mau: '#caffbf' },
   { man: 'bang-tieng', bieuTuong: '📋', ten: 'Bảng tiếng', mau: '#bdb2ff' },
   { man: 'thanh-dieu', bieuTuong: '🎵', ten: 'Dấu thanh', mau: '#ffc6ff' },
+  { man: 'tro-am', bieuTuong: '🎧', ten: 'Trò chơi âm', mau: '#ffd6a5' },
 ]
 
 export function keViec(opts: { dsBai: BaiHoc[]; baiDaXong: number; soCanOn: number; ngay: Date }): Viec[] {
