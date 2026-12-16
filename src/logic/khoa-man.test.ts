@@ -25,5 +25,6 @@ describe('khoá màn hình học', () => {
     expect(khoaDuoc('nguoi-lon')).toBe(false)
     expect(khoaDuoc('so-dem')).toBe(true)
     expect(nhomCua('sao-bang')).toBe('tro-choi')
+    expect(nhomCua('noi-diem')).toBe('tro-choi')
   })
 })
