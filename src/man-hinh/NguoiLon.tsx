@@ -1,5 +1,6 @@
 import '../tap-viet.css'
 import { VoCuaBe } from './VoCuaBe.tsx'
+import { BangTuan } from './BangTuan.tsx'
 import { DanhSachGiayKhen } from './HanhTrinh.tsx'
 import { useEffect, useMemo, useState } from 'react'
 import { coGiongViet, doc } from '../am-thanh.ts'
@@ -62,6 +63,9 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
           ))}
         </ul>
         <TaoHoSoMoi />
+
+        <h2>Tuần này của {hoSoHien.ten}</h2>
+        <BangTuan dl={dl} />
 
         <h2>Cài đặt cho bé</h2>
         <CaiDatBai cd={cd} />
