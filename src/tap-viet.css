@@ -73,3 +73,6 @@ body.yen-tinh .dau-net .cham-dau { animation: none; }
 .diem-tay { fill: #fff; stroke: #ff9f1c; stroke-width: 0.06; cursor: grab; }
 .xuong-net .dang-chon { outline: 3px solid var(--cam); }
 .xem-thu-xuong .bang-ve { width: min(100%, 420px); }
+.so-lan { display: flex; gap: 8px; justify-content: center; margin: 0 0 6px; }
+.so-lan span { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--xanh); }
+.so-lan span.xong { background: var(--xanh); }

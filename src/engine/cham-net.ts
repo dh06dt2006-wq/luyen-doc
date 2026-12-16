@@ -24,18 +24,43 @@ export interface KetQuaNet {
   diem: number
 }
 
-interface Nguong { dau: number; hinh: number; phu: number; tiLePhu: number }
+/**
+ * dau: điểm đặt bút cách đầu nét tối đa · hinh: Fréchet tối đa (chỗ lệch xa nhất)
+ * · tb: độ lệch trung bình tối đa · phu: bán kính tính "đi qua" · tiLePhu: phần nét mẫu phải đi qua.
+ * Chữ thường cao 2 li nên lệch 0,5 li đã là lệch một phần tư chữ.
+ */
+interface Nguong { dau: number; hinh: number; tb: number; phu: number; tiLePhu: number }
 
 const NGUONG: Record<CheDoCham, Nguong> = {
-  to: { dau: 0.8, hinh: 0.7, phu: 0.7, tiLePhu: 0.85 },
-  viet: { dau: 1.2, hinh: 1.2, phu: 0.9, tiLePhu: 0.75 },
+  to: { dau: 0.55, hinh: 0.5, tb: 0.22, phu: 0.4, tiLePhu: 0.92 },
+  viet: { dau: 0.9, hinh: 0.75, tb: 0.35, phu: 0.55, tiLePhu: 0.85 },
 }
-const HE_SO: Record<DoKho, number> = { de: 1.35, vua: 1, chuan: 0.8 }
+const HE_SO: Record<DoKho, number> = { de: 1.2, vua: 1, chuan: 0.85 }
 
 export function layNguong(cheDo: CheDoCham, doKho: DoKho): Nguong {
   const g = NGUONG[cheDo]
   const k = HE_SO[doKho]
-  return { dau: g.dau * k, hinh: g.hinh * k, phu: g.phu * k, tiLePhu: Math.min(0.95, g.tiLePhu / Math.sqrt(k)) }
+  return { dau: g.dau * k, hinh: g.hinh * k, tb: g.tb * k, phu: g.phu * k, tiLePhu: Math.min(0.97, g.tiLePhu / Math.sqrt(k)) }
+}
+
+/** Độ lệch trung bình: mỗi điểm nét bé tới nét mẫu, và mỗi điểm nét mẫu tới nét bé. */
+export function lechTrungBinh(be: Diem[], mau: Diem[]): number {
+  const A = layDeu(be, 48)
+  const B = layDeu(mau, 48)
+  const di = A.reduce((s, p) => s + denDuong(p, B), 0) / A.length
+  const ve = B.reduce((s, p) => s + denDuong(p, A), 0) / B.length
+  return (di + ve) / 2
+}
+
+/** Trung bình trượt 5 điểm: bỏ rung tay, giữ hình nét. */
+export function lamMuot(ds: Diem[], r = 2): Diem[] {
+  return ds.map((_, i) => {
+    const a = Math.max(0, i - r)
+    const b = Math.min(ds.length - 1, i + r)
+    let x = 0, y = 0
+    for (let j = a; j <= b; j++) { x += ds[j].x; y += ds[j].y }
+    return { x: x / (b - a + 1), y: y / (b - a + 1) }
+  })
 }
 
 /** Khoảng cách Fréchet rời rạc giữa hai dãy điểm. */
@@ -121,7 +146,9 @@ export function chamNet(be: Diem[], mau: Diem[], cheDo: CheDoCham, doKho: DoKho 
   const B = layDeu(mau, 32)
   const xuoi = frechet(A, B)
   const nguoc = frechet(A, [...B].reverse())
-  const diem = Math.max(0, Math.min(1, 1 - xuoi / (2.2 * g.hinh)))
+  const tb = lechTrungBinh(be, mau)
+  // Điểm theo cả chỗ lệch xa nhất và độ lệch trung bình: run tay nhẹ vẫn cao, lệch hẳn thì thấp.
+  const diem = Math.max(0, Math.min(1, 1 - 0.5 * (xuoi / (1.6 * g.hinh)) - 0.5 * (tb / (1.6 * g.tb))))
 
   // Viết ngược chiều: khớp hình khi đảo nét mẫu, không khớp khi đi xuôi.
   if (nguoc < xuoi && nguoc <= g.hinh * 1.2 && xuoi > g.hinh) return { dat: false, lyDo: 'chieu', diem: 0 }
@@ -133,7 +160,11 @@ export function chamNet(be: Diem[], mau: Diem[], cheDo: CheDoCham, doKho: DoKho 
     // Bé viết ngắn quá nhưng đúng đoạn đầu → báo thiếu nét thay vì sai hình.
     return { dat: false, lyDo: dBe < dMau * 0.7 ? 'thieu' : 'hinh', diem }
   }
+  if (tb > g.tb) return { dat: false, lyDo: 'hinh', diem }
   if (doPhu(be, mau, g.phu) < g.tiLePhu) return { dat: false, lyDo: 'thieu', diem }
+  // Nét dài quá nhiều so với mẫu (vẽ đi vẽ lại, ngoáy) thì không nhận. Đo trên nét đã làm mượt
+  // để tay run nhẹ không bị tính là dài.
+  if (doDai(lamMuot(layDeu(be, 48))) > dMau * 1.8 + 0.6) return { dat: false, lyDo: 'hinh', diem }
   return { dat: true, diem }
 }
 
@@ -141,7 +172,7 @@ export function chamNet(be: Diem[], mau: Diem[], cheDo: CheDoCham, doKho: DoKho 
 export function tinhSao(cacDiem: number[], soLanSai = 0): 1 | 2 | 3 {
   if (!cacDiem.length) return 1
   const tb = cacDiem.reduce((s, x) => s + x, 0) / cacDiem.length - soLanSai * 0.08
-  return tb >= 0.62 ? 3 : tb >= 0.4 ? 2 : 1
+  return tb >= 0.7 ? 3 : tb >= 0.5 ? 2 : 1
 }
 
 /** Câu nhắc ngắn khi nét chưa đạt. */

@@ -77,6 +77,23 @@ describe('chấm nét', () => {
     expect(chamNet(run, cong, 'to', 'de').diem).toBeGreaterThan(chamNet(run, cong, 'to', 'chuan').diem - 1e-9)
   })
 
+  it('tô lệch hẳn khỏi đường mờ (song song, cách 0,6 li) thì không đạt', () => {
+    const lech = pathThanhDiem('M1.6 2 L1.6 0')
+    expect(chamNet(lech, doc, 'to').dat).toBe(false)
+    const congLech = cong.map((p) => ({ x: p.x * 1.3, y: p.y * 1.3 }))
+    expect(chamNet(congLech, cong, 'to').dat).toBe(false)
+  })
+
+  it('tô lệch nhẹ (0,25 li) vẫn đạt ở mức Dễ', () => {
+    expect(chamNet(pathThanhDiem('M1.25 2 L1.25 0'), doc, 'to', 'de').dat).toBe(true)
+  })
+
+  it('ngoáy đi ngoáy lại trên nét thì không đạt', () => {
+    const ngoay: Diem[] = []
+    for (let k = 0; k < 4; k++) for (let i = 0; i <= 10; i++) ngoay.push({ x: 1, y: k % 2 ? i / 5 : 2 - i / 5 })
+    expect(chamNet(ngoay, doc, 'to').dat).toBe(false)
+  })
+
   it('nét chấm (dấu nặng)', () => {
     const cham = [{ x: 1, y: -0.5 }]
     expect(chamNet([{ x: 1.1, y: -0.4 }, { x: 1.15, y: -0.45 }], cham, 'to').dat).toBe(true)
@@ -85,9 +102,9 @@ describe('chấm nét', () => {
 
   it('sao 1–3', () => {
     expect(tinhSao([1, 0.9])).toBe(3)
-    expect(tinhSao([0.5, 0.45])).toBe(2)
+    expect(tinhSao([0.6, 0.55])).toBe(2)
     expect(tinhSao([0.1])).toBe(1)
-    expect(tinhSao([0.7], 3)).toBe(2)
+    expect(tinhSao([0.8], 3)).toBe(2)
   })
 })
 
