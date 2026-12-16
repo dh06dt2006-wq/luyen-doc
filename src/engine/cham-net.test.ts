@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import netCoBan from '../../content/tap-viet/net-co-ban.json'
 import { chamNet, doiCho, frechet, tinhDoDoi, tinhSao } from './cham-net.ts'
-import { doDai, docPath, khungBao, layDeu, pathThanhDiem, type Diem } from './net-viet.ts'
+import { doDai, docPath, khungBao, layDeu, netTayThanhPath, pathThanhDiem, vietPath, type Diem } from './net-viet.ts'
 
 /** Giả lập tay bé: lấy điểm đều trên nét mẫu, rung nhẹ có quy luật. */
 function tayBe(mau: Diem[], rungLi = 0.15, n = 40): Diem[] {
@@ -108,5 +108,24 @@ describe('dữ liệu 17 nét cơ bản', () => {
       expect(doDai(ds), n.id).toBeGreaterThan(1)
       expect(chamNet(tayBe(ds), ds, 'to').dat, n.id).toBe(true)
     }
+  })
+})
+
+describe('viết lại path, nét vẽ tay', () => {
+  it('đọc rồi viết lại giữ nguyên hình', () => {
+    const d = 'M1.6 1.7 C1.3 2.05 0.1 2.1 0.1 1 L1.9 1.3 Q2 2 3 2'
+    expect(vietPath(docPath(d))).toBe(d)
+  })
+
+  it('nét vẽ tay thành path mượt, cùng chiều, ít điểm', () => {
+    const tay = layDeu(pathThanhDiem('M1.6 1.7 C1.3 2.05 0.1 2.1 0.1 1 C0.1 -0.1 1.3 -0.15 1.7 0.45'), 80)
+    const d = netTayThanhPath(tay)
+    expect(d.match(/C/g)!.length).toBeLessThanOrEqual(12)
+    const ds = pathThanhDiem(d)
+    expect(chamNet(tay, ds, 'to').dat).toBe(true)
+  })
+
+  it('chạm một cái thành chấm', () => {
+    expect(netTayThanhPath([{ x: 1, y: 2 }])).toBe('M1 2 L1 2')
   })
 })

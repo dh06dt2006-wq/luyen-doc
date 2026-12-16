@@ -8,6 +8,7 @@ import netCoBan from '../../content/tap-viet/net-co-ban.json'
 import type { BaiHoc } from '../engine/noi-dung.ts'
 import { khungBao, pathThanhDiem, type Diem } from '../engine/net-viet.ts'
 import { ghepChu } from './ghep-net.ts'
+import { docBanSua } from './sua-net.ts'
 
 export interface NetCoDiem { ten: string; d: string; diem: Diem[] }
 
@@ -26,7 +27,32 @@ export interface NhomViet { id: string; ten: string; bai: BaiViet[] }
 
 const TEN_NET = new Map(netCoBan.net.map((n) => [n.id, n.ten]))
 
-const taoNet = (ten: string, ds: string[]): NetCoDiem[] => ds.map((d) => ({ ten, d, diem: pathThanhDiem(d) }))
+const BAN_SUA = docBanSua()
+
+/** Dựng nét từ path; người lớn đã sửa ở Xưởng nét thì lấy bản sửa (path hỏng thì bỏ qua bản sửa). */
+const taoNet = (ten: string, ds: string[], id?: string): NetCoDiem[] => {
+  const sua = id ? BAN_SUA[id] : undefined
+  if (sua) {
+    try { return sua.map((d) => ({ ten, d, diem: pathThanhDiem(d) })) } catch { /* dùng bản gốc */ }
+  }
+  return ds.map((d) => ({ ten, d, diem: pathThanhDiem(d) }))
+}
+
+/** Thay nét của một bài ngay trong app (sau khi lưu ở Xưởng nét). */
+export function capNhatNet(id: string, ds: string[]): void {
+  const b = TAT_CA_BAI.find((x) => x.id === id)
+  if (b) b.net = ds.map((d) => ({ ten: b.ten, d, diem: pathThanhDiem(d) }))
+}
+
+/** Path gốc trong content/ (để "Về bản gốc"). */
+export function netGoc(id: string): string[] | undefined {
+  const [loai, ma] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)]
+  if (loai === 'net') { const n = netCoBan.net.find((x) => x.id === ma); return n && [n.d] }
+  if (loai === 'chu') return chuJson.chu.find((x) => x.chu === ma)?.net
+  if (loai === 'so') return chuJson.so.find((x) => x.so === ma)?.net
+  if (loai === 'dau') return chuJson.dau.find((x) => x.id === ma)?.net
+  return undefined
+}
 
 /** 17 nét cơ bản, chia theo nhóm. */
 export const NHOM_NET: NhomViet[] = netCoBan.nhom.map((n) => ({
@@ -34,21 +60,21 @@ export const NHOM_NET: NhomViet[] = netCoBan.nhom.map((n) => ({
   ten: n.ten,
   bai: netCoBan.net
     .filter((x) => x.nhom === n.id)
-    .map((x) => ({ id: `net:${x.id}`, ten: x.ten, net: taoNet(x.ten, [x.d]) })),
+    .map((x) => ({ id: `net:${x.id}`, ten: x.ten, net: taoNet(x.ten, [x.d], `net:${x.id}`) })),
 }))
 
 /** 29 chữ cái viết thường theo thứ tự bảng chữ cái. */
 export const CHU_CAI: BaiViet[] = chuJson.chu.map((c) => ({
-  id: `chu:${c.chu}`, ten: `Chữ ${c.chu}`, nhan: c.chu, gom: c.gom, net: taoNet(`Chữ ${c.chu}`, c.net),
+  id: `chu:${c.chu}`, ten: `Chữ ${c.chu}`, nhan: c.chu, gom: c.gom, net: taoNet(`Chữ ${c.chu}`, c.net, `chu:${c.chu}`),
 }))
 
 export const CHU_SO: BaiViet[] = chuJson.so.map((s) => ({
-  id: `so:${s.so}`, ten: `Số ${s.so}`, nhan: s.so, net: taoNet(`Số ${s.so}`, s.net),
+  id: `so:${s.so}`, ten: `Số ${s.so}`, nhan: s.so, net: taoNet(`Số ${s.so}`, s.net, `so:${s.so}`),
 }))
 
 /** Dấu thanh tập trên chữ a: tô chữ a trước, dấu sau, như ở lớp. */
 export const DAU_THANH: BaiViet[] = chuJson.dau.map((d) => ({
-  id: `dau:${d.id}`, ten: d.ten, nhan: d.vi_du, net: taoNet(d.ten, d.net),
+  id: `dau:${d.id}`, ten: d.ten, nhan: d.vi_du, net: taoNet(d.ten, d.net, `dau:${d.id}`),
 }))
 
 export const TAT_CA_BAI: BaiViet[] = [...NHOM_NET.flatMap((n) => n.bai), ...CHU_CAI, ...CHU_SO, ...DAU_THANH]
