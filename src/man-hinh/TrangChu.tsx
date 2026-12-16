@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { doc, loiKhen } from '../am-thanh.ts'
 import type { ManHinh } from '../App.tsx'
 import { useCaiDat } from '../logic/cai-dat.ts'
-import { tuanNay } from '../logic/chuyen-can.ts'
+import { denGioHoc, docNhacGio } from '../logic/nhac-gio.ts'
+import { ngayKhoa, tuanNay } from '../logic/chuyen-can.ts'
 import { HangTuan } from './ChuyenCan.tsx'
 import { soCanOn } from '../logic/on-tap.ts'
 import { muaQua, GIA_QUA, useTienDo } from '../logic/tien-do.ts'
@@ -27,6 +28,9 @@ export function TrangChu(props: { di: Di }) {
   const td = useTienDo()
   const cd = useCaiDat()
   const [quaVuaMua, setQuaVuaMua] = useState<string>()
+  // Tới giờ học (ba mẹ hẹn trong khu người lớn) mà hôm nay chưa học phút nào → nhắc bé.
+  const homNay = ngayKhoa()
+  const nhacHoc = denGioHoc(docNhacGio()) && !(td.phutTheoNgay[homNay] > 0)
   const canOn = soCanOn(td.the, Date.now())
 
   const mua = (qua: string) => {
@@ -46,6 +50,11 @@ export function TrangChu(props: { di: Di }) {
         <h1 className="tieu-de lon">Luyện Đọc</h1>
         <button type="button" className="nut-tron nho" aria-label="Dành cho người lớn" onClick={() => props.di('cong')}>⚙️</button>
       </header>
+      {nhacHoc && (
+        <button type="button" className="nhac-den-gio" onClick={() => { doc('Đến giờ học rồi'); props.di('bai-hoc') }}>
+          ⏰ Đến giờ học rồi!
+        </button>
+      )}
       <div className="first-then">
         <button type="button" className="o dau-tien" onClick={() => { doc('Bài học'); props.di('bai-hoc') }}>
           📖 Bài học
