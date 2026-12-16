@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE } from 'react'
 import { doc, rung } from '../am-thanh.ts'
 import { chamNet, doiCho, LOI_NHAC, tinhDoDoi, tinhSao, type DoKho } from '../engine/cham-net.ts'
-import { docPath, huongDau, type Diem } from '../engine/net-viet.ts'
+import { doDai, docPath, huongDau, type Diem } from '../engine/net-viet.ts'
 import { khungOLi, type BaiViet } from '../tap-viet/mau.ts'
 
 /** 1 xem mẫu · 2 tô theo chấm · 3 tô mờ · 4 viết theo mẫu. */
@@ -40,6 +40,8 @@ export function OLi(props: { khung: Khung }) {
 /** Chấm bắt đầu, mũi tên chiều viết, số thứ tự nét. */
 function DauNet(props: { diem: Diem[]; so: number; muiTen: boolean; diemCuoi: boolean; mo?: boolean }) {
   const a = props.diem[0]
+  // Nét chấm (chấm chữ i, dấu nặng): chỉ có chấm, không mũi tên.
+  const laCham = doDai(props.diem) < 0.3
   const h = huongDau(props.diem)
   const vg = { x: -h.y, y: h.x } // vuông góc, lệch sang trái chiều đi
   const lech = 0.5
@@ -49,8 +51,8 @@ function DauNet(props: { diem: Diem[]; so: number; muiTen: boolean; diemCuoi: bo
   const so = { x: a.x - h.x * 0.55 - vg.x * 0.45, y: a.y - h.y * 0.55 - vg.y * 0.45 }
   return (
     <g className={props.mo ? 'dau-net mo' : 'dau-net'} aria-hidden>
-      {props.diemCuoi && <circle cx={cuoi.x} cy={-cuoi.y} r={0.2} className="cham-cuoi" />}
-      {props.muiTen && (
+      {props.diemCuoi && !laCham && <circle cx={cuoi.x} cy={-cuoi.y} r={0.2} className="cham-cuoi" />}
+      {props.muiTen && !laCham && (
         <path className="mui-ten-net" d={`M${s.x} ${-s.y} L${e.x} ${-e.y}`} markerEnd="url(#dau-mui-ten)" />
       )}
       <circle cx={a.x} cy={-a.y} r={0.3} className="cham-dau" />

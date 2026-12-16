@@ -8,12 +8,14 @@ import { taoCauHoi, type CauHoi } from '../logic/nghe-tim.ts'
 import { chayMayGhep } from '../logic/may-ghep.ts'
 import { chuaDonVi, daMoToiBai, tuDocDuoc } from '../logic/mo-khoa.ts'
 import { ghiTraLoi, layTienDo, useTienDo, xongBai } from '../logic/tien-do.ts'
+import { baiVietCuaBai } from '../tap-viet/mau.ts'
+import { TapToBai } from './TapViet.tsx'
 import { KhungMan, AnhTu, lopTongQuat, mucNhac, NutLoa, ThanhBuoc, useGoiY, type Di } from './chung.tsx'
 
-type Buoc = 'lam-quen' | 'tim-hinh' | 'noi' | 'doc-cau' | 'ghi-am' | 'nghe-chi' | 'xong'
+type Buoc = 'lam-quen' | 'tim-hinh' | 'noi' | 'doc-cau' | 'tap-to' | 'ghi-am' | 'nghe-chi' | 'xong'
 
 const ICON_BUOC: Record<Buoc, string> = {
-  'lam-quen': '👀', 'tim-hinh': '🔍', 'noi': '🧩', 'doc-cau': '📖', 'ghi-am': '🎙️', 'nghe-chi': '👂', 'xong': '⭐',
+  'lam-quen': '👀', 'tim-hinh': '🔍', 'noi': '🧩', 'doc-cau': '📖', 'tap-to': '✏️', 'ghi-am': '🎙️', 'nghe-chi': '👂', 'xong': '⭐',
 }
 
 function tron<T>(a: T[]): T[] {
@@ -58,6 +60,7 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
     return co.length >= 2 ? tron([...co, ...khong]) : []
   }, [dl, props.bai, cd.soLuaChon])
   const tuNoi = useMemo(() => tron(tuDocDuoc(dl, traCuu, mo)).slice(0, Math.max(2, cd.soLuaChon)), [dl, traCuu, mo, cd.soLuaChon])
+  const vietDuoc = useMemo(() => (b ? baiVietCuaBai(b) : []), [b])
   const coGhiAm = !chuaNoi && typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
 
   const cacBuoc: Buoc[] = [
@@ -65,6 +68,7 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
     ...(hinhTimDuoc.length ? ['tim-hinh' as const] : []),
     ...(tuNoi.length >= 2 ? ['noi' as const] : []),
     'doc-cau',
+    ...(cd.tapToTrongBai && vietDuoc.length ? ['tap-to' as const] : []),
     ...(coGhiAm ? ['ghi-am' as const] : chuaNoi ? ['nghe-chi' as const] : []),
     'xong',
   ]
@@ -101,6 +105,7 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
       {buoc === 'noi' && <NoiTuHinh ds={tuNoi} xong={ketThuc} choGiay={cd.choGiay} chuaNoi={chuaNoi} />}
       {buoc === 'doc-cau' && <DocCau cau={b.cauDoc.length ? b.cauDoc : [b.tuKhoa.join(' ')]} dung={coDonVi} tenDonVi={tenDonVi} xong={ketThuc} />}
       {buoc === 'ghi-am' && <GhiAm cau={b.cauDoc[0] ?? b.tuKhoa.join(' ')} />}
+      {buoc === 'tap-to' && <TapToBai cacBai={vietDuoc} xong={ketThuc} />}
       {buoc === 'nghe-chi' && <NgheChi dl={dl} tu={b.tuKhoa} choGiay={cd.choGiay} xong={ketThuc} />}
       {choTiep && buoc !== 'xong' && (
         <button type="button" className="nut-chinh" aria-label="Tiếp" onClick={() => { setChoTiep(false); tiep() }}>▶️</button>

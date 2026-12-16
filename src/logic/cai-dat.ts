@@ -40,6 +40,8 @@ export interface CaiDat {
    * · 1 = vừa · 2 = chuẩn (hợp với bút Apple Pencil).
    */
   doKhoViet: 0 | 1 | 2
+  /** Bài học có bước tập tô chữ mới (sau bước đọc câu). */
+  tapToTrongBai: boolean
   /** Kho báu: quà bé đổi bằng sao, phụ huynh sửa được (GĐ4.1). */
   khoBau: string[]
 }
@@ -58,6 +60,7 @@ export const MAC_DINH: CaiDat = {
   khoaBangTieng: -1,
   choBeDocLai: 1,
   doKhoViet: 0,
+  tapToTrongBai: true,
   khoBau: ['🎈', '🍪', '🚗', '🧸', '🎨', '⚽', '🍦', '🐶', '🎁', '🌟'],
 }
 
@@ -85,7 +88,7 @@ export function hopNhat(goc: unknown): CaiDat {
   if (typeof td === 'number' && Number.isFinite(td) && td >= 0.5 && td <= 1.2) kq.tocDoDoc = td
   const nghi = d.nghiMs
   if (typeof nghi === 'number' && Number.isFinite(nghi) && nghi >= 0 && nghi <= 1000) kq.nghiMs = nghi
-  for (const tenKhoa of ['coRung', 'giamHoatAnh', 'khongTuNhayBuoc'] as const) {
+  for (const tenKhoa of ['coRung', 'giamHoatAnh', 'khongTuNhayBuoc', 'tapToTrongBai'] as const) {
     if (typeof d[tenKhoa] === 'boolean') kq[tenKhoa] = d[tenKhoa] as boolean
   }
   if (Array.isArray(d.khoBau)) {
