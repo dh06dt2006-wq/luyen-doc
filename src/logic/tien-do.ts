@@ -4,6 +4,7 @@
  * Migration: máy cũ chỉ có khoá chung `luyen-doc:tien-do` → hồ sơ đầu tiên dùng lại.
  */
 import { useSyncExternalStore } from 'react'
+import { ngayKhoa } from './chuyen-can.ts'
 import { capNhatThe, chuanHoaThe, type KhoaThe, type MucNhac, type The } from './leitner.ts'
 
 export interface TienDo {
@@ -109,7 +110,7 @@ export function datBaiDaXong(bai: number): void {
 }
 
 export function congPhut(phut: number, ngay = new Date()): void {
-  const k = ngay.toISOString().slice(0, 10)
+  const k = ngayKhoa(ngay)
   ghi({ ...hienTai, phutTheoNgay: { ...hienTai.phutTheoNgay, [k]: (hienTai.phutTheoNgay[k] ?? 0) + phut } })
 }
 
