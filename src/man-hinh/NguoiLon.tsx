@@ -245,6 +245,10 @@ function CaiDatBai(props: { cd: CaiDat }) {
       </div>
       <p className="ghi-chu-nmo">Bé viết lệch đường mờ bao nhiêu thì app vẫn nhận. Bé mới tập nên để Dễ.</p>
       <div className="hang-cai-dat">
+        <label htmlFor="cd-to-bai">Bài học có bước tập tô chữ mới</label>
+        <input id="cd-to-bai" type="checkbox" checked={cd.tapToTrongBai} onChange={(e) => dat({ tapToTrongBai: e.target.checked })} />
+      </div>
+      <div className="hang-cai-dat">
         <label htmlFor="cd-buoi">Thời lượng buổi học</label>
         <select id="cd-buoi" value={cd.phutBuoiHoc} onChange={(e) => dat({ phutBuoiHoc: Number(e.target.value) as 0 | 5 | 10 | 15 })}>
           {[0, 5, 10, 15].map((n) => <option key={n} value={n}>{n === 0 ? 'không giới hạn' : `${n} phút`}</option>)}

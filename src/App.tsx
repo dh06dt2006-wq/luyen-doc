@@ -186,7 +186,7 @@ export function App() {
     case 'sao-bang': manHinh = <SaoBang dl={dl} di={di} />; break
     case 'chu-cai': manHinh = <BangChuCai dl={dl} di={di} />; break
     case 'so-dem': manHinh = <SoDem di={di} />; break
-    case 'tap-viet': manHinh = <TapViet di={di} />; break
+    case 'tap-viet': manHinh = <TapViet di={di} dl={dl} />; break
     case 'nghe-tim': manHinh = <NgheTim dl={dl} di={di} phanBiet={false} />; break
     case 'phan-biet': manHinh = <NgheTim dl={dl} di={di} phanBiet />; break
     case 'thanh-dieu': manHinh = <ThanhDieu dl={dl} di={di} />; break

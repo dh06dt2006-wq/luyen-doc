@@ -1,20 +1,31 @@
 /**
  * Dữ liệu mẫu cho Tập viết: đọc từ content/tap-viet/*.json (đóng gói sẵn vào app,
- * học offline được). Mỗi "bài viết" là một nét cơ bản hoặc một chữ, gồm các nét theo thứ tự.
+ * học offline được). Mỗi "bài viết" là một nét cơ bản, một chữ, một chữ số hoặc một dấu
+ * thanh trên chữ a, gồm các lần đặt bút theo thứ tự.
  */
+import chuJson from '../../content/tap-viet/chu.json'
 import netCoBan from '../../content/tap-viet/net-co-ban.json'
+import type { BaiHoc } from '../engine/noi-dung.ts'
 import { khungBao, pathThanhDiem, type Diem } from '../engine/net-viet.ts'
 
 export interface NetCoDiem { ten: string; d: string; diem: Diem[] }
 
 export interface BaiViet {
+  /** net:<id> · chu:<chữ> · so:<số> · dau:<thanh> */
   id: string
   ten: string
-  nhom: string
+  /** Chữ hiện trên nút chọn (chữ cái, chữ số); nét cơ bản thì không có. */
+  nhan?: string
+  /** Các nét cơ bản tạo nên chữ, để đọc "chữ a gồm nét cong kín và nét móc ngược". */
+  gom?: string[]
   net: NetCoDiem[]
 }
 
 export interface NhomViet { id: string; ten: string; bai: BaiViet[] }
+
+const TEN_NET = new Map(netCoBan.net.map((n) => [n.id, n.ten]))
+
+const taoNet = (ten: string, ds: string[]): NetCoDiem[] => ds.map((d) => ({ ten, d, diem: pathThanhDiem(d) }))
 
 /** 17 nét cơ bản, chia theo nhóm. */
 export const NHOM_NET: NhomViet[] = netCoBan.nhom.map((n) => ({
@@ -22,13 +33,45 @@ export const NHOM_NET: NhomViet[] = netCoBan.nhom.map((n) => ({
   ten: n.ten,
   bai: netCoBan.net
     .filter((x) => x.nhom === n.id)
-    .map((x) => ({ id: `net:${x.id}`, ten: x.ten, nhom: x.nhom, net: [{ ten: x.ten, d: x.d, diem: pathThanhDiem(x.d) }] })),
+    .map((x) => ({ id: `net:${x.id}`, ten: x.ten, net: taoNet(x.ten, [x.d]) })),
 }))
 
-export const TAT_CA_BAI: BaiViet[] = NHOM_NET.flatMap((n) => n.bai)
+/** 29 chữ cái viết thường theo thứ tự bảng chữ cái. */
+export const CHU_CAI: BaiViet[] = chuJson.chu.map((c) => ({
+  id: `chu:${c.chu}`, ten: `Chữ ${c.chu}`, nhan: c.chu, gom: c.gom, net: taoNet(`Chữ ${c.chu}`, c.net),
+}))
+
+export const CHU_SO: BaiViet[] = chuJson.so.map((s) => ({
+  id: `so:${s.so}`, ten: `Số ${s.so}`, nhan: s.so, net: taoNet(`Số ${s.so}`, s.net),
+}))
+
+/** Dấu thanh tập trên chữ a: tô chữ a trước, dấu sau, như ở lớp. */
+export const DAU_THANH: BaiViet[] = chuJson.dau.map((d) => ({
+  id: `dau:${d.id}`, ten: d.ten, nhan: d.vi_du, net: taoNet(d.ten, d.net),
+}))
+
+export const TAT_CA_BAI: BaiViet[] = [...NHOM_NET.flatMap((n) => n.bai), ...CHU_CAI, ...CHU_SO, ...DAU_THANH]
 
 export function timBai(id: string): BaiViet | undefined {
   return TAT_CA_BAI.find((b) => b.id === id)
+}
+
+/** Câu đọc khi mở một chữ: "Chữ a. Gồm nét cong kín và nét móc ngược". */
+export function loiGioiThieu(bai: BaiViet): string[] {
+  if (!bai.gom?.length) return [bai.ten]
+  return [bai.ten, `Gồm ${bai.gom.map((g) => (TEN_NET.get(g) ?? g).toLowerCase()).join(' và ')}`]
+}
+
+/** Bài học đầu tiên dạy chữ đó (theo lộ trình đang dùng); không có thì undefined. */
+export function baiDayChu(loTrinh: BaiHoc[], chu: string): number | undefined {
+  return loTrinh.find((b) => b.chuMoi.includes(chu))?.bai
+}
+
+/** Bài viết tập trong một bài học: chữ mới (có dữ liệu) rồi dấu thanh mới. */
+export function baiVietCuaBai(b: BaiHoc): BaiViet[] {
+  const chu = b.chuMoi.map((c) => timBai(`chu:${c}`)).filter((x): x is BaiViet => !!x)
+  const dau = b.thanhMoi.filter((t) => t !== 'ngang').map((t) => timBai(`dau:${t}`)).filter((x): x is BaiViet => !!x)
+  return [...chu, ...dau]
 }
 
 /**
