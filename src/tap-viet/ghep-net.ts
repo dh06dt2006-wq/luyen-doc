@@ -9,12 +9,20 @@
 import chuJson from '../../content/tap-viet/chu.json'
 import { khungBao, pathThanhDiem, type Diem } from '../engine/net-viet.ts'
 import type { BaiViet, NetCoDiem } from './mau.ts'
+import { docBanSua } from './sua-net.ts'
 
 const DAU_THANH_RIENG: Record<string, string> = Object.fromEntries(
   chuJson.dau.map((d) => [d.id, d.net[d.net.length - 1]]),
 )
 const DAU_TEN: Record<string, string> = Object.fromEntries(chuJson.dau.map((d) => [d.id, d.ten]))
 const CHU = new Map(chuJson.chu.map((c) => [c.chu, c]))
+
+/** Nét của một chữ: ưu tiên bản người lớn sửa ở Xưởng nét (giữ số nét dấu phụ như bản gốc). */
+function netChu(goc: string): { net: string[]; phu: number } {
+  const du = CHU.get(goc)!
+  const sua = docBanSua()[`chu:${goc}`]
+  return sua && sua.length > du.phu ? { net: sua, phu: du.phu } : du
+}
 
 /** Dấu kết hợp (NFD) → id thanh. */
 const MA_THANH: Record<string, string> = { '̀': 'huyen', '́': 'sac', '̉': 'hoi', '̃': 'nga', '̣': 'nang' }
@@ -56,7 +64,7 @@ export function ghepChu(chuoi: string, id = `ghep:${chuoi}`): BaiViet | undefine
   let truoc: { phai: number } | undefined
   for (const c of kyTu) {
     const { goc, thanh: t } = tachThanh(c)
-    const du = CHU.get(goc)!
+    const du = netChu(goc)
     const soThan = du.net.length - du.phu
     const kThan = khungBao(du.net.slice(0, soThan).flatMap((d) => pathThanhDiem(d)))
     const dx = truoc ? truoc.phai + KHE - kThan.x0 : 0

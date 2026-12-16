@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { doc, loiKhen } from '../am-thanh.ts'
 import type { ManHinh } from '../App.tsx'
 import { useCaiDat } from '../logic/cai-dat.ts'
+import { soCanOn } from '../logic/on-tap.ts'
 import { muaQua, GIA_QUA, useTienDo } from '../logic/tien-do.ts'
 import type { Di } from './chung.tsx'
 
@@ -24,6 +25,7 @@ export function TrangChu(props: { di: Di }) {
   const td = useTienDo()
   const cd = useCaiDat()
   const [quaVuaMua, setQuaVuaMua] = useState<string>()
+  const canOn = soCanOn(td.the, Date.now())
 
   const mua = (qua: string) => {
     if (muaQua()) {
@@ -49,6 +51,12 @@ export function TrangChu(props: { di: Di }) {
         <span className="mui-ten" aria-hidden>→</span>
         <span className="o sau-do" aria-label="Sau đó nhận phần thưởng">{cd.khoBau[0] ?? '🎁'}</span>
       </div>
+      {canOn > 0 && (
+        <button type="button" className="nut-on-tap" aria-label={`Ôn tập hôm nay, ${canOn} chữ`}
+          onClick={() => { doc('Ôn tập hôm nay'); props.di('on-tap') }}>
+          🔁 Ôn tập hôm nay <span className="so-on">{Math.min(canOn, 8)}</span>
+        </button>
+      )}
       <nav className="luoi-o">
         {O.map((o) => (
           <button key={o.man} type="button" className="o-lon" style={{ background: o.mau }}
