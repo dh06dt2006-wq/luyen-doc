@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { doc, loiKhen } from '../am-thanh.ts'
 import type { ManHinh } from '../App.tsx'
 import { useCaiDat } from '../logic/cai-dat.ts'
@@ -8,6 +8,8 @@ import { HangTuan } from './ChuyenCan.tsx'
 import { soCanOn } from '../logic/on-tap.ts'
 import { muaQua, GIA_QUA, useTienDo } from '../logic/tien-do.ts'
 import type { Di } from './chung.tsx'
+import type { DuLieuApp } from '../du-lieu.ts'
+import { keViec } from '../logic/ke-viec.ts'
 
 const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
   { man: 'bai-hoc', bieuTuong: '📖', ten: 'Bài học', mau: '#ffadad' },
@@ -24,7 +26,7 @@ const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
 ]
 
 /** Trang chủ: first–then (GĐ3.4) + Kho báu đổi quà bằng sao (GĐ4.1). */
-export function TrangChu(props: { di: Di }) {
+export function TrangChu(props: { di: Di; dl: DuLieuApp }) {
   const td = useTienDo()
   const cd = useCaiDat()
   const [quaVuaMua, setQuaVuaMua] = useState<string>()
@@ -32,6 +34,10 @@ export function TrangChu(props: { di: Di }) {
   const homNay = ngayKhoa()
   const nhacHoc = denGioHoc(docNhacGio()) && !(td.phutTheoNgay[homNay] > 0)
   const canOn = soCanOn(td.the, Date.now())
+  const [xemHet, setXemHet] = useState(false)
+  const dsBai = props.dl.loTrinh[td.loTrinh] ?? Object.values(props.dl.loTrinh)[0] ?? []
+  const ke = useMemo(() => keViec({ dsBai, baiDaXong: td.baiDaXong, soCanOn: canOn, ngay: new Date() }), [dsBai, td.baiDaXong, canOn])
+  const dungKe = cd.keViec && !xemHet
 
   const mua = (qua: string) => {
     if (muaQua()) {
@@ -55,30 +61,52 @@ export function TrangChu(props: { di: Di }) {
           ⏰ Đến giờ học rồi!
         </button>
       )}
-      <div className="first-then">
-        <button type="button" className="o dau-tien" onClick={() => { doc('Bài học'); props.di('bai-hoc') }}>
-          📖 Bài học
-        </button>
-        <span className="mui-ten" aria-hidden>→</span>
-        <span className="o sau-do" aria-label="Sau đó nhận phần thưởng">{cd.khoBau[0] ?? '🎁'}</span>
-      </div>
-      <HangTuan tuan={tuanNay(td.phutTheoNgay, cd.mucTieuPhut)} mucTieu={cd.mucTieuPhut}
-        onClick={() => { doc('Lịch của con'); props.di('chuyen-can') }} />
-      {canOn > 0 && (
-        <button type="button" className="nut-on-tap" aria-label={`Ôn tập hôm nay, ${canOn} chữ`}
-          onClick={() => { doc('Ôn tập hôm nay'); props.di('on-tap') }}>
-          🔁 Ôn tập hôm nay <span className="so-on">{Math.min(canOn, 8)}</span>
-        </button>
-      )}
-      <nav className="luoi-o">
-        {O.map((o) => (
-          <button key={o.man} type="button" className="o-lon" style={{ background: o.mau }}
-            onClick={() => { doc(o.ten); props.di(o.man) }}>
-            <span className="bieu-tuong" aria-hidden>{o.bieuTuong}</span>
-            <span className="ten-o">{o.ten}</span>
+      {dungKe ? (
+        <>
+          <HangTuan tuan={tuanNay(td.phutTheoNgay, cd.mucTieuPhut)} mucTieu={cd.mucTieuPhut}
+            onClick={() => { doc('Lịch của con'); props.di('chuyen-can') }} />
+          <p className="ke-loi" aria-hidden>Hôm nay con muốn làm gì?</p>
+          <nav className={`ke-viec so-${ke.length}`} aria-label="Kệ việc của con">
+            {ke.map((v) => (
+              <button key={v.man} type="button" className="o-ke" style={{ background: v.mau }}
+                onClick={() => { doc(v.ten); props.di(v.man) }}>
+                <span className="bieu-tuong" aria-hidden>{v.bieuTuong}</span>
+                <span className="ten-o">{v.ten}</span>
+                {v.phu && <span className="phu-o">{v.phu}</span>}
+              </button>
+            ))}
+          </nav>
+          <button type="button" className="nut-xem-het" onClick={() => { doc('Tất cả'); setXemHet(true) }}>Xem tất cả ▾</button>
+        </>
+      ) : (
+        <>
+        <div className="first-then">
+          <button type="button" className="o dau-tien" onClick={() => { doc('Bài học'); props.di('bai-hoc') }}>
+            📖 Bài học
           </button>
-        ))}
-      </nav>
+          <span className="mui-ten" aria-hidden>→</span>
+          <span className="o sau-do" aria-label="Sau đó nhận phần thưởng">{cd.khoBau[0] ?? '🎁'}</span>
+        </div>
+        <HangTuan tuan={tuanNay(td.phutTheoNgay, cd.mucTieuPhut)} mucTieu={cd.mucTieuPhut}
+          onClick={() => { doc('Lịch của con'); props.di('chuyen-can') }} />
+        {canOn > 0 && (
+          <button type="button" className="nut-on-tap" aria-label={`Ôn tập hôm nay, ${canOn} chữ`}
+            onClick={() => { doc('Ôn tập hôm nay'); props.di('on-tap') }}>
+            🔁 Ôn tập hôm nay <span className="so-on">{Math.min(canOn, 8)}</span>
+          </button>
+        )}
+        <nav className="luoi-o">
+          {O.map((o) => (
+            <button key={o.man} type="button" className="o-lon" style={{ background: o.mau }}
+              onClick={() => { doc(o.ten); props.di(o.man) }}>
+              <span className="bieu-tuong" aria-hidden>{o.bieuTuong}</span>
+              <span className="ten-o">{o.ten}</span>
+            </button>
+          ))}
+        </nav>
+          {cd.keViec && <button type="button" className="nut-xem-het" onClick={() => setXemHet(false)}>Thu gọn ▴</button>}
+        </>
+      )}
       <section className="kho-bau">
         <p className="sao-box" aria-label={`Đang có ${td.sao} sao`}>{'⭐'.repeat(Math.min(td.sao, 10))} {td.sao} sao</p>
         <div className="luoi-hinh">
