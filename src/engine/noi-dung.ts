@@ -186,7 +186,7 @@ export function taoTraCuu(bang: Tieng[]): Map<string, Tieng> {
 }
 
 /** Tiếng không được có trong nội dung cho bé (thô tục). */
-const TIENG_CAM = new Set(['địt', 'đít', 'buồi', 'đái', 'ỉa', 'ị', 'dái', 'lồn', 'cặc', 'đéo', 'đụ', 'đĩ'])
+export const TIENG_CAM = new Set(['địt', 'đít', 'buồi', 'đái', 'ỉa', 'ị', 'dái', 'lồn', 'cặc', 'đéo', 'đụ', 'đĩ'])
 
 export interface NoiDungThem { tuNgu?: string[]; tiengItGap?: string[]; cau?: string[] }
 

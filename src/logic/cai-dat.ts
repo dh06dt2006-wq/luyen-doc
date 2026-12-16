@@ -50,6 +50,11 @@ export interface CaiDat {
   mucTieuPhut: 5 | 10 | 15 | 20
   /** Trang chủ kiểu "kệ việc" Montessori: chỉ bày 3–4 việc vừa sức, bé tự chọn. */
   keViec: boolean
+  /**
+   * Bật Kho báu (đổi sao lấy quà). Mặc định TẮT (Montessori PR 6): phần thưởng vật chất
+   * báo trước làm giảm hứng thú tự thân của trẻ (Deci, Koestner, Ryan 1999).
+   */
+  khoBauBat: boolean
   /** Kho báu: quà bé đổi bằng sao, phụ huynh sửa được (GĐ4.1). */
   khoBau: string[]
 }
@@ -73,6 +78,7 @@ export const MAC_DINH: CaiDat = {
   baGiaiDoan: true,
   mucTieuPhut: 10,
   keViec: true,
+  khoBauBat: false,
   khoBau: ['🎈', '🍪', '🚗', '🧸', '🎨', '⚽', '🍦', '🐶', '🎁', '🌟'],
 }
 
@@ -101,7 +107,7 @@ export function hopNhat(goc: unknown): CaiDat {
   if (typeof td === 'number' && Number.isFinite(td) && td >= 0.5 && td <= 1.2) kq.tocDoDoc = td
   const nghi = d.nghiMs
   if (typeof nghi === 'number' && Number.isFinite(nghi) && nghi >= 0 && nghi <= 1000) kq.nghiMs = nghi
-  for (const tenKhoa of ['coRung', 'giamHoatAnh', 'khongTuNhayBuoc', 'tapToTrongBai', 'baGiaiDoan', 'keViec'] as const) {
+  for (const tenKhoa of ['coRung', 'giamHoatAnh', 'khongTuNhayBuoc', 'tapToTrongBai', 'baGiaiDoan', 'khoBauBat', 'keViec'] as const) {
     if (typeof d[tenKhoa] === 'boolean') kq[tenKhoa] = d[tenKhoa] as boolean
   }
   if (Array.isArray(d.khoBau)) {

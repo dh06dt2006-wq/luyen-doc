@@ -25,6 +25,7 @@ import { CongPhuHuynh } from './man-hinh/CongPhuHuynh.tsx'
 import { GhepVan } from './man-hinh/GhepVan.tsx'
 import { DocTu, LuyenVan, TachTieng, ThangChu, TimVan } from './man-hinh/LuyenVan.tsx'
 import { NgheTim } from './man-hinh/NgheTim.tsx'
+import { BangChuDiDong } from './man-hinh/BangChuDiDong.tsx'
 import { TroAm } from './man-hinh/TroAm.tsx'
 import { OnTap } from './man-hinh/OnTap.tsx'
 import { NguoiLon } from './man-hinh/NguoiLon.tsx'
@@ -42,10 +43,10 @@ import { NutKhoa, vaoToanManHinh } from './man-hinh/NutKhoa.tsx'
 import { choPhep, datKhoa, khoaDuoc, layKhoa, nhomCua, useKhoa } from './logic/khoa-man.ts'
 
 export type ManHinh = 'trang-chu' | 'bai-hoc' | 'tro-choi' | 'lat-the' | 'nho-chuoi' | 'xep-cau' | 'sao-bang' | 'chu-cai' | 'nghe-tim' | 'phan-biet' | 'thanh-dieu' | 'ghep-van' | 'bang-tieng' | 'cong' | 'nguoi-lon' | 'quan-tri' | 'xep-lop'
-  | 'may-ghep' | 'nghe-ghep' | 'tranh-ghep' | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'so-dem' | 'tap-viet' | 'on-tap' | 'chuyen-can' | 'hanh-trinh' | 'to-mau' | 'hinh-hoc' | 'noi-diem' | 'tro-am'
+  | 'may-ghep' | 'nghe-ghep' | 'tranh-ghep' | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'so-dem' | 'tap-viet' | 'on-tap' | 'chuyen-can' | 'hanh-trinh' | 'to-mau' | 'hinh-hoc' | 'noi-diem' | 'tro-am' | 'bang-chu'
 
 const CAC_MAN: ManHinh[] = ['trang-chu', 'bai-hoc', 'tro-choi', 'lat-the', 'nho-chuoi', 'xep-cau', 'sao-bang', 'chu-cai', 'nghe-tim', 'phan-biet', 'thanh-dieu', 'ghep-van', 'bang-tieng', 'cong', 'nguoi-lon', 'xep-lop',
-  'may-ghep', 'nghe-ghep', 'tranh-ghep', 'tach-tieng', 'thang-chu', 'tim-van', 'doc-tu', 'so-dem', 'tap-viet', 'on-tap', 'chuyen-can', 'hanh-trinh', 'to-mau', 'hinh-hoc', 'noi-diem', 'tro-am']
+  'may-ghep', 'nghe-ghep', 'tranh-ghep', 'tach-tieng', 'thang-chu', 'tim-van', 'doc-tu', 'so-dem', 'tap-viet', 'on-tap', 'chuyen-can', 'hanh-trinh', 'to-mau', 'hinh-hoc', 'noi-diem', 'tro-am', 'bang-chu']
 
 function manTuHash(): ManHinh {
   const h = location.hash.replace(/^#\/?/, '') as ManHinh
@@ -221,6 +222,7 @@ export function App() {
     case 'chuyen-can': manHinh = <ChuyenCan di={di} />; break
     case 'tap-viet': manHinh = <TapViet di={di} dl={dl} />; break
     case 'on-tap': manHinh = <OnTap dl={dl} di={di} />; break
+    case 'bang-chu': manHinh = <BangChuDiDong dl={dl} di={di} />; break
     case 'tro-am': manHinh = <TroAm dl={dl} di={di} />; break
     case 'nghe-tim': manHinh = <NgheTim dl={dl} di={di} phanBiet={false} />; break
     case 'phan-biet': manHinh = <NgheTim dl={dl} di={di} phanBiet />; break
