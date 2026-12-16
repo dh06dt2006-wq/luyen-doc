@@ -122,3 +122,40 @@ export function huongDau(ds: Diem[], quang = 0.6): Diem {
   const l = khoangCach(a, b) || 1
   return { x: (b.x - a.x) / l, y: (b.y - a.y) / l }
 }
+
+const so = (v: number) => String(Math.round(v * 100) / 100)
+
+/** Viết lại path từ dạng đã đọc (ngược với docPath), làm tròn 2 số lẻ. */
+export function vietPath(p: ReturnType<typeof docPath>): string {
+  const d = (q: Diem) => `${so(q.x)} ${so(q.y)}`
+  return [`M${d(p.dau)}`, ...p.doan.map((s) => `${s.kieu}${s.p.map(d).join(' ')}`)].join(' ')
+}
+
+/**
+ * Nét người lớn vẽ tay → path mượt: lấy điểm đều rồi nối bằng đường cong Catmull-Rom
+ * (đổi sang Bézier bậc ba). Nét gần như chấm thì thành một chấm.
+ */
+export function netTayThanhPath(ds: Diem[]): string {
+  const L = doDai(ds)
+  if (ds.length < 2 || L < 0.3) {
+    const p = ds[0] ?? { x: 0, y: 0 }
+    return `M${so(p.x)} ${so(p.y)} L${so(p.x)} ${so(p.y)}`
+  }
+  const P = layDeu(ds, Math.max(4, Math.min(12, Math.round(L * 1.5))))
+  const doan: Doan[] = []
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[Math.max(0, i - 1)]
+    const p1 = P[i]
+    const p2 = P[i + 1]
+    const p3 = P[Math.min(P.length - 1, i + 2)]
+    doan.push({
+      kieu: 'C',
+      p: [
+        { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 },
+        { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 },
+        p2,
+      ],
+    })
+  }
+  return vietPath({ dau: P[0], doan })
+}
