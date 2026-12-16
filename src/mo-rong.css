@@ -89,6 +89,36 @@ body.yen-tinh *::after {
   font-size: 24px;
 }
 
+/* Ôn tập hôm nay ở trang chủ */
+.nut-on-tap {
+  display: block;
+  margin: 6px auto 10px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #fde68a;
+  font-size: 22px;
+  font-weight: 600;
+  box-shadow: 0 2px 0 #f59e0b;
+  animation: nhip-on 2.4s ease-in-out infinite;
+}
+.nut-on-tap .so-on {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #f97316;
+  color: #fff;
+}
+@keyframes nhip-on {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nut-on-tap { animation: none; }
+}
+
 /* Khu người lớn: hàng cài đặt */
 .hang-cai-dat {
   display: flex;
