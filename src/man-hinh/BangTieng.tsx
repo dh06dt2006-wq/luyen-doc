@@ -5,6 +5,7 @@ import type { Tieng } from '../engine/noi-dung.ts'
 import { CAC_THANH } from '../engine/thanh.ts'
 import { useCaiDat } from '../logic/cai-dat.ts'
 import { chayMayGhep } from '../logic/may-ghep.ts'
+import { tuUngDung } from '../logic/tu-ung-dung.ts'
 import { ChoDocLai } from './ChoDocLai.tsx'
 import { DauThanh, KhungMan, type Di } from './chung.tsx'
 
@@ -14,11 +15,18 @@ import { DauThanh, KhungMan, type Di } from './chung.tsx'
  * Chạm một tiếng: hiện và đọc cách đánh vần (bà → bờ – a – ba – huyền – bà), nhịp đang đọc được tô sáng.
  * Sau mỗi lần chạm, các ô bị khoá theo cài đặt khoaBangTieng (đọc xong / n giây) để bé không chạm liên tục.
  * Bật choBeDocLai: khoá tới khi bé đọc lại đúng tiếng đó, rồi tự sang tiếng kế trong bảng.
+ * Hai cách xem: theo vần (hàng = chữ đầu) hoặc theo chữ đầu như trang sách (ph: hàng = a e ê i o…, cột = dấu).
+ * Cột mỗi dấu một màu; dưới bảng là từ ứng dụng và câu có tiếng trong bảng.
+ * Bố cục vừa iPhone/iPad: chỉ bảng cuộn, ô đánh vần luôn thấy; màn ngang chia hai cột.
  */
 export function BangTieng(props: { dl: DuLieuApp; di: Di }) {
   const { dl } = props
   const dsVan = useMemo(() => dl.van.filter((v) => v.hocKy === 1), [dl])
+  const dsAm = useMemo(() => dl.amDau.filter((a) => a.am !== ''), [dl])
+  const dsNguyenAm = useMemo(() => dsVan.filter((v) => v.nhom === 'nguyen_am'), [dsVan])
+  const [cach, setCach] = useState<'van' | 'am'>('van')
   const [van, setVan] = useState('a')
+  const [am, setAm] = useState('b')
   const [daNghe, setDaNghe] = useState<Set<string>>(new Set())
   const [hienHet, setHienHet] = useState(false)
   const [chon, setChon] = useState<Tieng>()
@@ -38,15 +46,34 @@ export function BangTieng(props: { dl: DuLieuApp; di: Di }) {
   }
   useEffect(() => () => clearTimeout(hen.current), [])
 
+  /** Các hàng của bảng: theo vần thì mỗi hàng một chữ đầu, theo chữ đầu thì mỗi hàng một nguyên âm. */
   const hang = useMemo(() => {
-    const theoAm = new Map<string, Map<string, Tieng>>()
+    const giu = (t: Tieng) => hienHet || t.muc !== 'khong'
+    const nhom = new Map<string, Map<string, Tieng>>()
     for (const t of dl.tieng) {
-      if (t.van !== van || (!hienHet && t.muc === 'khong')) continue
-      if (!theoAm.has(t.amDau)) theoAm.set(t.amDau, new Map())
-      theoAm.get(t.amDau)!.set(t.thanh, t)
+      if (!giu(t)) continue
+      const k = cach === 'van' ? (t.van === van ? t.amDau : undefined) : (t.amDau === am ? t.van : undefined)
+      if (k === undefined) continue
+      if (!nhom.has(k)) nhom.set(k, new Map())
+      nhom.get(k)!.set(t.thanh, t)
     }
-    return dl.amDau.filter((a) => theoAm.has(a.am)).map((a) => ({ am: a.am, o: theoAm.get(a.am)! }))
-  }, [dl, van, hienHet])
+    const khoa = cach === 'van' ? dl.amDau.map((a) => a.am) : dsNguyenAm.map((v) => v.van)
+    return khoa.filter((k) => nhom.has(k)).map((k) => ({ k, nhan: k || '◌', o: nhom.get(k)! }))
+  }, [dl, cach, van, am, hienHet, dsNguyenAm])
+
+  const ungDung = useMemo(
+    () => tuUngDung(hang.flatMap((h) => [...h.o.values()].filter((t) => t.muc !== 'khong').map((t) => t.tieng)), dl.tuNgu, dl.cau),
+    [hang, dl])
+
+  /** Đổi bảng (vần, chữ đầu, cách xem): dừng đọc, mở khoá, về đầu bảng. */
+  const khungBang = useRef<HTMLDivElement>(null)
+  const doiBang = (doi: () => void, docTen?: string) => {
+    if (docTen) doc(docTen)
+    luotDoc.current++
+    moKhoa(); setChoDoc(undefined); setChon(undefined)
+    doi()
+    khungBang.current?.scrollTo({ top: 0 })
+  }
 
   const dv = useMemo(() => (chon ? danhVanO(dl, chon) : undefined), [dl, chon])
 
@@ -90,74 +117,120 @@ export function BangTieng(props: { dl: DuLieuApp; di: Di }) {
   }
   const dangKhoa = khoa !== undefined || choDoc !== undefined
 
+  const dsChip = cach === 'van' ? dsVan.map((v) => v.van) : dsAm.map((a) => a.am)
+  const dangChip = cach === 'van' ? van : am
+  const hangChip = useRef<HTMLElement>(null)
+  useEffect(() => {
+    hangChip.current?.querySelector('.dang-chon')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
+  }, [cach, dangChip])
+
   return (
-    <KhungMan di={props.di} tieuDe="Bảng tiếng"
+    <KhungMan di={props.di} tieuDe="Bảng tiếng" lop="man-bang-tieng"
       ben={<button type="button" className="nut-tron" aria-pressed={hienHet} onClick={() => setHienHet((x) => !x)}
         aria-label={hienHet ? 'Chỉ hiện tiếng có nghĩa' : 'Hiện cả tiếng không dùng'}>{hienHet ? '🙈' : '👁'}</button>}>
-      <nav className="hang-van" aria-label="Chọn vần">
-        {dsVan.map((v) => (
-          <button key={v.van} type="button" className={`chip ${v.van === van ? 'dang-chon' : ''}`}
-            onClick={() => { doc(v.van); luotDoc.current++; moKhoa(); setChoDoc(undefined); setVan(v.van); setChon(undefined) }}>{v.van}</button>
-        ))}
-      </nav>
-      <div className="o-danh-van" aria-live="polite">
-        {chon && dv ? (
-          <button type="button" className="nut-danh-van" aria-label={`Nghe lại đánh vần ${chon.tieng}`} onClick={() => docDanhVan(chon, dv)}>
-            {khoa !== undefined && khoaBangTieng > 0 && (
-              <span key={khoa} className="thanh-cho" style={{ animationDuration: `${khoaBangTieng}s` }} aria-hidden />
-            )}
-            <span className="danh-van-tieng">{chon.tieng}</span>
-            {dv.van.length > 0 && <DongNhip nhip={dv.van} batDau={0} dangDoc={dangDoc} />}
-            <DongNhip nhip={dv.tieng} batDau={dv.van.length} dangDoc={dangDoc} />
+      <div className="bt-chon">
+        <div className="bt-cach" role="group" aria-label="Cách xem bảng">
+          <button type="button" aria-pressed={cach === 'van'} onClick={() => doiBang(() => setCach('van'))}>
+            <span className="bt-mau">b<b>a</b></span> Theo vần
           </button>
-        ) : <span className="goi-y-danh-van" aria-label="Chạm vào một tiếng để nghe đánh vần">👆 🔊</span>}
+          <button type="button" aria-pressed={cach === 'am'} onClick={() => doiBang(() => setCach('am'))}>
+            <span className="bt-mau"><b>b</b>a</span> Theo chữ đầu
+          </button>
+        </div>
+        <nav className="hang-van" ref={hangChip} aria-label={cach === 'van' ? 'Chọn vần' : 'Chọn chữ đầu'}>
+          {dsChip.map((x) => (
+            <button key={x} type="button" className={`chip ${x === dangChip ? 'dang-chon' : ''}`}
+              onClick={() => doiBang(() => (cach === 'van' ? setVan(x) : setAm(x)), x)}>{x}</button>
+          ))}
+        </nav>
       </div>
-      {choDoc && (
-        <ChoDocLai key={choDoc.tieng} chu={choDoc.tieng} dapAn={[choDoc.tieng]}
-          docMau={() => docDanhVan(choDoc, danhVanO(dl, choDoc))} khiDung={() => sangTiengKe(choDoc)} />
-      )}
-      <div className={`khung-bang ${dangKhoa ? 'dang-khoa' : ''}`}>
-        <table className="bang-tieng">
-          <thead>
-            <tr>
-              <th />
-              {CAC_THANH.map((t) => <th key={t} scope="col"><DauThanh thanh={t} /></th>)}
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {hang.map((h) => {
-              const caDong = CAC_THANH.map((t) => h.o.get(t)).filter((x): x is Tieng => !!x && x.muc !== 'khong').map((x) => x.tieng)
-              return (
-                <tr key={h.am}>
-                  <th scope="row">{h.am || '◌'}</th>
-                  {CAC_THANH.map((t) => {
-                    const o = h.o.get(t)
-                    return (
-                      <td key={t}>
-                        {!o && <span className="o-trong" aria-hidden />}
-                        {o && o.muc === 'khong' && <span className="o-tieng khong-dung" aria-label={`${o.tieng}, không dùng`}>{o.tieng}</span>}
-                        {o && o.muc !== 'khong' && (
-                          <button type="button" className={`o-tieng ${o.muc === 'it_gap' ? 'it-gap' : ''} ${daNghe.has(o.tieng) ? 'da-nghe' : ''}`}
-                            aria-pressed={chon?.tieng === o.tieng} aria-disabled={dangKhoa && chon?.tieng !== o.tieng} title={o.viDu} onClick={() => nghe(o)}>{o.tieng}</button>
-                        )}
-                      </td>
-                    )
-                  })}
-                  <td>
-                    <button type="button" className="nut-tron nho" aria-label="Nghe cả dòng" disabled={dangKhoa}
-                      onClick={() => {
-                        const luot = ++luotDoc.current
-                        doc(caDong).finally(() => { if (khoaBangTieng === -1) moKhoa(luot) })
-                        batKhoa(luot)
-                        setDaNghe((s) => new Set([...s, ...caDong]))
-                      }}>🔊</button>
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+      <div className="bt-than">
+        <aside className="bt-ben">
+          <div className="o-danh-van" aria-live="polite">
+            {chon && dv ? (
+              <button type="button" className="nut-danh-van" aria-label={`Nghe lại đánh vần ${chon.tieng}`} onClick={() => docDanhVan(chon, dv)}>
+                {khoa !== undefined && khoaBangTieng > 0 && (
+                  <span key={khoa} className="thanh-cho" style={{ animationDuration: `${khoaBangTieng}s` }} aria-hidden />
+                )}
+                <span className="danh-van-tieng">
+                  {chon.hinh && <span className="danh-van-hinh" aria-hidden>{chon.hinh}</span>}
+                  {chon.tieng}
+                </span>
+                <span className="cac-dong-nhip">
+                  {dv.van.length > 0 && <DongNhip nhip={dv.van} batDau={0} dangDoc={dangDoc} />}
+                  <DongNhip nhip={dv.tieng} batDau={dv.van.length} dangDoc={dangDoc} />
+                </span>
+                {chon.viDu && chon.viDu !== chon.tieng && <span className="danh-van-vi-du">{chon.viDu}</span>}
+              </button>
+            ) : <span className="goi-y-danh-van" aria-label="Chạm vào một tiếng để nghe đánh vần">👆 🔊</span>}
+          </div>
+          {choDoc && (
+            <ChoDocLai key={choDoc.tieng} chu={choDoc.tieng} dapAn={[choDoc.tieng]}
+              docMau={() => docDanhVan(choDoc, danhVanO(dl, choDoc))} khiDung={() => sangTiengKe(choDoc)} />
+          )}
+        </aside>
+        <div ref={khungBang} className={`khung-bang ${dangKhoa ? 'dang-khoa' : ''}`}>
+          <table className="bang-tieng">
+            <colgroup>
+              <col className="cot-dau" />
+              {CAC_THANH.map((t) => <col key={t} />)}
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col" className="goc-bang">{cach === 'van' ? <>◌<b>{van}</b></> : <><b>{am}</b>◌</>}</th>
+                {CAC_THANH.map((t) => <th key={t} scope="col" className={`th-${t}`}><span className="o-dau"><DauThanh thanh={t} /></span></th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {hang.map((h) => {
+                const caDong = CAC_THANH.map((t) => h.o.get(t)).filter((x): x is Tieng => !!x && x.muc !== 'khong').map((x) => x.tieng)
+                return (
+                  <tr key={h.k}>
+                    <th scope="row">
+                      <button type="button" className="nut-ca-dong" aria-label={`${h.nhan}: nghe cả dòng`} disabled={dangKhoa || caDong.length === 0}
+                        onClick={() => {
+                          const luot = ++luotDoc.current
+                          doc(caDong).finally(() => { if (khoaBangTieng === -1) moKhoa(luot) })
+                          batKhoa(luot)
+                          setDaNghe((s) => new Set([...s, ...caDong]))
+                        }}>
+                        <span className="chu-dong">{h.nhan}</span>
+                        <span className="loa-dong" aria-hidden>🔊</span>
+                      </button>
+                    </th>
+                    {CAC_THANH.map((t) => {
+                      const o = h.o.get(t)
+                      const dai = o ? (o.tieng.length >= 6 ? 'rat-dai' : o.tieng.length >= 4 ? 'dai' : '') : ''
+                      return (
+                        <td key={t} className={`th-${t}`}>
+                          {!o && <span className="o-trong" aria-hidden />}
+                          {o && o.muc === 'khong' && <span className={`o-tieng khong-dung ${dai}`} aria-label={`${o.tieng}, không dùng`}>{o.tieng}</span>}
+                          {o && o.muc !== 'khong' && (
+                            <button type="button" className={`o-tieng ${dai} ${o.muc === 'it_gap' ? 'it-gap' : ''} ${daNghe.has(o.tieng) ? 'da-nghe' : ''}`}
+                              aria-pressed={chon?.tieng === o.tieng} aria-disabled={dangKhoa && chon?.tieng !== o.tieng} title={o.viDu} onClick={() => nghe(o)}>{o.tieng}</button>
+                          )}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+          {hang.length === 0 && <p className="bang-rong" aria-label="Chưa có tiếng nào">🙈</p>}
+          {(ungDung.tu.length > 0 || ungDung.cau.length > 0) && (
+            <section className="tu-ung-dung" aria-label="Từ ứng dụng">
+              <div className="hang-tu-ung-dung">
+                {ungDung.tu.map((t) => (
+                  <button key={t} type="button" className="the-ung-dung" disabled={dangKhoa} onClick={() => doc(t)}>{t}</button>
+                ))}
+              </div>
+              {ungDung.cau.map((c) => (
+                <button key={c} type="button" className="cau-ung-dung" disabled={dangKhoa} onClick={() => doc(c)}>{c}</button>
+              ))}
+            </section>
+          )}
+        </div>
       </div>
     </KhungMan>
   )

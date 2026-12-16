@@ -7,9 +7,9 @@ import { daThanhThao, type MucNhac, type The } from '../logic/leitner.ts'
 export type Di = (m: ManHinh) => void
 
 /** Khung một màn hình cho bé: nút về nhà to ở góc, không có chữ phải đọc. */
-export function KhungMan(props: { di: Di; tieuDe: string; children: ReactNode; ben?: ReactNode }) {
+export function KhungMan(props: { di: Di; tieuDe: string; children: ReactNode; ben?: ReactNode; lop?: string }) {
   return (
-    <main className="man">
+    <main className={props.lop ? `man ${props.lop}` : 'man'}>
       <header className="thanh-tren">
         <button type="button" className="nut-tron nut-ve-nha" aria-label="Về nhà" onClick={() => { dungDoc(); props.di('trang-chu') }}>
           🏠

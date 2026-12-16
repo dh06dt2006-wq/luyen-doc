@@ -233,7 +233,7 @@ img.anh-nguoi-dung {
 
 /* Khoá màn hình học */
 .nut-khoa {
-  position: fixed; right: 10px; bottom: 10px; z-index: 50; width: 48px; height: 48px; border-radius: 50%;
+  position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); z-index: 50; width: 48px; height: 48px; border-radius: 50%;
   border: 3px solid var(--vien); background: #fff; font-size: 22px; padding: 0; opacity: 0.55;
   display: grid; place-items: center; -webkit-touch-callout: none; touch-action: none;
 }
