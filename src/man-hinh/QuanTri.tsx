@@ -10,6 +10,8 @@ import { chayMayGhep } from '../logic/may-ghep.ts'
 import { nhapGoiSaoLuu, taoGoiSaoLuu } from '../logic/sao-luu-thu-am.ts'
 import { useTienDo } from '../logic/tien-do.ts'
 import { KhungMan, type Di } from './chung.tsx'
+import { XuongNet } from './XuongNet.tsx'
+import '../tap-viet.css'
 
 /** Số bản thu: đổi mỗi khi kho bản thu thay đổi (để vẽ lại tiến độ). */
 function useSoBanThu(): number {
@@ -19,7 +21,7 @@ function useSoBanThu(): number {
 /** Khu Quản trị nội dung: khoá bằng mã PIN, gồm Phòng thu và sao lưu bản thu. */
 export function QuanTri(props: { dl: DuLieuApp; di: Di }) {
   const [mo, setMo] = useState(dangMo())
-  const [trang, setTrang] = useState<'menu' | 'phong-thu'>('menu')
+  const [trang, setTrang] = useState<'menu' | 'phong-thu' | 'xuong-net'>('menu')
 
   // Tự khoá khi để yên quá 10 phút; mọi lần chạm trong khu này gia hạn thêm.
   useEffect(() => {
@@ -35,11 +37,11 @@ export function QuanTri(props: { dl: DuLieuApp; di: Di }) {
   const ve = <button type="button" onClick={() => (trang === 'menu' ? props.di('nguoi-lon') : setTrang('menu'))}>← {trang === 'menu' ? 'Khu người lớn' : 'Quản trị'}</button>
 
   return (
-    <KhungMan di={props.di} tieuDe={trang === 'phong-thu' ? 'Phòng thu' : 'Quản trị nội dung'} ben={ve}>
+    <KhungMan di={props.di} tieuDe={trang === 'phong-thu' ? 'Phòng thu' : trang === 'xuong-net' ? 'Xưởng nét' : 'Quản trị nội dung'} ben={ve}>
       <section className="nguoi-lon quan-tri">
         {trang === 'menu' ? (
-          <MenuQuanTri vaoPhongThu={() => setTrang('phong-thu')} khoa={() => { khoaLai(); setMo(false) }} />
-        ) : (
+          <MenuQuanTri vaoPhongThu={() => setTrang('phong-thu')} vaoXuongNet={() => setTrang('xuong-net')} khoa={() => { khoaLai(); setMo(false) }} />
+        ) : trang === 'xuong-net' ? <XuongNet /> : (
           <PhongThu dl={props.dl} />
         )}
       </section>
@@ -95,7 +97,7 @@ function CongPin(props: { moKhoa: () => void }) {
   )
 }
 
-function MenuQuanTri(props: { vaoPhongThu: () => void; khoa: () => void }) {
+function MenuQuanTri(props: { vaoPhongThu: () => void; vaoXuongNet: () => void; khoa: () => void }) {
   const so = useSoBanThu()
   const [bao, setBao] = useState<string>()
   const [doiPin, setDoiPin] = useState(false)
@@ -121,6 +123,10 @@ function MenuQuanTri(props: { vaoPhongThu: () => void; khoa: () => void }) {
       <h2>Phòng thu</h2>
       <p>Thu giọng ba mẹ đọc âm, vần, tiếng, từ và câu để thay giọng máy. Đã thu: <strong>{so}</strong> bản.</p>
       <button type="button" className="nut-chinh" onClick={props.vaoPhongThu}>🎙️ Vào Phòng thu</button>
+
+      <h2>Xưởng nét</h2>
+      <p>Xem và sửa hình nét mẫu cho phần Tập viết: nét cơ bản, chữ cái, chữ số, dấu thanh.</p>
+      <button type="button" className="nut-chinh" onClick={props.vaoXuongNet}>✏️ Vào Xưởng nét</button>
 
       <h2>Sao lưu bản thu</h2>
       <p className="ghi-chu-nmo">Bản thu đang lưu trong trình duyệt của máy này. Xoá dữ liệu trình duyệt là mất, nên thỉnh thoảng xuất gói .zip để giữ.
