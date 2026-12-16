@@ -313,6 +313,10 @@ function CaiDatBai(props: { cd: CaiDat }) {
         </select>
       </div>
       <div className="hang-cai-dat">
+        <label htmlFor="cd-ke-viec">Trang chủ kiểu "kệ việc" (Montessori): chỉ bày 3–4 việc vừa sức để bé tự chọn</label>
+        <input id="cd-ke-viec" type="checkbox" checked={cd.keViec} onChange={(e) => dat({ keViec: e.target.checked })} />
+      </div>
+      <div className="hang-cai-dat">
         <label htmlFor="cd-kho-bau">Kho báu: đổi sao lấy quà ở trang chủ</label>
         <input id="cd-kho-bau" type="checkbox" checked={cd.khoBauBat} onChange={(e) => dat({ khoBauBat: e.target.checked })} />
       </div>
