@@ -302,9 +302,16 @@ function CaiDatBai(props: { cd: CaiDat }) {
         </select>
       </div>
       <div className="hang-cai-dat">
-        <label htmlFor="cd-qua">Phần thưởng hiện ở trang chủ</label>
-        <input id="cd-qua" type="text" maxLength={4} value={cd.khoBau[0] ?? '🎁'} onChange={(e) => dat({ khoBau: [e.target.value, ...cd.khoBau.slice(1)] })} />
+        <label htmlFor="cd-kho-bau">Kho báu: đổi sao lấy quà ở trang chủ</label>
+        <input id="cd-kho-bau" type="checkbox" checked={cd.khoBauBat} onChange={(e) => dat({ khoBauBat: e.target.checked })} />
       </div>
+      <p className="ghi-chu-nmo">Mặc định tắt. Nghiên cứu cho thấy quà hứa trước làm trẻ bớt thích tự học; khi tắt, trang chủ hiện "Hôm nay con đã làm" để bé tự nhìn lại việc mình làm được. Sao vẫn được tính, bật lại là dùng được.</p>
+      {cd.khoBauBat && (
+        <div className="hang-cai-dat">
+          <label htmlFor="cd-qua">Phần thưởng hiện ở trang chủ</label>
+          <input id="cd-qua" type="text" maxLength={4} value={cd.khoBau[0] ?? '🎁'} onChange={(e) => dat({ khoBau: [e.target.value, ...cd.khoBau.slice(1)] })} />
+        </div>
+      )}
     </div>
   )
 }
