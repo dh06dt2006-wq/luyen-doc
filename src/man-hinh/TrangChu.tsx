@@ -8,6 +8,8 @@ import { HangTuan } from './ChuyenCan.tsx'
 import { soCanOn } from '../logic/on-tap.ts'
 import { muaQua, GIA_QUA, useTienDo } from '../logic/tien-do.ts'
 import type { Di } from './chung.tsx'
+import type { DuLieuApp } from '../du-lieu.ts'
+import { loiHomNay, viecHomNay } from '../logic/hom-nay.ts'
 
 const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
   { man: 'bai-hoc', bieuTuong: '📖', ten: 'Bài học', mau: '#ffadad' },
@@ -25,7 +27,7 @@ const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
 ]
 
 /** Trang chủ: first–then (GĐ3.4) + Kho báu đổi quà bằng sao (GĐ4.1). */
-export function TrangChu(props: { di: Di }) {
+export function TrangChu(props: { di: Di; dl: DuLieuApp }) {
   const td = useTienDo()
   const cd = useCaiDat()
   const [quaVuaMua, setQuaVuaMua] = useState<string>()
@@ -33,6 +35,9 @@ export function TrangChu(props: { di: Di }) {
   const homNay = ngayKhoa()
   const nhacHoc = denGioHoc(docNhacGio()) && !(td.phutTheoNgay[homNay] > 0)
   const canOn = soCanOn(td.the, Date.now())
+  const viec = viecHomNay(td.the, td.phutTheoNgay)
+  const tenAm = (c: string) => props.dl.amDau.find((a) => a.am === c)?.tenDoc || props.dl.chuCai.find((x) => x.chu === c)?.tenAm || c
+  const docHomNay = () => doc(loiHomNay({ ...viec, chu: viec.chu.map(tenAm) }))
 
   const mua = (qua: string) => {
     if (muaQua()) {
@@ -61,7 +66,9 @@ export function TrangChu(props: { di: Di }) {
           📖 Bài học
         </button>
         <span className="mui-ten" aria-hidden>→</span>
-        <span className="o sau-do" aria-label="Sau đó nhận phần thưởng">{cd.khoBau[0] ?? '🎁'}</span>
+        {cd.khoBauBat
+          ? <span className="o sau-do" aria-label="Sau đó nhận phần thưởng">{cd.khoBau[0] ?? '🎁'}</span>
+          : <span className="o sau-do" aria-label="Sau đó con đi chơi">🌳</span>}
       </div>
       <HangTuan tuan={tuanNay(td.phutTheoNgay, cd.mucTieuPhut)} mucTieu={cd.mucTieuPhut}
         onClick={() => { doc('Lịch của con'); props.di('chuyen-can') }} />
@@ -80,18 +87,35 @@ export function TrangChu(props: { di: Di }) {
           </button>
         ))}
       </nav>
-      <section className="kho-bau">
-        <p className="sao-box" aria-label={`Đang có ${td.sao} sao`}>{'⭐'.repeat(Math.min(td.sao, 10))} {td.sao} sao</p>
-        <div className="luoi-hinh">
-          {cd.khoBau.map((qua, i) => (
-            <button key={`${qua}-${i}`} type="button" aria-label={`Đổi ${qua} bằng ${GIA_QUA} sao`}
-              className={`o-hinh ${td.sao >= GIA_QUA ? '' : 'mo'}`} onClick={() => mua(qua)}>
-              <span aria-hidden>{qua}</span>
-            </button>
-          ))}
-        </div>
-        <p className="ghi-chu-nmo">{GIA_QUA} sao đổi một phần thưởng — con tự chọn lúc nào</p>
-      </section>
+      {cd.khoBauBat ? (
+        <section className="kho-bau">
+          <p className="sao-box" aria-label={`Đang có ${td.sao} sao`}>{'⭐'.repeat(Math.min(td.sao, 10))} {td.sao} sao</p>
+          <div className="luoi-hinh">
+            {cd.khoBau.map((qua, i) => (
+              <button key={`${qua}-${i}`} type="button" aria-label={`Đổi ${qua} bằng ${GIA_QUA} sao`}
+                className={`o-hinh ${td.sao >= GIA_QUA ? '' : 'mo'}`} onClick={() => mua(qua)}>
+                <span aria-hidden>{qua}</span>
+              </button>
+            ))}
+          </div>
+          <p className="ghi-chu-nmo">{GIA_QUA} sao đổi một phần thưởng — con tự chọn lúc nào</p>
+        </section>
+      ) : (
+        <section className="hom-nay" aria-label="Hôm nay con đã làm">
+          <h2 className="hom-nay-tieu-de">
+            Hôm nay con đã làm
+            <button type="button" className="nut-tron nho" aria-label="Nghe" onClick={docHomNay}>🔊</button>
+          </h2>
+          {viec.phut > 0 && <p className="hom-nay-phut">⏱️ {viec.phut} phút</p>}
+          {[...viec.chu, ...viec.van, ...viec.tieng].length ? (
+            <div className="hom-nay-ds">
+              {viec.chu.map((c) => <button key={`c-${c}`} type="button" className="hom-nay-the chu" onClick={() => doc(tenAm(c))}>{c}</button>)}
+              {viec.van.map((v) => <button key={`v-${v}`} type="button" className="hom-nay-the van" onClick={() => doc(v)}>{v}</button>)}
+              {viec.tieng.map((t) => <button key={`t-${t}`} type="button" className="hom-nay-the tieng" onClick={() => doc(t)}>{t}</button>)}
+            </div>
+          ) : <p className="ghi-chu-nmo">Con học xong một bài, chữ con gặp sẽ hiện ở đây.</p>}
+        </section>
+      )}
       {quaVuaMua && (
         <div className="modal-nen" onClick={() => setQuaVuaMua(undefined)}>
           <div className="modal-hop" role="dialog" aria-label="Phần thưởng">

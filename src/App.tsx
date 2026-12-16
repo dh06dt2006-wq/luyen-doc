@@ -240,7 +240,7 @@ export function App() {
     case 'nguoi-lon': manHinh = <NguoiLon dl={dl} di={di} />; break
     case 'quan-tri': manHinh = <QuanTri dl={dl} di={di} />; break
     case 'xep-lop': manHinh = <XepLop dl={dl} di={di} />; break
-    default: manHinh = <TrangChu di={di} />
+    default: manHinh = <TrangChu di={di} dl={dl} />
   }
   const nutKhoa = khoaDuoc(man) && (!khoa || trongKhoa) ? <NutKhoa man={man} khoa={khoa} /> : null
   const thongBaoNhan = nhanMoi ? (
