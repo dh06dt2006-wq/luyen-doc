@@ -7,9 +7,12 @@ const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
   { man: 'nho-chuoi', bieuTuong: '🔢', ten: 'Nhớ chuỗi', mau: '#caffbf' },
   { man: 'xep-cau', bieuTuong: '🧱', ten: 'Xếp câu', mau: '#9bf6ff' },
   { man: 'sao-bang', bieuTuong: '🌠', ten: 'Sao băng chữ', mau: '#ffc6ff' },
+  { man: 'to-mau', bieuTuong: '🎨', ten: 'Tô màu', mau: '#fdffb6' },
+  { man: 'hinh-hoc', bieuTuong: '🔺', ten: 'Hình học', mau: '#bdb2ff' },
+  { man: 'noi-diem', bieuTuong: '✏️', ten: 'Nối điểm', mau: '#ffadad' },
 ]
 
-/** Module 4: chọn trò chơi trí nhớ. */
+/** Module 4: chọn trò chơi (trí nhớ, tô màu…). */
 export function TroChoi(props: { di: Di }) {
   return (
     <KhungMan di={props.di} tieuDe="Trò chơi">

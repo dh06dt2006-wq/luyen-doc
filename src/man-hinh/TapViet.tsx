@@ -1,0 +1,227 @@
+import '../tap-viet.css'
+import { useEffect, useMemo, useState } from 'react'
+import { doc, dungDoc, loiKhen } from '../am-thanh.ts'
+import type { DoKho } from '../engine/cham-net.ts'
+import type { Diem } from '../engine/net-viet.ts'
+import { luuVaoVo } from '../logic/vo-cua-be.ts'
+import { useCaiDat } from '../logic/cai-dat.ts'
+import { ghiTapViet, useTienDo } from '../logic/tien-do.ts'
+import type { DuLieuApp } from '../du-lieu.ts'
+import { baiDayChu, tiengTheoBai, vanTheoBai, CHU_CAI, CHU_SO, DAU_THANH, loiGioiThieu, NHOM_NET, timBai, type BaiViet, type NhomViet } from '../tap-viet/mau.ts'
+import { BangVe, XemMau, type MucViet } from './BangVe.tsx'
+import { KhungMan, ThanhBuoc, type Di } from './chung.tsx'
+
+const DO_KHO: DoKho[] = ['de', 'vua', 'chuan']
+const ICON_MUC = ['👀', '✏️', '🖍️', '✍️']
+
+/**
+ * Tập viết: nét cơ bản theo nhóm, chữ cái theo thứ tự bài học, chữ số, dấu thanh.
+ * Chạm một mục để tập 4 mức. Chữ của bài chưa học hiện mờ nhưng vẫn tập được.
+ */
+export function TapViet(props: { di: Di; dl: DuLieuApp }) {
+  const td = useTienDo()
+  const [dangTap, setDangTap] = useState<string>()
+  const bai = useMemo(() => (dangTap ? timBai(dangTap) : undefined), [dangTap])
+  const loTrinh = props.dl.loTrinh[td.loTrinh] ?? []
+  const cacNhom: (NhomViet & { baiCua?: (b: BaiViet) => number | undefined })[] = useMemo(() => {
+    const baiCua = (b: BaiViet) => (b.nhan ? baiDayChu(loTrinh, b.nhan) : undefined)
+    const chu = [...CHU_CAI].sort((a, b) => (baiCua(a) ?? 999) - (baiCua(b) ?? 999))
+    // Vần, tiếng chỉ hiện tới bài bé đang học (bài đã xong + 1), không thì danh sách quá dài.
+    const toiBai = td.baiDaXong + 1
+    const van = vanTheoBai(loTrinh).filter((x) => x.bai <= toiBai)
+    const tieng = tiengTheoBai(loTrinh).filter((x) => x.bai <= toiBai)
+    const soBai = new Map([...van, ...tieng].map((x) => [x.viet.id, x.bai]))
+    return [
+      ...NHOM_NET,
+      { id: 'chu', ten: 'Chữ cái', bai: chu, baiCua },
+      { id: 'dau', ten: 'Dấu thanh', bai: DAU_THANH },
+      { id: 'van', ten: 'Vần', bai: van.map((x) => x.viet), baiCua: (b: BaiViet) => soBai.get(b.id) },
+      { id: 'tieng', ten: 'Tiếng', bai: tieng.map((x) => x.viet), baiCua: (b: BaiViet) => soBai.get(b.id) },
+      { id: 'so', ten: 'Chữ số', bai: CHU_SO },
+    ]
+  }, [loTrinh, td.baiDaXong])
+
+  if (bai) {
+    const dsPhang = cacNhom.flatMap((n) => n.bai)
+    const i = dsPhang.findIndex((b) => b.id === bai.id)
+    const ke = dsPhang[i + 1]
+    return <TapMotBai key={bai.id} bai={bai} di={props.di} veDanhSach={() => setDangTap(undefined)}
+      sangBaiKe={ke ? () => setDangTap(ke.id) : undefined} />
+  }
+
+  return (
+    <KhungMan di={props.di} tieuDe="Tập viết">
+      {cacNhom.map((nhom) => (
+        <section key={nhom.id} className="nhom-viet">
+          <h2>{nhom.ten}</h2>
+          {!nhom.bai.length && <p className="ghi-chu-nmo">Học tới bài có {nhom.ten.toLowerCase()} mới sẽ mở thêm ở đây.</p>}
+          <div className="luoi-viet">
+            {nhom.bai.map((b) => {
+              const sao = td.tapViet[b.id] ?? 0
+              const baiSo = nhom.baiCua?.(b)
+              const chuaHoc = baiSo !== undefined && baiSo > td.baiDaXong + 1
+              return (
+                <button key={b.id} type="button" className={`o-viet ${sao ? 'da-xong' : ''} ${chuaHoc ? 'mo' : ''}`} aria-label={b.ten}
+                  onClick={() => { doc(b.ten); setDangTap(b.id) }}>
+                  <HinhNho bai={b} />
+                  <span className="sao-nho" aria-hidden>{sao ? '⭐'.repeat(sao) : ' '}</span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      ))}
+    </KhungMan>
+  )
+}
+
+/** Hình nét nhỏ trên nút chọn (không ô li). */
+function HinhNho(props: { bai: BaiViet }) {
+  const ds = props.bai.net.flatMap((n) => n.diem)
+  const x0 = Math.min(...ds.map((p) => p.x)) - 0.5
+  const x1 = Math.max(...ds.map((p) => p.x)) + 0.5
+  const y0 = Math.min(...ds.map((p) => p.y)) - 0.5
+  const y1 = Math.max(...ds.map((p) => p.y)) + 0.5
+  const c = Math.max(x1 - x0, y1 - y0)
+  return (
+    <svg className="hinh-net-nho" viewBox={`${(x0 + x1 - c) / 2} ${-(y0 + y1 + c) / 2} ${c} ${c}`} aria-hidden>
+      <line x1={-10} x2={10} y1={0} y2={0} className="ke-chan-nho" />
+      {props.bai.net.map((n, k) => (
+        <polyline key={k} points={n.diem.map((p) => `${p.x},${-p.y}`).join(' ')} className="net-nho" />
+      ))}
+    </svg>
+  )
+}
+
+/** Một nét/chữ qua 4 mức: xem mẫu → tô theo chấm → tô mờ → viết theo mẫu. */
+function TapMotBai(props: { bai: BaiViet; di: Di; veDanhSach: () => void; sangBaiKe?: () => void }) {
+  const { bai } = props
+  const cd = useCaiDat()
+  const [muc, setMuc] = useState<MucViet>(1)
+  const [xemXong, setXemXong] = useState(false)
+  const [lanXem, setLanXem] = useState(0)
+  const [saoCacMuc, setSaoCacMuc] = useState<number[]>([])
+  const [ketQua, setKetQua] = useState<number>()
+  /** Số lần đã viết đúng ở mức đang tập. */
+  const [lanDung, setLanDung] = useState(0)
+
+  useEffect(() => { doc([...loiGioiThieu(bai), 'Con xem mẫu nhé']) }, [bai])
+
+  const xongMuc = (sao: 1 | 2 | 3, netBe: Diem[][]) => {
+    if (muc === 4) void luuVaoVo(bai.id, bai.ten, sao, netBe)
+    if (sao < 2) {
+      // Chưa đạt 2 sao: làm lại mức này, không lùi mức.
+      doc(['Gần được rồi', 'Mình làm lại nhé'])
+      setLanXem((x) => x + 1)
+      return
+    }
+    const moi = [...saoCacMuc, sao]
+    setSaoCacMuc(moi)
+    if (lanDung + 1 < cd.soLanViet) {
+      // Đúng rồi nhưng chưa đủ số lần: viết lại trên bảng sạch.
+      setLanDung(lanDung + 1)
+      setLanXem((x) => x + 1)
+      doc([loiKhen(), 'Con viết thêm lần nữa nhé'])
+      return
+    }
+    setLanDung(0)
+    if (muc === 4) {
+      const cuoi = moi.slice(-cd.soLanViet)
+      const tong = Math.round(cuoi.reduce((s, x) => s + x, 0) / cuoi.length) as 1 | 2 | 3
+      ghiTapViet(bai.id, tong)
+      setKetQua(tong)
+      doc([loiKhen(), `Con được ${tong} sao`])
+      return
+    }
+    doc(loiKhen())
+    setMuc((muc + 1) as MucViet)
+  }
+
+  const nutTiep = muc === 1 && xemXong
+    ? <button type="button" className="nut-tron" aria-label="Con tô nhé" onClick={() => { dungDoc(); setMuc(2) }}>▶️</button>
+    : <button type="button" className="nut-tron" aria-label="Các nét" onClick={() => { dungDoc(); props.veDanhSach() }}>📋</button>
+
+  if (ketQua !== undefined) {
+    return (
+      <KhungMan di={props.di} tieuDe={bai.ten} ben={<button type="button" className="nut-tron" aria-label="Các nét" onClick={props.veDanhSach}>📋</button>}>
+        <section className="hoan-thanh">
+          <p className="sao-lon">{'⭐'.repeat(ketQua)}</p>
+          <div className="nut-viet">
+            <button type="button" className="nut-chinh" aria-label="Tập lại" onClick={() => { setKetQua(undefined); setSaoCacMuc([]); setLanDung(0); setMuc(1); setXemXong(false); setLanXem((x) => x + 1) }}>🔁</button>
+            {props.sangBaiKe && <button type="button" className="nut-chinh" aria-label="Nét tiếp theo" onClick={props.sangBaiKe}>▶️</button>}
+          </div>
+        </section>
+      </KhungMan>
+    )
+  }
+
+  return (
+    <KhungMan di={props.di} tieuDe={bai.ten} ben={nutTiep}>
+      <ThanhBuoc buoc={ICON_MUC.map((icon, i) => ({ id: `m${i}`, icon }))} iBuoc={muc - 1} />
+      {muc > 1 && <SoLan da={lanDung} can={cd.soLanViet} />}
+      {muc === 1 ? (
+        <div className="khu-viet">
+          <XemMau bai={bai} lan={lanXem} xong={() => setXemXong(true)} />
+          <div className="nut-viet">
+            <button type="button" className="nut-tron" aria-label="Xem lại" onClick={() => { setXemXong(false); setLanXem((x) => x + 1); doc(bai.ten) }}>🔁</button>
+            {xemXong && <button type="button" className="nut-chinh" aria-label="Con tô nhé" onClick={() => { dungDoc(); setMuc(2) }}>✏️ ▶️</button>}
+          </div>
+        </div>
+      ) : (
+        <BangVe key={`${muc}-${lanXem}`} bai={bai} muc={muc} doKho={DO_KHO[cd.doKhoViet]} xong={xongMuc} />
+      )}
+    </KhungMan>
+  )
+}
+
+/**
+ * Bước tập tô trong Bài học: chữ mới và dấu mới của bài, mỗi mục tô theo chấm rồi tô mờ.
+ * Gọi `xong` khi tô hết (hoặc bài không có chữ nào có dữ liệu nét).
+ */
+export function TapToBai(props: { cacBai: BaiViet[]; xong: () => void }) {
+  const cd = useCaiDat()
+  const [i, setI] = useState(0)
+  const [muc, setMuc] = useState<2 | 3>(2)
+  const [lan, setLan] = useState(0)
+  const [lanDung, setLanDung] = useState(0)
+  const bai = props.cacBai[i]
+
+  useEffect(() => { if (bai) doc(['Mình tập tô', ...loiGioiThieu(bai)]) }, [bai])
+  useEffect(() => { if (!bai) props.xong() }, [bai])
+  if (!bai) return null
+
+  const xongMuc = (sao: 1 | 2 | 3) => {
+    if (sao < 2) { doc(['Gần được rồi', 'Mình làm lại nhé']); setLan((x) => x + 1); return }
+    if (lanDung + 1 < cd.soLanViet) {
+      setLanDung(lanDung + 1); setLan((x) => x + 1)
+      doc([loiKhen(), 'Con viết thêm lần nữa nhé'])
+      return
+    }
+    setLanDung(0)
+    if (muc === 2) { doc(loiKhen()); setMuc(3); return }
+    ghiTapViet(bai.id, sao)
+    doc(loiKhen())
+    setMuc(2)
+    setI(i + 1)
+  }
+
+  return (
+    <section className="tap-to-bai">
+      {props.cacBai.length > 1 && (
+        <p className="nut-buoc" aria-hidden>{props.cacBai.map((b, k) => <span key={b.id} className={k < i ? 'xong' : k === i ? 'dang' : ''}>{b.nhan ?? '✏️'}</span>)}</p>
+      )}
+      <SoLan da={lanDung} can={cd.soLanViet} />
+      <BangVe key={`${bai.id}-${muc}-${lan}`} bai={bai} muc={muc} doKho={DO_KHO[cd.doKhoViet]} xong={xongMuc} />
+    </section>
+  )
+}
+
+/** Chấm đếm số lần đã viết đúng ở mức này: ●●○. */
+function SoLan(props: { da: number; can: number }) {
+  if (props.can <= 1) return null
+  return (
+    <p className="so-lan" aria-label={`Đã viết đúng ${props.da} trên ${props.can} lần`}>
+      {Array.from({ length: props.can }, (_, k) => <span key={k} className={k < props.da ? 'xong' : ''} />)}
+    </p>
+  )
+}

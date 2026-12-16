@@ -1,0 +1,262 @@
+import { useEffect, useMemo, useRef, useState, type PointerEvent as PE } from 'react'
+import { doc, rung } from '../am-thanh.ts'
+import { chamNet, doiCho, LOI_NHAC, tinhDoDoi, tinhSao, type DoKho } from '../engine/cham-net.ts'
+import { doDai, docPath, huongDau, type Diem } from '../engine/net-viet.ts'
+import { khungOLi, type BaiViet } from '../tap-viet/mau.ts'
+
+/** 1 xem mẫu · 2 tô theo chấm · 3 tô mờ · 4 viết theo mẫu. */
+export type MucViet = 1 | 2 | 3 | 4
+
+type Khung = ReturnType<typeof khungOLi>
+
+/** SVG hướng y xuống, toạ độ li hướng y lên: lật dấu y khi vẽ. */
+function pathLat(d: string): string {
+  const { dau, doan } = docPath(d)
+  const p = (q: Diem) => `${q.x} ${-q.y}`
+  return `M${p(dau)} ` + doan.map((s) => `${s.kieu}${s.p.map(p).join(' ')}`).join(' ')
+}
+
+const diemThanhD = (ds: Diem[]) => ds.map((q, i) => `${i ? 'L' : 'M'}${q.x.toFixed(3)} ${(-q.y).toFixed(3)}`).join(' ')
+
+/** Ô li như vở lớp 1: kẻ ngang mỗi li, đậm ở dòng chân chữ, kẻ dọc mỗi ô 2 li. */
+export function OLi(props: { khung: Khung }) {
+  const { x0, x1, y0, y1 } = props.khung
+  const ngang: number[] = []
+  for (let y = y0; y <= y1; y++) ngang.push(y)
+  const doc_: number[] = []
+  for (let x = x0; x <= x1; x += 2) doc_.push(x)
+  return (
+    <g className="o-li" aria-hidden>
+      <rect x={x0} y={-y1} width={x1 - x0} height={y1 - y0} className="nen-giay" />
+      {ngang.map((y) => (
+        <line key={`n${y}`} x1={x0} x2={x1} y1={-y} y2={-y}
+          className={y === 0 ? 'ke-chan' : y % 2 === 0 ? 'ke-o' : 'ke-li'} />
+      ))}
+      {doc_.map((x) => <line key={`d${x}`} x1={x} x2={x} y1={-y1} y2={-y0} className="ke-o" />)}
+    </g>
+  )
+}
+
+/** Chấm bắt đầu, mũi tên chiều viết, số thứ tự nét. */
+function DauNet(props: { diem: Diem[]; so: number; muiTen: boolean; diemCuoi: boolean; mo?: boolean }) {
+  const a = props.diem[0]
+  // Nét chấm (chấm chữ i, dấu nặng): chỉ có chấm, không mũi tên.
+  const laCham = doDai(props.diem) < 0.3
+  const h = huongDau(props.diem)
+  const vg = { x: -h.y, y: h.x } // vuông góc, lệch sang trái chiều đi
+  const lech = 0.5
+  const s = { x: a.x + h.x * 0.3 + vg.x * lech, y: a.y + h.y * 0.3 + vg.y * lech }
+  const e = { x: a.x + h.x * 1.2 + vg.x * lech, y: a.y + h.y * 1.2 + vg.y * lech }
+  const cuoi = props.diem[props.diem.length - 1]
+  const so = { x: a.x - h.x * 0.55 - vg.x * 0.45, y: a.y - h.y * 0.55 - vg.y * 0.45 }
+  return (
+    <g className={props.mo ? 'dau-net mo' : 'dau-net'} aria-hidden>
+      {props.diemCuoi && !laCham && <circle cx={cuoi.x} cy={-cuoi.y} r={0.2} className="cham-cuoi" />}
+      {props.muiTen && !laCham && (
+        <path className="mui-ten-net" d={`M${s.x} ${-s.y} L${e.x} ${-e.y}`} markerEnd="url(#dau-mui-ten)" />
+      )}
+      <circle cx={a.x} cy={-a.y} r={0.3} className="cham-dau" />
+      {props.muiTen && <text x={so.x} y={-so.y} className="so-net">{props.so}</text>}
+    </g>
+  )
+}
+
+const DinhNghia = () => (
+  <defs>
+    <marker id="dau-mui-ten" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" className="dau-mui" />
+    </marker>
+  </defs>
+)
+
+function vienSvg(k: Khung) {
+  return `${k.x0 - 0.2} ${-k.y1 - 0.2} ${k.x1 - k.x0 + 0.4} ${k.y1 - k.y0 + 0.4}`
+}
+
+/** Mức 1: bút vẽ từng nét theo thứ tự. Gọi `xong` khi vẽ hết. */
+export function XemMau(props: { bai: BaiViet; xong?: () => void; lan?: number }) {
+  const khung = useMemo(() => khungOLi(props.bai), [props.bai])
+  const [i, setI] = useState(0)
+  useEffect(() => { setI(0) }, [props.bai, props.lan])
+  useEffect(() => {
+    if (i >= props.bai.net.length) props.xong?.()
+  }, [i])
+  // Chế độ yên tĩnh không có hoạt ảnh: hiện ngay từng nét, mỗi nét 0,8 giây.
+  useEffect(() => {
+    if (!document.body.classList.contains('yen-tinh') || i >= props.bai.net.length) return
+    const h = setTimeout(() => setI((x) => x + 1), 800)
+    return () => clearTimeout(h)
+  }, [i, props.bai])
+  return (
+    <svg className="bang-ve" viewBox={vienSvg(khung)} role="img" aria-label={`Mẫu ${props.bai.ten}`}>
+      <DinhNghia />
+      <OLi khung={khung} />
+      {props.bai.net.map((n, k) => (
+        <g key={`${props.lan ?? 0}-${k}`}>
+          {k < i && <path d={pathLat(n.d)} className="net-mau-dam" />}
+          {k === i && <path d={pathLat(n.d)} className="net-mau-dam dang-ve" pathLength={1} onAnimationEnd={() => setI(k + 1)} />}
+          {k === i && <DauNet diem={n.diem} so={k + 1} muiTen diemCuoi={false} />}
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+/** Đã thấy bút Apple Pencil thì bỏ qua chạm tay (lòng bàn tay tì lên màn hình). */
+let daThayBut = false
+
+/**
+ * Mức 2–4: bé tô/viết từng nét, chấm ngay khi nhấc bút.
+ * Viết xong cả bài thì gọi `xong(sao)`.
+ */
+export function BangVe(props: { bai: BaiViet; muc: 2 | 3 | 4; doKho: DoKho; xong: (sao: 1 | 2 | 3, netBe: Diem[][]) => void }) {
+  const { bai, muc } = props
+  const khung = useMemo(() => khungOLi(bai), [bai])
+  const svgRef = useRef<SVGSVGElement>(null)
+  const mucRef = useRef<SVGPathElement>(null)
+  const dang = useRef<{ id: number; diem: Diem[]; inv: DOMMatrix } | null>(null)
+  const [daViet, setDaViet] = useState<Diem[][]>([])
+  const [diem, setDiem] = useState<number[]>([])
+  const [netSai, setNetSai] = useState<string>()
+  const [demo, setDemo] = useState<number>()
+  const soSai = useRef(0)
+  const tongSai = useRef(0)
+  const doDoi = useRef<Diem>({ x: 0, y: 0 })
+  const daXong = useRef(false)
+
+  const lamLai = () => {
+    setDaViet([]); setDiem([]); setNetSai(undefined); setDemo(undefined)
+    soSai.current = 0; tongSai.current = 0; doDoi.current = { x: 0, y: 0 }; daXong.current = false
+    mucRef.current?.setAttribute('d', '')
+  }
+  useEffect(lamLai, [bai, muc])
+
+  const iNet = daViet.length
+  const netDang = bai.net[iNet]
+
+  useEffect(() => {
+    if (!netSai) return
+    const h = setTimeout(() => setNetSai(undefined), 1000)
+    return () => clearTimeout(h)
+  }, [netSai])
+
+  const doiToaDo = (e: { clientX: number; clientY: number }, inv: DOMMatrix): Diem => {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(inv)
+    return { x: p.x, y: -p.y }
+  }
+
+  const xuong = (e: PE<SVGSVGElement>) => {
+    if (e.pointerType === 'pen') daThayBut = true
+    else if (e.pointerType === 'touch' && daThayBut) return
+    if (dang.current || !netDang || demo !== undefined || daXong.current) return
+    const ctm = svgRef.current?.getScreenCTM()
+    if (!ctm) return
+    e.preventDefault()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    const inv = ctm.inverse()
+    dang.current = { id: e.pointerId, diem: [doiToaDo(e, inv)], inv }
+    mucRef.current?.setAttribute('d', diemThanhD(dang.current.diem))
+  }
+
+  const di = (e: PE<SVGSVGElement>) => {
+    const d = dang.current
+    if (!d || d.id !== e.pointerId) return
+    const cacSuKien = e.nativeEvent.getCoalescedEvents?.() ?? []
+    for (const ev of cacSuKien.length ? cacSuKien : [e.nativeEvent]) d.diem.push(doiToaDo(ev, d.inv))
+    mucRef.current?.setAttribute('d', diemThanhD(d.diem))
+  }
+
+  const len = (e: PE<SVGSVGElement>) => {
+    const d = dang.current
+    if (!d || d.id !== e.pointerId) return
+    dang.current = null
+    mucRef.current?.setAttribute('d', '')
+    if (!netDang) return
+    let be = d.diem
+    if (muc === 4) {
+      if (iNet === 0) doDoi.current = tinhDoDoi(be, netDang.diem)
+      be = doiCho(be, doDoi.current.x, doDoi.current.y)
+    }
+    const kq = chamNet(be, netDang.diem, muc === 4 ? 'viet' : 'to', props.doKho)
+    if (kq.dat) {
+      rung(15)
+      soSai.current = 0
+      const moiDiem = [...diem, kq.diem]
+      setDiem(moiDiem)
+      setDaViet([...daViet, d.diem])
+      if (iNet + 1 === bai.net.length) {
+        daXong.current = true
+        const sao = tinhSao(moiDiem, tongSai.current)
+        const netBe = [...daViet, d.diem]
+        setTimeout(() => props.xong(sao, netBe), 450)
+      }
+      return
+    }
+    soSai.current++
+    tongSai.current++
+    setNetSai(diemThanhD(d.diem))
+    rung([20, 60, 20])
+    if (soSai.current >= 3) {
+      // Sai 3 lần cùng một nét: vẽ mẫu nét đó cho bé xem rồi làm lại, không khoá bé.
+      soSai.current = 0
+      doc('Con xem lại nhé')
+      setDemo(iNet)
+    } else doc(LOI_NHAC[kq.lyDo ?? 'hinh'])
+  }
+
+  const xoaNet = () => {
+    if (!daViet.length || daXong.current) return
+    setDaViet(daViet.slice(0, -1))
+    setDiem(diem.slice(0, -1))
+  }
+
+  const hienMau = muc !== 4
+  const bang = (
+    <svg ref={svgRef} className="bang-ve viet-duoc" viewBox={vienSvg(khung)}
+      onPointerDown={xuong} onPointerMove={di} onPointerUp={len} onPointerCancel={len}
+      role="application" aria-label={`Viết ${bai.ten}`}>
+      <DinhNghia />
+      <OLi khung={khung} />
+      {hienMau && bai.net.map((n, k) => <path key={k} d={pathLat(n.d)} className={muc === 2 ? 'net-mo' : 'net-mo nhat'} />)}
+      {demo !== undefined && (
+        <path key={`demo-${demo}`} d={pathLat(bai.net[demo].d)} className="net-mau-dam dang-ve" pathLength={1}
+          onAnimationEnd={() => setDemo(undefined)} />
+      )}
+      {daViet.map((ds, k) => <path key={k} d={diemThanhD(ds)} className="net-be xong" />)}
+      {netSai && <path d={netSai} className="net-be sai" />}
+      <path ref={mucRef} className="net-be" />
+      {netDang && demo === undefined && (
+        <DauNet diem={netDang.diem} so={iNet + 1} muiTen={muc === 2} diemCuoi={muc === 2} mo={muc === 4} />
+      )}
+    </svg>
+  )
+
+  return (
+    <div className="khu-viet">
+      {muc === 4 ? (
+        <div className="hai-bang">
+          <XemTinh bai={bai} />
+          {bang}
+        </div>
+      ) : bang}
+      <div className="nut-viet">
+        <button type="button" className="nut-tron" aria-label="Xoá nét vừa viết" onClick={xoaNet}>↩️</button>
+        <button type="button" className="nut-tron" aria-label="Viết lại từ đầu" onClick={lamLai}>🧽</button>
+        <button type="button" className="nut-tron" aria-label="Xem lại mẫu" onClick={() => setDemo(netDang ? iNet : 0)}>👀</button>
+      </div>
+    </div>
+  )
+}
+
+/** Mẫu đứng yên (mức 4, ô bên trái). */
+function XemTinh(props: { bai: BaiViet }) {
+  const khung = useMemo(() => khungOLi(props.bai), [props.bai])
+  return (
+    <svg className="bang-ve mau-tinh" viewBox={vienSvg(khung)} role="img" aria-label={`Mẫu ${props.bai.ten}`}>
+      <DinhNghia />
+      <OLi khung={khung} />
+      {props.bai.net.map((n, k) => <path key={k} d={pathLat(n.d)} className="net-mau-dam" />)}
+      {props.bai.net.map((n, k) => <DauNet key={`d${k}`} diem={n.diem} so={k + 1} muiTen diemCuoi={false} />)}
+    </svg>
+  )
+}

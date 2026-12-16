@@ -35,6 +35,17 @@ export interface CaiDat {
    * 0 = tắt · 1 = dễ (bỏ qua dấu thanh, máy hay nghe sai thanh của trẻ) · 2 = chuẩn (đúng cả thanh).
    */
   choBeDocLai: 0 | 1 | 2
+  /**
+   * Tập viết: độ khó khi chấm nét. 0 = dễ (mặc định, hợp với bé viết bằng ngón tay)
+   * · 1 = vừa · 2 = chuẩn (hợp với bút Apple Pencil).
+   */
+  doKhoViet: 0 | 1 | 2
+  /** Tập viết: mỗi mức (tô theo chấm, tô mờ, tự viết) bé phải viết đúng bao nhiêu lần mới qua. */
+  soLanViet: 1 | 2 | 3
+  /** Bài học có bước tập tô chữ mới (sau bước đọc câu). */
+  tapToTrongBai: boolean
+  /** Mục tiêu mỗi ngày (phút): học đủ thì bé được nhãn dán ở Lịch chuyên cần. */
+  mucTieuPhut: 5 | 10 | 15 | 20
   /** Kho báu: quà bé đổi bằng sao, phụ huynh sửa được (GĐ4.1). */
   khoBau: string[]
 }
@@ -52,16 +63,22 @@ export const MAC_DINH: CaiDat = {
   thachThucChu: 0,
   khoaBangTieng: -1,
   choBeDocLai: 1,
+  doKhoViet: 0,
+  soLanViet: 2,
+  tapToTrongBai: true,
+  mucTieuPhut: 10,
   khoBau: ['🎈', '🍪', '🚗', '🧸', '🎨', '⚽', '🍦', '🐶', '🎁', '🌟'],
 }
 
-const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu' | 'khoaBangTieng' | 'choBeDocLai', readonly number[]> = {
+const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu' | 'khoaBangTieng' | 'choBeDocLai' | 'doKhoViet' | 'mucTieuPhut', readonly number[]> = {
   soLuaChon: [2, 4, 6],
   choGiay: [0, 3, 5, 10],
   phutBuoiHoc: [0, 5, 10, 15],
   thachThucChu: [0, 1, 2, 3],
   khoaBangTieng: [-1, 0, 3, 5, 8, 10],
   choBeDocLai: [0, 1, 2],
+  doKhoViet: [0, 1, 2],
+  mucTieuPhut: [5, 10, 15, 20],
 }
 
 /** Trộn dữ liệu máy với mặc định, chặn giá trị kiểu sai / ngoài vùng. */
@@ -78,7 +95,7 @@ export function hopNhat(goc: unknown): CaiDat {
   if (typeof td === 'number' && Number.isFinite(td) && td >= 0.5 && td <= 1.2) kq.tocDoDoc = td
   const nghi = d.nghiMs
   if (typeof nghi === 'number' && Number.isFinite(nghi) && nghi >= 0 && nghi <= 1000) kq.nghiMs = nghi
-  for (const tenKhoa of ['coRung', 'giamHoatAnh', 'khongTuNhayBuoc'] as const) {
+  for (const tenKhoa of ['coRung', 'giamHoatAnh', 'khongTuNhayBuoc', 'tapToTrongBai'] as const) {
     if (typeof d[tenKhoa] === 'boolean') kq[tenKhoa] = d[tenKhoa] as boolean
   }
   if (Array.isArray(d.khoBau)) {

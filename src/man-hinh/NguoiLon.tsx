@@ -1,3 +1,9 @@
+import '../tap-viet.css'
+import { VoCuaBe } from './VoCuaBe.tsx'
+import { ChuyenMay } from './ChuyenMay.tsx'
+import { NhacGioHoc } from './NhacGioHoc.tsx'
+import { BangTuan } from './BangTuan.tsx'
+import { DanhSachGiayKhen } from './HanhTrinh.tsx'
 import { useEffect, useMemo, useState } from 'react'
 import { coGiongViet, doc } from '../am-thanh.ts'
 import { coNhanGiong } from '../nghe-giong.ts'
@@ -6,6 +12,8 @@ import type { ThanhId } from '../engine/thanh.ts'
 import { chayMayGhep } from '../logic/may-ghep.ts'
 import { datCaiDat, useCaiDat, type CaiDat } from '../logic/cai-dat.ts'
 import { chonHoSo, danhSachHoSo, layHoSoHienTai, taoHoSo, xoaHoSo } from '../logic/ho-so.ts'
+import { ngayKhoa } from '../logic/chuyen-can.ts'
+import { soCanOn } from '../logic/on-tap.ts'
 import { dangQuanTam, theTheoKho, theoSaiGiam } from '../logic/bao-cao.ts'
 import { danhSachTuCoAnh, luuAnh, xoaAnh } from '../logic/anh-nguoi-dung.ts'
 import { datBaiDaXong, datPhutMoiPhien, hetNghi, layTienDo, useTienDo, xoaTienDo } from '../logic/tien-do.ts'
@@ -36,7 +44,7 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
   const tongDocLap = the.reduce((n, [, t]) => n + t.dung, 0)
   const tongSai = the.reduce((n, [, t]) => n + t.sai, 0)
   const bayNgay = [...Array(7)].map((_, i) => {
-    const d = new Date(Date.now() - (6 - i) * 86_400_000).toISOString().slice(0, 10)
+    const d = ngayKhoa(new Date(Date.now() - (6 - i) * 86_400_000))
     return { ngay: d.slice(5).split('-').reverse().join('/'), phut: td.phutTheoNgay[d] ?? 0 }
   })
 
@@ -58,6 +66,9 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
         </ul>
         <TaoHoSoMoi />
 
+        <h2>Tuần này của {hoSoHien.ten}</h2>
+        <BangTuan dl={dl} />
+
         <h2>Cài đặt cho bé</h2>
         <CaiDatBai cd={cd} />
 
@@ -65,8 +76,19 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
         <ul>
           <li>Đã học xong {td.baiDaXong}/{dsBai.length} bài{td.baiDaXong < dsBai.length && dsBai[td.baiDaXong] ? `; bài tiếp theo: ${dsBai[td.baiDaXong].ten}` : ''}; đang có {td.sao} sao</li>
           <li>Đúng độc lập {tongDocLap + tongSai ? Math.round((100 * tongDocLap) / (tongDocLap + tongSai)) : 0}% ({tongDocLap} lần); {daNho} chữ/tiếng đã nhớ chắc (hộp 3 trở lên)</li>
+          <li>Đang chờ ôn: {soCanOn(td.the, Date.now())} chữ/tiếng (bé bấm "Ôn tập hôm nay" ở trang chủ, mỗi lần tối đa 8 câu)</li>
           <li>Phút học 7 ngày qua: {bayNgay.map((d) => `${d.ngay}: ${d.phut}`).join(' · ')}</li>
         </ul>
+
+        <h2>Nhắc giờ học</h2>
+        <NhacGioHoc />
+        <h2>Giấy khen</h2>
+        <p className="ghi-chu-nmo">Mỗi chủ đề bé học xong có một giấy khen. Bấm để in (trên iPhone/iPad chọn Chia sẻ → In, hoặc lưu PDF).</p>
+        <DanhSachGiayKhen dl={props.dl} />
+
+        <h2>Vở tập viết của bé</h2>
+        <p className="ghi-chu-nmo">Đã tập xong {Object.keys(td.tapViet ?? {}).length} nét/chữ ở Tập viết. Nét xanh là chữ bé tự viết, nét mờ là chữ mẫu.</p>
+        <VoCuaBe />
 
         <h2>Báo cáo theo kỹ năng (họp IEP)</h2>
         <table className="bang-bao-cao">
@@ -132,6 +154,9 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
         <h2>Ảnh thật cho từ khoá</h2>
         <QuanLyAnh />
 
+        <h2>Bé học trên nhiều máy (iPad ↔ iPhone)</h2>
+        <ChuyenMay />
+
         <h2>Dữ liệu</h2>
         <ul>
           <li>{dl.chuCai.length} chữ cái, {dl.amDau.length - 1} âm đầu, {dl.van.length} vần, {dl.thanh.length} thanh</li>
@@ -185,6 +210,13 @@ function CaiDatBai(props: { cd: CaiDat }) {
       </div>
       <p className="ghi-chu-nmo">Bắt đầu 2, tăng dần khi bé thuần.</p>
       <div className="hang-cai-dat">
+        <label htmlFor="cd-muctieu">Mục tiêu mỗi ngày</label>
+        <select id="cd-muctieu" value={cd.mucTieuPhut} onChange={(e) => dat({ mucTieuPhut: Number(e.target.value) as 5 | 10 | 15 | 20 })}>
+          {[5, 10, 15, 20].map((n) => <option key={n} value={n}>{n} phút</option>)}
+        </select>
+      </div>
+      <p className="ghi-chu-nmo">Học đủ thì bé được một nhãn dán và 1 sao. Lỡ ngày không bị trừ gì; huy hiệu tính theo tổng số ngày, không cần liên tiếp.</p>
+      <div className="hang-cai-dat">
         <label htmlFor="cd-cho">Chờ trước khi gợi ý</label>
         <select id="cd-cho" value={cd.choGiay} onChange={(e) => dat({ choGiay: Number(e.target.value) as 0 | 3 | 5 | 10 })}>
           {[0, 3, 5, 10].map((n) => <option key={n} value={n}>{n === 0 ? 'gợi ý ngay' : `${n} giây`}</option>)}
@@ -235,6 +267,25 @@ function CaiDatBai(props: { cd: CaiDat }) {
           ? ' iPhone/iPad: cần bật Đọc chính tả (Cài đặt › Cài đặt chung › Bàn phím) và cho phép micro.'
           : ' Trình duyệt này không nhận được giọng nói: chỉ dùng nút 👍 của ba mẹ.'}
       </p>
+      <div className="hang-cai-dat">
+        <label htmlFor="cd-viet">Tập viết: chấm nét</label>
+        <select id="cd-viet" value={cd.doKhoViet} onChange={(e) => dat({ doKhoViet: Number(e.target.value) as CaiDat['doKhoViet'] })}>
+          <option value={0}>dễ (viết bằng ngón tay)</option>
+          <option value={1}>vừa</option>
+          <option value={2}>chuẩn (viết bằng bút Apple Pencil)</option>
+        </select>
+      </div>
+      <p className="ghi-chu-nmo">Bé viết lệch đường mờ bao nhiêu thì app vẫn nhận. Bé mới tập nên để Dễ.</p>
+      <div className="hang-cai-dat">
+        <label htmlFor="cd-so-lan">Tập viết: viết đúng mấy lần mới qua mức</label>
+        <select id="cd-so-lan" value={cd.soLanViet} onChange={(e) => dat({ soLanViet: Number(e.target.value) as CaiDat['soLanViet'] })}>
+          {[1, 2, 3].map((n) => <option key={n} value={n}>{n} lần</option>)}
+        </select>
+      </div>
+      <div className="hang-cai-dat">
+        <label htmlFor="cd-to-bai">Bài học có bước tập tô chữ mới</label>
+        <input id="cd-to-bai" type="checkbox" checked={cd.tapToTrongBai} onChange={(e) => dat({ tapToTrongBai: e.target.checked })} />
+      </div>
       <div className="hang-cai-dat">
         <label htmlFor="cd-buoi">Thời lượng buổi học</label>
         <select id="cd-buoi" value={cd.phutBuoiHoc} onChange={(e) => dat({ phutBuoiHoc: Number(e.target.value) as 0 | 5 | 10 | 15 })}>

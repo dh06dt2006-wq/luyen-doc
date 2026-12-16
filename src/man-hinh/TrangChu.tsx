@@ -2,16 +2,22 @@ import { useState } from 'react'
 import { doc, loiKhen } from '../am-thanh.ts'
 import type { ManHinh } from '../App.tsx'
 import { useCaiDat } from '../logic/cai-dat.ts'
+import { denGioHoc, docNhacGio } from '../logic/nhac-gio.ts'
+import { ngayKhoa, tuanNay } from '../logic/chuyen-can.ts'
+import { HangTuan } from './ChuyenCan.tsx'
+import { soCanOn } from '../logic/on-tap.ts'
 import { muaQua, GIA_QUA, useTienDo } from '../logic/tien-do.ts'
 import type { Di } from './chung.tsx'
 
 const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
   { man: 'bai-hoc', bieuTuong: '📖', ten: 'Bài học', mau: '#ffadad' },
+  { man: 'hanh-trinh', bieuTuong: '🗺️', ten: 'Hành trình', mau: '#e9d5ff' },
   { man: 'chu-cai', bieuTuong: '🔤', ten: 'Chữ cái', mau: '#ffd6a5' },
   { man: 'so-dem', bieuTuong: '🔢', ten: 'Số đếm', mau: '#d0f4de' },
   { man: 'nghe-tim', bieuTuong: '👂', ten: 'Nghe và tìm', mau: '#caffbf' },
   { man: 'phan-biet', bieuTuong: '🔍', ten: 'Phân biệt chữ', mau: '#9bf6ff' },
   { man: 'thanh-dieu', bieuTuong: '🎵', ten: 'Dấu thanh', mau: '#ffc6ff' },
+  { man: 'tap-viet', bieuTuong: '✏️', ten: 'Tập viết', mau: '#ffd6e8' },
   { man: 'ghep-van', bieuTuong: '🧩', ten: 'Ghép vần', mau: '#fdffb6' },
   { man: 'bang-tieng', bieuTuong: '📋', ten: 'Bảng tiếng', mau: '#bdb2ff' },
   { man: 'tro-choi', bieuTuong: '🎮', ten: 'Trò chơi', mau: '#a0c4ff' },
@@ -22,6 +28,10 @@ export function TrangChu(props: { di: Di }) {
   const td = useTienDo()
   const cd = useCaiDat()
   const [quaVuaMua, setQuaVuaMua] = useState<string>()
+  // Tới giờ học (ba mẹ hẹn trong khu người lớn) mà hôm nay chưa học phút nào → nhắc bé.
+  const homNay = ngayKhoa()
+  const nhacHoc = denGioHoc(docNhacGio()) && !(td.phutTheoNgay[homNay] > 0)
+  const canOn = soCanOn(td.the, Date.now())
 
   const mua = (qua: string) => {
     if (muaQua()) {
@@ -40,6 +50,11 @@ export function TrangChu(props: { di: Di }) {
         <h1 className="tieu-de lon">Luyện Đọc</h1>
         <button type="button" className="nut-tron nho" aria-label="Dành cho người lớn" onClick={() => props.di('cong')}>⚙️</button>
       </header>
+      {nhacHoc && (
+        <button type="button" className="nhac-den-gio" onClick={() => { doc('Đến giờ học rồi'); props.di('bai-hoc') }}>
+          ⏰ Đến giờ học rồi!
+        </button>
+      )}
       <div className="first-then">
         <button type="button" className="o dau-tien" onClick={() => { doc('Bài học'); props.di('bai-hoc') }}>
           📖 Bài học
@@ -47,6 +62,14 @@ export function TrangChu(props: { di: Di }) {
         <span className="mui-ten" aria-hidden>→</span>
         <span className="o sau-do" aria-label="Sau đó nhận phần thưởng">{cd.khoBau[0] ?? '🎁'}</span>
       </div>
+      <HangTuan tuan={tuanNay(td.phutTheoNgay, cd.mucTieuPhut)} mucTieu={cd.mucTieuPhut}
+        onClick={() => { doc('Lịch của con'); props.di('chuyen-can') }} />
+      {canOn > 0 && (
+        <button type="button" className="nut-on-tap" aria-label={`Ôn tập hôm nay, ${canOn} chữ`}
+          onClick={() => { doc('Ôn tập hôm nay'); props.di('on-tap') }}>
+          🔁 Ôn tập hôm nay <span className="so-on">{Math.min(canOn, 8)}</span>
+        </button>
+      )}
       <nav className="luoi-o">
         {O.map((o) => (
           <button key={o.man} type="button" className="o-lon" style={{ background: o.mau }}
