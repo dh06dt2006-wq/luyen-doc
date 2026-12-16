@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { CacTheChoi } from './ChoiCung.tsx'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { tomTatTuan, vanBanTomTat, type NgayHoc } from '../logic/bang-tuan.ts'
 import { layHoSoHienTai } from '../logic/ho-so.ts'
@@ -44,6 +45,7 @@ export function BangTuan(props: { dl: DuLieuApp }) {
   const tt = useMemo(() => tomTatTuan(td.phutTheoNgay, td.the, dsBai, td.baiDaXong), [td, dsBai])
   const [daChep, setDaChep] = useState(false)
   const ten = layHoSoHienTai().ten
+  const baiGanNhat = dsBai.find((b) => b.bai === Math.max(1, td.baiDaXong))
 
   const chiaSe = async () => {
     const s = vanBanTomTat(ten, tt, td.baiDaXong, dsBai.length)
@@ -69,6 +71,12 @@ export function BangTuan(props: { dl: DuLieuApp }) {
         : <p className="ghi-chu-nmo">Chưa thấy chữ nào bé nhầm nhiều lần gần đây.</p>}
       <h3>Gợi ý chơi cùng bé tuần này</h3>
       <ol className="goi-y-choi">{tt.goiY.map((g) => <li key={g}>{g}</li>)}</ol>
+      {baiGanNhat && (
+        <>
+          <h3>Chơi cùng bé theo bài {baiGanNhat.bai}</h3>
+          <CacTheChoi dl={props.dl} b={baiGanNhat} />
+        </>
+      )}
       <div className="hang-nut-nl">
         <button type="button" onClick={chiaSe}>📤 Gửi tóm tắt tuần (Zalo, tin nhắn)</button>
         {daChep && <span className="ghi-chu-nmo">Đã chép, dán vào tin nhắn nhé.</span>}

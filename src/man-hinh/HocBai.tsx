@@ -10,6 +10,7 @@ import { chuaDonVi, daMoToiBai, tuDocDuoc } from '../logic/mo-khoa.ts'
 import { ghiTraLoi, layTienDo, useTienDo, xongBai } from '../logic/tien-do.ts'
 import { baiVietCuaBai } from '../tap-viet/mau.ts'
 import { TapToBai } from './TapViet.tsx'
+import { NutChoiCung } from './ChoiCung.tsx'
 import { KhungMan, AnhTu, lopTongQuat, mucNhac, NutLoa, ThanhBuoc, useGoiY, type Di } from './chung.tsx'
 
 type Buoc = 'lam-quen' | 'tim-hinh' | 'noi' | 'doc-cau' | 'tap-to' | 'ghi-am' | 'nghe-chi' | 'xong'
@@ -115,6 +116,7 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
           <p className="sao-lon">⭐⭐⭐</p>
           <p className="ghi-chu-nho">{duocSao ? `Con được thêm 1 sao — đang có ${td.sao} sao` : `Con đang có ${td.sao} sao`}</p>
           <button type="button" className="nut-chinh" aria-label="Về danh sách bài" onClick={props.veDanhSach}>📖</button>
+          <NutChoiCung dl={dl} b={b} />
         </section>
       )}
     </KhungMan>

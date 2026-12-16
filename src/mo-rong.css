@@ -564,3 +564,12 @@ body.dang-khoa .nut-ve-nha { visibility: hidden; }
   100% { transform: scale(1); }
 }
 .yen-tinh .nhan-moi .nhan-to { animation: none; }
+
+/* Chơi cùng ba mẹ (Montessori PR 8) */
+.nut-choi-cung { margin-top: 12px; font-size: 22px; padding: 10px 20px; border-radius: 999px; border: 2px solid #f1c27d; background: #fff3dc; font-family: inherit; }
+.the-choi-modal { max-width: 720px; max-height: 85vh; overflow: auto; text-align: left; }
+.the-choi-modal h3 { margin: 0 0 8px; font-size: 20px; }
+.the-choi-ds { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-bottom: 10px; }
+.the-choi { background: #fffaf0; border: 2px solid #f1e3c8; border-radius: 16px; padding: 10px 14px; }
+.the-choi h4 { margin: 0 0 6px; font-size: 18px; }
+.the-choi ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.45; }
