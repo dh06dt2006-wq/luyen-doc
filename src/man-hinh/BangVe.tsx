@@ -95,7 +95,7 @@ export function XemMau(props: { bai: BaiViet; xong?: () => void; lan?: number })
         <g key={`${props.lan ?? 0}-${k}`}>
           {k < i && <path d={pathLat(n.d)} className="net-mau-dam" />}
           {k === i && <path d={pathLat(n.d)} className="net-mau-dam dang-ve" pathLength={1} onAnimationEnd={() => setI(k + 1)} />}
-          {k <= i && <DauNet diem={n.diem} so={k + 1} muiTen diemCuoi={false} />}
+          {k === i && <DauNet diem={n.diem} so={k + 1} muiTen diemCuoi={false} />}
         </g>
       ))}
     </svg>
@@ -109,7 +109,7 @@ let daThayBut = false
  * Mức 2–4: bé tô/viết từng nét, chấm ngay khi nhấc bút.
  * Viết xong cả bài thì gọi `xong(sao)`.
  */
-export function BangVe(props: { bai: BaiViet; muc: 2 | 3 | 4; doKho: DoKho; xong: (sao: 1 | 2 | 3) => void }) {
+export function BangVe(props: { bai: BaiViet; muc: 2 | 3 | 4; doKho: DoKho; xong: (sao: 1 | 2 | 3, netBe: Diem[][]) => void }) {
   const { bai, muc } = props
   const khung = useMemo(() => khungOLi(bai), [bai])
   const svgRef = useRef<SVGSVGElement>(null)
@@ -187,7 +187,8 @@ export function BangVe(props: { bai: BaiViet; muc: 2 | 3 | 4; doKho: DoKho; xong
       if (iNet + 1 === bai.net.length) {
         daXong.current = true
         const sao = tinhSao(moiDiem, tongSai.current)
-        setTimeout(() => props.xong(sao), 450)
+        const netBe = [...daViet, d.diem]
+        setTimeout(() => props.xong(sao, netBe), 450)
       }
       return
     }

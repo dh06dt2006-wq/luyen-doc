@@ -55,3 +55,12 @@ body.yen-tinh .dau-net .cham-dau { animation: none; }
 .dau-mui { fill: #f25f5c; }
 .so-net { font-size: 0.75px; font-weight: 700; fill: #f25f5c; text-anchor: middle; dominant-baseline: central; }
 .nut-viet { display: flex; gap: 14px; justify-content: center; align-items: center; }
+
+/* Vở của bé (khu người lớn) */
+.luoi-vo { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.trang-vo { margin: 0; background: #fffdf7; border: 1px solid var(--vien); border-radius: 12px; padding: 6px; text-align: center; }
+.trang-vo svg { width: 100%; height: 90px; }
+.trang-vo figcaption { font-size: 14px; }
+.vo-mau { fill: none; stroke: #e6e0d8; stroke-width: 0.45; stroke-linecap: round; stroke-linejoin: round; }
+.vo-be { fill: none; stroke: #2f6fd6; stroke-width: 0.18; stroke-linecap: round; stroke-linejoin: round; }
+.vo-cua-be h3 { margin: 10px 0 6px; font-size: 16px; }

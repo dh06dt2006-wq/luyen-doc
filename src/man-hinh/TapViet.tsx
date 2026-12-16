@@ -2,10 +2,12 @@ import '../tap-viet.css'
 import { useEffect, useMemo, useState } from 'react'
 import { doc, dungDoc, loiKhen } from '../am-thanh.ts'
 import type { DoKho } from '../engine/cham-net.ts'
+import type { Diem } from '../engine/net-viet.ts'
+import { luuVaoVo } from '../logic/vo-cua-be.ts'
 import { useCaiDat } from '../logic/cai-dat.ts'
 import { ghiTapViet, useTienDo } from '../logic/tien-do.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
-import { baiDayChu, CHU_CAI, CHU_SO, DAU_THANH, loiGioiThieu, NHOM_NET, TAT_CA_BAI, timBai, type BaiViet, type NhomViet } from '../tap-viet/mau.ts'
+import { baiDayChu, tiengTheoBai, vanTheoBai, CHU_CAI, CHU_SO, DAU_THANH, loiGioiThieu, NHOM_NET, timBai, type BaiViet, type NhomViet } from '../tap-viet/mau.ts'
 import { BangVe, XemMau, type MucViet } from './BangVe.tsx'
 import { KhungMan, ThanhBuoc, type Di } from './chung.tsx'
 
@@ -19,17 +21,30 @@ const ICON_MUC = ['👀', '✏️', '🖍️', '✍️']
 export function TapViet(props: { di: Di; dl: DuLieuApp }) {
   const td = useTienDo()
   const [dangTap, setDangTap] = useState<string>()
-  const bai = dangTap ? timBai(dangTap) : undefined
+  const bai = useMemo(() => (dangTap ? timBai(dangTap) : undefined), [dangTap])
   const loTrinh = props.dl.loTrinh[td.loTrinh] ?? []
   const cacNhom: (NhomViet & { baiCua?: (b: BaiViet) => number | undefined })[] = useMemo(() => {
     const baiCua = (b: BaiViet) => (b.nhan ? baiDayChu(loTrinh, b.nhan) : undefined)
     const chu = [...CHU_CAI].sort((a, b) => (baiCua(a) ?? 999) - (baiCua(b) ?? 999))
-    return [...NHOM_NET, { id: 'chu', ten: 'Chữ cái', bai: chu, baiCua }, { id: 'so', ten: 'Chữ số', bai: CHU_SO }, { id: 'dau', ten: 'Dấu thanh', bai: DAU_THANH }]
-  }, [loTrinh])
+    // Vần, tiếng chỉ hiện tới bài bé đang học (bài đã xong + 1), không thì danh sách quá dài.
+    const toiBai = td.baiDaXong + 1
+    const van = vanTheoBai(loTrinh).filter((x) => x.bai <= toiBai)
+    const tieng = tiengTheoBai(loTrinh).filter((x) => x.bai <= toiBai)
+    const soBai = new Map([...van, ...tieng].map((x) => [x.viet.id, x.bai]))
+    return [
+      ...NHOM_NET,
+      { id: 'chu', ten: 'Chữ cái', bai: chu, baiCua },
+      { id: 'dau', ten: 'Dấu thanh', bai: DAU_THANH },
+      { id: 'van', ten: 'Vần', bai: van.map((x) => x.viet), baiCua: (b: BaiViet) => soBai.get(b.id) },
+      { id: 'tieng', ten: 'Tiếng', bai: tieng.map((x) => x.viet), baiCua: (b: BaiViet) => soBai.get(b.id) },
+      { id: 'so', ten: 'Chữ số', bai: CHU_SO },
+    ]
+  }, [loTrinh, td.baiDaXong])
 
   if (bai) {
-    const i = TAT_CA_BAI.indexOf(bai)
-    const ke = TAT_CA_BAI[i + 1]
+    const dsPhang = cacNhom.flatMap((n) => n.bai)
+    const i = dsPhang.findIndex((b) => b.id === bai.id)
+    const ke = dsPhang[i + 1]
     return <TapMotBai key={bai.id} bai={bai} di={props.di} veDanhSach={() => setDangTap(undefined)}
       sangBaiKe={ke ? () => setDangTap(ke.id) : undefined} />
   }
@@ -39,6 +54,7 @@ export function TapViet(props: { di: Di; dl: DuLieuApp }) {
       {cacNhom.map((nhom) => (
         <section key={nhom.id} className="nhom-viet">
           <h2>{nhom.ten}</h2>
+          {!nhom.bai.length && <p className="ghi-chu-nmo">Học tới bài có {nhom.ten.toLowerCase()} mới sẽ mở thêm ở đây.</p>}
           <div className="luoi-viet">
             {nhom.bai.map((b) => {
               const sao = td.tapViet[b.id] ?? 0
@@ -89,7 +105,8 @@ function TapMotBai(props: { bai: BaiViet; di: Di; veDanhSach: () => void; sangBa
 
   useEffect(() => { doc([...loiGioiThieu(bai), 'Con xem mẫu nhé']) }, [bai])
 
-  const xongMuc = (sao: 1 | 2 | 3) => {
+  const xongMuc = (sao: 1 | 2 | 3, netBe: Diem[][]) => {
+    if (muc === 4) void luuVaoVo(bai.id, bai.ten, sao, netBe)
     if (sao < 2) {
       // Chưa đạt 2 sao: làm lại mức này, không lùi mức.
       doc(['Gần được rồi', 'Mình làm lại nhé'])
