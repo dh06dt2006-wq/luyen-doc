@@ -62,6 +62,14 @@ const fileAm = existsSync(thuMucAm)
   ? readdirSync(thuMucAm).filter((f) => /\.(mp3|m4a|ogg|wav)$/.test(f)).map((f) => f.normalize('NFC'))
   : []
 
+// Bản gốc các bảng khu Quản trị sửa được: app tải về để so với bản nháp và xuất bản.
+const CSV_SUA_DUOC = ['tu-ngu.csv', 'cau.csv', 'tu-khoa.csv', ...Object.keys(loTrinh).map((id) => `lo-trinh/${id}.csv`)]
+for (const f of CSV_SUA_DUOC) {
+  const dich = join(goc, 'public/data/csv', f)
+  mkdirSync(dirname(dich), { recursive: true })
+  writeFileSync(dich, doc(f))
+}
+
 const ra = join(goc, 'public/data/noi-dung.json')
 mkdirSync(dirname(ra), { recursive: true })
 // Bỏ các trường rỗng cho nhẹ file.
