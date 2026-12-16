@@ -8,6 +8,7 @@ import type { ThanhId } from '../engine/thanh.ts'
 import { chayMayGhep } from '../logic/may-ghep.ts'
 import { datCaiDat, useCaiDat, type CaiDat } from '../logic/cai-dat.ts'
 import { chonHoSo, danhSachHoSo, layHoSoHienTai, taoHoSo, xoaHoSo } from '../logic/ho-so.ts'
+import { ngayKhoa } from '../logic/chuyen-can.ts'
 import { dangQuanTam, theTheoKho, theoSaiGiam } from '../logic/bao-cao.ts'
 import { danhSachTuCoAnh, luuAnh, xoaAnh } from '../logic/anh-nguoi-dung.ts'
 import { datBaiDaXong, datPhutMoiPhien, hetNghi, layTienDo, useTienDo, xoaTienDo } from '../logic/tien-do.ts'
@@ -38,7 +39,7 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
   const tongDocLap = the.reduce((n, [, t]) => n + t.dung, 0)
   const tongSai = the.reduce((n, [, t]) => n + t.sai, 0)
   const bayNgay = [...Array(7)].map((_, i) => {
-    const d = new Date(Date.now() - (6 - i) * 86_400_000).toISOString().slice(0, 10)
+    const d = ngayKhoa(new Date(Date.now() - (6 - i) * 86_400_000))
     return { ngay: d.slice(5).split('-').reverse().join('/'), phut: td.phutTheoNgay[d] ?? 0 }
   })
 
@@ -190,6 +191,13 @@ function CaiDatBai(props: { cd: CaiDat }) {
         </select>
       </div>
       <p className="ghi-chu-nmo">Bắt đầu 2, tăng dần khi bé thuần.</p>
+      <div className="hang-cai-dat">
+        <label htmlFor="cd-muctieu">Mục tiêu mỗi ngày</label>
+        <select id="cd-muctieu" value={cd.mucTieuPhut} onChange={(e) => dat({ mucTieuPhut: Number(e.target.value) as 5 | 10 | 15 | 20 })}>
+          {[5, 10, 15, 20].map((n) => <option key={n} value={n}>{n} phút</option>)}
+        </select>
+      </div>
+      <p className="ghi-chu-nmo">Học đủ thì bé được một nhãn dán và 1 sao. Lỡ ngày không bị trừ gì; huy hiệu tính theo tổng số ngày, không cần liên tiếp.</p>
       <div className="hang-cai-dat">
         <label htmlFor="cd-cho">Chờ trước khi gợi ý</label>
         <select id="cd-cho" value={cd.choGiay} onChange={(e) => dat({ choGiay: Number(e.target.value) as 0 | 3 | 5 | 10 })}>
