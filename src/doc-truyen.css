@@ -13,7 +13,7 @@
 
 .man-doc-truyen .thanh-tren .tieu-de { font-size: 24px; }
 .dt-trang {
-  flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px; min-height: 0;
+  flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; min-height: 0;
   background: #fff; border-radius: 28px; padding: 14px 18px;
   /* viền chấm như trang sách thiếu nhi */
   border: 6px dotted #ff8a65;
@@ -21,8 +21,8 @@
 .dt-canh { margin: 0; text-align: center; font-size: clamp(56px, 15vw, 150px); line-height: 1.15; }
 .dt-chu { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
 .dt-cau {
-  margin: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.32em; row-gap: 4px;
-  font-size: clamp(28px, 5.4vw, 56px); line-height: 1.5; padding: 2px 8px; border-radius: 16px;
+  margin: 0; display: flex; align-items: flex-start; gap: 10px;
+  font-size: clamp(26px, 5.4vw, 56px); line-height: 1.5; padding: 2px 8px; border-radius: 16px;
 }
 .dt-cau.dang-doc { background: #fff1c9; }
 .dt-tu {
@@ -38,7 +38,13 @@
 .dt-tranh-hinh { font-size: 1.2em; line-height: 1.1; }
 .dt-tranh-chu { font-size: 0.42em; line-height: 1.3; min-height: 1.3em; visibility: hidden; color: #d6246e; font-weight: 700; }
 .dt-tranh-chu.hien { visibility: visible; }
-.dt-nghe-cau { border: 0; background: none; font-size: 0.7em; opacity: 0.75; padding: 0 4px; }
+.dt-cau-chu { flex: 1; display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.32em; row-gap: 4px; }
+.dt-nut-cau { display: flex; flex-direction: column; gap: 6px; padding-top: 0.15em; }
+.dt-nghe-cau {
+  width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--vien); background: #fffaf0;
+  font-size: 24px; display: inline-grid; place-items: center; padding: 0;
+}
+.dt-nghe-cau:active { background: #ffd166; }
 
 .dt-dieu-huong { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
 .dt-dieu-huong .nut-tron:disabled { opacity: 0.3; }

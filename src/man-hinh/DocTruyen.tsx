@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import '../doc-truyen.css'
 import { doc, dungDoc, loiKhen } from '../am-thanh.ts'
+import { layCaiDat } from '../logic/cai-dat.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { taoTraCuu } from '../engine/noi-dung.ts'
 import { themSao, useTienDo } from '../logic/tien-do.ts'
@@ -51,13 +52,24 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
   useEffect(() => { setNghe(undefined); return () => dungDoc() }, [so])
 
   const ket = () => setNghe(undefined)
+  // Đọc to rõ cho bé: chậm hơn tốc độ thường một chút (không nhanh hơn 0.75).
+  const tocDo = Math.min(layCaiDat().tocDoDoc, 0.75)
   const docTrang = () => {
     const cau = trang.cau
-    doc(cau.map(cauDeDoc), { khiDocNhip: (i) => setNghe({ cau: i }) }).then(ket)
+    doc(cau.map(cauDeDoc), { tocDo, khiDocNhip: (i) => setNghe({ cau: i }) }).then(ket)
   }
+  /** Bé chọn một câu: đọc cả câu, tô sáng câu đó. */
+  const docCau = (i: number) => {
+    doc(cauDeDoc(trang.cau[i]), { tocDo, khiDocNhip: () => setNghe({ cau: i }) }).then(ket)
+  }
+  /** Đọc chậm từng chữ, tô sáng từng chữ. */
   const docCham = (i: number) => {
     const nhip = nhipTungChu(trang.cau[i])
-    doc(nhip, { khiDocNhip: (k) => setNghe({ cau: i, chu: k }), nghi: 250 }).then(ket)
+    doc(nhip, { tocDo: Math.min(tocDo, 0.65), khiDocNhip: (k) => setNghe({ cau: i, chu: k }), nghi: 300 }).then(ket)
+  }
+  /** Bé chọn một chữ / tranh: đọc to rõ, tô sáng trong lúc đọc. */
+  const docTu = (i: number, k: number, tu: string) => {
+    doc(tu, { tocDo: Math.min(tocDo, 0.65), khiDocNhip: () => setNghe({ cau: i, chu: k }) }).then(ket)
   }
   const sang = (d: number) => {
     dungDoc()
@@ -96,6 +108,11 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
             let k = -1
             return (
               <p key={`${so}-${i}`} className={`dt-cau ${nghe?.cau === i && nghe.chu === undefined ? 'dang-doc' : ''}`}>
+                <span className="dt-nut-cau">
+                  <button type="button" className="dt-nghe-cau" aria-label="Đọc câu này" onClick={() => docCau(i)}>🔊</button>
+                  <button type="button" className="dt-nghe-cau" aria-label="Đọc chậm từng chữ" onClick={() => docCham(i)}>🐢</button>
+                </span>
+                <span className="dt-cau-chu">
                 {gomCum(tachCau(c)).map(({ truoc, m, sau }, j) => {
                   k++
                   const sang = nghe?.cau === i && nghe.chu === k
@@ -105,10 +122,10 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
                       {truoc && <span className="dt-dau-cau">{truoc}</span>}
                       {m.loai === 'chu' ? (
                         <button type="button" className={`dt-tu ${sang ? 'sang' : ''}`}
-                          onClick={() => doc(m.chu.toLowerCase())}>{m.chu}</button>
+                          onClick={() => docTu(i, k, m.chu.toLowerCase())}>{m.chu}</button>
                       ) : (
                         <button type="button" className={`dt-tranh ${sang ? 'sang' : ''}`} aria-label={m.tu}
-                          onClick={() => { doc(m.tu); setDaCham((s) => new Set(s).add(ma)) }}>
+                          onClick={() => { docTu(i, k, m.tu); setDaCham((s) => new Set(s).add(ma)) }}>
                           <span className="dt-tranh-hinh" aria-hidden>{m.hinh}</span>
                           <span className={`dt-tranh-chu ${daCham.has(ma) ? 'hien' : ''}`}>{m.tu}</span>
                         </button>
@@ -117,7 +134,7 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
                     </span>
                   )
                 })}
-                <button type="button" className="dt-nghe-cau" aria-label="Đọc chậm câu này" onClick={() => docCham(i)}>🐢</button>
+                </span>
               </p>
             )
           })}
