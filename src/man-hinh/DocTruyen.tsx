@@ -67,6 +67,12 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
     const nhip = nhipTungChu(trang.cau[i])
     doc(nhip, { tocDo: Math.min(tocDo, 0.65), khiDocNhip: (k) => setNghe({ cau: i, chu: k }), nghi: 300 }).then(ket)
   }
+  /** Cuối truyện: kể cho bé nghe ý nghĩa câu chuyện, rồi hỏi bé một câu. */
+  const docYNghia = (khen = false) => {
+    const nhip = [...(khen ? [loiKhen(), 'Con đọc hết truyện rồi'] : []), 'Câu chuyện muốn nói với con rằng', ...truyen.yNghia, truyen.hoi]
+    const dau = khen ? 2 : 0
+    doc(nhip, { tocDo, khiDocNhip: (i) => setNghe(i >= dau + 1 ? { cau: i - dau } : undefined) }).then(ket)
+  }
   /** Bé chọn một chữ / tranh: đọc to rõ, tô sáng trong lúc đọc. */
   const docTu = (i: number, k: number, tu: string) => {
     doc(tu, { tocDo: Math.min(tocDo, 0.65), khiDocNhip: () => setNghe({ cau: i, chu: k }) }).then(ket)
@@ -75,7 +81,7 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
     dungDoc()
     if (so + d >= truyen.trang.length) {
       ghiDaDoc(truyen.id); themSao(1); setXong(true)
-      doc([loiKhen(), 'Con đọc hết truyện rồi'])
+      docYNghia(true)
       return
     }
     setSo(Math.max(0, so + d))
@@ -85,10 +91,16 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
 
   if (xong) {
     return (
-      <KhungMan di={props.di} tieuDe={truyen.ten} ben={nutVe}>
+      <KhungMan di={props.di} tieuDe={truyen.ten} ben={nutVe} lop="man-het-truyen">
         <section className="hoan-thanh">
-          <p className="sao-lon">⭐</p>
-          <p className="dt-het">Hết truyện</p>
+          <p className="dt-het">⭐ Hết truyện</p>
+          <div className="dt-y-nghia">
+            <h2>💡 Ý nghĩa câu chuyện
+              <button type="button" className="dt-nghe-cau" aria-label="Nghe ý nghĩa câu chuyện" onClick={() => docYNghia()}>🔊</button>
+            </h2>
+            {truyen.yNghia.map((c, i) => <p key={i} className={nghe?.cau === i + 1 ? 'dang-doc' : ''}>{c}</p>)}
+            <p className={`dt-hoi ${nghe?.cau === truyen.yNghia.length + 1 ? 'dang-doc' : ''}`}>💬 {truyen.hoi}</p>
+          </div>
           <div className="dt-dieu-huong">
             <button type="button" className="nut-chinh" aria-label="Đọc lại" onClick={() => { setXong(false); setSo(0) }}>🔁</button>
             <button type="button" className="nut-chinh" aria-label="Truyện khác" onClick={props.veDanhSach}>📚</button>

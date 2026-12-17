@@ -61,3 +61,18 @@
   .dt-cau { font-size: 26px; }
   .dt-dieu-huong { margin-top: 6px; }
 }
+
+/* Ý nghĩa câu chuyện (cuối truyện) */
+.dt-y-nghia { width: min(100%, 720px); background: #fff; border: 3px solid var(--vien); border-radius: 24px; padding: 14px 18px; }
+.dt-y-nghia h2 { margin: 0 0 8px; font-size: 24px; display: flex; align-items: center; gap: 10px; }
+.dt-y-nghia p { margin: 4px 0; font-size: clamp(20px, 3.6vw, 30px); line-height: 1.45; padding: 2px 8px; border-radius: 12px; }
+.dt-y-nghia p.dang-doc { background: #fff1c9; }
+.dt-y-nghia .dt-hoi { color: #d6246e; font-weight: 700; }
+.man-het-truyen .hoan-thanh { gap: 16px; }
+.man-het-truyen .tieu-de { font-size: 24px; }
+@media (max-width: 600px) {
+  .dt-het { font-size: 26px; }
+  .dt-y-nghia { padding: 10px 12px; }
+  .dt-y-nghia h2 { font-size: 20px; }
+  .dt-y-nghia p { font-size: 20px; padding: 2px 4px; }
+}
