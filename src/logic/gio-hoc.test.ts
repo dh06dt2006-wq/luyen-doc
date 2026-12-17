@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BaiHoc, Tieng } from '../engine/noi-dung.ts'
-import { amDeTim, hetGioNgay, nhiemVuNgoai, sangMai, VIEC_VAN_DONG } from './gio-hoc.ts'
+import { amDeTim, canKhoa, hetGioNgay, khungMoKeTiep, nhiemVuNgoai, sangMai, trongKhungGio, VIEC_VAN_DONG } from './gio-hoc.ts'
 
 const bai = (n: number, amDauMoi: string[]): BaiHoc => ({ bai: n, ten: `Bài ${n}`, chuMoi: [], amDauMoi, vanMoi: [], thanhMoi: [], tuKhoa: [], cauDoc: [] })
 const tieng = (t: string, amDau: string): Tieng => ({ tieng: t, amDau, van: 'a', thanh: 'ngang', muc: 'thong_dung' })
@@ -43,5 +43,26 @@ describe('Giờ học lành mạnh', () => {
     const nv = nhiemVuNgoai(undefined, VIEC_VAN_DONG.length + 1)
     expect(nv.dong).toHaveLength(1)
     expect(nv.loi).toEqual([VIEC_VAN_DONG[1].loi])
+  })
+
+  it('khung giờ được học', () => {
+    expect(trongKhungGio(0, 24, new Date(2026, 0, 1, 23, 30))).toBe(true)
+    expect(trongKhungGio(7, 20, new Date(2026, 0, 1, 6, 59))).toBe(false)
+    expect(trongKhungGio(7, 20, new Date(2026, 0, 1, 7, 0))).toBe(true)
+    expect(trongKhungGio(7, 20, new Date(2026, 0, 1, 20, 0))).toBe(false)
+    expect(new Date(khungMoKeTiep(7, new Date(2026, 0, 1, 5))).getHours()).toBe(7)
+    expect(new Date(khungMoKeTiep(7, new Date(2026, 0, 1, 21))).getDate()).toBe(2)
+  })
+
+  it('khoá theo giới hạn ngày / khung giờ, trừ khi đang nghỉ hoặc ba mẹ cho học tiếp', () => {
+    const t = { phutMoiNgay: 20, gioHocLai: 6, gioTu: 7, gioDen: 20, nghiDen: 0 }
+    const toi = new Date(2026, 0, 1, 21, 0)
+    expect(canKhoa(t, 5, new Date(2026, 0, 1, 9))).toBeUndefined()
+    expect(canKhoa(t, 5, toi)?.lyDo).toBe('khung')
+    const ngay = canKhoa(t, 20, new Date(2026, 0, 1, 9))
+    expect(ngay?.lyDo).toBe('ngay')
+    expect(new Date(ngay!.den).getHours()).toBe(7) // mở lại theo giờ muộn hơn: 6 giờ hay khung 7 giờ
+    expect(canKhoa({ ...t, boQuaDen: toi.getTime() + 1 }, 5, toi)).toBeUndefined()
+    expect(canKhoa({ ...t, nghiDen: toi.getTime() + 1 }, 5, toi)).toBeUndefined()
   })
 })

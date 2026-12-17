@@ -5,7 +5,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import { ngayKhoa } from './chuyen-can.ts'
-import { PHUT_MOI_NGAY_MAC_DINH } from './gio-hoc.ts'
+import { GIO_HOC_LAI, PHUT_MOI_NGAY_MAC_DINH, PHUT_NGHI_MAC_DINH } from './gio-hoc.ts'
 import { capNhatThe, chuanHoaThe, type KhoaThe, type MucNhac, type The } from './leitner.ts'
 
 export interface TienDo {
@@ -20,21 +20,57 @@ export interface TienDo {
   phutMoiPhien: number
   /** Số phút tối đa mỗi ngày (WHO: trẻ nhỏ ≤ 1 giờ màn hình/ngày). 0 = không giới hạn. */
   phutMoiNgay: number
+  /** Nghỉ bao nhiêu phút sau mỗi phiên. */
+  phutNghi: number
+  /** Học đủ giới hạn ngày thì nghỉ tới mấy giờ sáng mai. */
+  gioHocLai: number
+  /** Khung giờ được học trong ngày: từ `gioTu` đến trước `gioDen` (0 và 24 = cả ngày). */
+  gioTu: number
+  gioDen: number
   /** Đang nghỉ tới thời điểm này (ms). */
   nghiDen: number
+  /** Vì sao đang nghỉ: hết phiên, đủ giờ cả ngày, hay ngoài khung giờ học. */
+  lyDoNghi?: LyDoNghi
+  /** Ba mẹ cho học tiếp: bỏ qua giới hạn ngày và khung giờ tới thời điểm này (ms). */
+  boQuaDen?: number
   /** Sao tích luỹ để đổi quà ở Kho báu (GĐ4.1). */
   sao: number
   /** Tập viết: số sao cao nhất (1–3) của từng nét/chữ đã viết xong, theo id. */
   tapViet: Record<string, number>
 }
 
+export type LyDoNghi = 'phien' | 'ngay' | 'khung'
+
 const KHOA_TIEN_DO_CU = 'luyen-doc:tien-do'
 const TIEN_TO_MOI = 'luyen-doc:tien-do:'
 const ID_MAC_DINH = 'hs-mac-dinh'
-const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, phutMoiNgay: PHUT_MOI_NGAY_MAC_DINH, nghiDen: 0, sao: 0, tapViet: {} }
+const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, phutMoiNgay: PHUT_MOI_NGAY_MAC_DINH, phutNghi: PHUT_NGHI_MAC_DINH, gioHocLai: GIO_HOC_LAI, gioTu: 0, gioDen: 24, nghiDen: 0, sao: 0, tapViet: {} }
 
-/** Nghỉ bao lâu sau khi hết phiên. */
-export const PHUT_NGHI = 60
+/** Nghỉ bao lâu sau khi hết phiên (mặc định; ba mẹ chỉnh được, xem `phutNghi`). */
+export const PHUT_NGHI = PHUT_NGHI_MAC_DINH
+
+/** Các cài đặt giờ học do ba mẹ chọn: giữ lại khi xoá tiến độ. */
+const CAI_DAT_GIO = ['phutMoiPhien', 'phutMoiNgay', 'phutNghi', 'gioHocLai', 'gioTu', 'gioDen'] as const
+type CaiDatGio = Pick<TienDo, (typeof CAI_DAT_GIO)[number]>
+
+function so(x: unknown, macDinh: number, min: number, max: number): number {
+  return typeof x === 'number' && Number.isFinite(x) ? Math.min(max, Math.max(min, Math.round(x))) : macDinh
+}
+
+/** Bù giá trị mặc định / sửa giá trị hỏng cho các cài đặt giờ (bản lưu cũ chưa có field mới). */
+export function chuanHoaGio(d: Partial<TienDo>): CaiDatGio {
+  const gioTu = so(d.gioTu, 0, 0, 23)
+  let gioDen = so(d.gioDen, 24, 1, 24)
+  if (gioDen <= gioTu) gioDen = 24
+  return {
+    phutMoiPhien: so(d.phutMoiPhien, MAC_DINH.phutMoiPhien, 0, 600),
+    phutMoiNgay: so(d.phutMoiNgay, MAC_DINH.phutMoiNgay, 0, 1440),
+    phutNghi: so(d.phutNghi, PHUT_NGHI_MAC_DINH, 1, 720),
+    gioHocLai: so(d.gioHocLai, GIO_HOC_LAI, 0, 23),
+    gioTu,
+    gioDen,
+  }
+}
 
 let idDangChon = ID_MAC_DINH
 let hienTai: TienDo = MAC_DINH
@@ -54,8 +90,8 @@ function docKhoa(s: string | null): TienDo | undefined {
     const the: Record<string, The> = {}
     for (const [k, t] of Object.entries(d.the ?? {})) if (t && typeof t === 'object') the[k] = chuanHoaThe(t)
     // Lộ trình tạm cũ đã bỏ: chuyển sang lộ trình mặc định, học lại từ bài 1 (thẻ ôn tập giữ nguyên).
-    if (d.loTrinh === 'tam-thoi') return { ...MAC_DINH, ...d, the, loTrinh: MAC_DINH.loTrinh, baiDaXong: 0 }
-    return { ...MAC_DINH, ...d, the, phutTheoNgay: d.phutTheoNgay ?? {}, tapViet: d.tapViet ?? {} }
+    if (d.loTrinh === 'tam-thoi') return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, loTrinh: MAC_DINH.loTrinh, baiDaXong: 0 }
+    return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, phutTheoNgay: d.phutTheoNgay ?? {}, tapViet: d.tapViet ?? {} }
   } catch {
     return undefined
   }
@@ -139,7 +175,7 @@ export function muaQua(gia = GIA_QUA): boolean {
 }
 
 export function xoaTienDo(): void {
-  ghi({ ...MAC_DINH, phutMoiPhien: hienTai.phutMoiPhien, phutMoiNgay: hienTai.phutMoiNgay })
+  ghi({ ...MAC_DINH, ...chuanHoaGio(hienTai) })
 }
 
 export function datPhutMoiPhien(phut: number): void {
@@ -150,15 +186,25 @@ export function datPhutMoiNgay(phut: number): void {
   ghi({ ...hienTai, phutMoiNgay: Math.max(0, phut) })
 }
 
+/** Ba mẹ chỉnh một trong các cài đặt giờ học (đã chuẩn hoá lại cho hợp lệ). */
+export function datGioHoc(doi: Partial<CaiDatGio>): void {
+  ghi({ ...hienTai, ...chuanHoaGio({ ...hienTai, ...doi }) })
+}
+
 export function batDauNghi(bayGio = Date.now()): void {
-  ghi({ ...hienTai, nghiDen: bayGio + PHUT_NGHI * 60_000 })
+  ghi({ ...hienTai, nghiDen: bayGio + hienTai.phutNghi * 60_000, lyDoNghi: 'phien' })
 }
 
-/** Nghỉ tới một thời điểm cụ thể (vd 6 giờ sáng mai khi đã học đủ giới hạn của ngày). */
-export function nghiToi(thoiDiem: number): void {
-  ghi({ ...hienTai, nghiDen: thoiDiem })
+/** Nghỉ tới một thời điểm cụ thể (vd sáng mai khi đã học đủ giới hạn của ngày). */
+export function nghiToi(thoiDiem: number, lyDo: LyDoNghi = 'ngay'): void {
+  ghi({ ...hienTai, nghiDen: thoiDiem, lyDoNghi: lyDo })
 }
 
-export function hetNghi(): void {
-  ghi({ ...hienTai, nghiDen: 0 })
+/**
+ * Ba mẹ cho bé học tiếp. Nếu đang nghỉ vì đủ giờ cả ngày hay ngoài khung giờ thì
+ * bỏ qua hai giới hạn đó tới lúc lẽ ra được học lại (không thì phút sau app khoá lại ngay).
+ */
+export function hetNghi(bayGio = Date.now()): void {
+  const boQua = hienTai.nghiDen > bayGio && hienTai.lyDoNghi && hienTai.lyDoNghi !== 'phien' ? hienTai.nghiDen : hienTai.boQuaDen
+  ghi({ ...hienTai, nghiDen: 0, lyDoNghi: undefined, boQuaDen: boQua })
 }
