@@ -4,7 +4,7 @@ import type { ManHinh } from '../App.tsx'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { tachTieng, taoTraCuu, type Tieng, type TuCoHinh } from '../engine/noi-dung.ts'
 import {
-  cauDocDuoc, docDuocHet, luaChonBac, phanKhac, taoCauDocTu, taoCauTach, taoCauTimVan, taoThang, tiengLuyen, vanTimDuoc,
+  cauDocDuoc, docDuocHet, luaChonBac, phanKhac, taoCauDocTu, taoCauTach, taoCauTimVan, taoThang, tiengLuyen, toVanTrongTu, vanTimDuoc,
   type CauDocTu, type CauTach, type CauTimVan, type Phan,
 } from '../logic/luyen-van.ts'
 import { chayMayGhep } from '../logic/may-ghep.ts'
@@ -217,9 +217,11 @@ export function TimVan(props: { dl: DuLieuApp; di: Di }) {
   const [cau, setCau] = useState<CauTimVan | undefined>(() => taoCau())
   const [so, setSo] = useState(0)
   const [daChon, setDaChon] = useState<Set<string>>(new Set())
+  // Tranh bé đã chạm (đúng hay sai): hiện chữ dưới tranh, tranh đúng tô màu phần vần.
+  const [daCham, setDaCham] = useState<Set<string>>(new Set())
   const [lac, setLac] = useState<string>()
 
-  useEffect(() => { if (cau) doc(['Con tìm tranh có vần', cau.van]) }, [cau])
+  useEffect(() => { setDaCham(new Set()); if (cau) doc(['Con tìm tranh có vần', cau.van]) }, [cau])
 
   const tieuDe = 'Tìm vần'
   if (!cau) return <ChuaDuNoiDung di={props.di} tieuDe={tieuDe} />
@@ -231,6 +233,7 @@ export function TimVan(props: { dl: DuLieuApp; di: Di }) {
 
   const chon = (o: TuCoHinh & { dung: boolean }) => {
     if (daChon.has(o.tu) || daChon.size >= canTim) return
+    setDaCham((d) => new Set(d).add(o.tu))
     if (o.dung) {
       const moi = new Set(daChon).add(o.tu)
       setDaChon(moi)
@@ -251,11 +254,16 @@ export function TimVan(props: { dl: DuLieuApp; di: Di }) {
       <section className="luoi-hinh">
         {cau.o.map((o) => {
           const doc_ = docDuocHet(o.tu, traCuu, pv.mo)
+          const cham = daCham.has(o.tu)
           return (
             <button key={o.tu} type="button" onClick={() => chon(o)} aria-label={o.tu}
-              className={`o-hinh ${lac === o.tu ? 'lac' : ''} ${daChon.has(o.tu) ? 'dung' : ''}`}>
+              className={`o-hinh ${lac === o.tu ? 'lac' : ''} ${daChon.has(o.tu) ? 'dung' : ''} ${cham && !o.dung ? 'da-sai' : ''}`}>
               <span className="hinh" aria-hidden>{o.hinh}</span>
-              {(doc_ || daChon.has(o.tu)) && <span className="chu-tu">{o.tu}</span>}
+              {cham && o.dung ? (
+                <span className="chu-tu">
+                  {toVanTrongTu(o.tu, cau.van, traCuu).map((d, i) => d.dam ? <b key={i} className="van-to">{d.chu}</b> : <span key={i}>{d.chu}</span>)}
+                </span>
+              ) : (doc_ || cham) && <span className="chu-tu">{o.tu}</span>}
             </button>
           )
         })}
