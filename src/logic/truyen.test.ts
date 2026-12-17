@@ -34,6 +34,13 @@ describe('Đọc truyện cùng bé', () => {
     }
   })
 
+  it('truyện nào cũng có ý nghĩa và câu hỏi', () => {
+    for (const t of TRUYEN) {
+      expect(t.yNghia.length, t.id).toBeGreaterThan(0)
+      expect(t.hoi.endsWith('?'), t.id).toBe(true)
+    }
+  })
+
   it('id không trùng, truyện xếp từ dễ tới khó, có truyện cho bé mới học', () => {
     expect(new Set(TRUYEN.map((t) => t.id)).size).toBe(TRUYEN.length)
     const ds = dsTruyen(loTrinh, traCuu)
@@ -42,7 +49,7 @@ describe('Đọc truyện cùng bé', () => {
   })
 
   it('bài cần học là bài dạy phần chữ khó nhất', () => {
-    const t = { id: 'x', ten: 'x', bia: '', trang: [{ canh: '', cau: ['Bé có [bò].'] }] }
+    const t = { id: 'x', ten: 'x', bia: '', yNghia: [], hoi: '', trang: [{ canh: '', cau: ['Bé có [bò].'] }] }
     expect(baiCanHoc(t, loTrinh, traCuu)).toBe(8) // "bé": e ở bài 8
     expect(baiCanHoc({ ...t, trang: [{ canh: '', cau: ['xyz'] }] }, loTrinh, traCuu)).toBeUndefined()
   })
