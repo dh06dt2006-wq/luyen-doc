@@ -123,3 +123,9 @@ body.yen-tinh .dau-net .cham-dau { animation: none; }
 .dau-huong-dan { fill: #e0337f; }
 .so-huong-dan { font-size: 0.75px; font-weight: 700; fill: #e0337f; text-anchor: middle; dominant-baseline: central; }
 .vach-dat-but { stroke: #e0337f; stroke-width: 0.06; stroke-dasharray: 0.25 0.18; opacity: 0.8; }
+
+/* Dắt từng chấm: chấm đã qua xanh, chấm kế tiếp cam to nhấp nháy, vệt xanh nối các chấm đã qua. */
+.duong-cham .cham-net.qua { fill: #2eb872; }
+.duong-cham .cham-net.toi { fill: #ff9f1c; stroke: #fff; stroke-width: 0.05; animation: nhap-nhay 0.9s ease-in-out infinite; }
+body.yen-tinh .duong-cham .cham-net.toi { animation: none; }
+.vet-dan { fill: none; stroke: #2eb872; stroke-width: 0.28; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; }
