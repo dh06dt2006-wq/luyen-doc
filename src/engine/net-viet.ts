@@ -159,3 +159,24 @@ export function netTayThanhPath(ds: Diem[]): string {
   }
   return vietPath({ dau: P[0], doan })
 }
+
+/** Điểm rải đều dọc nét kèm hướng đi tại đó (vector đơn vị), để vẽ chấm và mũi tên chiều viết. */
+export function raiDoc(ds: Diem[], buoc: number, dauCach = 0, cuoiCach = 0): (Diem & { h: Diem })[] {
+  const L = doDai(ds)
+  const conLai = L - dauCach - cuoiCach
+  if (ds.length < 2 || L < 0.3 || conLai < 0) return []
+  const n = Math.round(conLai / buoc)
+  const deu = layDeu(ds, Math.max(2, Math.ceil(L / 0.05) + 1))
+  const buocDeu = L / (deu.length - 1)
+  const ra: (Diem & { h: Diem })[] = []
+  // Đoạn còn lại ngắn hơn một bước: lấy một điểm ở giữa.
+  const viTri = n === 0 ? [dauCach + conLai / 2] : Array.from({ length: n + 1 }, (_, k) => dauCach + (conLai * k) / n)
+  for (const s of viTri) {
+    const i = Math.min(deu.length - 1, Math.round(s / buocDeu))
+    const a = deu[Math.max(0, i - 2)]
+    const b = deu[Math.min(deu.length - 1, i + 2)]
+    const l = khoangCach(a, b) || 1
+    ra.push({ ...deu[i], h: { x: (b.x - a.x) / l, y: (b.y - a.y) / l } })
+  }
+  return ra
+}

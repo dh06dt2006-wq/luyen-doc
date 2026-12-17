@@ -101,3 +101,20 @@ body.yen-tinh .dau-net .cham-dau { animation: none; }
     color: transparent; -webkit-text-stroke: 2px #333; }
   @page { size: A4 portrait; margin: 10mm; }
 }
+
+/* Đường chấm + mũi tên chiều viết dọc nét (mức tô theo chấm, tô mờ). */
+.duong-cham .cham-net { fill: #b9ada0; }
+.duong-cham .mui-doc { fill: none; stroke: #c9bdb0; stroke-width: 0.09; stroke-linecap: round; stroke-linejoin: round; }
+.duong-cham.dang .cham-net { fill: #7d6f62; }
+.duong-cham.dang .mui-doc { stroke: #f25f5c; stroke-width: 0.11; }
+
+/* Chữ mẫu nhỏ ở góc trên bên trái bảng viết. */
+.bang-co-mau { position: relative; width: min(100%, 760px); display: flex; justify-content: center; }
+.bang-co-mau > .bang-ve { width: 100%; }
+.mau-goc {
+  position: absolute; top: 6px; left: 6px; width: clamp(56px, 16%, 120px); max-height: 30%;
+  background: #fff; border: 2px solid #e8dccd; border-radius: 12px; padding: 4px; pointer-events: none;
+  box-shadow: 0 2px 0 rgba(59, 42, 20, 0.08);
+}
+.net-goc { fill: none; stroke: #3b2a14; stroke-width: 0.4; stroke-linecap: round; stroke-linejoin: round; }
+.ke-chan-goc { stroke: #c9b8f0; stroke-width: 0.1; }
