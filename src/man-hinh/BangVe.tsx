@@ -198,32 +198,40 @@ function vienSvg(k: Khung) {
   return `${k.x0 - 0.2} ${-k.y1 - 0.2} ${k.x1 - k.x0 + 0.4} ${k.y1 - k.y0 + 0.4}`
 }
 
-/** Mức 1: bút vẽ từng nét theo thứ tự. Gọi `xong` khi vẽ hết. */
+/**
+ * Mức 1: chấm sáng dần dọc từng nét theo thứ tự (như bút đang đi), có mũi tên chiều viết,
+ * số thứ tự nét và chữ mẫu ở góc. Gọi `xong` khi đi hết các nét.
+ */
 export function XemMau(props: { bai: BaiViet; xong?: () => void; lan?: number }) {
   const khung = useMemo(() => khungOLi(props.bai), [props.bai])
+  const chamCacNet = useMemo(() => props.bai.net.map((n) => raiDoc(n.diem, BUOC_CHAM)), [props.bai])
   const [i, setI] = useState(0)
-  useEffect(() => { setI(0) }, [props.bai, props.lan])
+  const [j, setJ] = useState(0)
+  useEffect(() => { setI(0); setJ(0) }, [props.bai, props.lan])
   useEffect(() => {
-    if (i >= props.bai.net.length) props.xong?.()
-  }, [i])
-  // Chế độ yên tĩnh không có hoạt ảnh: hiện ngay từng nét, mỗi nét 0,8 giây.
-  useEffect(() => {
-    if (!document.body.classList.contains('yen-tinh') || i >= props.bai.net.length) return
-    const h = setTimeout(() => setI((x) => x + 1), 800)
+    if (i >= props.bai.net.length) { props.xong?.(); return }
+    const soCham = chamCacNet[i].length
+    // Nét chấm (chấm chữ i, dấu nặng) không có hàng chấm: dừng một chút rồi sang nét sau.
+    const h = j < soCham
+      ? setTimeout(() => setJ(j + 1), j === 0 ? 500 : 110)
+      : setTimeout(() => { setI(i + 1); setJ(0) }, 450)
     return () => clearTimeout(h)
-  }, [i, props.bai])
+  }, [i, j, props.bai, chamCacNet])
+  const netDang = props.bai.net[i]
   return (
-    <svg className="bang-ve" viewBox={vienSvg(khung)} role="img" aria-label={`Mẫu ${props.bai.ten}`}>
-      <DinhNghia />
-      <OLi khung={khung} />
-      {props.bai.net.map((n, k) => (
-        <g key={`${props.lan ?? 0}-${k}`}>
-          {k < i && <path d={pathLat(n.d)} className="net-mau-dam" />}
-          {k === i && <path d={pathLat(n.d)} className="net-mau-dam dang-ve" pathLength={1} onAnimationEnd={() => setI(k + 1)} />}
-          {k === i && <DauNet diem={n.diem} so={k + 1} muiTen diemCuoi={false} />}
-        </g>
-      ))}
-    </svg>
+    <div className="bang-co-mau">
+      <svg className="bang-ve" viewBox={vienSvg(khung)} role="img" aria-label={`Mẫu ${props.bai.ten}`}>
+        <DinhNghia />
+        <OLi khung={khung} />
+        {props.bai.net.map((n, k) => <path key={`m${k}`} d={pathLat(n.d)} className="net-mo nhat" />)}
+        {props.bai.net.map((n, k) => (
+          <DuongCham key={`${props.lan ?? 0}-${k}`} diem={n.diem} muiTen={k === i} dang={k <= i}
+            dan={k < i ? chamCacNet[k].length : k === i ? j : undefined} />
+        ))}
+        {netDang && <DauNet diem={netDang.diem} so={i + 1} muiTen diemCuoi muiDoc />}
+      </svg>
+      <MauGoc bai={props.bai} />
+    </div>
   )
 }
 
@@ -267,8 +275,13 @@ export function BangVe(props: {
 
   const iNet = daViet.length
   const netDang = bai.net[iNet]
-  const chamDang = useMemo(() => (netDang ? raiDoc(netDang.diem, BUOC_CHAM) : []), [netDang])
-  const coTheDan = muc !== 4 && !props.nham && chamDang.length >= 2
+  // Mức tự viết: bé viết lệch chỗ so với mẫu (doDoi), nên chấm dắt đặt theo chỗ bé đang viết.
+  const netDangCuaBe = useMemo(
+    () => (netDang ? (muc === 4 ? doiCho(netDang.diem, -doDoi.current.x, -doDoi.current.y) : netDang.diem) : []),
+    [netDang, muc],
+  )
+  const chamDang = useMemo(() => raiDoc(netDangCuaBe, BUOC_CHAM), [netDangCuaBe])
+  const coTheDan = !props.nham && chamDang.length >= 2
 
   useEffect(() => {
     if (!netSai) return
@@ -350,6 +363,8 @@ export function BangVe(props: {
       // Dắt từng chấm: nhấc bút giữa chừng thì giữ chỗ đã đi, bé đặt lại vào chấm cam để đi tiếp.
       danVet.current.push(...d.diem)
       if (danRef.current >= chamDang.length) {
+        // Nét đầu ở mức tự viết đi theo chấm đặt đúng chỗ mẫu: bỏ độ dời tính từ các lần viết sai.
+        if (muc === 4 && iNet === 0) doDoi.current = { x: 0, y: 0 }
         doc(loiKhen())
         thanhCong(danVet.current, 0.2)
       }
@@ -370,7 +385,7 @@ export function BangVe(props: {
     setNetSai(diemThanhD(d.diem))
     rung([20, 60, 20])
     if (soSai.current >= 2 && coTheDan) {
-      // Sai 2 lần cùng một nét ở mức tô: dắt bé đi theo từng chấm một.
+      // Sai 2 lần cùng một nét: dắt bé đi theo từng chấm một (mức tự viết thì hiện chấm cho nét đó).
       soSai.current = 0
       danVet.current = []
       datDan(0)
@@ -415,6 +430,12 @@ export function BangVe(props: {
         <>
           <OLi khung={khung} />
           {hienMau && bai.net.map((n, k) => <path key={k} d={pathLat(n.d)} className="net-mo nhat" />)}
+          {!hienMau && dan !== undefined && (
+            <>
+              <path d={diemThanhD(netDangCuaBe)} className="net-mo nhat" />
+              <DuongCham diem={netDangCuaBe} muiTen dang dan={dan} />
+            </>
+          )}
           {hienMau && bai.net.map((n, k) => k >= iNet && (
             <DuongCham key={`c${k}`} diem={n.diem} muiTen={k === iNet} dang={k === iNet} dan={k === iNet ? dan : undefined} />
           ))}

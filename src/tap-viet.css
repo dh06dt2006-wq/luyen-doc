@@ -129,3 +129,6 @@ body.yen-tinh .dau-net .cham-dau { animation: none; }
 .duong-cham .cham-net.toi { fill: #ff9f1c; stroke: #fff; stroke-width: 0.05; animation: nhap-nhay 0.9s ease-in-out infinite; }
 body.yen-tinh .duong-cham .cham-net.toi { animation: none; }
 .vet-dan { fill: none; stroke: #2eb872; stroke-width: 0.28; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; }
+
+/* Viết xong đọc to: chữ vừa viết hiện to trên màn kết quả. */
+.chu-doc-lai { margin: 4px 0; font-size: 72px; line-height: 1.1; font-weight: 700; color: #e0337f; text-align: center; }

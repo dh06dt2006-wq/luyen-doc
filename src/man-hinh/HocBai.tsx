@@ -120,7 +120,7 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
       {buoc === 'noi' && <NoiTuHinh ds={tuNoi} xong={ketThuc} choGiay={cd.choGiay} chuaNoi={chuaNoi} />}
       {buoc === 'doc-cau' && <DocCau cau={b.cauDoc.length ? b.cauDoc : [b.tuKhoa.join(' ')]} dung={coDonVi} tenDonVi={tenDonVi} xong={ketThuc} />}
       {buoc === 'ghi-am' && <GhiAm cau={b.cauDoc[0] ?? b.tuKhoa.join(' ')} />}
-      {buoc === 'tap-to' && <TapToBai cacBai={vietDuoc} xong={ketThuc} />}
+      {buoc === 'tap-to' && <TapToBai cacBai={vietDuoc} chuCai={props.dl.chuCai} xong={ketThuc} />}
       {buoc === 'nghe-chi' && <NgheChi dl={dl} tu={b.tuKhoa} choGiay={cd.choGiay} xong={ketThuc} />}
       {choTiep && buoc !== 'xong' && (
         <button type="button" className="nut-chinh" aria-label="Tiếp" onClick={() => { setChoTiep(false); tiep() }}>▶️</button>
