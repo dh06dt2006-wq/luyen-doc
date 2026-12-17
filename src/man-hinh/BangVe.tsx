@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE } from 'react'
 import { doc, rung } from '../am-thanh.ts'
 import { chamNet, doiCho, LOI_NHAC, tinhDoDoi, tinhSao, type DoKho } from '../engine/cham-net.ts'
-import { doDai, docPath, huongDau, raiDoc, type Diem } from '../engine/net-viet.ts'
+import { doDai, docPath, huongDau, layDeu, raiDoc, type Diem } from '../engine/net-viet.ts'
 import { khungOLi, type BaiViet } from '../tap-viet/mau.ts'
 
 /** 1 xem mẫu · 2 tô theo chấm · 3 tô mờ · 4 viết theo mẫu. */
@@ -97,13 +97,81 @@ function DuongCham(props: { diem: Diem[]; muiTen: boolean; dang: boolean }) {
   )
 }
 
-/** Chữ mẫu nhỏ ở góc trên bên trái bảng viết, để bé nhìn chữ hoàn chỉnh. */
+/**
+ * Mũi tên hướng dẫn chạy song song bên cạnh nét (bên trái chiều đi), uốn theo nét,
+ * như chữ mẫu trong vở tập viết: nét cong có mũi tên cong, nét thẳng có mũi tên thẳng.
+ */
+function muiTenCanhNet(ds: Diem[], lechMuon: number, chu: Diem[]): { d: string; so: Diem } | undefined {
+  const L = doDai(ds)
+  if (L < 0.3) return undefined
+  const deu = layDeu(ds, Math.max(8, Math.ceil(L / 0.08)))
+  const n = deu.length - 1
+  const tu = Math.round(n * (L < 1.5 ? 0.05 : 0.12))
+  const den = Math.min(n, tu + Math.max(3, Math.round(n * Math.min(0.55, 3.5 / L))))
+  const phap = (i: number) => {
+    const a = deu[Math.max(0, i - 2)], b = deu[Math.min(n, i + 2)]
+    const l = Math.hypot(b.x - a.x, b.y - a.y) || 1
+    return { x: -(b.y - a.y) / l, y: (b.x - a.x) / l }
+  }
+  const lechDi = (lech: number) => {
+    const ra: Diem[] = []
+    for (let i = tu; i <= den; i++) {
+      const v = phap(i)
+      ra.push({ x: deu[i].x + v.x * lech, y: deu[i].y + v.y * lech })
+    }
+    return ra
+  }
+  // Chọn bên (trái hay phải chiều đi) mà mũi tên ít đè lên nét chữ nhất.
+  const thoang = (ds2: Diem[]) => ds2.filter((q) => chu.every((c) => Math.hypot(c.x - q.x, c.y - q.y) > lechMuon * 0.75)).length
+  const trai = lechDi(lechMuon), phai = lechDi(-lechMuon)
+  const lech = thoang(phai) > thoang(trai) ? -lechMuon : lechMuon
+  const ra = lech === lechMuon ? trai : phai
+  // Số thứ tự: nét ngắn thì đặt trước điểm đầu, nét dài thì cạnh mũi tên (xa nét hơn).
+  let so: Diem
+  if (L < 1.5) {
+    const h = huongDau(ds)
+    so = { x: ds[0].x - h.x * 0.6, y: ds[0].y - h.y * 0.6 }
+  } else {
+    const j = Math.min(n, tu + Math.round((den - tu) * 0.4))
+    const v = phap(j)
+    so = { x: deu[j].x + v.x * lech * 2.1, y: deu[j].y + v.y * lech * 2.1 }
+  }
+  return { d: diemThanhD(ra), so }
+}
+
+/** Chữ hướng dẫn như vở mẫu: chữ màu, số thứ tự nét, mũi tên cạnh nét, vạch đứt chỗ đặt bút. */
+function HuongDan(props: { bai: BaiViet; khung: Khung }) {
+  const { bai, khung } = props
+  // Vạch đứt dọc ở mép trái nét đầu, như vở mẫu, để bé căn chỗ đặt bút.
+  const trai = bai.net[0] ? Math.min(...bai.net[0].diem.map((q) => q.x)) : undefined
+  const tatCa = bai.net.flatMap((n) => layDeu(n.diem, Math.max(4, Math.ceil(doDai(n.diem) / 0.15))))
+  const mui = bai.net.map((n) => muiTenCanhNet(n.diem, 0.5, tatCa))
+  return (
+    <g className="huong-dan" aria-hidden>
+      <defs>
+        <marker id="dau-huong-dan" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto">
+          <path d="M0 0 L10 5 L0 10 z" className="dau-huong-dan" />
+        </marker>
+      </defs>
+      {trai !== undefined && <line x1={trai} x2={trai} y1={-khung.y0} y2={-khung.y1} className="vach-dat-but" />}
+      {bai.net.map((n, i) => <path key={i} d={pathLat(n.d)} className="net-huong-dan" />)}
+      {mui.map((m, i) => m && <path key={`m${i}`} d={m.d} className="mui-huong-dan" markerEnd="url(#dau-huong-dan)" />)}
+      {bai.net.map((n, i) => {
+        const m = mui[i]
+        const q = m?.so ?? { x: n.diem[0].x - 0.5, y: n.diem[0].y + 0.5 }
+        return <text key={`s${i}`} x={q.x} y={-q.y} className="so-huong-dan">{i + 1}</text>
+      })}
+    </g>
+  )
+}
+
+/** Chữ mẫu ở góc trên bên trái bảng viết: chữ hướng dẫn trên ô li nhỏ. */
 function MauGoc(props: { bai: BaiViet }) {
   const k = useMemo(() => khungOLi(props.bai), [props.bai])
   return (
     <svg className="mau-goc" viewBox={vienSvg(k)} role="img" aria-label={`Chữ mẫu ${props.bai.ten}`}>
-      <line x1={k.x0} x2={k.x1} y1={0} y2={0} className="ke-chan-goc" />
-      {props.bai.net.map((n, i) => <path key={i} d={pathLat(n.d)} className="net-goc" />)}
+      <OLi khung={k} />
+      <HuongDan bai={props.bai} khung={k} />
     </svg>
   )
 }
@@ -332,8 +400,7 @@ function XemTinh(props: { bai: BaiViet }) {
     <svg className="bang-ve mau-tinh" viewBox={vienSvg(khung)} role="img" aria-label={`Mẫu ${props.bai.ten}`}>
       <DinhNghia />
       <OLi khung={khung} />
-      {props.bai.net.map((n, k) => <path key={k} d={pathLat(n.d)} className="net-mau-dam" />)}
-      {props.bai.net.map((n, k) => <DauNet key={`d${k}`} diem={n.diem} so={k + 1} muiTen diemCuoi={false} />)}
+      <HuongDan bai={props.bai} khung={khung} />
     </svg>
   )
 }
