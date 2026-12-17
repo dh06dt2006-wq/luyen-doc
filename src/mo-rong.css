@@ -27,7 +27,7 @@ body.yen-tinh *::after {
   justify-content: center;
   margin: 8px 0;
 }
-.nut-buoc span {
+.nut-buoc span, .nut-buoc button {
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -37,11 +37,22 @@ body.yen-tinh *::after {
   background: #e5e7eb;
   font-size: 18px;
 }
-.nut-buoc span.dang {
+.nut-buoc button {
+  /* Chạm được để nghe tên bước: to hơn chút cho ngón tay bé, viền nhẹ báo "chạm được". */
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  border: 2px solid #d1d5db;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.nut-buoc button:active { transform: scale(0.92); }
+.nut-buoc .dang {
   background: #2563eb;
   color: #fff;
 }
-.nut-buoc span.xong {
+.nut-buoc .xong {
   background: #22c55e;
   color: #fff;
 }

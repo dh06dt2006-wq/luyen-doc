@@ -139,7 +139,8 @@ function BangNoi(props: { tranh: TranhNoi; di: Di; xong: () => void; veDanhSach:
   )
 
   return (
-    <KhungMan di={props.di} tieuDe={xong ? tranh.ten[0].toUpperCase() + tranh.ten.slice(1) : 'Nối điểm'} ben={ben} lop="man-noi-diem">
+    <KhungMan di={props.di} tieuDe={xong ? tranh.ten[0].toUpperCase() + tranh.ten.slice(1) : 'Nối điểm'} ben={ben} lop="man-noi-diem"
+      huongDan={{ hinh: '✏️', loi: xong ? ['Con giỏi lắm'] : ['Con nối các chấm theo số', 'từ số một nhé'] }}>
       <div className="nd-khung">
         <svg ref={svgRef} viewBox="-6 -6 212 212" className="nd-bang" role="img"
           aria-label={xong ? tranh.ten : `Đã nối ${da} trên ${n} chấm`}
