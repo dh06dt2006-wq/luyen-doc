@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import '../doc-truyen.css'
 import { doc, dungDoc, loiKhen } from '../am-thanh.ts'
+import { layCaiDat } from '../logic/cai-dat.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { taoTraCuu } from '../engine/noi-dung.ts'
-import { useCaiDat } from '../logic/cai-dat.ts'
-import { baiDaMo, loiChuaMo } from '../logic/lo-trinh.ts'
 import { themSao, useTienDo } from '../logic/tien-do.ts'
 import { cauDeDoc, dsTruyen, ghiDaDoc, gomCum, nhipTungChu, tachCau, truyenDaDoc, type Truyen } from '../logic/truyen.ts'
 import { KhungMan, type Di } from './chung.tsx'
@@ -12,7 +11,6 @@ import { KhungMan, type Di } from './chung.tsx'
 /** Đọc truyện cùng bé: danh sách truyện (mở dần theo lộ trình) và màn đọc từng trang. */
 export function DocTruyen(props: { dl: DuLieuApp; di: Di }) {
   const td = useTienDo()
-  const { hocTheoLoTrinh } = useCaiDat()
   const loTrinh = props.dl.loTrinh[td.loTrinh] ?? Object.values(props.dl.loTrinh)[0] ?? []
   const ds = useMemo(() => dsTruyen(loTrinh, taoTraCuu(props.dl.tieng)), [loTrinh, props.dl.tieng])
   const [dangDoc, setDangDoc] = useState<Truyen>()
@@ -26,19 +24,14 @@ export function DocTruyen(props: { dl: DuLieuApp; di: Di }) {
   return (
     <KhungMan di={props.di} tieuDe="Đọc truyện">
       <nav className="dt-luoi" aria-label="Các truyện">
-        {ds.map(({ truyen, bai }) => {
-          const mo = baiDaMo(bai, td.baiDaXong, hocTheoLoTrinh) || daDoc.has(truyen.id)
-          return (
-            <button key={truyen.id} type="button" className={`dt-bia ${mo ? '' : 'khoa'} ${daDoc.has(truyen.id) ? 'xong' : ''}`}
-              aria-label={mo ? truyen.ten : `${truyen.ten}, chưa mở`}
-              onClick={() => { if (!mo) { doc(loiChuaMo(bai)); return } doc(truyen.ten); setDangDoc(truyen) }}>
-              <span className="dt-bia-hinh" aria-hidden>{truyen.bia}</span>
-              <span className="dt-bia-ten">{truyen.ten}</span>
-              {!mo && <span className="dt-dau" aria-hidden>🔒</span>}
-              {daDoc.has(truyen.id) && <span className="dt-dau" aria-hidden>⭐</span>}
-            </button>
-          )
-        })}
+        {ds.map(({ truyen }) => (
+          <button key={truyen.id} type="button" className={`dt-bia ${daDoc.has(truyen.id) ? 'xong' : ''}`}
+            onClick={() => { doc(truyen.ten); setDangDoc(truyen) }}>
+            <span className="dt-bia-hinh" aria-hidden>{truyen.bia}</span>
+            <span className="dt-bia-ten">{truyen.ten}</span>
+            {daDoc.has(truyen.id) && <span className="dt-dau" aria-hidden>⭐</span>}
+          </button>
+        ))}
       </nav>
       <p className="ghi-chu-nmo">Chạm vào chữ hay tranh để nghe. Chữ bé đọc được, tranh thay cho từ khó.</p>
     </KhungMan>
@@ -59,13 +52,24 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
   useEffect(() => { setNghe(undefined); return () => dungDoc() }, [so])
 
   const ket = () => setNghe(undefined)
+  // Đọc to rõ cho bé: chậm hơn tốc độ thường một chút (không nhanh hơn 0.75).
+  const tocDo = Math.min(layCaiDat().tocDoDoc, 0.75)
   const docTrang = () => {
     const cau = trang.cau
-    doc(cau.map(cauDeDoc), { khiDocNhip: (i) => setNghe({ cau: i }) }).then(ket)
+    doc(cau.map(cauDeDoc), { tocDo, khiDocNhip: (i) => setNghe({ cau: i }) }).then(ket)
   }
+  /** Bé chọn một câu: đọc cả câu, tô sáng câu đó. */
+  const docCau = (i: number) => {
+    doc(cauDeDoc(trang.cau[i]), { tocDo, khiDocNhip: () => setNghe({ cau: i }) }).then(ket)
+  }
+  /** Đọc chậm từng chữ, tô sáng từng chữ. */
   const docCham = (i: number) => {
     const nhip = nhipTungChu(trang.cau[i])
-    doc(nhip, { khiDocNhip: (k) => setNghe({ cau: i, chu: k }), nghi: 250 }).then(ket)
+    doc(nhip, { tocDo: Math.min(tocDo, 0.65), khiDocNhip: (k) => setNghe({ cau: i, chu: k }), nghi: 300 }).then(ket)
+  }
+  /** Bé chọn một chữ / tranh: đọc to rõ, tô sáng trong lúc đọc. */
+  const docTu = (i: number, k: number, tu: string) => {
+    doc(tu, { tocDo: Math.min(tocDo, 0.65), khiDocNhip: () => setNghe({ cau: i, chu: k }) }).then(ket)
   }
   const sang = (d: number) => {
     dungDoc()
@@ -104,6 +108,11 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
             let k = -1
             return (
               <p key={`${so}-${i}`} className={`dt-cau ${nghe?.cau === i && nghe.chu === undefined ? 'dang-doc' : ''}`}>
+                <span className="dt-nut-cau">
+                  <button type="button" className="dt-nghe-cau" aria-label="Đọc câu này" onClick={() => docCau(i)}>🔊</button>
+                  <button type="button" className="dt-nghe-cau" aria-label="Đọc chậm từng chữ" onClick={() => docCham(i)}>🐢</button>
+                </span>
+                <span className="dt-cau-chu">
                 {gomCum(tachCau(c)).map(({ truoc, m, sau }, j) => {
                   k++
                   const sang = nghe?.cau === i && nghe.chu === k
@@ -113,10 +122,10 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
                       {truoc && <span className="dt-dau-cau">{truoc}</span>}
                       {m.loai === 'chu' ? (
                         <button type="button" className={`dt-tu ${sang ? 'sang' : ''}`}
-                          onClick={() => doc(m.chu.toLowerCase())}>{m.chu}</button>
+                          onClick={() => docTu(i, k, m.chu.toLowerCase())}>{m.chu}</button>
                       ) : (
                         <button type="button" className={`dt-tranh ${sang ? 'sang' : ''}`} aria-label={m.tu}
-                          onClick={() => { doc(m.tu); setDaCham((s) => new Set(s).add(ma)) }}>
+                          onClick={() => { docTu(i, k, m.tu); setDaCham((s) => new Set(s).add(ma)) }}>
                           <span className="dt-tranh-hinh" aria-hidden>{m.hinh}</span>
                           <span className={`dt-tranh-chu ${daCham.has(ma) ? 'hien' : ''}`}>{m.tu}</span>
                         </button>
@@ -125,7 +134,7 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
                     </span>
                   )
                 })}
-                <button type="button" className="dt-nghe-cau" aria-label="Đọc chậm câu này" onClick={() => docCham(i)}>🐢</button>
+                </span>
               </p>
             )
           })}

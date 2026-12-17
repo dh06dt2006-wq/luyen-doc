@@ -6,8 +6,8 @@
  * không chép câu chữ hay hình từ sách có bản quyền. Tranh tạm là emoji.
  *
  * Cách viết: `[thỏ]` là một tranh (tra emoji trong HINH), chữ còn lại bé tự đọc.
- * Bài cần học để đọc được truyện tính tự động từ phần chữ (không tính tranh),
- * nên truyện tự mở đúng lúc theo lộ trình.
+ * Truyện luôn mở hết (ba mẹ đọc cùng bé). Bài cần học để tự đọc được phần chữ
+ * (không tính tranh) tính tự động, chỉ dùng để xếp truyện từ dễ tới khó.
  */
 import type { BaiHoc, Tieng } from '../engine/noi-dung.ts'
 import { daMoToiBai, docDuoc } from './mo-khoa.ts'
@@ -29,13 +29,20 @@ export interface Truyen {
 /** Tranh nhỏ thay chữ. */
 export const HINH: Record<string, string> = {
   'bê': '🐮', 'dê': '🐐', 'cờ': '🚩', 'cà': '🍆', 'cá': '🐟', 'bò': '🐄', 'bé': '👧',
-  'gà': '🐔', 'gà con': '🐥', 'chó': '🐕', 'hồ': '🏞️', 'mồi': '🪱', 'nhà': '🏡',
+  'gà': '🐔', 'gà con': '🐥', 'hồ': '🏞️', 'mồi': '🪱', 'nhà': '🏡',
   'thỏ': '🐇', 'rùa': '🐢', 'con đường': '🛣️', 'đường': '🛣️', 'trời': '🌤️', 'mây': '☁️', 'cỏ': '🌿',
   'gốc cây': '🌳', 'cầu': '🌉', 'đồi': '⛰️', 'đích': '🏁', 'rừng': '🌲',
   'mèo con': '🐱', 'cặp': '🎒', 'chim sẻ': '🐦', 'cô giáo': '👩‍🏫', 'lớp': '🏫', 'sách': '📕', 'mẹ': '👩',
   'hạt bí': '🌰', 'vườn': '🏡', 'mưa': '🌧️', 'nắng': '☀️', 'mầm': '🌱', 'giàn': '🪜',
   'hoa bí': '🌼', 'quả bí': '🎃', 'canh bí': '🍲', 'bà': '👵',
   'quạ': '🐦‍⬛', 'nước': '💧', 'cái bình': '🏺', 'bình': '🏺', 'sỏi': '🪨', 'cây': '🌳',
+  'cáo': '🦊', 'chùm nho': '🍇', 'nho': '🍇', 'kiến': '🐜', 'châu chấu': '🦗', 'mùa đông': '❄️', 'tuyết': '❄️', 'thóc': '🌾',
+  'sư tử': '🦁', 'chuột': '🐭', 'chuột nhắt': '🐭', 'lưới': '🕸️', 'thợ săn': '🏹',
+  'cậu bé': '👦', 'cừu': '🐑', 'sói': '🐺', 'dân làng': '👨‍👩‍👧',
+  'miếng thịt': '🍖', 'gà mái': '🐔', 'trứng': '🥚', 'trứng vàng': '🥚', 'ông lão': '👴',
+  'dê đen': '🐐', 'dê trắng': '🐐', 'suối': '🌊', 'đũa': '🥢', 'bó đũa': '🥢', 'ba': '👨', 'các con': '👦👧',
+  'bồ câu': '🕊️', 'chiếc lá': '🍃', 'mèo': '🐈', 'chuông': '🔔', 'chó': '🐕', 'khúc xương': '🦴', 'bóng': '🌊',
+  'gió': '🌬️', 'mặt trời': '☀️', 'áo khoác': '🧥', 'người': '🚶',
 }
 
 export const TRUYEN: Truyen[] = [
@@ -105,6 +112,138 @@ export const TRUYEN: Truyen[] = [
       { canh: '🐦‍⬛🏺', cau: ['[quạ] bay mãi, thấy một [cái bình].', 'Trong [bình] có ít [nước], [quạ] không uống được.'] },
       { canh: '🐦‍⬛🪨🪨', cau: ['[quạ] nghĩ ra một cách.', 'Nó gắp từng hòn [sỏi] thả vào [bình].'] },
       { canh: '🏺💧🐦‍⬛', cau: ['[nước] dâng lên dần dần.', '[quạ] uống no rồi bay đi.'] },
+    ],
+  },
+  {
+    id: 'cao-nho',
+    ten: 'Cáo và chùm nho',
+    bia: '🦊🍇',
+    trang: [
+      { canh: '🦊☀️', cau: ['Một hôm, [cáo] đi tìm cái ăn.', 'Bụng [cáo] đói meo.'] },
+      { canh: '🍇🌿', cau: ['[cáo] thấy [chùm nho] chín mọng treo trên cao.'] },
+      { canh: '🦊⬆️🍇', cau: ['[cáo] nhảy lên, nhảy mãi mà không với tới.'] },
+      { canh: '🦊💨', cau: ['[cáo] bỏ đi và nói: “[nho] còn xanh, chua lắm!”', 'Không làm được thì đừng chê bai nhé.'] },
+    ],
+  },
+  {
+    id: 'kien-chau-chau',
+    ten: 'Kiến và châu chấu',
+    bia: '🐜🦗',
+    trang: [
+      { canh: '☀️🐜🌾', cau: ['Mùa hè, [kiến] chăm chỉ tha [thóc] về tổ.'] },
+      { canh: '🦗🎶', cau: ['[châu chấu] chỉ ca hát, nhảy nhót cả ngày.', '[châu chấu] cười: “Làm chi cho mệt!”'] },
+      { canh: '❄️🦗', cau: ['[mùa đông] tới, trời lạnh buốt.', '[châu chấu] đói, run cầm cập.'] },
+      { canh: '🐜🦗🍲', cau: ['[kiến] cho [châu chấu] vào nhà, chia cho bạn ít [thóc].', 'Từ đó, [châu chấu] biết chăm làm.'] },
+    ],
+  },
+  {
+    id: 'su-tu-chuot',
+    ten: 'Sư tử và chuột nhắt',
+    bia: '🦁🐭',
+    trang: [
+      { canh: '🦁😴🐭', cau: ['[sư tử] đang ngủ thì [chuột nhắt] chạy qua mặt.', '[sư tử] tỉnh dậy, tóm lấy [chuột].'] },
+      { canh: '🐭🙏', cau: ['[chuột] xin: “Thả tôi ra, mai sau tôi sẽ giúp bạn.”', '[sư tử] cười rồi thả [chuột] đi.'] },
+      { canh: '🦁🕸️🏹', cau: ['Ít lâu sau, [sư tử] bị mắc vào [lưới] của [thợ săn].'] },
+      { canh: '🐭🕸️🦁', cau: ['[chuột] chạy tới, gặm đứt [lưới].', 'Bạn nhỏ cũng giúp được bạn lớn.'] },
+    ],
+  },
+  {
+    id: 'cau-be-chan-cuu',
+    ten: 'Cậu bé chăn cừu',
+    bia: '👦🐑',
+    trang: [
+      { canh: '👦🐑🐑', cau: ['Có [cậu bé] đi chăn [cừu] trên đồi.', 'Cậu thấy buồn, muốn trêu mọi người.'] },
+      { canh: '👦📢', cau: ['Cậu la lên: “[sói] tới! [sói] tới!”', '[dân làng] chạy lên, chẳng có [sói] nào.'] },
+      { canh: '👦😆', cau: ['Cậu cười khúc khích.', 'Lần sau, cậu lại nói dối như thế.'] },
+      { canh: '🐺🐑👦', cau: ['Rồi [sói] tới thật.', 'Cậu la to mà không ai tin nữa.', 'Con nhớ nói thật nhé.'] },
+    ],
+  },
+  {
+    id: 'cao-qua',
+    ten: 'Cáo và quạ',
+    bia: '🦊🐦‍⬛',
+    trang: [
+      { canh: '🐦‍⬛🍖🌳', cau: ['[quạ] ngậm [miếng thịt], đậu trên cành [cây].'] },
+      { canh: '🦊👀', cau: ['[cáo] thèm lắm, bèn khen: “[quạ] ơi, bạn hát hay lắm!”'] },
+      { canh: '🐦‍⬛🎶🍖', cau: ['[quạ] mở mỏ ra hát.', '[miếng thịt] rơi xuống đất.'] },
+      { canh: '🦊🍖', cau: ['[cáo] chộp lấy rồi chạy mất.', 'Đừng tin lời khen nịnh, con nhé.'] },
+    ],
+  },
+  {
+    id: 'ga-de-trung-vang',
+    ten: 'Gà đẻ trứng vàng',
+    bia: '🐔🥚',
+    trang: [
+      { canh: '👴🐔', cau: ['[ông lão] có một con [gà mái] lạ.', 'Mỗi ngày, gà đẻ một quả [trứng vàng].'] },
+      { canh: '👴💭', cau: ['[ông lão] nghĩ: “Bụng gà chắc có nhiều vàng lắm.”'] },
+      { canh: '👴😢', cau: ['[ông lão] mổ bụng gà ra xem.', 'Trong bụng gà chẳng có gì cả.'] },
+      { canh: '🥚❌', cau: ['Từ đó, [ông lão] không còn [trứng vàng] nữa.', 'Tham quá thì mất hết.'] },
+    ],
+  },
+  {
+    id: 'hai-de-qua-cau',
+    ten: 'Hai dê qua cầu',
+    bia: '🐐🌉🐐',
+    trang: [
+      { canh: '🐐🌉🐐', cau: ['[dê đen] và [dê trắng] cùng qua một [cầu] nhỏ.'] },
+      { canh: '🐐😠🐐', cau: ['[dê đen] nói: “Bạn lùi lại cho tôi qua trước!”', '[dê trắng] nói: “Không, tôi qua trước!”'] },
+      { canh: '🐐💥🐐', cau: ['Hai bạn húc nhau ở giữa [cầu].'] },
+      { canh: '🌊🐐🐐', cau: ['Cả hai cùng rơi tõm xuống [suối].', 'Biết nhường nhau thì không ai bị ngã.'] },
+    ],
+  },
+  {
+    id: 'bo-dua',
+    ten: 'Bó đũa',
+    bia: '🥢',
+    trang: [
+      { canh: '👨👦👧', cau: ['Có [ba] và [các con] hay cãi nhau.'] },
+      { canh: '🥢', cau: ['[ba] đưa ra một [bó đũa]: “Ai bẻ gãy được bó này?”', 'Không ai bẻ được.'] },
+      { canh: '🥢✋', cau: ['[ba] tháo bó ra, bẻ từng chiếc [đũa].', 'Chiếc nào cũng gãy dễ dàng.'] },
+      { canh: '👨🤗👦👧', cau: ['[ba] nói: “Các con thương nhau thì sẽ mạnh như [bó đũa].”'] },
+    ],
+  },
+  {
+    id: 'kien-bo-cau',
+    ten: 'Kiến và bồ câu',
+    bia: '🐜🕊️',
+    trang: [
+      { canh: '🐜🌊', cau: ['[kiến] ra [suối] uống [nước], chẳng may bị trượt chân.'] },
+      { canh: '🕊️🍃', cau: ['[bồ câu] thấy vậy, thả [chiếc lá] xuống.', '[kiến] bò lên lá, vào bờ.'] },
+      { canh: '🏹🕊️', cau: ['Hôm sau, [thợ săn] nhắm bắn [bồ câu].'] },
+      { canh: '🐜🦵🕊️', cau: ['[kiến] cắn vào chân [thợ săn].', '[bồ câu] bay đi, thoát nạn.', 'Giúp bạn thì bạn sẽ giúp lại mình.'] },
+    ],
+  },
+  {
+    id: 'chuot-deo-chuong',
+    ten: 'Đeo chuông cho mèo',
+    bia: '🐭🔔🐈',
+    trang: [
+      { canh: '🐭🐭🐭', cau: ['Họ nhà [chuột] họp bàn.', 'Ai cũng sợ [mèo].'] },
+      { canh: '🐭💡🔔', cau: ['Một [chuột] nói: “Ta đeo [chuông] vào cổ [mèo].”', '“[mèo] tới là [chuông] kêu, ta chạy kịp.”'] },
+      { canh: '🐭👏', cau: ['Cả bọn khen hay quá.'] },
+      { canh: '🐭❓🐈', cau: ['[chuột] già hỏi: “Thế ai sẽ đeo [chuông] cho [mèo]?”', 'Cả bọn im lặng.', 'Nói thì dễ, làm mới khó.'] },
+    ],
+  },
+  {
+    id: 'cho-va-bong',
+    ten: 'Chó và cái bóng',
+    bia: '🐕🦴',
+    trang: [
+      { canh: '🐕🦴', cau: ['[chó] ngậm một [khúc xương] to, đi qua [cầu].'] },
+      { canh: '🌊🐕', cau: ['Nhìn xuống [suối], nó thấy một con chó khác.', 'Con chó kia cũng ngậm [khúc xương].'] },
+      { canh: '🐕💬', cau: ['[chó] muốn giành nốt [khúc xương] kia, bèn sủa to.'] },
+      { canh: '🦴🌊😢', cau: ['[khúc xương] rơi tõm xuống [suối].', 'Con chó kia chỉ là cái [bóng] của nó.', 'Tham lam thì mất cả.'] },
+    ],
+  },
+  {
+    id: 'gio-mat-troi',
+    ten: 'Gió và mặt trời',
+    bia: '🌬️☀️',
+    trang: [
+      { canh: '🌬️☀️', cau: ['[gió] và [mặt trời] thi xem ai mạnh hơn.'] },
+      { canh: '🚶🧥', cau: ['Có [người] mặc [áo khoác] đi trên [đường].', 'Ai làm [người] đó cởi áo thì thắng.'] },
+      { canh: '🌬️🧥', cau: ['[gió] thổi thật mạnh.', '[người] đó càng kéo chặt áo.'] },
+      { canh: '☀️😊', cau: ['[mặt trời] chiếu nắng ấm.', '[người] đó thấy nóng, cởi áo ra.', 'Hiền lành làm được nhiều việc hơn.'] },
     ],
   },
 ]
