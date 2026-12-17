@@ -285,6 +285,10 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .o-bai.xong { background: #eef8f1; border-color: #a9dcbc; }
 .o-bai.dang-hoc { background: var(--cam-nhat); border-color: var(--cam); box-shadow: 0 0 0 6px rgba(255, 159, 28, 0.2); }
 .o-bai:disabled { opacity: 0.5; cursor: default; }
+/* Học theo lộ trình: mục chưa mở (vẫn chạm được để nghe lời nhắc). */
+.chua-mo-lt { opacity: 0.42; filter: grayscale(0.7); position: relative; }
+.chua-mo-lt::after { content: '🔒'; position: absolute; top: 4px; right: 6px; font-size: 18px; filter: none; }
+.o-bai.chua-mo-lt::after { content: none; }
 .cham-buoc { display: flex; justify-content: center; gap: 10px; margin: 0 0 12px; }
 .cham-buoc span { width: 16px; height: 16px; border-radius: 50%; background: var(--vien); }
 .cham-buoc span.sang { background: var(--cam); }
@@ -487,3 +491,5 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .ba-gd-hoi { font-size: 34px; margin: 0; }
 .o-chu.rat-to { font-size: 160px; line-height: 1.1; margin: 0; padding: 12px 48px; }
 .hang-nut-gd { display: flex; gap: 20px; align-items: center; justify-content: center; }
+/* Bảng tiếng: vần / chữ đầu chưa học (học theo lộ trình) */
+.chip.chip-khoa { opacity: 0.4; border-style: dashed; }

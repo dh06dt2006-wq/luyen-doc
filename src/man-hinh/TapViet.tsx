@@ -5,6 +5,7 @@ import type { DoKho } from '../engine/cham-net.ts'
 import type { Diem } from '../engine/net-viet.ts'
 import { luuVaoVo } from '../logic/vo-cua-be.ts'
 import { useCaiDat } from '../logic/cai-dat.ts'
+import { baiDaMo, baiDayThanh, loiChuaMo, moTheoThuTu } from '../logic/lo-trinh.ts'
 import { ghiTapViet, useTienDo } from '../logic/tien-do.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { baiDayChu, tiengTheoBai, vanTheoBai, CHU_CAI, CHU_SO, DAU_THANH, loiGioiThieu, NHOM_NET, timBai, type BaiViet, type NhomViet } from '../tap-viet/mau.ts'
@@ -17,10 +18,13 @@ const ICON_MUC = ['👀', '✏️', '🖍️', '✍️']
 
 /**
  * Tập viết: nét cơ bản theo nhóm, chữ cái theo thứ tự bài học, chữ số, dấu thanh.
- * Chạm một mục để tập 4 mức. Chữ của bài chưa học hiện mờ nhưng vẫn tập được.
+ * Chạm một mục để tập 4 mức.
+ * Học theo lộ trình (mặc định bật): chữ, dấu, vần của bài chưa học bị khoá; nét cơ bản và
+ * chữ số mở lần lượt, viết xong mục trước mới mở mục sau. Ba mẹ tắt thì mở hết.
  */
 export function TapViet(props: { di: Di; dl: DuLieuApp }) {
   const td = useTienDo()
+  const { hocTheoLoTrinh } = useCaiDat()
   const [dangTap, setDangTap] = useState<string>()
   const [nham, setNham] = useState(false)
   const bai = useMemo(() => (dangTap ? timBai(dangTap) : undefined), [dangTap])
@@ -36,19 +40,35 @@ export function TapViet(props: { di: Di; dl: DuLieuApp }) {
     return [
       ...NHOM_NET,
       { id: 'chu', ten: 'Chữ cái', bai: chu, baiCua },
-      { id: 'dau', ten: 'Dấu thanh', bai: DAU_THANH },
+      { id: 'dau', ten: 'Dấu thanh', bai: DAU_THANH, baiCua: (b: BaiViet) => baiDayThanh(loTrinh, b.id.replace(/^dau:/, '')) },
       { id: 'van', ten: 'Vần', bai: van.map((x) => x.viet), baiCua: (b: BaiViet) => soBai.get(b.id) },
       { id: 'tieng', ten: 'Tiếng', bai: tieng.map((x) => x.viet), baiCua: (b: BaiViet) => soBai.get(b.id) },
       { id: 'so', ten: 'Chữ số', bai: CHU_SO },
     ]
   }, [loTrinh, td.baiDaXong])
 
+  /** Mục nào đang khoá, và khoá tới bài nào (undefined = chờ mục trước). */
+  const khoa = useMemo(() => {
+    const m = new Map<string, { bai?: number }>()
+    for (const n of cacNhom) {
+      for (const b of n.bai) {
+        const so = n.baiCua?.(b)
+        if (!baiDaMo(so, td.baiDaXong, hocTheoLoTrinh)) m.set(b.id, { bai: so })
+      }
+    }
+    // Nét cơ bản (cả 5 nhóm là một đường) và chữ số: viết xong mục trước mới mở mục sau.
+    for (const ds of [NHOM_NET.flatMap((n) => n.bai), CHU_SO]) {
+      moTheoThuTu(ds, (b) => (td.tapViet[b.id] ?? 0) > 0, hocTheoLoTrinh).forEach((mo, i) => { if (!mo) m.set(ds[i].id, {}) })
+    }
+    return m
+  }, [cacNhom, td.baiDaXong, td.tapViet, hocTheoLoTrinh])
+
   if (nham) return <ChuNham di={props.di} dl={props.dl} veTapViet={() => setNham(false)} />
 
   if (bai) {
     const dsPhang = cacNhom.flatMap((n) => n.bai)
     const i = dsPhang.findIndex((b) => b.id === bai.id)
-    const ke = dsPhang[i + 1]
+    const ke = dsPhang.slice(i + 1).find((b) => !khoa.has(b.id))
     return <TapMotBai key={bai.id} bai={bai} di={props.di} veDanhSach={() => setDangTap(undefined)}
       sangBaiKe={ke ? () => setDangTap(ke.id) : undefined} />
   }
@@ -65,9 +85,11 @@ export function TapViet(props: { di: Di; dl: DuLieuApp }) {
               const sao = td.tapViet[b.id] ?? 0
               const baiSo = nhom.baiCua?.(b)
               const chuaHoc = baiSo !== undefined && baiSo > td.baiDaXong + 1
+              const k = khoa.get(b.id)
               return (
-                <button key={b.id} type="button" className={`o-viet ${sao ? 'da-xong' : ''} ${chuaHoc ? 'mo' : ''}`} aria-label={b.ten}
-                  onClick={() => { doc(b.ten); setDangTap(b.id) }}>
+                <button key={b.id} type="button" className={`o-viet ${sao ? 'da-xong' : ''} ${chuaHoc && !k ? 'mo' : ''} ${k ? 'chua-mo-lt' : ''}`}
+                  aria-label={k ? `${b.ten} (chưa mở)` : b.ten}
+                  onClick={() => { if (k) { doc(loiChuaMo(k.bai)); return } doc(b.ten); setDangTap(b.id) }}>
                   <HinhNho bai={b} />
                   <span className="sao-nho" aria-hidden>{sao ? '⭐'.repeat(sao) : ' '}</span>
                 </button>

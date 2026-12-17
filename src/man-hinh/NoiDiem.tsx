@@ -3,6 +3,8 @@ import '../noi-diem.css'
 import { doc, dungDoc, loiKhen, rung } from '../am-thanh.ts'
 import { docSo } from '../logic/doc-so.ts'
 import { chamTrung, duongHinh, ghiDaNoi, TRANH_NOI, tranhDaNoi, viTriSo, type Diem, type TranhNoi } from '../logic/noi-diem.ts'
+import { useCaiDat } from '../logic/cai-dat.ts'
+import { loiChuaMo, moTheoThuTu } from '../logic/lo-trinh.ts'
 import { KhungMan, NutLoa, type Di } from './chung.tsx'
 import { NutVeTroChoi } from './TroChoi.tsx'
 
@@ -27,16 +29,20 @@ function HinhXong(props: { t: TranhNoi }) {
 export function NoiDiem(props: { di: Di }) {
   const [tranh, setTranh] = useState<TranhNoi>()
   const [daNoi, setDaNoi] = useState(tranhDaNoi)
+  const { hocTheoLoTrinh } = useCaiDat()
+  // Học theo lộ trình: tranh sau (nhiều chấm hơn) mở khi đã nối xong tranh trước.
+  const mo = moTheoThuTu(TRANH_NOI, (t) => daNoi.includes(t.id), hocTheoLoTrinh)
   if (!tranh) {
     return (
       <KhungMan di={props.di} tieuDe="Nối điểm" ben={<NutVeTroChoi di={props.di} />}>
         <nav className="nd-luoi">
-          {TRANH_NOI.map((t) => {
+          {TRANH_NOI.map((t, i) => {
             const xong = daNoi.includes(t.id)
+            const khoa = !mo[i]
             return (
-              <button key={t.id} type="button" className={`nd-o ${xong ? 'xong' : ''}`}
-                aria-label={xong ? `${t.ten}, từ 1 đến ${t.diem.length}` : `Từ 1 đến ${t.diem.length}`}
-                onClick={() => { doc(loiMoDau(t)); setTranh(t) }}>
+              <button key={t.id} type="button" className={`nd-o ${xong ? 'xong' : ''} ${khoa ? 'chua-mo-lt' : ''}`}
+                aria-label={xong ? `${t.ten}, từ 1 đến ${t.diem.length}` : `Từ 1 đến ${t.diem.length}${khoa ? ' (chưa mở)' : ''}`}
+                onClick={() => { if (khoa) { doc(loiChuaMo()); return } doc(loiMoDau(t)); setTranh(t) }}>
                 <svg viewBox="0 0 200 200" aria-hidden>
                   {xong ? <HinhXong t={t} /> : t.diem.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={5} className="nd-cham-nho" />)}
                 </svg>
