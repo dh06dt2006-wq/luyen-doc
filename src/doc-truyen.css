@@ -17,7 +17,15 @@
   background: #fff; border-radius: 28px; padding: 14px 18px;
   /* viền chấm như trang sách thiếu nhi */
   border: 6px dotted #ff8a65;
+  /* vuốt ngang để lật trang, vẫn cuộn dọc được */
+  touch-action: pan-y; transform-origin: center; backface-visibility: hidden;
 }
+.man-doc-truyen { perspective: 1400px; overflow-x: hidden; }
+.dt-trang.dang-keo { transition: none; }
+.dt-trang.lat-toi { transform-origin: left center; animation: lat-toi 0.45s ease-out; }
+.dt-trang.lat-lui { transform-origin: right center; animation: lat-lui 0.45s ease-out; }
+@keyframes lat-toi { from { transform: rotateY(-70deg); opacity: 0.3; } to { transform: none; opacity: 1; } }
+@keyframes lat-lui { from { transform: rotateY(70deg); opacity: 0.3; } to { transform: none; opacity: 1; } }
 .dt-canh { margin: 0; text-align: center; font-size: clamp(56px, 15vw, 150px); line-height: 1.15; }
 .dt-chu { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
 .dt-cau {
