@@ -13,6 +13,7 @@ import { TapToBai } from './TapViet.tsx'
 import { NutChoiCung } from './ChoiCung.tsx'
 import { GoiTen, NhanRa } from './BaGiaiDoan.tsx'
 import { mucDaHoc, mucMoiCuaBai } from '../logic/ba-giai-doan.ts'
+import { BUOC_BAI } from '../logic/huong-dan.ts'
 import { KhungMan, AnhTu, lopTongQuat, mucNhac, NutLoa, ThanhBuoc, useGoiY, type Di } from './chung.tsx'
 
 type Buoc = 'lam-quen' | 'nhan-ra' | 'goi-ten' | 'tim-hinh' | 'noi' | 'doc-cau' | 'tap-to' | 'ghi-am' | 'nghe-chi' | 'xong'
@@ -106,10 +107,11 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
   if (!b) return <KhungMan di={props.di} tieuDe="Bài học"><p>Không tìm thấy bài.</p></KhungMan>
 
   const nutTiep = <button type="button" className="nut-tron" aria-label="Tiếp" onClick={tiep}>▶️</button>
-  const thanhBuoc = <ThanhBuoc buoc={cacBuoc.map((x) => ({ id: x, icon: ICON_BUOC[x] }))} iBuoc={iBuoc} />
+  const thanhBuoc = <ThanhBuoc buoc={cacBuoc.map((x) => ({ id: x, icon: ICON_BUOC[x], ...BUOC_BAI[x] }))} iBuoc={iBuoc} />
 
   return (
-    <KhungMan di={props.di} tieuDe={`Bài ${b.bai}`} ben={buoc !== 'xong' && buoc !== 'tap-to' ? nutTiep : undefined}>
+    <KhungMan di={props.di} tieuDe={`Bài ${b.bai}`}
+      huongDan={{ hinh: ICON_BUOC[buoc], loi: [BUOC_BAI[buoc].ten, BUOC_BAI[buoc].loi] }} ben={buoc !== 'xong' && buoc !== 'tap-to' ? nutTiep : undefined}>
       {thanhBuoc}
       {buoc === 'lam-quen' && <LamQuen dl={dl} b={b} traCuu={traCuu} />}
       {buoc === 'nhan-ra' && <NhanRa moi={moi3} daHoc={daHoc3} ten={tenMuc} xong={ketThuc} />}

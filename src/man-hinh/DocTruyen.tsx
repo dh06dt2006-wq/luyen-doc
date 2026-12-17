@@ -118,7 +118,8 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
 
   if (xong) {
     return (
-      <KhungMan di={props.di} tieuDe={truyen.ten} ben={nutVe} lop="man-het-truyen">
+      <KhungMan di={props.di} tieuDe={truyen.ten} ben={nutVe} lop="man-het-truyen"
+        huongDan={{ hinh: '📚', loi: ['Con nghe ý nghĩa câu chuyện nhé'] }}>
         <section className="hoan-thanh">
           <p className="dt-het">⭐ Hết truyện</p>
           <div className="dt-y-nghia">
@@ -139,7 +140,8 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
 
   // Mỗi cụm (chữ/tranh kèm dấu câu dính liền) là một nhịp của nhipTungChu, đánh số k để tô sáng.
   return (
-    <KhungMan di={props.di} tieuDe={truyen.ten} ben={nutVe} lop="man-doc-truyen">
+    <KhungMan di={props.di} tieuDe={truyen.ten} ben={nutVe} lop="man-doc-truyen"
+      huongDan={{ hinh: '📚', loi: ['Con chạm loa để nghe đọc', 'vuốt sang để lật trang nhé'] }}>
       <section key={so} className={`dt-trang ${huong ? `lat-${huong}` : ''} ${dx ? 'dang-keo' : ''}`}
         style={dx ? { transform: `translateX(${dx * 0.35}px) rotateY(${Math.max(-25, Math.min(25, dx / 8))}deg)` } : undefined}
         onPointerDown={batDauKeo} onPointerMove={dangKeo} onPointerUp={thaKeo}

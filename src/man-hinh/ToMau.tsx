@@ -131,7 +131,8 @@ function BangTo(props: { tranh: TranhTo; di: Di; veDanhSach: () => void }) {
   )
 
   return (
-    <KhungMan di={props.di} tieuDe={tranh.ten} ben={ben} lop="man-to-mau">
+    <KhungMan di={props.di} tieuDe={tranh.ten} ben={ben} lop="man-to-mau"
+      huongDan={{ hinh: '🎨', loi: ['Con chọn màu', 'rồi chạm vào tranh để tô nhé'] }}>
       <div className="khu-to">
         <div className="khung-tranh">
           <Tranh tranh={tranh} daTo={daTo} dangTo={b?.vung} lac={lac} chamVung={xong ? undefined : chamVung} />

@@ -11,6 +11,7 @@ import type { DuLieuApp } from '../du-lieu.ts'
 import { baiDayChu, tiengTheoBai, vanTheoBai, CHU_CAI, CHU_SO, DAU_THANH, loiGioiThieu, NHOM_NET, timBai, type BaiViet, type NhomViet } from '../tap-viet/mau.ts'
 import { BangVe, XemMau, type MucViet } from './BangVe.tsx'
 import { KhungMan, ThanhBuoc, type Di } from './chung.tsx'
+import { MUC_VIET } from '../logic/huong-dan.ts'
 import { ChuNham } from './ChuNham.tsx'
 
 const DO_KHO: DoKho[] = ['de', 'vua', 'chuan']
@@ -183,8 +184,9 @@ function TapMotBai(props: { bai: BaiViet; di: Di; veDanhSach: () => void; sangBa
   }
 
   return (
-    <KhungMan di={props.di} tieuDe={bai.ten} ben={nutTiep}>
-      <ThanhBuoc buoc={ICON_MUC.map((icon, i) => ({ id: `m${i}`, icon }))} iBuoc={muc - 1} />
+    <KhungMan di={props.di} tieuDe={bai.ten} ben={nutTiep}
+      huongDan={{ hinh: ICON_MUC[muc - 1], loi: [MUC_VIET[muc - 1].ten, MUC_VIET[muc - 1].loi] }}>
+      <ThanhBuoc buoc={ICON_MUC.map((icon, i) => ({ id: `m${i}`, icon, ...MUC_VIET[i] }))} iBuoc={muc - 1} />
       {muc > 1 && <SoLan da={lanDung} can={cd.soLanViet} />}
       {muc === 1 ? (
         <div className="khu-viet">

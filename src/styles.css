@@ -26,6 +26,22 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .thanh-tren .ben { display: flex; justify-content: flex-end; }
 .tieu-de { margin: 0; text-align: center; font-size: 28px; }
 .tieu-de.lon { font-size: 40px; }
+/* Hình + tiêu đề đầu màn: bé chạm để nghe tên màn và việc cần làm. */
+.nut-tieu-de {
+  font: inherit; color: inherit; background: none; border: 0; padding: 4px 12px; margin: 0 auto;
+  min-height: 52px; border-radius: 18px; display: inline-flex; align-items: center;
+  justify-content: center; gap: 6px; cursor: pointer; max-width: 100%; -webkit-tap-highlight-color: transparent;
+}
+.nut-tieu-de:active { background: #fff3dc; transform: scale(0.97); }
+.hinh-tieu-de { font-size: 1.2em; line-height: 1; }
+.chu-tieu-de { min-width: 0; overflow-wrap: anywhere; }
+.loa-tieu-de { font-size: 0.5em; opacity: 0.6; flex: none; }
+.hinh-tieu-de { flex: none; }
+@media (max-width: 430px) {
+  .tieu-de:not(.lon) { font-size: 23px; line-height: 1.15; }
+  .nut-tieu-de { padding: 4px 2px; gap: 4px; }
+  .tieu-de .hinh-tieu-de { font-size: 1em; }
+}
 .nut-tron {
   width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--vien); background: #fff;
   font-size: 30px; display: grid; place-items: center; padding: 0;

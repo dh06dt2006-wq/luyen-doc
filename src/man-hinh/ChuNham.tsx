@@ -64,6 +64,7 @@ export function ChuNham(props: { di: Di; dl: DuLieuApp; veTapViet: () => void })
     const i = ds.findIndex((b) => b.id === dang.id)
     return (
       <KhungMan di={props.di} tieuDe={`Chữ nhám ${dang.nhan}`}
+        huongDan={{ hinh: '✋', loi: ['Con lấy hai ngón tay', 'tô theo chữ nhé'] }}
         ben={<button type="button" className="nut-tron" aria-label="Các chữ" onClick={() => { dungDoc(); setDang(undefined) }}>📋</button>}>
         <p className="chu-nham-am" aria-live="polite">
           {Array.from({ length: SO_LAN_TO }, (_, k) => (k < lan ? '🖐️' : '○')).join(' ')}

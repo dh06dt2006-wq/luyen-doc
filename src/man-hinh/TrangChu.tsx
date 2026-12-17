@@ -7,7 +7,7 @@ import { ngayKhoa, tuanNay } from '../logic/chuyen-can.ts'
 import { HangTuan } from './ChuyenCan.tsx'
 import { soCanOn } from '../logic/on-tap.ts'
 import { muaQua, GIA_QUA, useTienDo } from '../logic/tien-do.ts'
-import type { Di } from './chung.tsx'
+import { NutTieuDe, type Di } from './chung.tsx'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { keViec } from '../logic/ke-viec.ts'
 import { loiHomNay, viecHomNay } from '../logic/hom-nay.ts'
@@ -59,7 +59,9 @@ export function TrangChu(props: { di: Di; dl: DuLieuApp }) {
     <main className="man trang-chu">
       <header className="thanh-tren">
         <div />
-        <h1 className="tieu-de lon">Luyện Đọc</h1>
+        <h1 className="tieu-de lon">
+          <NutTieuDe tieuDe="Luyện Đọc" loi={['Luyện Đọc', 'Con chọn một ô để học nhé']} />
+        </h1>
         <button type="button" className="nut-tron nho" aria-label="Dành cho người lớn" onClick={() => props.di('cong')}>⚙️</button>
       </header>
       {nhacHoc && (
