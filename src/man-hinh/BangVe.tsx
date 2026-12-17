@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE } from 'react'
 import { doc, rung } from '../am-thanh.ts'
 import { chamNet, doiCho, LOI_NHAC, tinhDoDoi, tinhSao, type DoKho } from '../engine/cham-net.ts'
-import { doDai, docPath, huongDau, type Diem } from '../engine/net-viet.ts'
+import { doDai, docPath, huongDau, raiDoc, type Diem } from '../engine/net-viet.ts'
 import { khungOLi, type BaiViet } from '../tap-viet/mau.ts'
 
 /** 1 xem mẫu · 2 tô theo chấm · 3 tô mờ · 4 viết theo mẫu. */
@@ -38,7 +38,7 @@ export function OLi(props: { khung: Khung }) {
 }
 
 /** Chấm bắt đầu, mũi tên chiều viết, số thứ tự nét. */
-function DauNet(props: { diem: Diem[]; so: number; muiTen: boolean; diemCuoi: boolean; mo?: boolean }) {
+function DauNet(props: { diem: Diem[]; so: number; muiTen: boolean; diemCuoi: boolean; mo?: boolean; muiDoc?: boolean }) {
   const a = props.diem[0]
   // Nét chấm (chấm chữ i, dấu nặng): chỉ có chấm, không mũi tên.
   const laCham = doDai(props.diem) < 0.3
@@ -52,12 +52,59 @@ function DauNet(props: { diem: Diem[]; so: number; muiTen: boolean; diemCuoi: bo
   return (
     <g className={props.mo ? 'dau-net mo' : 'dau-net'} aria-hidden>
       {props.diemCuoi && !laCham && <circle cx={cuoi.x} cy={-cuoi.y} r={0.2} className="cham-cuoi" />}
-      {props.muiTen && !laCham && (
+      {props.muiTen && !props.muiDoc && !laCham && (
         <path className="mui-ten-net" d={`M${s.x} ${-s.y} L${e.x} ${-e.y}`} markerEnd="url(#dau-mui-ten)" />
       )}
       <circle cx={a.x} cy={-a.y} r={0.3} className="cham-dau" />
-      {props.muiTen && <text x={so.x} y={-so.y} className="so-net">{props.so}</text>}
+      {(props.muiTen || props.muiDoc) && <text x={so.x} y={-so.y} className="so-net">{props.so}</text>}
     </g>
+  )
+}
+
+/**
+ * Đường chấm dọc nét để bé tô theo, kèm mũi tên nhỏ chỉ chiều viết
+ * suốt dọc nét (cả nét cong lẫn nét thẳng).
+ */
+function DuongCham(props: { diem: Diem[]; muiTen: boolean; dang: boolean }) {
+  const cham = raiDoc(props.diem, 0.5)
+  // Mũi tên nằm giữa hai chấm (cứ 3 khoảng một mũi tên), không đè lên chấm.
+  const mui: (Diem & { h: Diem })[] = []
+  if (props.muiTen) {
+    for (let i = 1; i < cham.length - 2; i += 3) {
+      const a = cham[i], b = cham[i + 1]
+      const hx = a.h.x + b.h.x, hy = a.h.y + b.h.y
+      const l = Math.hypot(hx, hy) || 1
+      mui.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, h: { x: hx / l, y: hy / l } })
+    }
+    // Nét ngắn chỉ có 2–3 chấm: một mũi tên giữa nét.
+    if (!mui.length && cham.length >= 2) {
+      const m = cham[Math.floor((cham.length - 1) / 2)], n = cham[Math.floor((cham.length - 1) / 2) + 1] ?? m
+      mui.push({ x: (m.x + n.x) / 2, y: (m.y + n.y) / 2, h: m.h })
+    }
+  }
+  const f = (q: Diem) => `${q.x.toFixed(3)} ${(-q.y).toFixed(3)}`
+  return (
+    <g className={props.dang ? 'duong-cham dang' : 'duong-cham'} aria-hidden>
+      {cham.map((c, k) => <circle key={k} cx={c.x} cy={-c.y} r={0.1} className="cham-net" />)}
+      {mui.map((m, k) => {
+        const vg = { x: -m.h.y, y: m.h.x }
+        const dinh = { x: m.x + m.h.x * 0.15, y: m.y + m.h.y * 0.15 }
+        const c1 = { x: m.x - m.h.x * 0.1 + vg.x * 0.16, y: m.y - m.h.y * 0.1 + vg.y * 0.16 }
+        const c2 = { x: m.x - m.h.x * 0.1 - vg.x * 0.16, y: m.y - m.h.y * 0.1 - vg.y * 0.16 }
+        return <path key={k} className="mui-doc" d={`M${f(c1)} L${f(dinh)} L${f(c2)}`} />
+      })}
+    </g>
+  )
+}
+
+/** Chữ mẫu nhỏ ở góc trên bên trái bảng viết, để bé nhìn chữ hoàn chỉnh. */
+function MauGoc(props: { bai: BaiViet }) {
+  const k = useMemo(() => khungOLi(props.bai), [props.bai])
+  return (
+    <svg className="mau-goc" viewBox={vienSvg(k)} role="img" aria-label={`Chữ mẫu ${props.bai.ten}`}>
+      <line x1={k.x0} x2={k.x1} y1={0} y2={0} className="ke-chan-goc" />
+      {props.bai.net.map((n, i) => <path key={i} d={pathLat(n.d)} className="net-goc" />)}
+    </svg>
   )
 }
 
@@ -237,7 +284,10 @@ export function BangVe(props: {
       ) : (
         <>
           <OLi khung={khung} />
-          {hienMau && bai.net.map((n, k) => <path key={k} d={pathLat(n.d)} className={muc === 2 ? 'net-mo' : 'net-mo nhat'} />)}
+          {hienMau && bai.net.map((n, k) => <path key={k} d={pathLat(n.d)} className="net-mo nhat" />)}
+          {hienMau && bai.net.map((n, k) => k >= iNet && (
+            <DuongCham key={`c${k}`} diem={n.diem} muiTen={k === iNet} dang={k === iNet} />
+          ))}
         </>
       )}
       {demo !== undefined && (
@@ -248,7 +298,7 @@ export function BangVe(props: {
       {netSai && <path d={netSai} className="net-be sai" />}
       <path ref={mucRef} className="net-be" />
       {netDang && demo === undefined && (
-        <DauNet diem={netDang.diem} so={iNet + 1} muiTen={muc === 2} diemCuoi={muc === 2 && !props.nham} mo={muc === 4} />
+        <DauNet diem={netDang.diem} so={iNet + 1} muiTen={muc === 2} diemCuoi={muc === 2 && !props.nham} mo={muc === 4} muiDoc={hienMau && !props.nham} />
       )}
     </svg>
   )
@@ -260,7 +310,12 @@ export function BangVe(props: {
           <XemTinh bai={bai} />
           {bang}
         </div>
-      ) : bang}
+      ) : (
+        <div className="bang-co-mau">
+          {bang}
+          {!props.nham && <MauGoc bai={bai} />}
+        </div>
+      )}
       <div className="nut-viet">
         <button type="button" className="nut-tron" aria-label="Xoá nét vừa viết" onClick={xoaNet}>↩️</button>
         <button type="button" className="nut-tron" aria-label="Viết lại từ đầu" onClick={lamLai}>🧽</button>
