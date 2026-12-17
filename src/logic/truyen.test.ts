@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest'
+import d from '../../public/data/noi-dung.json'
+import type { DuLieuApp } from '../du-lieu.ts'
+import { taoTraCuu } from '../engine/noi-dung.ts'
+import { baiCanHoc, cauDeDoc, dsTruyen, HINH, nhipTungChu, tachCau, tiengCuaTruyen, TRUYEN } from './truyen.ts'
+
+const dl = d as unknown as DuLieuApp
+const loTrinh = Object.values(dl.loTrinh)[0]
+const traCuu = taoTraCuu(dl.tieng)
+
+describe('Đọc truyện cùng bé', () => {
+  it('tách câu thành chữ, tranh, dấu câu', () => {
+    expect(tachCau('[thỏ] chê: “[rùa] ơi!”')).toEqual([
+      { loai: 'hinh', tu: 'thỏ', hinh: '🐇' },
+      { loai: 'chu', chu: 'chê' },
+      { loai: 'dau', chu: ':' },
+      { loai: 'dau', chu: '“' },
+      { loai: 'hinh', tu: 'rùa', hinh: '🐢' },
+      { loai: 'chu', chu: 'ơi' },
+      { loai: 'dau', chu: '!”' },
+    ])
+  })
+
+  it('câu để đọc: tranh thành chữ, viết hoa đầu câu', () => {
+    expect(cauDeDoc('[gà] mẹ đi ra bờ [hồ].')).toBe('Gà mẹ đi ra bờ hồ.')
+    expect(nhipTungChu('[gà con] đi kề mẹ.')).toEqual(['gà con', 'đi', 'kề', 'mẹ'])
+  })
+
+  it('mọi tranh đều có hình, mọi chữ đều là tiếng viết đúng chính tả', () => {
+    for (const t of TRUYEN) {
+      for (const tr of t.trang) for (const c of tr.cau) for (const m of tachCau(c)) if (m.loai === 'hinh') expect(HINH[m.tu], m.tu).toBeTruthy()
+      for (const x of tiengCuaTruyen(t)) expect(traCuu.get(x), `${t.id}: ${x}`).toBeTruthy()
+      expect(baiCanHoc(t, loTrinh, traCuu), t.id).toBeGreaterThan(0)
+    }
+  })
+
+  it('id không trùng, truyện xếp từ dễ tới khó, có truyện cho bé mới học', () => {
+    expect(new Set(TRUYEN.map((t) => t.id)).size).toBe(TRUYEN.length)
+    const ds = dsTruyen(loTrinh, traCuu)
+    expect(ds.map((x) => x.bai)).toEqual([...ds.map((x) => x.bai)].sort((a, b) => a - b))
+    expect(ds[0].bai).toBeLessThanOrEqual(12)
+  })
+
+  it('bài cần học là bài dạy phần chữ khó nhất', () => {
+    const t = { id: 'x', ten: 'x', bia: '', trang: [{ canh: '', cau: ['Bé có [bò].'] }] }
+    expect(baiCanHoc(t, loTrinh, traCuu)).toBe(8) // "bé": e ở bài 8
+    expect(baiCanHoc({ ...t, trang: [{ canh: '', cau: ['xyz'] }] }, loTrinh, traCuu)).toBeUndefined()
+  })
+})
+
+describe('gom dấu câu', () => {
+  it('dấu câu dính vào chữ, ngoặc mở dính chữ sau', async () => {
+    const { gomCum } = await import('./truyen.ts')
+    const c = gomCum(tachCau('[chim sẻ] hót: “Chào [mèo con]!”'))
+    expect(c.map((x) => `${x.truoc}|${x.m.loai === 'chu' ? x.m.chu : x.m.tu}|${x.sau}`)).toEqual(['|chim sẻ|', '|hót|:', '“|Chào|', '|mèo con|!”'])
+    expect(c.length).toBe(nhipTungChu('[chim sẻ] hót: “Chào [mèo con]!”').length)
+  })
+})

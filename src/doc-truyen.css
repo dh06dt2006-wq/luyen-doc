@@ -1,0 +1,58 @@
+/* Đọc truyện cùng bé */
+.dt-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; align-content: start; }
+.dt-bia {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  min-height: 150px; padding: 12px 8px; border-radius: 24px; border: 3px solid var(--vien); background: #fff;
+  box-shadow: 0 6px 0 rgba(59, 42, 20, 0.1);
+}
+.dt-bia:active { transform: scale(0.96); }
+.dt-bia-hinh { font-size: 56px; line-height: 1; letter-spacing: -4px; }
+.dt-bia-ten { font-size: 20px; font-weight: 700; text-align: center; }
+.dt-bia.khoa { opacity: 0.5; background: #f6efe3; }
+.dt-bia.xong { border-color: var(--xanh); }
+.dt-dau { position: absolute; top: 8px; right: 10px; font-size: 24px; }
+
+.man-doc-truyen .thanh-tren .tieu-de { font-size: 24px; }
+.dt-trang {
+  flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px; min-height: 0;
+  background: #fff; border-radius: 28px; padding: 14px 18px;
+  /* viền chấm như trang sách thiếu nhi */
+  border: 6px dotted #ff8a65;
+}
+.dt-canh { margin: 0; text-align: center; font-size: clamp(56px, 15vw, 150px); line-height: 1.15; }
+.dt-chu { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.dt-cau {
+  margin: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.32em; row-gap: 4px;
+  font-size: clamp(28px, 5.4vw, 56px); line-height: 1.5; padding: 2px 8px; border-radius: 16px;
+}
+.dt-cau.dang-doc { background: #fff1c9; }
+.dt-tu {
+  border: 0; background: none; padding: 0 2px; border-radius: 10px; font-size: inherit; line-height: inherit;
+}
+.dt-tu:active, .dt-tu.sang { background: #ffd166; }
+.dt-cum { display: inline-flex; align-items: center; white-space: nowrap; }
+.dt-tranh {
+  display: inline-flex; flex-direction: column; align-items: center; padding: 2px 6px 0; border-radius: 14px;
+  border: 2px solid var(--vien); background: #fffaf0; font-size: inherit; line-height: 1;
+}
+.dt-tranh.sang, .dt-tranh:active { background: #ffd166; border-color: var(--cam); }
+.dt-tranh-hinh { font-size: 1.2em; line-height: 1.1; }
+.dt-tranh-chu { font-size: 0.42em; line-height: 1.3; min-height: 1.3em; visibility: hidden; color: #d6246e; font-weight: 700; }
+.dt-tranh-chu.hien { visibility: visible; }
+.dt-nghe-cau { border: 0; background: none; font-size: 0.7em; opacity: 0.75; padding: 0 4px; }
+
+.dt-dieu-huong { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
+.dt-dieu-huong .nut-tron:disabled { opacity: 0.3; }
+.dt-doc-mau { font-size: 24px; }
+.dt-so-trang { display: flex; gap: 6px; }
+.dt-so-trang i { width: 12px; height: 12px; border-radius: 50%; background: var(--vien); }
+.dt-so-trang i.dang { background: var(--cam); }
+.dt-het { font-size: 32px; font-weight: 700; margin: 0; }
+
+/* Điện thoại nằm ngang: tranh cảnh bên trái, chữ bên phải */
+@media (orientation: landscape) and (max-height: 500px) {
+  .dt-trang { flex-direction: row; align-items: center; padding: 8px 14px; }
+  .dt-canh { font-size: 64px; max-width: 30%; }
+  .dt-cau { font-size: 26px; }
+  .dt-dieu-huong { margin-top: 6px; }
+}
