@@ -13,18 +13,78 @@ import type { BaiHoc } from '../engine/noi-dung.ts'
 export const MUC_PHUT_MOI_NGAY = [10, 15, 20, 30, 45, 60, 0] as const
 export const PHUT_MOI_NGAY_MAC_DINH = 20
 
-/** Giờ (theo máy) bé được học lại sau khi đã học đủ giới hạn của ngày. */
+/** Giờ (theo máy) bé được học lại sau khi đã học đủ giới hạn của ngày (mặc định). */
 export const GIO_HOC_LAI = 6
+/** Các giờ học lại ba mẹ chọn được. */
+export const MUC_GIO_HOC_LAI = [5, 6, 7, 8, 9, 10] as const
+
+/** Các mức phút học mỗi phiên ba mẹ chọn được; 0 = không giới hạn. */
+export const MUC_PHUT_MOI_PHIEN = [5, 10, 15, 20, 30, 45, 0] as const
+/** Các mức phút nghỉ sau mỗi phiên ba mẹ chọn được. */
+export const MUC_PHUT_NGHI = [5, 10, 15, 20, 30, 45, 60, 90, 120] as const
+export const PHUT_NGHI_MAC_DINH = 60
+
+/**
+ * Khung giờ được học trong ngày, theo giờ máy: từ `tu` giờ đến trước `den` giờ.
+ * tu = 0 và den = 24 là cả ngày (không giới hạn). Luôn tu < den (không qua nửa đêm).
+ */
+export const MUC_GIO_TU = [0, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17] as const
+export const MUC_GIO_DEN = [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24] as const
+
+export function coKhungGio(tu: number, den: number): boolean {
+  return tu > 0 || den < 24
+}
+
+/** Lúc này có nằm trong khung giờ được học không. */
+export function trongKhungGio(tu: number, den: number, bayGio = new Date()): boolean {
+  if (!coKhungGio(tu, den)) return true
+  const h = bayGio.getHours() + bayGio.getMinutes() / 60
+  return h >= tu && h < den
+}
+
+/** Lần tới khung giờ mở (giờ `tu` hôm nay nếu chưa tới, không thì sáng mai). */
+export function khungMoKeTiep(tu: number, bayGio = new Date()): number {
+  const homNay = new Date(bayGio.getFullYear(), bayGio.getMonth(), bayGio.getDate(), tu, 0, 0, 0)
+  if (homNay.getTime() > bayGio.getTime()) return homNay.getTime()
+  return new Date(bayGio.getFullYear(), bayGio.getMonth(), bayGio.getDate() + 1, tu, 0, 0, 0).getTime()
+}
 
 /** Học đủ giới hạn của ngày chưa. */
 export function hetGioNgay(phutHomNay: number, phutMoiNgay: number): boolean {
   return phutMoiNgay > 0 && phutHomNay >= phutMoiNgay
 }
 
-/** Thời điểm 6 giờ sáng hôm sau (theo giờ máy). */
-export function sangMai(bayGio = new Date()): number {
-  const d = new Date(bayGio.getFullYear(), bayGio.getMonth(), bayGio.getDate() + 1, GIO_HOC_LAI, 0, 0, 0)
+/** Thời điểm `gio` giờ sáng hôm sau (theo giờ máy), mặc định 6 giờ. */
+export function sangMai(bayGio = new Date(), gio: number = GIO_HOC_LAI): number {
+  const d = new Date(bayGio.getFullYear(), bayGio.getMonth(), bayGio.getDate() + 1, gio, 0, 0, 0)
   return d.getTime()
+}
+
+export interface GioHoc {
+  phutMoiNgay: number
+  gioHocLai: number
+  gioTu: number
+  gioDen: number
+  nghiDen: number
+  boQuaDen?: number
+}
+
+/**
+ * Có cần khoá app vì giới hạn cả ngày hoặc ngoài khung giờ học không.
+ * Trả thời điểm được học lại và lý do; undefined = không khoá.
+ * Đang nghỉ sẵn, hoặc ba mẹ vừa cho học tiếp (boQuaDen) → không khoá thêm.
+ */
+export function canKhoa(t: GioHoc, phutHomNay: number, bayGio = new Date()): { den: number; lyDo: 'ngay' | 'khung' } | undefined {
+  const ms = bayGio.getTime()
+  if (t.nghiDen > ms || (t.boQuaDen ?? 0) > ms) return undefined
+  if (hetGioNgay(phutHomNay, t.phutMoiNgay)) return { den: sangMai(bayGio, Math.max(t.gioHocLai, t.gioTu)), lyDo: 'ngay' }
+  if (!trongKhungGio(t.gioTu, t.gioDen, bayGio)) return { den: khungMoKeTiep(t.gioTu, bayGio), lyDo: 'khung' }
+  return undefined
+}
+
+/** "7 giờ", "20 giờ", 24 → "nửa đêm". */
+export function tenGio(h: number): string {
+  return h >= 24 ? 'nửa đêm' : `${h} giờ`
 }
 
 export interface AmDeTim {

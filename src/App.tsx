@@ -7,7 +7,7 @@ import { taiDuLieu, type DuLieuApp } from './du-lieu.ts'
 import { useCaiDat } from './logic/cai-dat.ts'
 import { khoiDongHoSo } from './logic/ho-so.ts'
 import { batDauNghi, congPhut, layTienDo, nghiToi, themSao, useTienDo } from './logic/tien-do.ts'
-import { hetGioNgay, sangMai } from './logic/gio-hoc.ts'
+import { canKhoa } from './logic/gio-hoc.ts'
 import { BangChuCai } from './man-hinh/BangChuCai.tsx'
 import { DanhSachBai } from './man-hinh/DanhSachBai.tsx'
 import { HocBai } from './man-hinh/HocBai.tsx'
@@ -91,10 +91,22 @@ export function App() {
   const [nhanMoi, setNhanMoi] = useState<string>()
 
   // Đếm phút học (chỉ khi app đang mở trên màn hình). Hết số phút của một phiên thì nghỉ.
+  // Ba mẹ chỉnh được: phút mỗi phiên, phút nghỉ, phút tối đa mỗi ngày, giờ học lại, khung giờ học.
   useEffect(() => {
     let phutPhien = 0
+    // Ngoài khung giờ học / đã đủ giờ cả ngày → khoá tới lúc được học lại.
+    const kiemTraKhoa = (): boolean => {
+      const t = layTienDo()
+      const khoa = canKhoa(t, t.phutTheoNgay[ngayKhoa()] ?? 0)
+      if (khoa) { phutPhien = 0; nghiToi(khoa.den, khoa.lyDo) }
+      return !!khoa
+    }
+    kiemTraKhoa()
+    const khiHien = () => { if (document.visibilityState === 'visible') kiemTraKhoa() }
+    document.addEventListener('visibilitychange', khiHien)
     const id = setInterval(() => {
       if (document.visibilityState !== 'visible' || layTienDo().nghiDen > Date.now()) return
+      if (kiemTraKhoa()) return
       const k = ngayKhoa()
       const truoc = layTienDo().phutTheoNgay[k] ?? 0
       congPhut(1)
@@ -105,11 +117,11 @@ export function App() {
       }
       phutPhien++
       // Học đủ giới hạn cả ngày → nghỉ tới sáng mai (ba mẹ mở lại được ở khu người lớn).
-      if (hetGioNgay(truoc + 1, layTienDo().phutMoiNgay)) { phutPhien = 0; nghiToi(sangMai()); return }
+      if (kiemTraKhoa()) return
       const gioiHan = layTienDo().phutMoiPhien
       if (gioiHan > 0 && phutPhien >= gioiHan) { phutPhien = 0; batDauNghi() }
     }, 60_000)
-    return () => clearInterval(id)
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', khiHien) }
   }, [])
 
   // GĐ2.2: chế độ yên tĩnh — tắt hoạt ảnh cho bé nhạy với kích thích.

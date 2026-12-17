@@ -16,8 +16,8 @@ import { ngayKhoa } from '../logic/chuyen-can.ts'
 import { soCanOn } from '../logic/on-tap.ts'
 import { dangQuanTam, theTheoKho, theoSaiGiam } from '../logic/bao-cao.ts'
 import { danhSachTuCoAnh, luuAnh, xoaAnh } from '../logic/anh-nguoi-dung.ts'
-import { datBaiDaXong, datPhutMoiNgay, datPhutMoiPhien, hetNghi, layTienDo, useTienDo, xoaTienDo } from '../logic/tien-do.ts'
-import { MUC_PHUT_MOI_NGAY } from '../logic/gio-hoc.ts'
+import { datBaiDaXong, datGioHoc, hetNghi, layTienDo, useTienDo, xoaTienDo } from '../logic/tien-do.ts'
+import { coKhungGio, MUC_GIO_DEN, MUC_GIO_HOC_LAI, MUC_GIO_TU, MUC_PHUT_MOI_NGAY, MUC_PHUT_MOI_PHIEN, MUC_PHUT_NGHI, tenGio } from '../logic/gio-hoc.ts'
 import { nhapDuLieu, taiCSV, taiJSON, xuatDuLieu } from '../logic/xuat-nhap-client.ts'
 import { KhungMan, type Di } from './chung.tsx'
 
@@ -73,6 +73,9 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
         <h2>Cài đặt cho bé</h2>
         <CaiDatBai cd={cd} />
 
+        <h2>Thời gian học và khoá app</h2>
+        <CaiDatGioHoc />
+
         <h2>Tiến độ của bé</h2>
         <ul>
           <li>Đã học xong {td.baiDaXong}/{dsBai.length} bài{td.baiDaXong < dsBai.length && dsBai[td.baiDaXong] ? `; bài tiếp theo: ${dsBai[td.baiDaXong].ten}` : ''}; đang có {td.sao} sao</li>
@@ -121,23 +124,11 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
               {[0, ...dsBai.map((b) => b.bai)].map((n) => <option key={n} value={n}>{n === 0 ? 'chưa học' : `xong tới bài ${n}`}</option>)}
             </select>
           </label>
-          <label>Mỗi phiên học{' '}
-            <select value={td.phutMoiPhien} onChange={(e) => datPhutMoiPhien(Number(e.target.value))}>
-              {[5, 10, 15, 20, 30, 0].map((n) => <option key={n} value={n}>{n ? `${n} phút` : 'không giới hạn'}</option>)}
-            </select>
-          </label>
-          <label>Mỗi ngày tối đa{' '}
-            <select value={td.phutMoiNgay} onChange={(e) => datPhutMoiNgay(Number(e.target.value))}>
-              {MUC_PHUT_MOI_NGAY.map((n) => <option key={n} value={n}>{n ? `${n} phút` : 'không giới hạn'}</option>)}
-            </select>
-          </label>
-          {td.nghiDen > Date.now() && <button type="button" onClick={hetNghi}>Cho bé học tiếp</button>}
           <button type="button" onClick={() => props.di('xep-lop')}>Kiểm tra xếp lớp</button>
           <button type="button" onClick={() => { if (xacNhanXoa) { xoaTienDo(); setXacNhanXoa(false) } else setXacNhanXoa(true) }}>
             {xacNhanXoa ? 'Bấm lần nữa để xoá hết tiến độ' : 'Xoá tiến độ'}
           </button>
         </div>
-        <p className="ghi-chu-nmo">Tổ chức Y tế Thế giới khuyên trẻ 2–4 tuổi xem màn hình tổng cộng không quá 1 giờ mỗi ngày, ít hơn càng tốt. Hết phiên, bé nghỉ 60 phút; học đủ giới hạn cả ngày, bé nghỉ tới 6 giờ sáng mai. Lúc nghỉ, app gợi ý bé đi tìm đồ vật có âm vừa học và vận động một chút.</p>
 
         <h2>Khoá bé trong màn đang học</h2>
         <div className="huong-dan-khoa">
@@ -200,6 +191,74 @@ function TaoHoSoMoi() {
       <input type="text" placeholder="Tên bé mới" value={ten} onChange={(e) => setTen(e.target.value)} />
       <label><input type="checkbox" checked={chuaNoi} onChange={(e) => setChuaNoi(e.target.checked)} /> Chưa nói được</label>
       <button type="button" onClick={() => { if (ten.trim()) { taoHoSo(ten, chuaNoi); setTen('') } }}>Thêm hồ sơ</button>
+    </div>
+  )
+}
+
+/** Mức đang lưu mà không có trong danh sách (vd bản lưu cũ) vẫn hiện được. */
+function coMuc(ds: readonly number[], v: number): number[] {
+  return ds.includes(v) ? [...ds] : [...ds, v].sort((a, b) => (a || 1e9) - (b || 1e9))
+}
+
+const tenPhut = (n: number) => (!n ? 'không giới hạn' : n >= 60 && n % 30 === 0 ? `${Math.floor(n / 60)} giờ${n % 60 ? ' rưỡi' : ''}` : `${n} phút`)
+
+/** Ba mẹ chỉnh các mốc thời gian khoá app: phiên học, nghỉ, giới hạn ngày, khung giờ học. */
+function CaiDatGioHoc() {
+  const td = useTienDo()
+  const dangNghi = td.nghiDen > Date.now()
+  const gioMo = new Date(td.nghiDen).toLocaleString('vi', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })
+  const lyDo = td.lyDoNghi === 'khung' ? 'ngoài khung giờ học' : td.lyDoNghi === 'ngay' ? 'đã học đủ giờ hôm nay' : 'hết phiên, đang nghỉ mắt'
+  return (
+    <div>
+      <div className="hang-cai-dat">
+        <label htmlFor="gh-phien">Mỗi phiên học</label>
+        <select id="gh-phien" value={td.phutMoiPhien} onChange={(e) => datGioHoc({ phutMoiPhien: Number(e.target.value) })}>
+          {coMuc(MUC_PHUT_MOI_PHIEN, td.phutMoiPhien).map((n) => <option key={n} value={n}>{tenPhut(n)}</option>)}
+        </select>
+      </div>
+      <div className="hang-cai-dat">
+        <label htmlFor="gh-nghi">Hết phiên thì nghỉ</label>
+        <select id="gh-nghi" value={td.phutNghi} disabled={!td.phutMoiPhien} onChange={(e) => datGioHoc({ phutNghi: Number(e.target.value) })}>
+          {coMuc(MUC_PHUT_NGHI, td.phutNghi).map((n) => <option key={n} value={n}>{tenPhut(n)}</option>)}
+        </select>
+      </div>
+      <div className="hang-cai-dat">
+        <label htmlFor="gh-ngay">Mỗi ngày tối đa</label>
+        <select id="gh-ngay" value={td.phutMoiNgay} onChange={(e) => datGioHoc({ phutMoiNgay: Number(e.target.value) })}>
+          {coMuc(MUC_PHUT_MOI_NGAY, td.phutMoiNgay).map((n) => <option key={n} value={n}>{tenPhut(n)}</option>)}
+        </select>
+      </div>
+      <div className="hang-cai-dat">
+        <label htmlFor="gh-lai">Đủ giờ ngày thì mở lại</label>
+        <select id="gh-lai" value={td.gioHocLai} disabled={!td.phutMoiNgay} onChange={(e) => datGioHoc({ gioHocLai: Number(e.target.value) })}>
+          {coMuc(MUC_GIO_HOC_LAI, td.gioHocLai).map((n) => <option key={n} value={n}>{n} giờ sáng mai</option>)}
+        </select>
+      </div>
+      <div className="hang-cai-dat">
+        <label htmlFor="gh-tu">Chỉ cho học từ</label>
+        <select id="gh-tu" value={td.gioTu} onChange={(e) => datGioHoc({ gioTu: Number(e.target.value) })}>
+          {coMuc(MUC_GIO_TU, td.gioTu).map((n) => <option key={n} value={n}>{n ? tenGio(n) : 'lúc nào cũng được'}</option>)}
+        </select>
+      </div>
+      <div className="hang-cai-dat">
+        <label htmlFor="gh-den">đến</label>
+        <select id="gh-den" value={td.gioDen} onChange={(e) => datGioHoc({ gioDen: Number(e.target.value) })}>
+          {coMuc(MUC_GIO_DEN, td.gioDen).filter((n) => n > td.gioTu).map((n) => <option key={n} value={n}>{n === 24 ? 'hết ngày' : tenGio(n)}</option>)}
+        </select>
+      </div>
+      <p className="ghi-chu-nmo">
+        {coKhungGio(td.gioTu, td.gioDen)
+          ? `Ngoài khung ${tenGio(td.gioTu)} – ${tenGio(td.gioDen)}, app hiện màn nghỉ và bé không học được. `
+          : ''}
+        Tổ chức Y tế Thế giới khuyên trẻ 2–4 tuổi xem màn hình tổng cộng không quá 1 giờ mỗi ngày, ít hơn càng tốt.
+        Lúc nghỉ, app gợi ý bé đi tìm đồ vật có âm vừa học và vận động một chút. Các mốc này lưu riêng cho từng bé.
+      </p>
+      {dangNghi && (
+        <div className="hang-nut-nl">
+          <span>Đang khoá ({lyDo}) tới {gioMo}.</span>
+          <button type="button" onClick={() => hetNghi()}>Cho bé học tiếp</button>
+        </div>
+      )}
     </div>
   )
 }
