@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE } from 'react'
-import { doc, rung } from '../am-thanh.ts'
+import { doc, loiKhen, rung } from '../am-thanh.ts'
 import { chamNet, doiCho, LOI_NHAC, tinhDoDoi, tinhSao, type DoKho } from '../engine/cham-net.ts'
-import { doDai, docPath, huongDau, layDeu, raiDoc, type Diem } from '../engine/net-viet.ts'
+import { doDai, docPath, huongDau, khoangCach, layDeu, raiDoc, type Diem } from '../engine/net-viet.ts'
 import { khungOLi, type BaiViet } from '../tap-viet/mau.ts'
 
 /** 1 xem mẫu · 2 tô theo chấm · 3 tô mờ · 4 viết theo mẫu. */
@@ -65,8 +65,12 @@ function DauNet(props: { diem: Diem[]; so: number; muiTen: boolean; diemCuoi: bo
  * Đường chấm dọc nét để bé tô theo, kèm mũi tên nhỏ chỉ chiều viết
  * suốt dọc nét (cả nét cong lẫn nét thẳng).
  */
-function DuongCham(props: { diem: Diem[]; muiTen: boolean; dang: boolean }) {
-  const cham = raiDoc(props.diem, 0.5)
+/** Khoảng cách giữa hai chấm dọc nét (li). */
+const BUOC_CHAM = 0.5
+
+function DuongCham(props: { diem: Diem[]; muiTen: boolean; dang: boolean; dan?: number }) {
+  const cham = raiDoc(props.diem, BUOC_CHAM)
+  const dan = props.dan
   // Mũi tên nằm giữa hai chấm (cứ 3 khoảng một mũi tên), không đè lên chấm.
   const mui: (Diem & { h: Diem })[] = []
   if (props.muiTen) {
@@ -85,7 +89,13 @@ function DuongCham(props: { diem: Diem[]; muiTen: boolean; dang: boolean }) {
   const f = (q: Diem) => `${q.x.toFixed(3)} ${(-q.y).toFixed(3)}`
   return (
     <g className={props.dang ? 'duong-cham dang' : 'duong-cham'} aria-hidden>
-      {cham.map((c, k) => <circle key={k} cx={c.x} cy={-c.y} r={0.1} className="cham-net" />)}
+      {dan !== undefined && dan > 0 && (
+        <path d={diemThanhD(cham.slice(0, dan))} className="vet-dan" />
+      )}
+      {cham.map((c, k) => (
+        <circle key={k} cx={c.x} cy={-c.y} r={dan === k ? 0.22 : 0.1}
+          className={dan === undefined ? 'cham-net' : k < dan ? 'cham-net qua' : k === dan ? 'cham-net toi' : 'cham-net'} />
+      ))}
       {mui.map((m, k) => {
         const vg = { x: -m.h.y, y: m.h.x }
         const dinh = { x: m.x + m.h.x * 0.15, y: m.y + m.h.y * 0.15 }
@@ -239,12 +249,17 @@ export function BangVe(props: {
   const [netSai, setNetSai] = useState<string>()
   const [demo, setDemo] = useState<number>()
   const soSai = useRef(0)
+  // Dắt từng chấm: bé chưa viết được nét thì đi theo từng chấm một, chạm tới chấm nào chấm đó xanh.
+  const [dan, setDan] = useState<number>()
+  const danRef = useRef<number | undefined>(undefined)
+  const danVet = useRef<Diem[]>([])
+  const datDan = (v: number | undefined) => { danRef.current = v; setDan(v) }
   const tongSai = useRef(0)
   const doDoi = useRef<Diem>({ x: 0, y: 0 })
   const daXong = useRef(false)
 
   const lamLai = () => {
-    setDaViet([]); setDiem([]); setNetSai(undefined); setDemo(undefined)
+    setDaViet([]); setDiem([]); setNetSai(undefined); setDemo(undefined); datDan(undefined); danVet.current = []
     soSai.current = 0; tongSai.current = 0; doDoi.current = { x: 0, y: 0 }; daXong.current = false
     mucRef.current?.setAttribute('d', '')
   }
@@ -252,6 +267,8 @@ export function BangVe(props: {
 
   const iNet = daViet.length
   const netDang = bai.net[iNet]
+  const chamDang = useMemo(() => (netDang ? raiDoc(netDang.diem, BUOC_CHAM) : []), [netDang])
+  const coTheDan = muc !== 4 && !props.nham && chamDang.length >= 2
 
   useEffect(() => {
     if (!netSai) return
@@ -273,15 +290,53 @@ export function BangVe(props: {
     e.preventDefault()
     e.currentTarget.setPointerCapture(e.pointerId)
     const inv = ctm.inverse()
-    dang.current = { id: e.pointerId, diem: [doiToaDo(e, inv)], inv }
+    const p0 = doiToaDo(e, inv)
+    const k = danRef.current
+    if (k !== undefined && chamDang[k] && khoangCach(p0, chamDang[k]) > 0.9) {
+      doc('Con đặt bút vào chấm màu cam nhé')
+      return
+    }
+    tienDan(p0)
+    dang.current = { id: e.pointerId, diem: [p0], inv }
     mucRef.current?.setAttribute('d', diemThanhD(dang.current.diem))
+  }
+
+  /** Đang dắt từng chấm: bút chạm tới chấm kế (cho lướt qua tối đa 2 chấm) thì chấm đó xanh. */
+  const tienDan = (p: Diem) => {
+    let k = danRef.current
+    if (k === undefined) return
+    const dau = k
+    for (let j = k; j < Math.min(k + 3, chamDang.length); j++) {
+      if (khoangCach(p, chamDang[j]) < 0.45) k = j + 1
+    }
+    if (k !== dau) datDan(k)
+  }
+
+  const thanhCong = (netBe: Diem[], d: number) => {
+    rung(15)
+    soSai.current = 0
+    datDan(undefined)
+    danVet.current = []
+    const moiDiem = [...diem, d]
+    setDiem(moiDiem)
+    setDaViet([...daViet, netBe])
+    if (iNet + 1 === bai.net.length) {
+      daXong.current = true
+      const sao = tinhSao(moiDiem, tongSai.current)
+      const tatCa = [...daViet, netBe]
+      setTimeout(() => props.xong(sao, tatCa), 450)
+    }
   }
 
   const di = (e: PE<SVGSVGElement>) => {
     const d = dang.current
     if (!d || d.id !== e.pointerId) return
     const cacSuKien = e.nativeEvent.getCoalescedEvents?.() ?? []
-    for (const ev of cacSuKien.length ? cacSuKien : [e.nativeEvent]) d.diem.push(doiToaDo(ev, d.inv))
+    for (const ev of cacSuKien.length ? cacSuKien : [e.nativeEvent]) {
+      const p = doiToaDo(ev, d.inv)
+      d.diem.push(p)
+      tienDan(p)
+    }
     mucRef.current?.setAttribute('d', diemThanhD(d.diem))
   }
 
@@ -291,6 +346,15 @@ export function BangVe(props: {
     dang.current = null
     mucRef.current?.setAttribute('d', '')
     if (!netDang) return
+    if (danRef.current !== undefined) {
+      // Dắt từng chấm: nhấc bút giữa chừng thì giữ chỗ đã đi, bé đặt lại vào chấm cam để đi tiếp.
+      danVet.current.push(...d.diem)
+      if (danRef.current >= chamDang.length) {
+        doc(loiKhen())
+        thanhCong(danVet.current, 0.2)
+      }
+      return
+    }
     let be = d.diem
     if (muc === 4) {
       if (iNet === 0) doDoi.current = tinhDoDoi(be, netDang.diem)
@@ -298,24 +362,20 @@ export function BangVe(props: {
     }
     const kq = chamNet(be, netDang.diem, muc === 4 ? 'viet' : 'to', props.doKho)
     if (kq.dat) {
-      rung(15)
-      soSai.current = 0
-      const moiDiem = [...diem, kq.diem]
-      setDiem(moiDiem)
-      setDaViet([...daViet, d.diem])
-      if (iNet + 1 === bai.net.length) {
-        daXong.current = true
-        const sao = tinhSao(moiDiem, tongSai.current)
-        const netBe = [...daViet, d.diem]
-        setTimeout(() => props.xong(sao, netBe), 450)
-      }
+      thanhCong(d.diem, kq.diem)
       return
     }
     soSai.current++
     tongSai.current++
     setNetSai(diemThanhD(d.diem))
     rung([20, 60, 20])
-    if (soSai.current >= 3) {
+    if (soSai.current >= 2 && coTheDan) {
+      // Sai 2 lần cùng một nét ở mức tô: dắt bé đi theo từng chấm một.
+      soSai.current = 0
+      danVet.current = []
+      datDan(0)
+      doc('Con đi theo từng chấm màu cam nhé')
+    } else if (soSai.current >= 3) {
       // Sai 3 lần cùng một nét: vẽ mẫu nét đó cho bé xem rồi làm lại, không khoá bé.
       soSai.current = 0
       doc('Con xem lại nhé')
@@ -325,6 +385,8 @@ export function BangVe(props: {
 
   const xoaNet = () => {
     if (!daViet.length || daXong.current) return
+    datDan(undefined)
+    danVet.current = []
     setDaViet(daViet.slice(0, -1))
     setDiem(diem.slice(0, -1))
   }
@@ -354,7 +416,7 @@ export function BangVe(props: {
           <OLi khung={khung} />
           {hienMau && bai.net.map((n, k) => <path key={k} d={pathLat(n.d)} className="net-mo nhat" />)}
           {hienMau && bai.net.map((n, k) => k >= iNet && (
-            <DuongCham key={`c${k}`} diem={n.diem} muiTen={k === iNet} dang={k === iNet} />
+            <DuongCham key={`c${k}`} diem={n.diem} muiTen={k === iNet} dang={k === iNet} dan={k === iNet ? dan : undefined} />
           ))}
         </>
       )}
