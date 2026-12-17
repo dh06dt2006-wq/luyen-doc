@@ -112,9 +112,14 @@ body.yen-tinh .dau-net .cham-dau { animation: none; }
 .bang-co-mau { position: relative; width: min(100%, 760px); display: flex; justify-content: center; }
 .bang-co-mau > .bang-ve { width: 100%; }
 .mau-goc {
-  position: absolute; top: 6px; left: 6px; width: clamp(56px, 16%, 120px); max-height: 30%;
+  position: absolute; top: 6px; left: 6px; width: clamp(96px, 28%, 200px); max-height: 40%;
   background: #fff; border: 2px solid #e8dccd; border-radius: 12px; padding: 4px; pointer-events: none;
   box-shadow: 0 2px 0 rgba(59, 42, 20, 0.08);
 }
-.net-goc { fill: none; stroke: #3b2a14; stroke-width: 0.4; stroke-linecap: round; stroke-linejoin: round; }
-.ke-chan-goc { stroke: #c9b8f0; stroke-width: 0.1; }
+
+/* Chữ hướng dẫn như vở mẫu: chữ hồng, mũi tên cạnh nét, số thứ tự, vạch đứt chỗ đặt bút. */
+.net-huong-dan { fill: none; stroke: #e0337f; stroke-width: 0.34; stroke-linecap: round; stroke-linejoin: round; }
+.mui-huong-dan { fill: none; stroke: #e0337f; stroke-width: 0.12; stroke-linecap: round; stroke-linejoin: round; }
+.dau-huong-dan { fill: #e0337f; }
+.so-huong-dan { font-size: 0.75px; font-weight: 700; fill: #e0337f; text-anchor: middle; dominant-baseline: central; }
+.vach-dat-but { stroke: #e0337f; stroke-width: 0.06; stroke-dasharray: 0.25 0.18; opacity: 0.8; }
