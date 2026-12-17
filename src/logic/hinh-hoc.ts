@@ -150,3 +150,25 @@ export const TRANH_HINH: TranhHinh[] = [
 
 /** Các loại hình có trong tranh. */
 export const loaiTrongTranh = (t: TranhHinh): LoaiHinh[] => CAC_LOAI.filter((l) => t.manh.some((m) => m.loai === l))
+
+const KHOA_DA_XEM = 'luyen-doc:hinh-hoc:da-xem'
+
+/** Các hình bé đã chạm xem ở phần Làm quen (học theo lộ trình: xem đủ 4 hình mới chơi Tìm hình). */
+export function hinhDaXem(): LoaiHinh[] {
+  try {
+    const s = localStorage.getItem(KHOA_DA_XEM)
+    return s ? (JSON.parse(s) as string[]).filter((x): x is LoaiHinh => (CAC_LOAI as string[]).includes(x)) : []
+  } catch {
+    return []
+  }
+}
+
+export function ghiDaXem(l: LoaiHinh): LoaiHinh[] {
+  const ds = hinhDaXem()
+  if (ds.includes(l)) return ds
+  const moi = [...ds, l]
+  try { localStorage.setItem(KHOA_DA_XEM, JSON.stringify(moi)) } catch { /* bỏ qua */ }
+  return moi
+}
+
+export const xemDuHinh = (ds: readonly LoaiHinh[]) => CAC_LOAI.every((l) => ds.includes(l))

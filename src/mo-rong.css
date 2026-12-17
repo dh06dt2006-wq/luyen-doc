@@ -594,3 +594,15 @@ body.dang-khoa .nut-ve-nha { visibility: hidden; }
 .hom-nay-the.chu { background: #f9c9d4; }
 .hom-nay-the.van { background: #b9d8f5; }
 .hom-nay-the.tieng { background: #d0f4de; }
+
+/* Hành trình: chặng chưa mở (học theo lộ trình) và các bài trong chặng */
+.diem-tram.khoa-lt { background: #f3f4f6; border-style: dashed; opacity: 0.7; }
+.bai-chang { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 12px; }
+.o-bai-chang {
+  min-width: 96px; min-height: 72px; border-radius: 18px; border: 3px solid var(--vien); background: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 22px;
+}
+.o-bai-chang .so-bai { font-size: 16px; color: #7a6448; }
+.o-bai-chang.xong { background: #eef8f1; border-color: #a9dcbc; }
+.o-bai-chang.dang-hoc { background: var(--cam-nhat); border-color: var(--cam); box-shadow: 0 0 0 5px rgba(255, 159, 28, 0.2); }
+.o-bai-chang.khoa-lt { opacity: 0.45; filter: grayscale(0.7); }

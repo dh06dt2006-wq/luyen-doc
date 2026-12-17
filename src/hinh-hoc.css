@@ -35,3 +35,4 @@
   .hh-luoi { max-width: calc((100dvh - 200px) * 1.5 + 20px); flex: 0 0 auto; }
   .hh-tranh { max-height: calc(100dvh - 140px); }
 }
+.hh-mau.da-xem { border-color: var(--xanh); }

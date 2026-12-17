@@ -313,6 +313,11 @@ function CaiDatBai(props: { cd: CaiDat }) {
         </select>
       </div>
       <div className="hang-cai-dat">
+        <label htmlFor="cd-lo-trinh">Học theo lộ trình: chưa xong bài trước thì chưa vào được bài sau</label>
+        <input id="cd-lo-trinh" type="checkbox" checked={cd.hocTheoLoTrinh} onChange={(e) => dat({ hocTheoLoTrinh: e.target.checked })} />
+      </div>
+      <p className="ghi-chu-nmo">Áp dụng cho Bài học, Hành trình, Tập viết, Chữ nhám, Bảng tiếng, Nối điểm và Hình học. Tắt thì bé vào được mọi bài; tiến độ của bé vẫn giữ nguyên. Muốn mở tới một bài nhất định thì dùng ô "Mở tới bài" ở phần báo cáo phía trên.</p>
+      <div className="hang-cai-dat">
         <label htmlFor="cd-ke-viec">Trang chủ kiểu "kệ việc" (Montessori): chỉ bày 3–4 việc vừa sức để bé tự chọn</label>
         <input id="cd-ke-viec" type="checkbox" checked={cd.keViec} onChange={(e) => dat({ keViec: e.target.checked })} />
       </div>

@@ -40,6 +40,7 @@ import { ChuyenCan } from './man-hinh/ChuyenCan.tsx'
 import { layCaiDat } from './logic/cai-dat.ts'
 import { ngayKhoa, nhanCuaNgay, vuaDat } from './logic/chuyen-can.ts'
 import { NutKhoa, vaoToanManHinh } from './man-hinh/NutKhoa.tsx'
+import { baiDaMo } from './logic/lo-trinh.ts'
 import { choPhep, datKhoa, khoaDuoc, layKhoa, nhomCua, useKhoa } from './logic/khoa-man.ts'
 
 export type ManHinh = 'trang-chu' | 'bai-hoc' | 'tro-choi' | 'lat-the' | 'nho-chuoi' | 'xep-cau' | 'sao-bang' | 'chu-cai' | 'nghe-tim' | 'phan-biet' | 'thanh-dieu' | 'ghep-van' | 'bang-tieng' | 'cong' | 'nguoi-lon' | 'quan-tri' | 'xep-lop'
@@ -204,7 +205,8 @@ export function App() {
   let manHinh: ReactElement
   switch (man) {
     case 'bai-hoc':
-      manHinh = baiDangHoc
+      // Học theo lộ trình: bài chưa mở thì về danh sách bài (chặn mọi lối vào tắt).
+      manHinh = baiDangHoc && baiDaMo(baiDangHoc, td.baiDaXong, cd.hocTheoLoTrinh)
         ? <HocBai key={baiDangHoc} dl={dl} di={(m) => { setBaiDangHoc(undefined); di(m) }} bai={baiDangHoc} veDanhSach={() => setBaiDangHoc(undefined)} />
         : <DanhSachBai dl={dl} di={di} moBai={setBaiDangHoc} />
       break
@@ -218,7 +220,12 @@ export function App() {
     case 'noi-diem': manHinh = <NoiDiem di={di} />; break
     case 'chu-cai': manHinh = <BangChuCai dl={dl} di={di} />; break
     case 'so-dem': manHinh = <SoDem di={di} />; break
-    case 'hanh-trinh': manHinh = <HanhTrinh dl={dl} di={di} />; break
+    case 'hanh-trinh': manHinh = <HanhTrinh dl={dl} di={di} moBai={(b) => {
+      const k = layKhoa()
+      // Đang khoá màn ở Hành trình thì không sang Bài học được.
+      if (k && !choPhep(k, 'bai-hoc')) { doc(['Con gọi ba mẹ mở khoá nhé']); return }
+      di('bai-hoc'); setBaiDangHoc(b)
+    }} />; break
     case 'chuyen-can': manHinh = <ChuyenCan di={di} />; break
     case 'tap-viet': manHinh = <TapViet di={di} dl={dl} />; break
     case 'on-tap': manHinh = <OnTap dl={dl} di={di} />; break

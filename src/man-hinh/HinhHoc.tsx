@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import '../hinh-hoc.css'
 import { doc, dungDoc, loiKhen, rung } from '../am-thanh.ts'
 import {
-  CAC_LOAI, dichTiep, duongHinh, GIOI_THIEU, loaiTrongTranh, taoLuot, TEN_HINH, TRANH_HINH,
-  type Diem, type HinhVe, type LoaiHinh, type TranhHinh,
+  CAC_LOAI, dichTiep, duongHinh, ghiDaXem, GIOI_THIEU, hinhDaXem, loaiTrongTranh, taoLuot, TEN_HINH, TRANH_HINH,
+  type Diem, type HinhVe, type LoaiHinh, type TranhHinh, xemDuHinh,
 } from '../logic/hinh-hoc.ts'
+import { useCaiDat } from '../logic/cai-dat.ts'
 import { tron } from '../logic/tro-choi.ts'
 import { HoanThanh, KhungMan, NutLoa, type Di } from './chung.tsx'
 import { NutVeTroChoi } from './TroChoi.tsx'
@@ -34,10 +35,15 @@ export function HinhHoc(props: { di: Di }) {
 function LamQuen(props: { di: Di; choi: () => void }) {
   const [dang, setDang] = useState<LoaiHinh>()
   const [canh, setCanh] = useState<number>()
+  const [daXem, setDaXem] = useState(hinhDaXem)
+  const { hocTheoLoTrinh } = useCaiDat()
+  // Học theo lộ trình: làm quen đủ 4 hình rồi mới chơi Tìm hình.
+  const choiDuoc = !hocTheoLoTrinh || xemDuHinh(daXem)
 
   const cham = (l: LoaiHinh) => {
     rung()
     setDang(l)
+    setDaXem(ghiDaXem(l))
     setCanh(undefined)
     const gt = GIOI_THIEU[l]
     // Nhịp 0 là tên hình, các nhịp đếm tô sáng từng cạnh, nhịp cuối là câu tả.
@@ -53,7 +59,7 @@ function LamQuen(props: { di: Di; choi: () => void }) {
           const h = MAU[l]
           const dinh = h.dinh
           return (
-            <button key={l} type="button" className={`hh-mau ${dang === l ? 'dang-chon' : ''}`} aria-label={TEN_HINH[l]} onClick={() => cham(l)}>
+            <button key={l} type="button" className={`hh-mau ${dang === l ? 'dang-chon' : ''} ${!choiDuoc && daXem.includes(l) ? 'da-xem' : ''}`} aria-label={TEN_HINH[l]} onClick={() => cham(l)}>
               <svg viewBox="0 0 100 100" aria-hidden>
                 <path d={duongHinh(h)} fill={h.mau} className="hh-net" />
                 {dang === l && dinh && canh !== undefined && (
@@ -67,7 +73,11 @@ function LamQuen(props: { di: Di; choi: () => void }) {
         })}
       </nav>
       <div className="hh-choi">
-        <button type="button" className="nut-chinh" aria-label="Chơi tìm hình" onClick={() => { doc('Tìm hình'); props.choi() }}>🔍 ▶</button>
+        <button type="button" className={`nut-chinh ${choiDuoc ? '' : 'chua-mo-lt'}`} aria-label={choiDuoc ? 'Chơi tìm hình' : 'Chơi tìm hình (chưa mở)'}
+          onClick={() => {
+            if (!choiDuoc) { doc(['Con chạm xem hết các hình trước nhé', `Còn ${CAC_LOAI.length - daXem.length} hình nữa`]); return }
+            doc('Tìm hình'); props.choi()
+          }}>🔍 ▶</button>
       </div>
     </KhungMan>
   )

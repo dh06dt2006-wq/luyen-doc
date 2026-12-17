@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { doc, dungDoc } from '../am-thanh.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
+import { useCaiDat } from '../logic/cai-dat.ts'
+import { baiDaMo, loiChuaMo } from '../logic/lo-trinh.ts'
 import { useTienDo } from '../logic/tien-do.ts'
 import { baiDayChu, CHU_CAI, type BaiViet } from '../tap-viet/mau.ts'
 import { BangVe } from './BangVe.tsx'
@@ -20,6 +22,7 @@ const SO_LAN_TO = 3
  */
 export function ChuNham(props: { di: Di; dl: DuLieuApp; veTapViet: () => void }) {
   const td = useTienDo()
+  const { hocTheoLoTrinh } = useCaiDat()
   const loTrinh = props.dl.loTrinh[td.loTrinh] ?? []
   const ds = useMemo(() => [...CHU_CAI].sort((a, b) => (baiDayChu(loTrinh, a.nhan!) ?? 999) - (baiDayChu(loTrinh, b.nhan!) ?? 999)), [loTrinh])
   const loai = (b: BaiViet) => (props.dl.chuCai.find((c) => c.chu === b.nhan)?.loai === 'nguyen_am' ? 'nguyen-am' : 'phu-am')
@@ -87,9 +90,10 @@ export function ChuNham(props: { di: Di; dl: DuLieuApp; veTapViet: () => void })
         {ds.map((b) => {
           const bai = baiDayChu(loTrinh, b.nhan!)
           const chuaHoc = bai !== undefined && bai > td.baiDaXong + 1
+          const khoa = !baiDaMo(bai, td.baiDaXong, hocTheoLoTrinh)
           return (
-            <button key={b.id} type="button" className={`o-nham ${loai(b)} ${daTo.has(b.id) ? 'da-to' : ''} ${chuaHoc ? 'mo' : ''}`}
-              aria-label={`Chữ ${b.nhan}`} onClick={() => { doc(am(b)); setDang(b) }}>
+            <button key={b.id} type="button" className={`o-nham ${loai(b)} ${daTo.has(b.id) ? 'da-to' : ''} ${chuaHoc && !khoa ? 'mo' : ''} ${khoa ? 'chua-mo-lt' : ''}`}
+              aria-label={`Chữ ${b.nhan}${khoa ? ' (chưa mở)' : ''}`} onClick={() => { if (khoa) { doc(loiChuaMo(bai)); return } doc(am(b)); setDang(b) }}>
               {b.nhan}
             </button>
           )
