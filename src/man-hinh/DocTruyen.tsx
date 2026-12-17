@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import '../doc-truyen.css'
 import { doc, dungDoc, loiKhen } from '../am-thanh.ts'
 import { layCaiDat } from '../logic/cai-dat.ts'
@@ -33,10 +33,13 @@ export function DocTruyen(props: { dl: DuLieuApp; di: Di }) {
           </button>
         ))}
       </nav>
-      <p className="ghi-chu-nmo">Chạm vào chữ hay tranh để nghe. Chữ bé đọc được, tranh thay cho từ khó.</p>
+      <p className="ghi-chu-nmo">Chạm vào chữ hay tranh để nghe. Vuốt sang trái để lật trang sau, sang phải để lật lại.</p>
     </KhungMan>
   )
 }
+
+/** Vuốt ngang quá bấy nhiêu px thì lật trang. */
+const NGUONG_VUOT = 60
 
 type DangNghe = { cau: number; chu?: number } | undefined
 
@@ -47,6 +50,8 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
   // Tranh bé đã chạm: hiện chữ nhỏ dưới tranh để bé nhìn mặt chữ.
   const [daCham, setDaCham] = useState<Set<string>>(new Set())
   const [xong, setXong] = useState(false)
+  /** Hướng lật trang vừa rồi, để chạy hiệu ứng lật sách. */
+  const [huong, setHuong] = useState<'toi' | 'lui'>()
   const trang = truyen.trang[so]
 
   useEffect(() => { setNghe(undefined); return () => dungDoc() }, [so])
@@ -84,7 +89,29 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
       docYNghia(true)
       return
     }
-    setSo(Math.max(0, so + d))
+    if (so + d < 0) return
+    setHuong(d > 0 ? 'toi' : 'lui')
+    setSo(so + d)
+  }
+
+  // Vuốt như lật sách: kéo sang trái → trang sau, kéo sang phải → trang trước.
+  const keo = useRef<{ x: number; y: number; id: number } | undefined>(undefined)
+  const [dx, setDx] = useState(0)
+  const batDauKeo = (e: PointerEvent<HTMLElement>) => { keo.current = { x: e.clientX, y: e.clientY, id: e.pointerId } }
+  const dangKeo = (e: PointerEvent<HTMLElement>) => {
+    const k = keo.current
+    if (!k || k.id !== e.pointerId) return
+    const x = e.clientX - k.x
+    if (Math.abs(x) > 12 && Math.abs(x) > Math.abs(e.clientY - k.y)) setDx(x)
+  }
+  const thaKeo = (e: PointerEvent<HTMLElement>) => {
+    const k = keo.current
+    keo.current = undefined
+    setDx(0)
+    if (!k || k.id !== e.pointerId) return
+    const x = e.clientX - k.x
+    if (Math.abs(x) < NGUONG_VUOT || Math.abs(x) < Math.abs(e.clientY - k.y) * 1.5) return
+    sang(x < 0 ? 1 : -1)
   }
 
   const nutVe = <button type="button" className="nut-tron" aria-label="Các truyện" onClick={props.veDanhSach}>📚</button>
@@ -113,7 +140,10 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
   // Mỗi cụm (chữ/tranh kèm dấu câu dính liền) là một nhịp của nhipTungChu, đánh số k để tô sáng.
   return (
     <KhungMan di={props.di} tieuDe={truyen.ten} ben={nutVe} lop="man-doc-truyen">
-      <section className="dt-trang">
+      <section key={so} className={`dt-trang ${huong ? `lat-${huong}` : ''} ${dx ? 'dang-keo' : ''}`}
+        style={dx ? { transform: `translateX(${dx * 0.35}px) rotateY(${Math.max(-25, Math.min(25, dx / 8))}deg)` } : undefined}
+        onPointerDown={batDauKeo} onPointerMove={dangKeo} onPointerUp={thaKeo}
+        onPointerCancel={() => { keo.current = undefined; setDx(0) }}>
         <p className="dt-canh" aria-hidden>{trang.canh}</p>
         <div className="dt-chu">
           {trang.cau.map((c, i) => {
