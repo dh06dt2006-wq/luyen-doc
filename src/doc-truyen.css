@@ -6,9 +6,8 @@
   box-shadow: 0 6px 0 rgba(59, 42, 20, 0.1);
 }
 .dt-bia:active { transform: scale(0.96); }
-.dt-bia-hinh { font-size: 56px; line-height: 1; letter-spacing: -4px; }
+.dt-bia-hinh { font-size: 50px; line-height: 1; letter-spacing: -4px; white-space: nowrap; }
 .dt-bia-ten { font-size: 20px; font-weight: 700; text-align: center; }
-.dt-bia.khoa { opacity: 0.5; background: #f6efe3; }
 .dt-bia.xong { border-color: var(--xanh); }
 .dt-dau { position: absolute; top: 8px; right: 10px; font-size: 24px; }
 

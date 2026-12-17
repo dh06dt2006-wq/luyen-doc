@@ -3,8 +3,6 @@ import '../doc-truyen.css'
 import { doc, dungDoc, loiKhen } from '../am-thanh.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { taoTraCuu } from '../engine/noi-dung.ts'
-import { useCaiDat } from '../logic/cai-dat.ts'
-import { baiDaMo, loiChuaMo } from '../logic/lo-trinh.ts'
 import { themSao, useTienDo } from '../logic/tien-do.ts'
 import { cauDeDoc, dsTruyen, ghiDaDoc, gomCum, nhipTungChu, tachCau, truyenDaDoc, type Truyen } from '../logic/truyen.ts'
 import { KhungMan, type Di } from './chung.tsx'
@@ -12,7 +10,6 @@ import { KhungMan, type Di } from './chung.tsx'
 /** Đọc truyện cùng bé: danh sách truyện (mở dần theo lộ trình) và màn đọc từng trang. */
 export function DocTruyen(props: { dl: DuLieuApp; di: Di }) {
   const td = useTienDo()
-  const { hocTheoLoTrinh } = useCaiDat()
   const loTrinh = props.dl.loTrinh[td.loTrinh] ?? Object.values(props.dl.loTrinh)[0] ?? []
   const ds = useMemo(() => dsTruyen(loTrinh, taoTraCuu(props.dl.tieng)), [loTrinh, props.dl.tieng])
   const [dangDoc, setDangDoc] = useState<Truyen>()
@@ -26,19 +23,14 @@ export function DocTruyen(props: { dl: DuLieuApp; di: Di }) {
   return (
     <KhungMan di={props.di} tieuDe="Đọc truyện">
       <nav className="dt-luoi" aria-label="Các truyện">
-        {ds.map(({ truyen, bai }) => {
-          const mo = baiDaMo(bai, td.baiDaXong, hocTheoLoTrinh) || daDoc.has(truyen.id)
-          return (
-            <button key={truyen.id} type="button" className={`dt-bia ${mo ? '' : 'khoa'} ${daDoc.has(truyen.id) ? 'xong' : ''}`}
-              aria-label={mo ? truyen.ten : `${truyen.ten}, chưa mở`}
-              onClick={() => { if (!mo) { doc(loiChuaMo(bai)); return } doc(truyen.ten); setDangDoc(truyen) }}>
-              <span className="dt-bia-hinh" aria-hidden>{truyen.bia}</span>
-              <span className="dt-bia-ten">{truyen.ten}</span>
-              {!mo && <span className="dt-dau" aria-hidden>🔒</span>}
-              {daDoc.has(truyen.id) && <span className="dt-dau" aria-hidden>⭐</span>}
-            </button>
-          )
-        })}
+        {ds.map(({ truyen }) => (
+          <button key={truyen.id} type="button" className={`dt-bia ${daDoc.has(truyen.id) ? 'xong' : ''}`}
+            onClick={() => { doc(truyen.ten); setDangDoc(truyen) }}>
+            <span className="dt-bia-hinh" aria-hidden>{truyen.bia}</span>
+            <span className="dt-bia-ten">{truyen.ten}</span>
+            {daDoc.has(truyen.id) && <span className="dt-dau" aria-hidden>⭐</span>}
+          </button>
+        ))}
       </nav>
       <p className="ghi-chu-nmo">Chạm vào chữ hay tranh để nghe. Chữ bé đọc được, tranh thay cho từ khó.</p>
     </KhungMan>
