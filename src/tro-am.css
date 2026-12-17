@@ -3,3 +3,10 @@
 .ta-mau .o-hinh.mau { width: 160px; border-color: var(--xanh); background: #eef9ff; }
 .ta-goi { font-size: 48px; margin: 0; text-align: center; }
 .ta-goi.lon { font-size: 56px; }
+/* Tranh đang được đọc tên sáng lên để bé biết tên nào là tranh nào. */
+.o-hinh.ta-dang-doc { border-color: var(--cam); background: var(--cam-nhat); transform: scale(1.03); transition: transform .15s; position: relative; z-index: 1; }
+.ta-nghe-lai { display: block; margin: 0 auto; background: none; border: 0; cursor: pointer; }
+.o-hinh.da-sai .chu-tu .van-to { color: inherit; }
+.ta-on-lai { font-size: 40px; margin: 0; }
+.ta-da-gap { margin: 8px 0 16px; }
+.ta-da-gap .o-hinh .chu-tu { font-size: 24px; }

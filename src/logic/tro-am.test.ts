@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BaiHoc, Tieng } from '../engine/noi-dung.ts'
-import { amDeChoi, amDeLan, khoHinhAm, loiHoi, quyAm, taoCauAm, vanDeLan, type HinhAm } from './tro-am.ts'
+import { amDeChoi, amDeLan, khoHinhAm, loiHoi, quyAm, taoCauAm, toChuTranh, vanDeLan, type HinhAm } from './tro-am.ts'
 
 const tg = (tieng: string, amDau: string, van: string): Tieng => ({ tieng, amDau, van, thanh: 'ngang', muc: 'thong_dung' })
 const dl = {
@@ -80,5 +80,27 @@ describe('Trò chơi âm', () => {
   it('lời hỏi đọc âm và tên các tranh', () => {
     const c = { loai: 'am-dau' as const, am: 'm', luaChon: kho.slice(0, 2), dapAn: 'mèo' }
     expect(loiHoi(c, (a) => (a === 'm' ? 'mờ' : a))).toEqual(['Hình nào bắt đầu bằng âm mờ?', 'mèo', 'mũ len'])
+  })
+
+  it('tránh hỏi lại tranh đã làm đáp án trong lượt', () => {
+    for (let i = 0; i < 30; i++) {
+      const daHoi = new Set(['mèo', 'mẹ'])
+      const c = taoCauAm(kho, ['m'], 'am-dau', 3, rng, { daHoi })!
+      expect(c.dapAn).toBe('mũ len')
+    }
+    // Hết tranh mới thì vẫn hỏi được.
+    expect(taoCauAm(kho, ['m'], 'am-dau', 3, rng, { daHoi: new Set(['mèo', 'mẹ', 'mũ len']) })).toBeDefined()
+  })
+
+  it('âm bé vừa chọn sai được hỏi lại', () => {
+    for (let i = 0; i < 20; i++) expect(taoCauAm(kho, ['m', 'b', 'c', 'g'], 'am-dau', 3, rng, { amOn: 'g' })!.am).toBe('g')
+  })
+
+  it('chữ dưới tranh: tô âm đầu hoặc vần theo cách viết thật', () => {
+    const h = (tu: string) => kho.find((x) => x.tu === tu)!
+    expect(toChuTranh(h('kẹo'), 'am-dau')).toEqual([{ chu: 'k', dam: true }, { chu: 'ẹo', dam: false }])
+    expect(toChuTranh(h('ghế'), 'khac-am')).toEqual([{ chu: 'gh', dam: true }, { chu: 'ế', dam: false }])
+    expect(toChuTranh(h('mũ len'), 'am-dau')).toEqual([{ chu: 'm', dam: true }, { chu: 'ũ len', dam: false }])
+    expect(toChuTranh(h('mèo'), 'cung-van')).toEqual([{ chu: 'm', dam: false }, { chu: 'èo', dam: true }])
   })
 })

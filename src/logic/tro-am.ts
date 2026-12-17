@@ -18,6 +18,8 @@ export interface HinhAm {
   hinh: string
   /** Âm đầu đã quy về một cách viết (k, q → c; gh → g; ngh → ng). */
   am: string
+  /** Âm đầu đúng như viết trong tiếng đầu (k, gh, ngh…), để tô chữ. */
+  amViet: string
   /** Vần của tiếng đầu tiên (không kèm thanh). */
   van: string
   /** Từ chỉ có một tiếng (dùng cho trò cùng vần). */
@@ -55,7 +57,7 @@ export function khoHinhAm(dl: Pick<DuLieuApp, 'tieng' | 'tuCoHinh'>): HinhAm[] {
     const t = tra.get(cacTieng[0])
     if (!t || !t.amDau || daCo.has(h.tu) || (cacTieng.length > 1 && TU_CHI_LOAI.has(cacTieng[0]))) continue
     daCo.add(h.tu)
-    kq.push({ tu: h.tu, hinh: h.hinh, am: quyAm(t.amDau), van: t.van, motTieng: cacTieng.length === 1 })
+    kq.push({ tu: h.tu, hinh: h.hinh, am: quyAm(t.amDau), amViet: t.amDau, van: t.van, motTieng: cacTieng.length === 1 })
   }
   return kq
 }
@@ -92,13 +94,28 @@ function tron<T>(ds: T[], rng: Rng): T[] {
 }
 const mot = <T,>(ds: T[], rng: Rng): T | undefined => ds[Math.floor(rng() * ds.length)]
 
+export interface TuyChonCau {
+  /** Tranh đã làm đáp án trong lượt này: tránh hỏi lại cho đỡ chán. */
+  daHoi?: ReadonlySet<string>
+  /** Âm bé vừa chọn sai: câu âm đầu kế tiếp hỏi lại âm này. */
+  amOn?: string
+}
+
+/** Lấy một tranh, ưu tiên tranh chưa làm đáp án; hết thì lấy lại. */
+function motMoi(ds: HinhAm[], daHoi: ReadonlySet<string> | undefined, rng: Rng): HinhAm | undefined {
+  const moi = daHoi ? ds.filter((h) => !daHoi.has(h.tu)) : ds
+  return mot(moi.length ? moi : ds, rng)
+}
+
 /** Tạo một câu hỏi; không tạo được (thiếu tranh) thì undefined. */
-export function taoCauAm(kho: HinhAm[], cacAm: string[], loai: LoaiCau, soLuaChon: number, rng: Rng = Math.random): CauAm | undefined {
+export function taoCauAm(kho: HinhAm[], cacAm: string[], loai: LoaiCau, soLuaChon: number, rng: Rng = Math.random, tc: TuyChonCau = {}): CauAm | undefined {
   const n = Math.max(2, Math.min(4, soLuaChon))
+  const { daHoi } = tc
   if (loai === 'am-dau') {
-    const am = mot(cacAm, rng)
+    const chuaHoi = cacAm.filter((a) => kho.some((h) => h.am === a && !daHoi?.has(h.tu)))
+    const am = tc.amOn && cacAm.includes(tc.amOn) ? tc.amOn : mot(chuaHoi.length ? chuaHoi : cacAm, rng)
     if (!am) return undefined
-    const dung = mot(kho.filter((h) => h.am === am), rng)
+    const dung = motMoi(kho.filter((h) => h.am === am), daHoi, rng)
     const sai = tron(kho.filter((h) => !amDeLan(h.am, am)), rng)
     const chon: HinhAm[] = []
     for (const h of sai) if (chon.length < n - 1 && !chon.some((c) => amDeLan(c.am, h.am))) chon.push(h)
@@ -110,14 +127,14 @@ export function taoCauAm(kho: HinhAm[], cacAm: string[], loai: LoaiCau, soLuaCho
     const am = mot(cacAm.filter((a) => kho.filter((h) => h.am === a).length >= k - 1), rng)
     if (!am) return undefined
     const giong = tron(kho.filter((h) => h.am === am), rng).slice(0, k - 1)
-    const khac = mot(kho.filter((h) => !amDeLan(h.am, am)), rng)
+    const khac = motMoi(kho.filter((h) => !amDeLan(h.am, am)), daHoi, rng)
     if (!khac) return undefined
     return { loai, am, luaChon: tron([...giong, khac], rng), dapAn: khac.tu }
   }
   // cung-van: chỉ dùng từ một tiếng để vần rõ ràng.
   const don = kho.filter((h) => h.motTieng)
-  const cap = tron(don, rng).flatMap((a) => don.filter((b) => b.tu !== a.tu && b.van === a.van && b.am !== a.am).map((b) => [a, b] as const))
-  const c = cap[0]
+  const cacCap = tron(don, rng).flatMap((a) => don.filter((b) => b.tu !== a.tu && b.van === a.van && b.am !== a.am).map((b) => [a, b] as const))
+  const c = cacCap.find(([, b]) => !daHoi?.has(b.tu)) ?? cacCap[0]
   if (!c) return undefined
   const [mau, dung] = c
   const chon: HinhAm[] = []
@@ -128,6 +145,26 @@ export function taoCauAm(kho: HinhAm[], cacAm: string[], loai: LoaiCau, soLuaCho
   }
   if (chon.length < n - 1) return undefined
   return { loai, mau, luaChon: tron([dung, ...chon], rng), dapAn: dung.tu }
+}
+
+export interface MauChu { chu: string; dam: boolean }
+
+/**
+ * Chữ hiện dưới tranh SAU khi bé đã chạm (nối tiếng với chữ, như Tìm vần):
+ * câu âm đầu / khác âm tô âm đầu của tiếng đầu; câu cùng vần tô phần vần.
+ */
+export function toChuTranh(h: HinhAm, loai: LoaiCau): MauChu[] {
+  const tu = h.tu.normalize('NFC')
+  const cach = tu.search(/\s/)
+  const dau = cach < 0 ? tu : tu.slice(0, cach)
+  const sau = cach < 0 ? '' : tu.slice(cach)
+  const n = dau.slice(0, h.amViet.length).toLowerCase() === h.amViet ? h.amViet.length : 0
+  // "gì" (gi + i): không tách được vần thì tô cả tiếng.
+  const [a, b] = n > 0 && n < dau.length ? [dau.slice(0, n), dau.slice(n)] : loai === 'cung-van' ? ['', dau] : [dau, '']
+  const kq: MauChu[] = loai === 'cung-van'
+    ? [{ chu: a, dam: false }, { chu: b, dam: true }, { chu: sau, dam: false }]
+    : [{ chu: a, dam: true }, { chu: b + sau, dam: false }]
+  return kq.filter((x) => x.chu)
 }
 
 /** Thứ tự loại câu trong một lượt 10 câu: âm đầu nhiều nhất, rồi khác âm, cùng vần. */
