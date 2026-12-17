@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Tieng } from '../engine/noi-dung.ts'
 import {
-  cauDocDuoc, coVan, hangXom, luaChonBac, phanKhac, taoCauDocTu, taoCauTach, taoCauTimVan, taoThang, tiengLuyen, vanTimDuoc,
+  cauDocDuoc, coVan, hangXom, luaChonBac, phanKhac, taoCauDocTu, taoCauTach, taoCauTimVan, taoThang, tiengLuyen, toVanTrongTu, vanTimDuoc,
 } from './luyen-van.ts'
 import type { DaMo } from './mo-khoa.ts'
 
@@ -67,6 +67,19 @@ describe('luyện ghép vần', () => {
     const tra2 = new Map([...traCuu, ['quả', T('quả', 'qu', 'a', 'hoi')], ['con', T('con', 'c', 'on', 'ngang')]])
     expect(coVan('quả cỏ', 'a', tra2)).toBeUndefined()
     expect(coVan('quả cỏ', 'o', tra2)).toBe(true)
+  })
+
+  it('tìm vần: tô đúng phần vần trong chữ dưới tranh', () => {
+    const tra2 = new Map([...traCuu, ['quả', T('quả', 'qu', 'a', 'hoi')], ['gì', T('gì', 'gi', 'i', 'huyen')]])
+    expect(toVanTrongTu('cá', 'a', tra2)).toEqual([{ chu: 'c', dam: false }, { chu: 'á', dam: true }])
+    expect(toVanTrongTu('bò cỏ', 'o', tra2)).toEqual([
+      { chu: 'b', dam: false }, { chu: 'ò', dam: true }, { chu: ' c', dam: false }, { chu: 'ỏ', dam: true },
+    ])
+    // Từ chỉ loại đứng đầu không tô.
+    expect(toVanTrongTu('quả cà', 'a', tra2)).toEqual([{ chu: 'quả c', dam: false }, { chu: 'à', dam: true }])
+    expect(toVanTrongTu('o', 'o', tra2)).toEqual([{ chu: 'o', dam: true }])
+    expect(toVanTrongTu('gì', 'i', tra2)).toEqual([{ chu: 'gì', dam: true }])
+    expect(toVanTrongTu('bé', 'a', tra2)).toEqual([{ chu: 'bé', dam: false }])
   })
 
   it('đọc từ: tranh đúng có trong lựa chọn, các tranh khác nhau', () => {

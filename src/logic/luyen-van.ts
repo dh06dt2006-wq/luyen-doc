@@ -138,3 +138,38 @@ export function cauDocDuoc(dl: Pick<DuLieuApp, 'cau'>, traCuu: Map<string, Tieng
   const duoc = theoDoDai.filter((c) => docDuocHet(c, traCuu, mo))
   return duoc.length >= toiThieu ? duoc : theoDoDai.slice(0, Math.max(toiThieu, duoc.length))
 }
+
+// ---------- Tìm vần: tô vần trong chữ dưới tranh ----------
+
+export interface MauChu { chu: string; dam: boolean }
+
+/**
+ * Chia từ dưới tranh thành các đoạn để tô: phần vần `van` (kèm dấu thanh) của tiếng chứa vần
+ * thì `dam: true`. "con mèo" + "eo" → con ·m· **èo**. Từ chỉ loại đứng đầu không tô (như coVan).
+ */
+export function toVanTrongTu(tu: string, van: string, traCuu: Map<string, Tieng>): MauChu[] {
+  const chu = tu.normalize('NFC').split(/(\s+)/)
+  const tieng = chu.filter((x) => x.trim() !== '')
+  const boDau = tieng.length > 1 && TU_CHI_LOAI.has(tieng[0].toLowerCase())
+  const kq: MauChu[] = []
+  const them = (s: string, dam: boolean) => {
+    if (!s) return
+    const cuoi = kq[kq.length - 1]
+    if (cuoi && cuoi.dam === dam) cuoi.chu += s
+    else kq.push({ chu: s, dam })
+  }
+  let thu = 0
+  for (const x of chu) {
+    if (x.trim() === '') { them(x, false); continue }
+    const t = traCuu.get(x.toLowerCase())
+    const laChiLoai = boDau && thu === 0
+    thu++
+    if (!t || t.van !== van || laChiLoai) { them(x, false); continue }
+    // Phần vần là phần sau âm đầu; "gì" (gi + i) không tách được thì tô cả tiếng.
+    const dau = x.slice(0, t.amDau.length).toLowerCase() === t.amDau ? t.amDau.length : 0
+    const cat = dau < x.length ? dau : 0
+    them(x.slice(0, cat), false)
+    them(x.slice(cat), true)
+  }
+  return kq
+}
