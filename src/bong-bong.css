@@ -37,7 +37,7 @@
   background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.75) 0 10%, transparent 24%), var(--mau);
   box-shadow: inset -8px -10px 0 rgba(0, 0, 0, 0.12); animation: bb-lac 2.4s ease-in-out infinite alternate;
 }
-.bb-chu { font-size: clamp(88px, 14vw, 128px); font-weight: 700; color: #fff; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.25); line-height: 1; }
+.bb-chu { font-size: calc(clamp(88px, 14vw, 128px) * var(--co, 1)); text-align: center; max-width: 92%; overflow-wrap: normal; font-weight: 700; color: #fff; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.25); line-height: 1; }
 .bb-day { width: 2px; height: 56px; background: rgba(60, 60, 60, 0.45); }
 @keyframes bb-bay { from { transform: translateY(110%); } to { transform: translateY(calc(-1 * var(--cao) - 100%)); } }
 @keyframes bb-lac { from { rotate: calc(var(--lac) * -5deg); } to { rotate: calc(var(--lac) * 5deg); } }
@@ -54,3 +54,7 @@
 /* Chế độ yên tĩnh: vẫn cho bóng bay (trò cần chuyển động), bỏ lắc lư và hiệu ứng nổ. */
 body.yen-tinh .bb-bong { animation: bb-bay var(--bay) linear forwards !important; }
 body.yen-tinh .bb-bong.no, body.yen-tinh .bb-bong.sai { visibility: hidden; }
+
+/* Khu người lớn: ô nhập chữ cho trò bong bóng */
+.hang-cai-dat.cot { flex-direction: column; align-items: stretch; }
+.hang-cai-dat.cot textarea { font-size: 16px; padding: 6px 8px; font-family: inherit; width: 100%; box-sizing: border-box; }
