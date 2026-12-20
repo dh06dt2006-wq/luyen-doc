@@ -11,6 +11,7 @@ import type { DuLieuApp } from '../du-lieu.ts'
 import type { ThanhId } from '../engine/thanh.ts'
 import { chayMayGhep } from '../logic/may-ghep.ts'
 import { datCaiDat, useCaiDat, type CaiDat } from '../logic/cai-dat.ts'
+import { CAC_TOC_DO, TOC_DO, type CauHinhBongBong } from '../logic/bong-bong.ts'
 import { chonHoSo, danhSachHoSo, layHoSoHienTai, taoHoSo, xoaHoSo } from '../logic/ho-so.ts'
 import { ngayKhoa } from '../logic/chuyen-can.ts'
 import { soCanOn } from '../logic/on-tap.ts'
@@ -72,6 +73,9 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
 
         <h2>Cài đặt cho bé</h2>
         <CaiDatBai cd={cd} />
+
+        <h2>Trò Bắn bong bóng chữ</h2>
+        <CaiDatBongBong cd={cd} />
 
         <h2>Thời gian học và khoá app</h2>
         <CaiDatGioHoc />
@@ -391,6 +395,75 @@ function CaiDatBai(props: { cd: CaiDat }) {
           <input id="cd-qua" type="text" maxLength={4} value={cd.khoBau[0] ?? '🎁'} onChange={(e) => dat({ khoBau: [e.target.value, ...cd.khoBau.slice(1)] })} />
         </div>
       )}
+    </div>
+  )
+}
+
+/** Luật trò Bắn bong bóng chữ: điểm thắng/thua, trừ điểm, tốc độ, chữ trên bóng. */
+function CaiDatBongBong(props: { cd: CaiDat }) {
+  const bb = props.cd.bongBong
+  const dat = (p: Partial<CauHinhBongBong>) => datCaiDat({ bongBong: { ...bb, ...p } })
+  return (
+    <div>
+      <div className="hang-cai-dat">
+        <label htmlFor="bb-thang">Thắng khi đạt</label>
+        <select id="bb-thang" value={bb.diemThang} onChange={(e) => dat({ diemThang: Number(e.target.value) as CauHinhBongBong['diemThang'] })}>
+          {[5, 10, 15, 20, 30].map((n) => <option key={n} value={n}>{n} điểm</option>)}
+        </select>
+      </div>
+      <div className="hang-cai-dat">
+        <label htmlFor="bb-thua">Thua khi xuống tới</label>
+        <select id="bb-thua" value={bb.diemThua} onChange={(e) => dat({ diemThua: Number(e.target.value) as CauHinhBongBong['diemThua'] })}>
+          {[3, 5, 10, 15, 20].map((n) => <option key={n} value={n}>âm {n} điểm</option>)}
+          <option value={0}>không bao giờ thua</option>
+        </select>
+      </div>
+      <div className="hang-cai-dat">
+        <label htmlFor="bb-tru">Chọn sai bị trừ 1 điểm</label>
+        <input id="bb-tru" type="checkbox" checked={bb.truDiem} onChange={(e) => dat({ truDiem: e.target.checked })} />
+      </div>
+      <p className="ghi-chu-nmo">Chọn đúng luôn được cộng 1 điểm. Bóng bay mất không bị trừ điểm.</p>
+      <div className="hang-cai-dat">
+        <label htmlFor="bb-che-do">Tốc độ bóng bay</label>
+        <select id="bb-che-do" value={bb.cheDoTocDo} onChange={(e) => dat({ cheDoTocDo: e.target.value as CauHinhBongBong['cheDoTocDo'] })}>
+          <option value="be-chon">bé tự chọn 🐢 🐇 🚀, đổi được mỗi lượt</option>
+          <option value="ngau-nhien">mỗi lượt đổi ngẫu nhiên</option>
+          <option value="nhanh-dan">nhanh dần khi điểm tăng</option>
+        </select>
+      </div>
+      {bb.cheDoTocDo === 'be-chon' && (
+        <div className="hang-cai-dat">
+          <label htmlFor="bb-toc-dau">Tốc độ lúc bắt đầu</label>
+          <select id="bb-toc-dau" value={bb.tocDoDau} onChange={(e) => dat({ tocDoDau: e.target.value as CauHinhBongBong['tocDoDau'] })}>
+            {CAC_TOC_DO.map((t) => <option key={t} value={t}>{TOC_DO[t].hinh} {TOC_DO[t].ten.toLowerCase()}</option>)}
+          </select>
+        </div>
+      )}
+      <div className="hang-cai-dat">
+        <label htmlFor="bb-so-bong">Số bóng cùng lúc</label>
+        <select id="bb-so-bong" value={bb.soBong} onChange={(e) => dat({ soBong: Number(e.target.value) as CauHinhBongBong['soBong'] })}>
+          {[3, 4, 5, 6].map((n) => <option key={n} value={n}>{n} quả</option>)}
+        </select>
+      </div>
+      <div className="hang-cai-dat">
+        <label htmlFor="bb-nguon">Chữ trên bóng</label>
+        <select id="bb-nguon" value={bb.nguonChu} onChange={(e) => dat({ nguonChu: e.target.value as CauHinhBongBong['nguonChu'] })}>
+          <option value="da-hoc">chữ bé đã học</option>
+          <option value="tat-ca">cả bảng chữ cái</option>
+        </select>
+      </div>
+      <div className="hang-cai-dat">
+        <label htmlFor="bb-doc">Đọc chữ theo</label>
+        <select id="bb-doc" value={bb.docTheo} onChange={(e) => dat({ docTheo: e.target.value as CauHinhBongBong['docTheo'] })}>
+          <option value="am">âm (bờ, cờ, dờ…)</option>
+          <option value="ten">tên chữ (bê, xê, dê…)</option>
+        </select>
+      </div>
+      <div className="hang-cai-dat">
+        <label htmlFor="bb-hien">Hiện chữ cần tìm cạnh nút loa</label>
+        <input id="bb-hien" type="checkbox" checked={bb.hienChu} onChange={(e) => dat({ hienChu: e.target.checked })} />
+      </div>
+      <p className="ghi-chu-nmo">Tắt thì bé chỉ nghe rồi tìm (đúng mục đích luyện nghe). Bật khi bé mới chơi.</p>
     </div>
   )
 }

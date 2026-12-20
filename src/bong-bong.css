@@ -1,0 +1,56 @@
+/* Trò Bắn bong bóng chữ (tiền tố bb-) */
+.man-bong-bong .thanh-tren { grid-template-columns: 72px 1fr auto; }
+.bb-tren { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.bb-nghe {
+  display: flex; align-items: center; gap: 8px; min-height: 72px; min-width: 72px; padding: 0 16px; border-radius: 36px;
+  border: 3px solid var(--cam); background: #fff; font-size: 36px;
+}
+.bb-chu-dich { font-size: 48px; font-weight: 700; line-height: 1; }
+.bb-diem { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 120px; }
+.bb-so { font-size: 32px; font-weight: 700; }
+.bb-so small { font-size: 18px; color: #9a8b74; }
+.bb-diem.am .bb-so { color: #d9480f; }
+.bb-thanh { width: 120px; height: 10px; border-radius: 5px; background: var(--vien); overflow: hidden; }
+.bb-thanh span { display: block; height: 100%; background: var(--xanh); transition: width 0.3s; }
+.bb-bien { position: absolute; top: -10px; left: -34px; font-size: 28px; font-weight: 800; animation: bb-bien 0.9s ease-out forwards; pointer-events: none; }
+.bb-bien.cong { color: var(--xanh); }
+.bb-bien.tru { color: #e03131; }
+@keyframes bb-bien { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-36px); opacity: 0; } }
+.bb-toc { display: flex; gap: 6px; }
+.bb-toc > * {
+  width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--vien);
+  background: #fff; font-size: 30px; opacity: 0.55;
+}
+.bb-toc > .chon { opacity: 1; border-color: var(--cam); background: var(--cam-nhat); }
+
+.bb-troi {
+  position: relative; flex: 1; min-height: 360px; margin-top: 12px; border-radius: 24px; overflow: hidden;
+  background: linear-gradient(#8fd3fe, #d7f0ff 70%, #c8f7c5); touch-action: manipulation;
+}
+.bb-bong {
+  position: absolute; bottom: 0; width: clamp(84px, 13vw, 120px); padding: 0; border: 0; background: none;
+  display: flex; flex-direction: column; align-items: center; transform: translateY(110%);
+  animation: bb-bay var(--bay) linear forwards; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+.bb-qua {
+  width: 100%; aspect-ratio: 0.86; border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%; display: grid; place-items: center;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.75) 0 10%, transparent 24%), var(--mau);
+  box-shadow: inset -8px -10px 0 rgba(0, 0, 0, 0.12); animation: bb-lac 2.4s ease-in-out infinite alternate;
+}
+.bb-chu { font-size: clamp(44px, 7vw, 64px); font-weight: 700; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); line-height: 1; }
+.bb-day { width: 2px; height: 46px; background: rgba(60, 60, 60, 0.45); }
+@keyframes bb-bay { from { transform: translateY(110%); } to { transform: translateY(calc(-1 * var(--cao) - 100%)); } }
+@keyframes bb-lac { from { rotate: calc(var(--lac) * -5deg); } to { rotate: calc(var(--lac) * 5deg); } }
+.bb-bong.no, .bb-bong.sai { animation-play-state: paused; }
+.bb-bong.no .bb-qua { animation: bb-no 0.3s ease-out forwards; }
+.bb-bong.no .bb-day { visibility: hidden; }
+.bb-bong.sai .bb-qua { animation: lac 0.4s; filter: grayscale(0.7); }
+@keyframes bb-no { 50% { transform: scale(1.35); opacity: 0.8; } to { transform: scale(1.6); opacity: 0; } }
+.bb-tia { position: absolute; top: 20%; font-size: 72px; animation: bb-tia 0.5s ease-out forwards; pointer-events: none; }
+@keyframes bb-tia { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+.bb-ket { font-size: 72px; margin: 0; }
+.bb-loi { font-size: 32px; font-weight: 700; margin: 0; }
+
+/* Chế độ yên tĩnh: vẫn cho bóng bay (trò cần chuyển động), bỏ lắc lư và hiệu ứng nổ. */
+body.yen-tinh .bb-bong { animation: bb-bay var(--bay) linear forwards !important; }
+body.yen-tinh .bb-bong.no, body.yen-tinh .bb-bong.sai { visibility: hidden; }
