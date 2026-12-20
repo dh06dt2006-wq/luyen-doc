@@ -59,18 +59,16 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
   const ket = () => setNghe(undefined)
   // Đọc to rõ cho bé: chậm hơn tốc độ thường một chút (không nhanh hơn 0.75).
   const tocDo = Math.min(layCaiDat().tocDoDoc, 0.75)
+  /** 🔊 Đọc: đọc cả trang ở tốc độ thường, tô vàng câu đang đọc. */
   const docTrang = () => {
-    const cau = trang.cau
-    doc(cau.map(cauDeDoc), { tocDo, khiDocNhip: (i) => setNghe({ cau: i }) }).then(ket)
+    doc(trang.cau.map(cauDeDoc), { tocDo: layCaiDat().tocDoDoc, khiDocNhip: (i) => setNghe({ cau: i }) }).then(ket)
   }
-  /** Bé chọn một câu: đọc cả câu, tô sáng câu đó. */
-  const docCau = (i: number) => {
-    doc(cauDeDoc(trang.cau[i]), { tocDo, khiDocNhip: () => setNghe({ cau: i }) }).then(ket)
-  }
-  /** Đọc chậm từng chữ, tô sáng từng chữ. */
-  const docCham = (i: number) => {
-    const nhip = nhipTungChu(trang.cau[i])
-    doc(nhip, { tocDo: Math.min(tocDo, 0.65), khiDocNhip: (k) => setNghe({ cau: i, chu: k }), nghi: 300 }).then(ket)
+  /** 🐢 Đọc chậm: đọc từng chữ cả trang, tô sáng đúng chữ đang đọc. */
+  const docChamTrang = () => {
+    const vt: { cau: number; chu: number }[] = []
+    const nhip: string[] = []
+    trang.cau.forEach((c, i) => nhipTungChu(c).forEach((x, k) => { nhip.push(x); vt.push({ cau: i, chu: k }) }))
+    doc(nhip, { tocDo: Math.min(tocDo, 0.65), khiDocNhip: (j) => setNghe(vt[j]), nghi: 300 }).then(ket)
   }
   /** Cuối truyện: kể cho bé nghe ý nghĩa câu chuyện, rồi hỏi bé một câu. */
   const docYNghia = (khen = false) => {
@@ -152,24 +150,22 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
             let k = -1
             return (
               <p key={`${so}-${i}`} className={`dt-cau ${nghe?.cau === i && nghe.chu === undefined ? 'dang-doc' : ''}`}>
-                <span className="dt-nut-cau">
-                  <button type="button" className="dt-nghe-cau" aria-label="Đọc câu này" onClick={() => docCau(i)}>🔊</button>
-                  <button type="button" className="dt-nghe-cau" aria-label="Đọc chậm từng chữ" onClick={() => docCham(i)}>🐢</button>
-                </span>
                 <span className="dt-cau-chu">
                 {gomCum(tachCau(c)).map(({ truoc, m, sau }, j) => {
-                  k++
-                  const sang = nghe?.cau === i && nghe.chu === k
+                  // Mỗi nút giữ số thứ tự của riêng nó (không dùng biến k chung trong onClick,
+                  // nếu không chạm chữ nào cũng tô sáng chữ cuối câu).
+                  const stt = ++k
+                  const sang = nghe?.cau === i && nghe.chu === stt
                   const ma = `${i}-${j}`
                   return (
                     <span key={j} className="dt-cum">
                       {truoc && <span className="dt-dau-cau">{truoc}</span>}
                       {m.loai === 'chu' ? (
                         <button type="button" className={`dt-tu ${sang ? 'sang' : ''}`}
-                          onClick={() => docTu(i, k, m.chu.toLowerCase())}>{m.chu}</button>
+                          onClick={() => docTu(i, stt, m.chu.toLowerCase())}>{m.chu}</button>
                       ) : (
                         <button type="button" className={`dt-tranh ${sang ? 'sang' : ''}`} aria-label={m.tu}
-                          onClick={() => { docTu(i, k, m.tu); setDaCham((s) => new Set(s).add(ma)) }}>
+                          onClick={() => { docTu(i, stt, m.tu); setDaCham((s) => new Set(s).add(ma)) }}>
                           <span className="dt-tranh-hinh" aria-hidden>{m.hinh}</span>
                           <span className={`dt-tranh-chu ${daCham.has(ma) ? 'hien' : ''}`}>{m.tu}</span>
                         </button>
@@ -184,12 +180,13 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
           })}
         </div>
       </section>
-      <nav className="dt-dieu-huong">
-        <button type="button" className="nut-tron" aria-label="Trang trước" disabled={so === 0} onClick={() => sang(-1)}>◀</button>
-        <button type="button" className="nut-chinh dt-doc-mau" aria-label="Đọc mẫu cả trang" onClick={docTrang}>🔊 Đọc mẫu</button>
-        <span className="dt-so-trang" aria-label={`Trang ${so + 1} trên ${truyen.trang.length}`}>
-          {truyen.trang.map((_, i) => <i key={i} className={i === so ? 'dang' : ''} />)}
+      <span className="dt-so-trang" aria-label={`Trang ${so + 1} trên ${truyen.trang.length}`}>
+        {truyen.trang.map((_, i) => <i key={i} className={i === so ? 'dang' : ''} />)}
         </span>
+      <nav className="dt-dieu-huong dt-thanh-duoi">
+        <button type="button" className="nut-tron" aria-label="Trang trước" disabled={so === 0} onClick={() => sang(-1)}>◀</button>
+        <button type="button" className="nut-chinh dt-nut-doc" aria-label="Đọc cả trang" onClick={docTrang}>🔊 Đọc</button>
+        <button type="button" className="nut-chinh dt-nut-doc cham" aria-label="Đọc chậm từng chữ" onClick={docChamTrang}>🐢 Đọc chậm</button>
         <button type="button" className="nut-tron" aria-label={so === truyen.trang.length - 1 ? 'Xong' : 'Trang sau'} onClick={() => sang(1)}>
           {so === truyen.trang.length - 1 ? '✅' : '▶'}
         </button>

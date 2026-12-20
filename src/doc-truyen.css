@@ -36,7 +36,7 @@
 .dt-tu {
   border: 0; background: none; padding: 0 2px; border-radius: 10px; font-size: inherit; line-height: inherit;
 }
-.dt-tu:active, .dt-tu.sang { background: #ffd166; }
+.dt-tu:active, .dt-tu.sang { background: #ffd166; box-shadow: 0 0 0 3px #ff9f1c; }
 .dt-cum { display: inline-flex; align-items: center; white-space: nowrap; }
 .dt-tranh {
   display: inline-flex; flex-direction: column; align-items: center; padding: 2px 6px 0; border-radius: 14px;
@@ -56,7 +56,16 @@
 
 .dt-dieu-huong { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
 .dt-dieu-huong .nut-tron:disabled { opacity: 0.3; }
-.dt-doc-mau { font-size: 24px; }
+.dt-thanh-duoi { flex-wrap: nowrap; margin-top: 8px; }
+.dt-thanh-duoi .dt-nut-doc { font-size: 22px; min-width: 0; padding: 0 18px; white-space: nowrap; }
+.dt-nut-doc.cham { background: #b5ead7; }
+.dt-so-trang { justify-content: center; margin-top: 10px; }
+@media (max-width: 600px) {
+  .dt-thanh-duoi { gap: 6px; margin-bottom: 64px; }
+  .dt-thanh-duoi .dt-nut-doc { min-width: 0; }
+  .dt-thanh-duoi .nut-tron { width: 52px; height: 52px; font-size: 24px; flex: none; }
+  .dt-thanh-duoi .dt-nut-doc { flex: 1; font-size: 18px; padding: 0 8px; min-height: 56px; }
+}
 .dt-so-trang { display: flex; gap: 6px; }
 .dt-so-trang i { width: 12px; height: 12px; border-radius: 50%; background: var(--vien); }
 .dt-so-trang i.dang { background: var(--cam); }
