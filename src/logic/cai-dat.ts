@@ -47,6 +47,12 @@ export interface CaiDat {
   tapToTrongBai: boolean
   /** Bài học 3 giai đoạn của Montessori: sau Làm quen có bước Nhận ra (chạm) và Gọi tên (nói). */
   baGiaiDoan: boolean
+  /** Bài học mở đầu bằng chặng Ôn bài cũ (chạm chữ đã học ở bài trước). */
+  onBaiCu: boolean
+  /** Bài học có chặng Trò chơi (lật thẻ với từ có chữ mới của bài). */
+  troChoiTrongBai: boolean
+  /** Bài học có chặng Kể chuyện (truyện có tiếng chứa chữ mới của bài). */
+  keChuyenTrongBai: boolean
   /** Mục tiêu mỗi ngày (phút): học đủ thì bé được nhãn dán ở Lịch chuyên cần. */
   mucTieuPhut: 5 | 10 | 15 | 20
   /** Trang chủ kiểu "kệ việc" Montessori: chỉ bày 3–4 việc vừa sức, bé tự chọn. */
@@ -84,6 +90,9 @@ export const MAC_DINH: CaiDat = {
   soLanViet: 2,
   tapToTrongBai: true,
   baGiaiDoan: true,
+  onBaiCu: true,
+  troChoiTrongBai: true,
+  keChuyenTrongBai: true,
   mucTieuPhut: 10,
   keViec: true,
   hocTheoLoTrinh: true,
@@ -117,7 +126,7 @@ export function hopNhat(goc: unknown): CaiDat {
   if (typeof td === 'number' && Number.isFinite(td) && td >= 0.5 && td <= 1.2) kq.tocDoDoc = td
   const nghi = d.nghiMs
   if (typeof nghi === 'number' && Number.isFinite(nghi) && nghi >= 0 && nghi <= 1000) kq.nghiMs = nghi
-  for (const tenKhoa of ['coRung', 'giamHoatAnh', 'khongTuNhayBuoc', 'tapToTrongBai', 'baGiaiDoan', 'khoBauBat', 'keViec', 'hocTheoLoTrinh'] as const) {
+  for (const tenKhoa of ['coRung', 'giamHoatAnh', 'khongTuNhayBuoc', 'tapToTrongBai', 'baGiaiDoan', 'onBaiCu', 'troChoiTrongBai', 'keChuyenTrongBai', 'khoBauBat', 'keViec', 'hocTheoLoTrinh'] as const) {
     if (typeof d[tenKhoa] === 'boolean') kq[tenKhoa] = d[tenKhoa] as boolean
   }
   if (Array.isArray(d.khoBau)) {

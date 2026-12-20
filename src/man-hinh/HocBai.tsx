@@ -14,11 +14,15 @@ import { NutChoiCung } from './ChoiCung.tsx'
 import { GoiTen, NhanRa } from './BaGiaiDoan.tsx'
 import { mucDaHoc, mucMoiCuaBai } from '../logic/ba-giai-doan.ts'
 import { BUOC_BAI } from '../logic/huong-dan.ts'
-import { KhungMan, AnhTu, lopTongQuat, mucNhac, NutLoa, ThanhBuoc, useGoiY, type Di } from './chung.tsx'
+import { KhungMan, AnhTu, lopTongQuat, mucNhac, NutLoa, useGoiY, type Di } from './chung.tsx'
+import { chonOnBaiCu, chonTruyenChoBai, docDuocToiBai, tuChoTroChoi, xepBuoc, type BuocBai } from '../logic/khung-bai.ts'
+import { truyenDaDoc } from '../logic/truyen.ts'
+import { KeChuyenBai, LatTheBai, OnBaiCu, ThanhChang, TongKet } from './BaiHocThem.tsx'
 
-type Buoc = 'lam-quen' | 'nhan-ra' | 'goi-ten' | 'tim-hinh' | 'noi' | 'doc-cau' | 'tap-to' | 'ghi-am' | 'nghe-chi' | 'xong'
+type Buoc = BuocBai
 
 const ICON_BUOC: Record<Buoc, string> = {
+  'on-bai-cu': '🔁', 'tro-choi': '🎮', 'ke-chuyen': '📚',
   'lam-quen': '👀', 'nhan-ra': '👉', 'goi-ten': '🗣️', 'tim-hinh': '🔍', 'noi': '🧩', 'doc-cau': '📖', 'tap-to': '✏️', 'ghi-am': '🎙️', 'nghe-chi': '👂', 'xong': '⭐',
 }
 
@@ -29,7 +33,9 @@ function tron<T>(a: T[]): T[] {
 }
 
 /**
- * Module 3: một bài học 5 bước. Bước nào không đủ dữ liệu thì tự bỏ qua.
+ * Module 3: một bài học theo chặng (src/logic/khung-bai.ts):
+ * Ôn bài cũ → Học chữ mới → Đọc → Viết → Trò chơi → Kể chuyện → Tổng kết.
+ * Bước nào không đủ dữ liệu thì tự bỏ qua.
  * GĐ6.1: bé "chưa nói" thì bước ghi âm thay bằng nghe–chỉ, không bao giờ hỏi micro.
  */
 export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: () => void }) {
@@ -73,17 +79,25 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
   const tenMuc = (x: string) => dl.amDau.find((a) => a.am === x)?.tenDoc || dl.chuCai.find((c) => c.chu === x)?.tenAm || x
   const coBaGd = cd.baGiaiDoan && moi3.length > 0
 
-  const cacBuoc: Buoc[] = [
+  // Chặng thêm: ôn bài cũ, trò chơi, kể chuyện (ba mẹ tắt được từng chặng).
+  const onCu = useMemo(() => (b ? chonOnBaiCu(dsBai, b.bai, layTienDo().the, Date.now()) : { on: [], nhieu: [] }), [dsBai, b])
+  const tuChoi = useMemo(() => (b ? tuChoTroChoi(dl.tuCoHinh, coDonVi, docDuocToiBai(dsBai, b.bai, traCuu)) : []), [dl, dsBai, b, traCuu])
+  const truyen = useMemo(() => (b ? chonTruyenChoBai(b, dsBai, traCuu, truyenDaDoc()) : undefined), [b, dsBai, traCuu])
+
+  const cacBuoc: Buoc[] = useMemo(() => xepBuoc(new Set<Buoc>([
+    ...(cd.onBaiCu && onCu.on.length ? ['on-bai-cu' as const] : []),
     'lam-quen',
     ...(coBaGd && moi3.length + daHoc3.length >= 2 ? ['nhan-ra' as const] : []),
     ...(coBaGd && !chuaNoi ? ['goi-ten' as const] : []),
     ...(hinhTimDuoc.length ? ['tim-hinh' as const] : []),
     ...(tuNoi.length >= 2 ? ['noi' as const] : []),
     'doc-cau',
-    ...(cd.tapToTrongBai && vietDuoc.length ? ['tap-to' as const] : []),
     ...(coGhiAm ? ['ghi-am' as const] : chuaNoi ? ['nghe-chi' as const] : []),
+    ...(cd.tapToTrongBai && vietDuoc.length ? ['tap-to' as const] : []),
+    ...(cd.troChoiTrongBai && tuChoi.length ? ['tro-choi' as const] : []),
+    ...(cd.keChuyenTrongBai && truyen ? ['ke-chuyen' as const] : []),
     'xong',
-  ]
+  ])), [b?.bai])
   const [iBuoc, setIBuoc] = useState(0)
   const [choTiep, setChoTiep] = useState(false)
   const buoc = cacBuoc[iBuoc]
@@ -98,7 +112,7 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
     if (buoc === 'xong' && b) {
       setDuocSao(b.bai > layTienDo().baiDaXong)
       xongBai(b.bai)
-      doc(['Con giỏi lắm!', 'Xong bài', String(b.bai)])
+      doc(['Con giỏi lắm!', 'Xong bài', String(b.bai), ...(moi3.length ? ['Hôm nay con học', ...moi3.map((m) => tenMuc(m.chu))] : [])])
     }
   }, [buoc, b])
   // Rời bài (về danh sách, về nhà, hết giờ) thì tắt tiếng đang đọc.
@@ -107,12 +121,13 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
   if (!b) return <KhungMan di={props.di} tieuDe="Bài học"><p>Không tìm thấy bài.</p></KhungMan>
 
   const nutTiep = <button type="button" className="nut-tron" aria-label="Tiếp" onClick={tiep}>▶️</button>
-  const thanhBuoc = <ThanhBuoc buoc={cacBuoc.map((x) => ({ id: x, icon: ICON_BUOC[x], ...BUOC_BAI[x] }))} iBuoc={iBuoc} />
+  const thanhBuoc = <ThanhChang cacBuoc={cacBuoc} iBuoc={iBuoc} />
 
   return (
     <KhungMan di={props.di} tieuDe={`Bài ${b.bai}`}
       huongDan={{ hinh: ICON_BUOC[buoc], loi: [BUOC_BAI[buoc].ten, BUOC_BAI[buoc].loi] }} ben={buoc !== 'xong' && buoc !== 'tap-to' ? nutTiep : undefined}>
       {thanhBuoc}
+      {buoc === 'on-bai-cu' && <OnBaiCu on={onCu.on} nhieu={onCu.nhieu} ten={tenMuc} xong={ketThuc} />}
       {buoc === 'lam-quen' && <LamQuen dl={dl} b={b} traCuu={traCuu} />}
       {buoc === 'nhan-ra' && <NhanRa moi={moi3} daHoc={daHoc3} ten={tenMuc} xong={ketThuc} />}
       {buoc === 'goi-ten' && <GoiTen moi={moi3} ten={tenMuc} dungMic={cd.choBeDocLai > 0} xong={ketThuc} />}
@@ -122,12 +137,16 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
       {buoc === 'ghi-am' && <GhiAm cau={b.cauDoc[0] ?? b.tuKhoa.join(' ')} />}
       {buoc === 'tap-to' && <TapToBai cacBai={vietDuoc} chuCai={props.dl.chuCai} xong={ketThuc} />}
       {buoc === 'nghe-chi' && <NgheChi dl={dl} tu={b.tuKhoa} choGiay={cd.choGiay} xong={ketThuc} />}
+      {buoc === 'tro-choi' && <LatTheBai tu={tuChoi} xong={ketThuc} />}
+      {buoc === 'ke-chuyen' && truyen && <KeChuyenBai tc={truyen} tenDonVi={tenDonVi} xong={tiep} />}
       {choTiep && buoc !== 'xong' && (
         <button type="button" className="nut-chinh" aria-label="Tiếp" onClick={() => { setChoTiep(false); tiep() }}>▶️</button>
       )}
       {buoc === 'xong' && (
         <section className="hoan-thanh">
           <p className="sao-lon">⭐⭐⭐</p>
+          <TongKet cacBuoc={cacBuoc} chuMoi={moi3.map((m) => m.chu)} ten={tenMuc}
+            tuKhoa={b.tuKhoa.map((tu) => ({ tu, hinh: dl.tuCoHinh.find((h) => h.tu === tu)?.hinh }))} />
           <p className="ghi-chu-nho">{duocSao ? `Con được thêm 1 sao — đang có ${td.sao} sao` : `Con đang có ${td.sao} sao`}</p>
           <button type="button" className="nut-chinh" aria-label="Về danh sách bài" onClick={props.veDanhSach}>📖</button>
           <NutChoiCung dl={dl} b={b} />

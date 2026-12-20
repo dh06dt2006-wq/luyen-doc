@@ -49,6 +49,9 @@ export const HUONG_DAN: Record<string, HuongDan> = {
 
 /** Các bước trong một bài học: hình ở thanh bước và lời đọc khi bé chạm. */
 export const BUOC_BAI: Record<string, { ten: string; loi: string }> = {
+  'on-bai-cu': { ten: 'Ôn bài cũ', loi: 'Con nghe rồi chạm vào chữ đã học nhé' },
+  'tro-choi': { ten: 'Trò chơi', loi: 'Con lật thẻ, tìm hai thẻ giống nhau nhé' },
+  'ke-chuyen': { ten: 'Kể chuyện', loi: 'Con nghe kể chuyện, chạm vào tiếng có chữ mới nhé' },
   'lam-quen': { ten: 'Làm quen', loi: 'Con nghe và nhìn chữ mới nhé' },
   'nhan-ra': { ten: 'Nhận ra', loi: 'Con nghe rồi chạm vào chữ đúng nhé' },
   'goi-ten': { ten: 'Gọi tên', loi: 'Con nhìn chữ và nói to tên chữ nhé' },
