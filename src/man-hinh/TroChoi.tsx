@@ -10,6 +10,7 @@ const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
   { man: 'to-mau', bieuTuong: '🎨', ten: 'Tô màu', mau: '#fdffb6' },
   { man: 'hinh-hoc', bieuTuong: '🔺', ten: 'Hình học', mau: '#bdb2ff' },
   { man: 'noi-diem', bieuTuong: '✏️', ten: 'Nối điểm', mau: '#ffadad' },
+  { man: 'bong-bong', bieuTuong: '🎈', ten: 'Bắn bong bóng', mau: '#a0e7e5' },
 ]
 
 /** Module 4: chọn trò chơi (trí nhớ, tô màu…). */

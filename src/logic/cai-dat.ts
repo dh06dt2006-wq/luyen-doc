@@ -4,6 +4,7 @@
  * Mỗi giá trị đều có lý do giáo dục — xem mô tả từng field.
  */
 import { useSyncExternalStore } from 'react'
+import { hopNhatBongBong, MAC_DINH_BONG_BONG, type CauHinhBongBong } from './bong-bong.ts'
 
 export interface CaiDat {
   phienBan: 1
@@ -62,6 +63,8 @@ export interface CaiDat {
   khoBauBat: boolean
   /** Kho báu: quà bé đổi bằng sao, phụ huynh sửa được (GĐ4.1). */
   khoBau: string[]
+  /** Trò Bắn bong bóng chữ: điểm thắng/thua, trừ điểm, chế độ tốc độ, nguồn chữ. */
+  bongBong: CauHinhBongBong
 }
 
 export const MAC_DINH: CaiDat = {
@@ -86,6 +89,7 @@ export const MAC_DINH: CaiDat = {
   hocTheoLoTrinh: true,
   khoBauBat: false,
   khoBau: ['🎈', '🍪', '🚗', '🧸', '🎨', '⚽', '🍦', '🐶', '🎁', '🌟'],
+  bongBong: MAC_DINH_BONG_BONG,
 }
 
 const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu' | 'khoaBangTieng' | 'choBeDocLai' | 'doKhoViet' | 'mucTieuPhut', readonly number[]> = {
@@ -102,7 +106,7 @@ const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu' 
 /** Trộn dữ liệu máy với mặc định, chặn giá trị kiểu sai / ngoài vùng. */
 export function hopNhat(goc: unknown): CaiDat {
   const d = (goc ?? {}) as Record<string, unknown>
-  const kq: CaiDat = { ...MAC_DINH, khoBau: [...MAC_DINH.khoBau] }
+  const kq: CaiDat = { ...MAC_DINH, khoBau: [...MAC_DINH.khoBau], bongBong: hopNhatBongBong(d.bongBong) }
   for (const tenKhoa of Object.keys(CHO_PHEP) as (keyof typeof CHO_PHEP)[]) {
     const v = d[tenKhoa]
     if (v !== undefined && CHO_PHEP[tenKhoa].includes(Number(v))) {

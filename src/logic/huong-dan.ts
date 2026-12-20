@@ -32,6 +32,7 @@ export const HUONG_DAN: Record<string, HuongDan> = {
   'Tô màu': { hinh: '🎨', loi: ['Con chọn một bức tranh để tô màu nhé'] },
   'Hình học': { hinh: '🔺', loi: ['Con chạm vào từng hình để biết tên hình nhé'] },
   'Tìm hình': { hinh: '🔺', loi: ['Con nghe tên hình rồi chạm vào hình đúng nhé'] },
+  'Bắn bong bóng': { hinh: '🎈', loi: ['Con nghe chữ', 'rồi chạm vào quả bóng có chữ đó cho nổ nhé'] },
   'Nối điểm': { hinh: '✏️', loi: ['Con chọn một bức tranh', 'rồi nối các chấm theo số nhé'] },
   // Ghép vần
   'Bảng chữ di động': { hinh: '🔠', loi: ['Con chạm các chữ để ghép thành tiếng', 'rồi chạm loa để nghe nhé'] },
