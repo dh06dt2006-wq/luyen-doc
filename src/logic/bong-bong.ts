@@ -26,8 +26,10 @@ export interface CauHinhBongBong {
   cheDoTocDo: CheDoTocDo
   /** Tốc độ lúc bắt đầu (chế độ bé chọn). */
   tocDoDau: TocDo
-  /** Chữ trên bóng: chữ bé đã học hay cả bảng chữ cái. */
-  nguonChu: 'da-hoc' | 'tat-ca'
+  /** Chữ trên bóng: chữ bé đã học, cả bảng chữ cái, hay danh sách ba mẹ tự nhập (để ôn). */
+  nguonChu: 'da-hoc' | 'tat-ca' | 'tu-nhap'
+  /** Danh sách ba mẹ nhập: chữ cái, tiếng hay từ đã học (dùng khi nguonChu = 'tu-nhap'). */
+  danhSachNhap: string[]
   /** Đọc chữ theo âm ("bờ") hay theo tên chữ ("bê"). */
   docTheo: 'am' | 'ten'
   /** Số bóng tối đa cùng lúc trên màn. */
@@ -46,6 +48,7 @@ export const MAC_DINH_BONG_BONG: CauHinhBongBong = {
   docTheo: 'am',
   soBong: 4,
   hienChu: false,
+  danhSachNhap: [],
 }
 
 const SO: Record<'diemThang' | 'diemThua' | 'soBong', readonly number[]> = {
@@ -56,7 +59,7 @@ const SO: Record<'diemThang' | 'diemThua' | 'soBong', readonly number[]> = {
 const CHU: Record<'cheDoTocDo' | 'tocDoDau' | 'nguonChu' | 'docTheo', readonly string[]> = {
   cheDoTocDo: ['be-chon', 'ngau-nhien', 'nhanh-dan'],
   tocDoDau: ['cham', 'vua', 'nhanh'],
-  nguonChu: ['da-hoc', 'tat-ca'],
+  nguonChu: ['da-hoc', 'tat-ca', 'tu-nhap'],
   docTheo: ['am', 'ten'],
 }
 
@@ -67,6 +70,9 @@ export function hopNhatBongBong(goc: unknown): CauHinhBongBong {
   for (const k of Object.keys(SO) as (keyof typeof SO)[]) if (SO[k].includes(d[k] as number)) kq[k] = d[k]
   for (const k of Object.keys(CHU) as (keyof typeof CHU)[]) if (CHU[k].includes(d[k] as string)) kq[k] = d[k]
   for (const k of ['truDiem', 'hienChu'] as const) if (typeof d[k] === 'boolean') kq[k] = d[k]
+  kq.danhSachNhap = Array.isArray(d.danhSachNhap)
+    ? chuanHoaDanhSach(d.danhSachNhap.filter((x): x is string => typeof x === 'string'))
+    : []
   return kq as unknown as CauHinhBongBong
 }
 
@@ -147,3 +153,58 @@ export function dichTiep<T extends { chu: string }>(ds: T[], truoc: string | und
 }
 
 export const MAU_BONG = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#9775fa', '#f783ac']
+
+// ---------- Danh sách ba mẹ tự nhập ----------
+
+/** Tối đa số mục và độ dài một mục (đủ cho từ hai tiếng như "con mèo"). */
+export const TOI_DA_MUC = 50
+export const DAI_TOI_DA = 12
+
+/** Chuẩn hoá: viết thường, gộp khoảng trắng, bỏ trùng, bỏ mục rỗng/quá dài. */
+export function chuanHoaDanhSach(ds: string[]): string[] {
+  const kq: string[] = []
+  for (const x of ds) {
+    const m = x.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
+    if (m && [...m].length <= DAI_TOI_DA && !kq.includes(m)) kq.push(m)
+    if (kq.length >= TOI_DA_MUC) break
+  }
+  return kq
+}
+
+/** Tách chữ ba mẹ gõ: ngăn cách bằng dấu phẩy, chấm phẩy hoặc xuống dòng (giữ khoảng trắng trong từ). */
+export function tachDanhSach(chu: string): string[] {
+  return chuanHoaDanhSach(chu.split(/[,;\n、]+/))
+}
+
+/** Một mục trên bóng: chữ hiện và lời app đọc. */
+export interface MucBong { chu: string; doc: string; laChuCai: boolean }
+
+/**
+ * Các mục để chơi. Chữ cái đọc theo âm/tên; tiếng, từ thì đọc nguyên.
+ * Danh sách tự nhập có ít hơn 2 mục thì dùng chữ đã học (không chơi được với 1 mục).
+ */
+export function cacMucChoi(
+  ch: Pick<CauHinhBongBong, 'nguonChu' | 'danhSachNhap' | 'docTheo'>,
+  chuCai: { chu: string; tenAm: string; tenChu: string }[],
+  chuDaHoc: { chu: string; tenAm: string; tenChu: string }[],
+): MucBong[] {
+  const tuChu = (c: { chu: string; tenAm: string; tenChu: string }): MucBong =>
+    ({ chu: c.chu, doc: ch.docTheo === 'ten' ? c.tenChu : c.tenAm, laChuCai: true })
+  if (ch.nguonChu === 'tu-nhap' && ch.danhSachNhap.length >= 2) {
+    return ch.danhSachNhap.map((m) => {
+      const c = chuCai.find((x) => x.chu === m)
+      return c ? tuChu(c) : { chu: m, doc: m, laChuCai: false }
+    })
+  }
+  return (ch.nguonChu === 'tat-ca' ? chuCai : chuDaHoc).map(tuChu)
+}
+
+/**
+ * Hệ số cỡ chữ trên bóng: 1 chữ cái là cỡ đầy đủ, chữ dài hơn thì nhỏ lại cho vừa quả bóng.
+ * Từ nhiều tiếng xuống dòng mỗi tiếng một dòng, nên tính theo tiếng dài nhất và số dòng.
+ */
+export function heSoCo(chu: string): number {
+  const tieng = chu.normalize('NFC').split(' ').filter(Boolean)
+  const dai = Math.max(1, ...tieng.map((t) => [...t].length))
+  return Math.min(1, 1.5 / dai, 1.6 / Math.max(1, tieng.length))
+}

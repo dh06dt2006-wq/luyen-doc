@@ -1,10 +1,9 @@
 import '../bong-bong.css'
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { doc, loiKhen, rung } from '../am-thanh.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
-import type { ChuCai } from '../engine/noi-dung.ts'
 import {
-  CAC_TOC_DO, chonNhieu, chuBongTiep, dichTiep, diemSau, ketThuc, MAU_BONG, TOC_DO, tocDoLuot, viTriNgang, type TocDo,
+  CAC_TOC_DO, cacMucChoi, chonNhieu, heSoCo, type MucBong, chuBongTiep, dichTiep, diemSau, ketThuc, MAU_BONG, TOC_DO, tocDoLuot, viTriNgang, type TocDo,
 } from '../logic/bong-bong.ts'
 import { useCaiDat } from '../logic/cai-dat.ts'
 import { useDaHoc } from '../logic/dung-chung.ts'
@@ -43,13 +42,17 @@ function tiengNo(): void {
 export function BongBong(props: { dl: DuLieuApp; di: Di }) {
   const ch = useCaiDat().bongBong
   const { chuDaHoc } = useDaHoc(props.dl)
-  const dsChu: ChuCai[] = useMemo(
-    () => (ch.nguonChu === 'tat-ca' ? props.dl.chuCai : chuDaHoc),
-    [ch.nguonChu, props.dl, chuDaHoc],
+  const dsChu: MucBong[] = useMemo(
+    () => cacMucChoi(ch, props.dl.chuCai, chuDaHoc),
+    [ch, props.dl, chuDaHoc],
   )
-  const tenDoc = useCallback((c: ChuCai) => (ch.docTheo === 'ten' ? c.tenChu : c.tenAm), [ch.docTheo])
+  const timMuc = (chu: string) => dsChu.find((m) => m.chu === chu)
 
-  const [dich, setDich] = useState<ChuCai>(() => dichTiep(dsChu, undefined))
+  const [dich, setDich] = useState<MucBong>(() => dichTiep(dsChu, undefined))
+  // Ba mẹ đổi danh sách chữ: chữ đang tìm không còn trong danh sách thì sang chữ mới.
+  useEffect(() => {
+    if (!dsChu.some((m) => m.chu === dich.chu)) { setBay([]); setDich(dichTiep(dsChu, undefined)) }
+  }, [dsChu, dich.chu])
   const [diem, setDiem] = useState(0)
   const [tocDo, setTocDo] = useState<TocDo>(ch.tocDoDau)
   const [bay, setBay] = useState<Bong[]>([])
@@ -62,14 +65,14 @@ export function BongBong(props: { dl: DuLieuApp; di: Di }) {
   // Chiều cao bầu trời (px) cho hoạt ảnh bay: bóng bay từ đáy lên hết đỉnh.
   const troiRef = useRef<HTMLElement>(null)
   const [cao, setCao] = useState(600)
-  const rongRef = useRef(25)
+  const rongRef = useRef(35)
   useEffect(() => {
     const el = troiRef.current
     if (!el) return
     const ro = new ResizeObserver(() => {
       setCao(el.clientHeight)
-      // Bề ngang một quả bóng theo % bầu trời (khớp clamp(84px, 13vw, 120px) trong CSS).
-      const bong = Math.min(120, Math.max(84, innerWidth * 0.13))
+      // Bề ngang một quả bóng theo % bầu trời (khớp clamp(124px, 19vw, 176px) trong CSS).
+      const bong = Math.min(176, Math.max(124, innerWidth * 0.19))
       rongRef.current = el.clientWidth ? (bong / el.clientWidth) * 100 : 25
     })
     ro.observe(el)
@@ -77,7 +80,7 @@ export function BongBong(props: { dl: DuLieuApp; di: Di }) {
   }, [ketQua])
 
   const nhieu = useMemo(() => chonNhieu(dich.chu, dsChu.map((c) => c.chu), NHOM_DE_LAN, 5), [dich, dsChu])
-  const loiGoi = useMemo(() => ['Con bắn chữ', tenDoc(dich)], [dich, tenDoc])
+  const loiGoi = useMemo(() => [dich.laChuCai ? 'Con bắn chữ' : 'Con bắn', dich.doc], [dich])
 
   // Mỗi lượt mới: đọc chữ cần tìm.
   useEffect(() => { doc(loiGoi) }, [loiGoi])
@@ -109,7 +112,8 @@ export function BongBong(props: { dl: DuLieuApp; di: Di }) {
     if (no !== undefined || chuyenLuot.current || ketQua) return
     if (b.chu === dich.chu) {
       rung(); tiengNo(); setNo(b.id)
-      ghiTraLoi(`chu:${dich.chu}`, true)
+      if (dich.laChuCai) ghiTraLoi(`chu:${dich.chu}`, true)
+      else if (!dich.chu.includes(' ')) ghiTraLoi(`tieng:${dich.chu}`, true)
       const kq = nhanDiem(diemSau(diem, true, ch))
       chuyenLuot.current = true
       if (kq === 'thang') { doc(['Con thắng rồi!', 'Giỏi quá']); return }
@@ -124,11 +128,11 @@ export function BongBong(props: { dl: DuLieuApp; di: Di }) {
       }, 900)
     } else {
       rung([20, 40, 20]); setSai(b.id)
-      const ten = props.dl.chuCai.find((c) => c.chu === b.chu)
+      const m = timMuc(b.chu)
       const kq = ch.truDiem ? nhanDiem(diemSau(diem, false, ch)) : undefined
       setTimeout(() => { setBay((ds) => ds.filter((x) => x.id !== b.id)); setSai(undefined) }, 450)
       if (kq === 'thua') { doc(['Ôi, hết điểm rồi', 'Mình chơi lại nhé']); return }
-      doc(['Chữ này là', ten ? tenDoc(ten) : b.chu, 'Con tìm chữ', tenDoc(dich)])
+      doc(['Đây là', m ? m.doc : b.chu, dich.laChuCai ? 'Con tìm chữ' : 'Con tìm', dich.doc])
     }
   }
 
@@ -160,7 +164,7 @@ export function BongBong(props: { dl: DuLieuApp; di: Di }) {
       <div className="bb-tren">
         <button type="button" className="bb-nghe" aria-label="Nghe lại chữ cần bắn" onClick={() => doc(loiGoi)}>
           <span aria-hidden>🔊</span>
-          {ch.hienChu && <span className="bb-chu-dich">{dich.chu}</span>}
+          {ch.hienChu && <span className="bb-chu-dich" style={{ fontSize: `${48 * Math.max(0.5, heSoCo(dich.chu))}px` }}>{dich.chu}</span>}
         </button>
         <div className={`bb-diem ${diem < 0 ? 'am' : ''}`} aria-label={`Điểm: ${diem} trên ${ch.diemThang}`}>
           <span className="bb-so">⭐ {diem}<small>/{ch.diemThang}</small></span>
@@ -184,7 +188,7 @@ export function BongBong(props: { dl: DuLieuApp; di: Di }) {
         {bay.map((b) => (
           <button key={b.id} type="button"
             className={`bb-bong ${no === b.id ? 'no' : ''} ${sai === b.id ? 'sai' : ''}`}
-            style={{ left: `${b.trai}%`, '--bay': `${b.ms}ms`, '--mau': b.mau, '--lac': b.lac } as CSSProperties}
+            style={{ left: `${b.trai}%`, '--bay': `${b.ms}ms`, '--mau': b.mau, '--lac': b.lac, '--co': heSoCo(b.chu) } as CSSProperties}
             onAnimationEnd={(e) => { if (e.animationName === 'bb-bay') setBay((ds) => ds.filter((x) => x.id !== b.id)) }}
             onPointerDown={(e) => { e.preventDefault(); cham(b) }}
             onClick={(e) => { if (e.detail === 0) cham(b) /* bàn phím / trình đọc màn hình */ }}

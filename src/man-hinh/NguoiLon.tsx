@@ -11,7 +11,7 @@ import type { DuLieuApp } from '../du-lieu.ts'
 import type { ThanhId } from '../engine/thanh.ts'
 import { chayMayGhep } from '../logic/may-ghep.ts'
 import { datCaiDat, useCaiDat, type CaiDat } from '../logic/cai-dat.ts'
-import { CAC_TOC_DO, TOC_DO, type CauHinhBongBong } from '../logic/bong-bong.ts'
+import { CAC_TOC_DO, tachDanhSach, TOC_DO, type CauHinhBongBong } from '../logic/bong-bong.ts'
 import { chonHoSo, danhSachHoSo, layHoSoHienTai, taoHoSo, xoaHoSo } from '../logic/ho-so.ts'
 import { ngayKhoa } from '../logic/chuyen-can.ts'
 import { soCanOn } from '../logic/on-tap.ts'
@@ -426,11 +426,12 @@ function CaiDatBongBong(props: { cd: CaiDat }) {
       <div className="hang-cai-dat">
         <label htmlFor="bb-che-do">Tốc độ bóng bay</label>
         <select id="bb-che-do" value={bb.cheDoTocDo} onChange={(e) => dat({ cheDoTocDo: e.target.value as CauHinhBongBong['cheDoTocDo'] })}>
-          <option value="be-chon">bé tự chọn 🐢 🐇 🚀, đổi được mỗi lượt</option>
-          <option value="ngau-nhien">mỗi lượt đổi ngẫu nhiên</option>
-          <option value="nhanh-dan">nhanh dần khi điểm tăng</option>
+          <option value="be-chon">bé chọn 🐢🐇🚀</option>
+          <option value="ngau-nhien">ngẫu nhiên mỗi lượt</option>
+          <option value="nhanh-dan">nhanh dần theo điểm</option>
         </select>
       </div>
+      <p className="ghi-chu-nmo">Bé chọn: trong lúc chơi bé chạm 🐢 🐇 🚀 để đổi tốc độ, lượt nào cũng đổi được.</p>
       {bb.cheDoTocDo === 'be-chon' && (
         <div className="hang-cai-dat">
           <label htmlFor="bb-toc-dau">Tốc độ lúc bắt đầu</label>
@@ -450,8 +451,10 @@ function CaiDatBongBong(props: { cd: CaiDat }) {
         <select id="bb-nguon" value={bb.nguonChu} onChange={(e) => dat({ nguonChu: e.target.value as CauHinhBongBong['nguonChu'] })}>
           <option value="da-hoc">chữ bé đã học</option>
           <option value="tat-ca">cả bảng chữ cái</option>
+          <option value="tu-nhap">ba mẹ tự nhập (để ôn)</option>
         </select>
       </div>
+      {bb.nguonChu === 'tu-nhap' && <NhapChuBongBong ds={bb.danhSachNhap} luu={(danhSachNhap) => dat({ danhSachNhap })} />}
       <div className="hang-cai-dat">
         <label htmlFor="bb-doc">Đọc chữ theo</label>
         <select id="bb-doc" value={bb.docTheo} onChange={(e) => dat({ docTheo: e.target.value as CauHinhBongBong['docTheo'] })}>
@@ -464,6 +467,25 @@ function CaiDatBongBong(props: { cd: CaiDat }) {
         <input id="bb-hien" type="checkbox" checked={bb.hienChu} onChange={(e) => dat({ hienChu: e.target.checked })} />
       </div>
       <p className="ghi-chu-nmo">Tắt thì bé chỉ nghe rồi tìm (đúng mục đích luyện nghe). Bật khi bé mới chơi.</p>
+    </div>
+  )
+}
+
+/** Ô nhập chữ/tiếng/từ cho trò Bắn bong bóng. Lưu khi rời ô, để gõ dấu phẩy không bị mất. */
+function NhapChuBongBong(props: { ds: string[]; luu: (ds: string[]) => void }) {
+  const [chu, setChu] = useState(() => props.ds.join(', '))
+  const ds = tachDanhSach(chu)
+  return (
+    <div className="hang-cai-dat cot">
+      <label htmlFor="bb-nhap">Các chữ, tiếng hoặc từ cho bé ôn (cách nhau bằng dấu phẩy)</label>
+      <textarea id="bb-nhap" rows={3} value={chu} placeholder="b, d, đ, bà, bò, cá, con mèo"
+        onChange={(e) => setChu(e.target.value)}
+        onBlur={() => { props.luu(ds); setChu(ds.join(', ')) }} />
+      <p className="ghi-chu-nmo">
+        {ds.length >= 2
+          ? `${ds.length} mục: ${ds.join(' · ')}. Chữ cái được đọc theo âm hoặc tên như chọn ở trên; tiếng và từ được đọc nguyên.`
+          : 'Cần ít nhất 2 mục. Khi chưa đủ, trò chơi dùng chữ bé đã học.'}
+      </p>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  chonNhieu, chuBongTiep, dichTiep, diemSau, hopNhatBongBong, ketThuc, MAC_DINH_BONG_BONG, tocDoLuot, viTriNgang,
+  cacMucChoi, chonNhieu, chuBongTiep, heSoCo, tachDanhSach, dichTiep, diemSau, hopNhatBongBong, ketThuc, MAC_DINH_BONG_BONG, tocDoLuot, viTriNgang,
 } from './bong-bong.ts'
 import { hopNhat } from './cai-dat.ts'
 
@@ -82,5 +82,33 @@ describe('cấu hình', () => {
   it('nằm trong cài đặt của bé; dữ liệu cũ chưa có vẫn nạp mặc định', () => {
     expect(hopNhat({}).bongBong).toEqual(MAC_DINH_BONG_BONG)
     expect(hopNhat({ bongBong: { diemThang: 20 } }).bongBong.diemThang).toBe(20)
+  })
+})
+
+describe('danh sách ba mẹ tự nhập', () => {
+  const chuCai = [{ chu: 'b', tenAm: 'bờ', tenChu: 'bê' }, { chu: 'd', tenAm: 'dờ', tenChu: 'dê' }, { chu: 'a', tenAm: 'a', tenChu: 'a' }]
+  it('tách theo dấu phẩy / xuống dòng, viết thường, bỏ trùng, giữ từ hai tiếng', () => {
+    expect(tachDanhSach(' B, bà;bà\ncon   mèo,, ')).toEqual(['b', 'bà', 'con mèo'])
+  })
+  it('chữ cái đọc theo âm, tiếng/từ đọc nguyên', () => {
+    const ds = cacMucChoi({ nguonChu: 'tu-nhap', danhSachNhap: ['b', 'bà', 'con mèo'], docTheo: 'am' }, chuCai, chuCai)
+    expect(ds).toEqual([
+      { chu: 'b', doc: 'bờ', laChuCai: true },
+      { chu: 'bà', doc: 'bà', laChuCai: false },
+      { chu: 'con mèo', doc: 'con mèo', laChuCai: false },
+    ])
+  })
+  it('ít hơn 2 mục thì dùng chữ đã học', () => {
+    const ds = cacMucChoi({ nguonChu: 'tu-nhap', danhSachNhap: ['bà'], docTheo: 'ten' }, chuCai, chuCai.slice(0, 2))
+    expect(ds.map((m) => m.doc)).toEqual(['bê', 'dê'])
+  })
+  it('lưu trong cài đặt, bỏ mục không phải chữ', () => {
+    expect(hopNhat({ bongBong: { nguonChu: 'tu-nhap', danhSachNhap: ['Bà', 3, 'bà', 'cá'] } }).bongBong.danhSachNhap).toEqual(['bà', 'cá'])
+  })
+  it('chữ dài thì nhỏ lại', () => {
+    expect(heSoCo('b')).toBe(1)
+    expect(heSoCo('bà')).toBe(0.75)
+    expect(heSoCo('nghỉ')).toBeCloseTo(0.375)
+    expect(heSoCo('con mèo')).toBe(0.5)
   })
 })
