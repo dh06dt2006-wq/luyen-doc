@@ -68,8 +68,8 @@ export function BongBong(props: { dl: DuLieuApp; di: Di }) {
     if (!el) return
     const ro = new ResizeObserver(() => {
       setCao(el.clientHeight)
-      // Bề ngang một quả bóng theo % bầu trời (khớp clamp(84px, 13vw, 120px) trong CSS).
-      const bong = Math.min(120, Math.max(84, innerWidth * 0.13))
+      // Bề ngang một quả bóng theo % bầu trời (khớp clamp(124px, 19vw, 176px) trong CSS).
+      const bong = Math.min(176, Math.max(124, innerWidth * 0.19))
       rongRef.current = el.clientWidth ? (bong / el.clientWidth) * 100 : 25
     })
     ro.observe(el)
