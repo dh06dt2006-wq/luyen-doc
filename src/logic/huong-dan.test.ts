@@ -23,7 +23,7 @@ describe('hướng dẫn khi chạm tiêu đề', () => {
     expect(loiTieuDe('Xếp lớp', undefined)).toEqual(['Xếp lớp'])
   })
   it('đủ lời cho các bước bài học và 4 mức tập viết', () => {
-    for (const b of ['lam-quen', 'nhan-ra', 'goi-ten', 'tim-hinh', 'noi', 'doc-cau', 'tap-to', 'ghi-am', 'nghe-chi', 'xong']) {
+    for (const b of ['on-bai-cu', 'tro-choi', 'ke-chuyen', 'lam-quen', 'nhan-ra', 'goi-ten', 'tim-hinh', 'noi', 'doc-cau', 'tap-to', 'ghi-am', 'nghe-chi', 'xong']) {
       expect(BUOC_BAI[b]?.loi, b).toBeTruthy()
     }
     expect(MUC_VIET).toHaveLength(4)

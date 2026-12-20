@@ -352,6 +352,19 @@ function CaiDatBai(props: { cd: CaiDat }) {
           {[1, 2, 3].map((n) => <option key={n} value={n}>{n} lần</option>)}
         </select>
       </div>
+      <p className="ghi-chu-nmo">Mỗi bài học đi theo chặng: 🔁 Ôn bài cũ → 🌱 Học chữ mới → 📖 Đọc → ✏️ Viết → 🎮 Trò chơi → 📚 Kể chuyện → ⭐ Tổng kết. Ba mẹ tắt được từng chặng thêm bên dưới.</p>
+      <div className="hang-cai-dat">
+        <label htmlFor="cd-on-cu">Bài học mở đầu bằng ôn bài cũ</label>
+        <input id="cd-on-cu" type="checkbox" checked={cd.onBaiCu} onChange={(e) => dat({ onBaiCu: e.target.checked })} />
+      </div>
+      <div className="hang-cai-dat">
+        <label htmlFor="cd-choi-bai">Bài học có trò chơi lật thẻ với từ của bài</label>
+        <input id="cd-choi-bai" type="checkbox" checked={cd.troChoiTrongBai} onChange={(e) => dat({ troChoiTrongBai: e.target.checked })} />
+      </div>
+      <div className="hang-cai-dat">
+        <label htmlFor="cd-ke-bai">Bài học có kể chuyện (truyện có chữ mới của bài)</label>
+        <input id="cd-ke-bai" type="checkbox" checked={cd.keChuyenTrongBai} onChange={(e) => dat({ keChuyenTrongBai: e.target.checked })} />
+      </div>
       <div className="hang-cai-dat">
         <label htmlFor="cd-to-bai">Bài học có bước tập tô chữ mới</label>
         <input id="cd-to-bai" type="checkbox" checked={cd.tapToTrongBai} onChange={(e) => dat({ tapToTrongBai: e.target.checked })} />
