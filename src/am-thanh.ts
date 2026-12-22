@@ -7,7 +7,7 @@
  */
 import { layCaiDat } from './logic/cai-dat.ts'
 import { chonGiong, locGiongViet, PHONG_CACH } from './logic/giong-doc.ts'
-import { LOI_KHEN } from './logic/loi-noi.ts'
+import { LOI_KHEN, LOI_NOI_TIEP } from './logic/loi-noi.ts'
 import { thuAmNgay } from './logic/kho-thu-am.ts'
 import { giongNgay } from './logic/giong-phu-huynh.ts'
 
@@ -54,14 +54,30 @@ function timFile(cau: string): string | undefined {
 let luot = 0
 let audioDangPhat: HTMLAudioElement | undefined
 
-function phatFile(url: string, laLuotHienTai: () => boolean): Promise<void> {
+/**
+ * Đang đọc tới tiếng thứ mấy khi phát cả câu bằng một file: chia thời lượng theo số chữ
+ * của từng tiếng (đủ khớp để tô sáng, không cần mốc thời gian chính xác).
+ */
+export function tiengDangDoc(tieng: readonly string[], phan: number): number {
+  const nang = tieng.map((t) => t.length + 2)
+  let con = phan * nang.reduce((a, b) => a + b, 0)
+  for (let i = 0; i < nang.length; i++) { con -= nang[i]; if (con < 0) return i }
+  return tieng.length - 1
+}
+
+function phatFile(url: string, laLuotHienTai: () => boolean, tienTrinh?: (phan: number) => void): Promise<void> {
   return new Promise((xong) => {
     if (!laLuotHienTai()) return xong()
     const a = new Audio(url)
     audioDangPhat = a
-    a.onended = () => xong()
-    a.onerror = () => xong()
-    a.play().catch(() => xong())
+    const dem = tienTrinh && setInterval(() => {
+      if (!laLuotHienTai()) clearInterval(dem)
+      else if (a.duration > 0) tienTrinh(a.currentTime / a.duration)
+    }, 60)
+    const ket = () => { clearInterval(dem); xong() }
+    a.onended = ket
+    a.onerror = ket
+    a.play().catch(ket)
   })
 }
 
@@ -71,7 +87,7 @@ function phatFile(url: string, laLuotHienTai: () => boolean): Promise<void> {
  */
 let cauDangDoc: SpeechSynthesisUtterance | undefined
 
-function noiMay(cau: string, tocDo: number, caoDo: number, laLuotHienTai: () => boolean): Promise<void> {
+function noiMay(cau: string, tocDo: number, caoDo: number, laLuotHienTai: () => boolean, toiKyTu?: (i: number) => void): Promise<void> {
   return new Promise((xong) => {
     if (typeof speechSynthesis === 'undefined' || !laLuotHienTai()) return xong()
     let daXong = false
@@ -83,6 +99,7 @@ function noiMay(cau: string, tocDo: number, caoDo: number, laLuotHienTai: () => 
     if (giong) u.voice = giong
     u.rate = tocDo
     u.pitch = caoDo
+    if (toiKyTu) u.onboundary = (e) => { if (laLuotHienTai()) toiKyTu(e.charIndex) }
     u.onend = ket
     u.onerror = ket
     // Lưới an toàn: máy không báo đọc xong thì sau một lúc vẫn coi như xong.
@@ -122,30 +139,43 @@ export interface TuyChonDoc {
   nghi?: number
 }
 
+/** Một nhịp đọc. Mảng các tiếng = một câu: đọc liền cả câu, khiDocNhip vẫn báo từng tiếng. */
+export type Nhip = string | readonly string[]
+
 /**
  * Đọc lần lượt các nhịp. Nhịp nào có file thu âm / giọng phụ huynh thì phát file,
  * không thì dùng giọng máy. Gọi doc() mới sẽ cắt ngay lần đọc trước.
  * Tham số tocDo/nghi vẫn truyền được để override (vd karaoke đọc chậm).
  */
-export async function doc(nhip: string | string[], tuyChon: TuyChonDoc | number = {}): Promise<void> {
+export async function doc(nhip: string | Nhip[], tuyChon: TuyChonDoc | number = {}): Promise<void> {
   const cd = layCaiDat()
   const tc: TuyChonDoc = typeof tuyChon === 'number' ? { tocDo: tuyChon } : tuyChon
-  const ds = (Array.isArray(nhip) ? nhip : [nhip]).filter(Boolean)
+  const ds = (Array.isArray(nhip) ? nhip : [nhip]).filter((n) => n.length > 0)
   const pc = PHONG_CACH[cd.phongCachDoc]
   const tocDo = Math.max(0.5, (tc.tocDo ?? cd.tocDoDoc) * pc.heSoTocDo)
   const nghi = (tc.nghi ?? cd.nghiMs) * pc.heSoNghi
   dungDoc()
   const cuaToi = ++luot
   const laLuotHienTai = () => cuaToi === luot
+  let dau = 0 // thứ tự của nhịp (tính từng tiếng trong câu) để báo khiDocNhip
   for (let i = 0; i < ds.length; i++) {
     if (!laLuotHienTai()) return
-    tc.khiDocNhip?.(i)
+    const n = ds[i]
+    const tieng = typeof n === 'string' ? undefined : n
+    const cau = typeof n === 'string' ? n : n.join(' ')
+    const goc = dau
+    let bao = -1
+    const toi = (k: number) => { if (k !== bao) { bao = k; tc.khiDocNhip?.(goc + k) } }
+    toi(0)
+    dau += tieng?.length ?? 1
     // Không được có `await` nào trước lệnh đọc nhịp đầu: iPhone/iPad/Safari chỉ cho
     // phát tiếng khi lệnh đọc chạy ngay trong lần bé chạm.
-    const file = cd.dungGiongThu ? thuAmNgay(ds[i]) ?? timFile(ds[i]) ?? giongNgay(ds[i]) : undefined
-    if (file) await phatFile(file, laLuotHienTai)
-    else await noiMay(ds[i], tocDo, pc.caoDo, laLuotHienTai)
-    if (nghi && i < ds.length - 1) await new Promise((r) => setTimeout(r, nghi))
+    const file = cd.dungGiongThu ? thuAmNgay(cau) ?? timFile(cau) ?? giongNgay(cau) : undefined
+    if (file) await phatFile(file, laLuotHienTai, tieng && ((p) => toi(tiengDangDoc(tieng, p))))
+    else await noiMay(cau, tocDo, pc.caoDo, laLuotHienTai, tieng && ((vt) => toi(cau.slice(0, vt).split(' ').length - 1)))
+    // Lời dẫn còn nói tiếp ("Con tìm chữ" → "a") thì nối gần như liền, không ngắt giữa câu.
+    const nghiSau = LOI_NOI_TIEP.has(cau) ? nghi * 0.25 : nghi
+    if (nghiSau && i < ds.length - 1) await new Promise((r) => setTimeout(r, nghiSau))
   }
 }
 

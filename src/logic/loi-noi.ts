@@ -25,3 +25,10 @@ export const LOI_DAN = [
   'Tất cả', 'Ôn tập hôm nay', 'Con chạm vào số đúng nhé',
   'Mình nghe lại nhé', 'Mình thử lại nhé', 'Sắp hết giờ nhé', 'Hết giờ rồi! Con về nhà nhé', 'Hết giờ rồi! Con gọi ba mẹ nhé',
 ]
+
+/** Lời dẫn chưa hết câu, luôn có chữ/tiếng đọc nối ngay sau. */
+export const LOI_NOI_TIEP: ReadonlySet<string> = new Set([
+  'Hôm nay mình học', 'Hôm nay con học', 'Đây là', 'Tranh này là', 'Chữ này là', 'Con bắt chữ', 'Con tìm chữ', 'Con tìm',
+  'Con chạm vào tiếng có', 'Con chạm vào hình có', 'Con tìm tranh có vần', 'Xong bài', 'Mình tập tô',
+  'Con ghép tiếng', 'Con ghép chữ', 'Con ghép được',
+])

@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import type { DuLieuApp } from '../src/du-lieu.ts'
 import { lapDanhSachThu } from '../src/logic/danh-sach-thu.ts'
+import { LOI_NOI_TIEP } from '../src/logic/loi-noi.ts'
 
 const goc = join(dirname(fileURLToPath(import.meta.url)), '..')
 const { values: o } = parseArgs({
@@ -44,9 +45,14 @@ const ds = o.mau ? MAU : nhom.flatMap((n) => n.muc.map((m) => m.chu))
  */
 function vanBan(chu: string): string {
   const c = chu.normalize('NFC').trim()
+  if (LOI_NOI_TIEP.has(c)) return `${c},` // còn đọc tiếp, không hạ giọng
   if (c.includes(' ')) return c[0].toUpperCase() + c.slice(1) + (/[.!?]$/.test(c) ? '' : '.')
+  // Nguyên âm đứng một mình hay bị đọc cụt hoặc lặp: nghe lại, bản nào hỏng thì tạo "Chữ a."
+  // rồi cắt lấy tiếng cuối.
   if (c === 'ă') return 'á..'
   if (c === 'â') return 'ớ..'
+  if (c === 'i') return 'y..' // "i" bị đọc kiểu tiếng Anh ("ai")
+  if (c === 'ynh') return 'Inh.'
   const roi = c.normalize('NFD')
   if (/(ch|[cpt])$/.test(c) && !/[\u0300\u0301\u0303\u0309\u0323]/.test(roi)) {
     return roi.replace(/([aeiouy][\u0302\u0306\u031b]?)(ch|[cpt])$/, '$1\u0301$2').normalize('NFC').padEnd(3, '.')
