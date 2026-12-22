@@ -44,6 +44,11 @@ export function chiaChang(bai: BaiHoc[], baiDaXong: number): Chang[] {
   })
 }
 
+/** Chữ, vần mới của một bài, để hiện dưới màn trên bản đồ và ở danh sách bài. */
+export function chuCuaBai(b: BaiHoc): string {
+  return [...new Set([...b.chuMoi, ...b.amDauMoi.filter((a) => a.length > 1), ...b.vanMoi.filter((v) => v.length > 1)])].join(' ') || b.vanMoi.join(' ')
+}
+
 /** Ngày in trên giấy khen: "16 tháng 12 năm 2026". */
 export function ngayGiayKhen(d = new Date()): string {
   return `${d.getDate()} tháng ${d.getMonth() + 1} năm ${d.getFullYear()}`

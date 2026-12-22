@@ -385,60 +385,7 @@ body.dang-khoa .nut-ve-nha { visibility: hidden; }
 }
 .goi-y-choi { padding-left: 22px; margin: 0; }
 .goi-y-choi li { margin: 6px 0; line-height: 1.45; }
-/* Bản đồ hành trình */
-.ban-do {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 420px;
-  margin: 0 auto;
-  padding: 8px 0 16px;
-}
-/* Đường ngoằn ngoèo: trạm lệch trái, phải xen kẽ; chữ mới nằm phía ngoài. */
-.tram {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  justify-content: center;
-}
-.tram.trai { flex-direction: row-reverse; transform: translateX(-56px); }
-.tram.phai { transform: translateX(56px); }
-.tram .chu-tram { width: 120px; }
-.tram.trai .chu-tram { text-align: right; }
-.tram.dich { transform: none; }
-.tram.dich { align-self: center; width: auto; }
-.diem-tram {
-  position: relative;
-  width: 64px;
-  height: 64px;
-  flex: none;
-  border-radius: 50%;
-  border: 3px solid #f1e2c6;
-  background: #fff;
-  font-size: 24px;
-  color: #a8957a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.diem-tram .hinh-tram { font-size: 32px; line-height: 1; }
-.diem-tram.chua-moi .hinh-tram, .diem-tram.chua-mo .hinh-tram { font-size: 20px; }
-.diem-tram.xong { background: #fef3c7; border-color: #f59e0b; }
-.diem-tram.dang-hoc { border-color: #f97316; border-width: 4px; box-shadow: 0 0 0 6px #fed7aa; }
-.diem-tram.dich { font-size: 32px; border-color: #86efac; }
-.tien-do-tram {
-  position: absolute;
-  bottom: -16px;
-  font-size: 10px;
-  letter-spacing: 1px;
-  color: #f97316;
-}
-.chu-tram {
-  font-size: 15px;
-  color: #6b5a3e;
-}
-.chu-tram.lon { font-size: 26px; text-align: center; }
+/* Album nhãn của Hành trình (bản đồ: ban-do.css) */
 .album {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -605,15 +552,3 @@ body.dang-khoa .nut-ve-nha { visibility: hidden; }
 .hom-nay-the.chu { background: #f9c9d4; }
 .hom-nay-the.van { background: #b9d8f5; }
 .hom-nay-the.tieng { background: #d0f4de; }
-
-/* Hành trình: chặng chưa mở (học theo lộ trình) và các bài trong chặng */
-.diem-tram.khoa-lt { background: #f3f4f6; border-style: dashed; opacity: 0.7; }
-.bai-chang { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 12px; }
-.o-bai-chang {
-  min-width: 96px; min-height: 72px; border-radius: 18px; border: 3px solid var(--vien); background: #fff;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 22px;
-}
-.o-bai-chang .so-bai { font-size: 16px; color: #7a6448; }
-.o-bai-chang.xong { background: #eef8f1; border-color: #a9dcbc; }
-.o-bai-chang.dang-hoc { background: var(--cam-nhat); border-color: var(--cam); box-shadow: 0 0 0 5px rgba(255, 159, 28, 0.2); }
-.o-bai-chang.khoa-lt { opacity: 0.45; filter: grayscale(0.7); }

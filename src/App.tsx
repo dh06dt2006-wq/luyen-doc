@@ -76,6 +76,8 @@ export function App() {
   const [loi, setLoi] = useState<string>()
   const [man, setMan] = useState<ManHinh>(manBanDau)
   const [baiDangHoc, setBaiDangHoc] = useState<number>()
+  // Vào bài từ bản đồ Hành trình thì học xong quay lại bản đồ.
+  const tuBanDo = useRef(false)
   const cd = useCaiDat()
   const khoa = useKhoa()
   const manRef = useRef(man)
@@ -221,8 +223,8 @@ export function App() {
     case 'bai-hoc':
       // Học theo lộ trình: bài chưa mở thì về danh sách bài (chặn mọi lối vào tắt).
       manHinh = baiDangHoc && baiDaMo(baiDangHoc, td.baiDaXong, cd.hocTheoLoTrinh)
-        ? <HocBai key={baiDangHoc} dl={dl} di={(m) => { setBaiDangHoc(undefined); di(m) }} bai={baiDangHoc} veDanhSach={() => setBaiDangHoc(undefined)} />
-        : <DanhSachBai dl={dl} di={di} moBai={setBaiDangHoc} />
+        ? <HocBai key={baiDangHoc} dl={dl} di={(m) => { setBaiDangHoc(undefined); di(m) }} bai={baiDangHoc} veDanhSach={() => { setBaiDangHoc(undefined); if (tuBanDo.current) di('hanh-trinh') }} />
+        : <DanhSachBai dl={dl} di={di} moBai={(b) => { tuBanDo.current = false; setBaiDangHoc(b) }} />
       break
     case 'tro-choi': manHinh = <TroChoi di={di} />; break
     case 'lat-the': manHinh = <LatThe dl={dl} di={di} />; break
@@ -239,6 +241,7 @@ export function App() {
       const k = layKhoa()
       // Đang khoá màn ở Hành trình thì không sang Bài học được.
       if (k && !choPhep(k, 'bai-hoc')) { doc(['Con gọi ba mẹ mở khoá nhé']); return }
+      tuBanDo.current = true
       di('bai-hoc'); setBaiDangHoc(b)
     }} />; break
     case 'chuyen-can': manHinh = <ChuyenCan di={di} />; break
