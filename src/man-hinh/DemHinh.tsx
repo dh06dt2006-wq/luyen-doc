@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { doc, loiKhen, rung } from '../am-thanh.ts'
 import { docSo } from '../logic/doc-so.ts'
 import {
-  cacLuaChon, daySoDem, doVatTiep, loiCo, luuPhamVi, nhipDem, phamViDaLuu, type DoVat, type PhamVi,
+  cacLuaChon, daySoDem, doVatTiep, loiChamSai, loiCo, loiThuTu, luuPhamVi, nhipDem, phamViDaLuu, soCotDem,
+  type DoVat, type PhamVi,
 } from '../logic/dem-hinh.ts'
 import { HoanThanh, KhungMan, NutLoa, type Di } from './chung.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
@@ -23,6 +24,19 @@ export function VatDem(props: {
   )
 }
 
+/**
+ * Nhắc cái phải đếm kế tiếp: bật khi bé chạm sai thứ tự, hoặc bé dừng lâu chưa đếm tiếp.
+ * Đổi `khoa` (đếm thêm một cái, sang bước, sang lượt) thì tắt và chờ lại từ đầu.
+ */
+export function useNhacKe(khoa: string, choMs = 5000): [boolean, () => void] {
+  const [nhac, setNhac] = useState('')
+  useEffect(() => {
+    const h = setTimeout(() => setNhac(khoa), choMs)
+    return () => clearTimeout(h)
+  }, [khoa, choMs])
+  return [nhac === khoa, () => setNhac(khoa)]
+}
+
 /** Chọn phạm vi số: đến 5 hay đến 10. */
 export function ChonPhamVi(props: { phamVi: PhamVi; doi: (p: PhamVi) => void }) {
   return (
@@ -38,17 +52,18 @@ export function ChonPhamVi(props: { phamVi: PhamVi; doi: (p: PhamVi) => void }) 
   )
 }
 
-interface Luot { n: number; vat: DoVat; chon: number[] }
+interface Luot { n: number; cot: number; vat: DoVat; chon: number[] }
 
 function taoLuot(n: number, max: number, truoc?: DoVat): Luot {
-  return { n, vat: doVatTiep(truoc), chon: cacLuaChon(n, max) }
+  return { n, cot: soCotDem(n), vat: doVatTiep(truoc), chon: cacLuaChon(n, max) }
 }
 
-const loiHoi = (l: Luot) => [`Có mấy ${l.vat.ten}?`, `Con chạm vào từng ${l.vat.ten} để đếm nhé`]
+const loiHoi = (l: Luot) => [`Có mấy ${l.vat.ten}?`, ...loiThuTu(l.n, l.cot)]
 
 /**
  * Đếm hình: số n có n đồ vật. Bé chạm từng đồ vật để đếm từ 1 (mỗi đồ vật hiện số thứ tự),
- * đếm xong mới chọn số. Chọn sai: app nhắc nhìn số ở đồ vật cuối cùng (số cuối cùng đếm
+ * theo đúng thứ tự trái qua phải, trên xuống dưới; chạm nhảy cóc thì không tính và được nhắc.
+ * Đếm xong mới chọn số. Chọn sai: app nhắc nhìn số ở đồ vật cuối cùng (số cuối cùng đếm
  * được chính là số đồ vật).
  */
 export function DemHinh(props: { di: Di; nav: ReactNode }) {
@@ -56,26 +71,28 @@ export function DemHinh(props: { di: Di; nav: ReactNode }) {
   const [day, setDay] = useState(() => daySoDem(SO_LUOT, phamVi))
   const [iLuot, setILuot] = useState(0)
   const [luot, setLuot] = useState<Luot>(() => taoLuot(day[0], phamVi))
-  const [dem, setDem] = useState<number[]>([])
+  const [dem, setDem] = useState(0)
   const [sai, setSai] = useState(0)
   const [sao, setSao] = useState(0)
   const [lac, setLac] = useState<number>()
   const [dung, setDung] = useState(false)
   const lanLuot = useRef(0)
 
+  const [nhac, batNhac] = useNhacKe(`${iLuot}-${dem}`)
+
   useEffect(() => { doc(loiHoi(luot)) }, [luot])
 
   const batDau = (pv: PhamVi) => {
     const d = daySoDem(SO_LUOT, pv)
     lanLuot.current++
-    setDay(d); setILuot(0); setSao(0); setSai(0); setDem([]); setDung(false)
+    setDay(d); setILuot(0); setSao(0); setSai(0); setDem(0); setDung(false)
     setLuot(taoLuot(d[0], pv, luot.vat))
   }
 
   const sangLuot = () => {
     const moi = iLuot + 1
     lanLuot.current++
-    setILuot(moi); setSai(0); setDem([]); setDung(false)
+    setILuot(moi); setSai(0); setDem(0); setDung(false)
     if (moi < SO_LUOT) setLuot(taoLuot(day[moi], phamVi, luot.vat))
   }
 
@@ -83,32 +100,32 @@ export function DemHinh(props: { di: Di; nav: ReactNode }) {
     return <HoanThanh di={props.di} tieuDe="Đếm hình" sao={sao} choiLai={() => batDau(phamVi)} />
   }
 
-  const { n, vat } = luot
-  const demXong = dem.length >= n
+  const { n, cot, vat } = luot
+  const demXong = dem >= n
 
   const chamVat = (i: number) => {
     if (dung) return
-    const vt = dem.indexOf(i)
-    if (vt >= 0) { doc(docSo(vt + 1)); return }
+    if (i < dem) { doc(docSo(i + 1)); return }
+    if (i > dem) { batNhac(); doc(loiChamSai(i, dem, cot)); return }
     rung()
-    const moi = [...dem, i]
+    const moi = dem + 1
     setDem(moi)
-    if (moi.length === n) doc([docSo(n), `Có mấy ${vat.ten}?`, 'Con chạm vào số đúng nhé'])
-    else doc(docSo(moi.length))
+    if (moi === n) doc([docSo(n), `Có mấy ${vat.ten}?`, 'Con chạm vào số đúng nhé'])
+    else doc(docSo(moi))
   }
 
   const demCung = () => {
     if (dung) return
     rung()
-    setDem([])
+    setDem(0)
     doc([...nhipDem(n), 'Con chạm vào số đúng nhé'], {
-      khiDocNhip: (i) => { if (i < n) setDem(Array.from({ length: i + 1 }, (_, k) => k)) },
+      khiDocNhip: (i) => { if (i < n) setDem(i + 1) },
     })
   }
 
   const chonSo = (x: number) => {
     if (dung) return
-    if (!demXong) { doc([`Con đếm hết các ${vat.ten} trước nhé`]); return }
+    if (!demXong) { batNhac(); doc([`Con đếm hết các ${vat.ten} trước nhé`]); return }
     if (x === n) {
       rung([10, 40, 10])
       setDung(true)
@@ -123,7 +140,9 @@ export function DemHinh(props: { di: Di; nav: ReactNode }) {
     doc([`Đây là số ${docSo(x)}`, `Con nhìn số ở ${vat.ten} cuối cùng nhé`])
   }
 
-  const cuoi = dem[dem.length - 1]
+  // Cái đầu mỗi hàng luôn được chỉ sẵn để bé biết bắt đầu từ đâu.
+  const chiKe = dem % cot === 0 || nhac
+  const soHang = Math.ceil(n / cot)
   const ben = (
     <button type="button" className="nut-tron" aria-label="Đếm cùng con" onClick={demCung}><BieuTuong ten="loa" /></button>
   )
@@ -138,13 +157,23 @@ export function DemHinh(props: { di: Di; nav: ReactNode }) {
         </span>
         <ChonPhamVi phamVi={phamVi} doi={(p) => { setPhamVi(p); batDau(p) }} />
       </div>
-      <section className="dh-vat" style={{ '--cot': Math.min(n, 5) } as CSSProperties} aria-label={`Các ${vat.ten}`}>
+      <section className="dh-vat" style={{ '--cot': cot } as CSSProperties} aria-label={`Các ${vat.ten}`}>
+        {cot > 1 && Array.from({ length: soHang }, (_, h) => (
+          <span key={`hang-${h}`} style={{ gridRow: h + 1 }} aria-hidden
+            className={`dh-hang ${demXong || h < Math.floor(dem / cot) ? 'xong' : h === Math.floor(dem / cot) ? 'dang' : ''}`}>
+            <BieuTuong ten="tiep" />
+          </span>
+        ))}
         {Array.from({ length: n }, (_, i) => {
-          const vt = dem.indexOf(i)
-          const lop = [dung ? 'dung' : '', sai > 0 && !dung && i === cuoi ? 'goi-y' : ''].join(' ')
+          const daDem = i < dem
+          const lop = [
+            dung ? 'dung' : '', sai > 0 && !dung && i === dem - 1 ? 'goi-y' : '', i === dem && chiKe ? 'ke-tiep' : '',
+          ].join(' ')
           return (
-            <VatDem key={`${iLuot}-${i}`} vat={vat} so={vt >= 0 ? vt + 1 : undefined} lop={lop}
-              nhan={vt >= 0 ? `${vat.ten} số ${vt + 1}` : vat.ten} onClick={() => chamVat(i)} />
+            <div key={`${iLuot}-${i}`} style={{ gridRow: Math.floor(i / cot) + 1, gridColumn: (i % cot) + (cot > 1 ? 2 : 1) }}>
+              <VatDem vat={vat} so={daDem ? i + 1 : undefined} lop={lop}
+                nhan={daDem ? `${vat.ten} số ${i + 1}` : vat.ten} onClick={() => chamVat(i)} />
+            </div>
           )
         })}
       </section>

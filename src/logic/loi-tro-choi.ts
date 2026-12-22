@@ -6,7 +6,10 @@
 import type { DuLieuApp } from '../du-lieu.ts'
 import { CHU_CAI, CHU_SO, DAU_THANH, loiGioiThieu, NHOM_NET } from '../tap-viet/mau.ts'
 import { CAC_TOC_DO, TOC_DO } from './bong-bong.ts'
-import { DO_VAT, loiCo, loiHoiDem, loiPhepTinh, loiThemBot, type Dau, type PhepTinh } from './dem-hinh.ts'
+import {
+  DO_VAT, LOI_HAI_CHIEU, LOI_HANG_TREN, LOI_PHAN_KE, LOI_PHAN_NAY, LOI_TRAI_PHAI, LOI_TREN_DUOI,
+  loiCo, loiHoiDem, loiPhepTinh, loiThemBot, type Dau, type PhepTinh,
+} from './dem-hinh.ts'
 import { docSo } from './doc-so.ts'
 import { VIEC_VAN_DONG } from './gio-hoc.ts'
 import { CAC_LOAI, GIOI_THIEU, TEN_HINH, TRANH_HINH } from './hinh-hoc.ts'
@@ -47,6 +50,7 @@ export function loiTroChoi(dl: DuLieuApp): string[] {
     ...TRANH_HINH.map((t) => `trong ${t.ten.toLowerCase()}`),
     ...TRANH_NOI.flatMap((t) => [`Đó là ${t.ten}`, `từ một đến ${docSo(t.diem.length)}`]),
     // Đếm hình, cộng trừ
+    LOI_TRAI_PHAI, LOI_TREN_DUOI, ...LOI_HAI_CHIEU, LOI_HANG_TREN, LOI_PHAN_NAY, LOI_PHAN_KE,
     ...phepTinh.map(loiPhepTinh),
     ...DO_VAT.flatMap((v) => [
       v.ten, `Có mấy ${v.ten}?`, `Con đếm hết các ${v.ten} trước nhé`, `Con nhìn số ở ${v.ten} cuối cùng nhé`,
