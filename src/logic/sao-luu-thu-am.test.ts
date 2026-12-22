@@ -34,6 +34,15 @@ describe('gói bản thu', () => {
     expect((await layBanThu('bờ'))?.wav.type).toBe('audio/wav')
   })
 
+  it('bộ giọng MP3 mới thay hẳn bộ cũ, bản người thật vẫn còn', async () => {
+    await luuThuAm('mẹ', { wav: new Blob(['x'], { type: 'audio/wav' }), giay: 1, luc: 0 })
+    await nhapGoiSaoLuu(goi({ 'am-thanh/1.mp3': 'bờ', 'am-thanh/2.mp3': 'cờ' }))
+    await nhapGoiSaoLuu(goi({ 'am-thanh/1.mp3': 'bờ' }))
+    expect(await layBanThu('bờ')).toBeDefined()
+    expect(await layBanThu('cờ')).toBeUndefined()
+    expect(await layBanThu('mẹ')).toBeDefined()
+  })
+
   it('xuất ra giữ đúng đuôi file của từng loại', async () => {
     await nhapGoiSaoLuu(goi({ 'am-thanh/1.mp3': 'cờ', 'am-thanh/2.wav': 'bờ' }))
     const ten = docZip((await taoGoiSaoLuu()).zip).map((t) => t.ten)

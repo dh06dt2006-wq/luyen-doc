@@ -5,7 +5,7 @@
  */
 import { docZip, taoZip, type TepZip } from '../lib/zip.ts'
 import { TAN_SO_LUU } from '../lib/xu-ly-am.ts'
-import { danhSachDaThu, layBanThu, luuThuAm } from './kho-thu-am.ts'
+import { danhSachDaThu, layBanThu, luuThuAm, xoaThuAm } from './kho-thu-am.ts'
 
 /** Giọng tạo sẵn lưu bằng MP3 64 kbps cho nhẹ; người thu trong Phòng thu là WAV. */
 const LOAI_MP3 = 'audio/mpeg'
@@ -43,6 +43,13 @@ export async function nhapGoiSaoLuu(du: Uint8Array): Promise<number> {
   const dm = tep.find((t) => t.ten === 'danh-muc.json')
   if (!dm) throw new Error('Gói không có danh-muc.json — không phải gói bản thu của app')
   const danhMuc = JSON.parse(new TextDecoder().decode(dm.du)) as Record<string, string>
+  // Bộ giọng tạo sẵn mới thay hẳn bộ cũ, để không lẫn hai giọng.
+  if (tep.some((t) => t.ten.endsWith('.mp3') && danhMuc[t.ten])) {
+    for (const chu of await danhSachDaThu()) {
+      const cu = await layBanThu(chu)
+      if (cu && laMp3(cu.wav)) await xoaThuAm(chu)
+    }
+  }
   let so = 0
   for (const t of tep) {
     const chu = danhMuc[t.ten]

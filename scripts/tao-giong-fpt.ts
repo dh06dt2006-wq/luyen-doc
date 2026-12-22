@@ -21,7 +21,9 @@ const { values: o } = parseArgs({
   options: {
     giong: { type: 'string', default: '' },
     dot: { type: 'string', default: '4' },
-    model: { type: 'string', default: 'FPT.TTS-pro' },
+    /** Các nhóm bỏ qua, cách nhau dấu phẩy (vd tu-ngu,cau). */
+    bo: { type: 'string', default: '' },
+    model: { type: 'string', default: 'FPT.TTS-ultra' },
     mau: { type: 'boolean', default: false },
     dem: { type: 'boolean', default: false },
   },
@@ -31,11 +33,26 @@ if (!o.dem && !o.giong) throw new Error('Thiếu --giong (tên giọng của FPT
 const dl = JSON.parse(readFileSync(join(goc, 'public/data/noi-dung.json'), 'utf8')) as DuLieuApp
 const loTrinh = Object.keys(dl.loTrinh)[0]
 const MAU = ['bờ', 'huyền', 'bà', 'ngã', 'anh', 'bà bế bé', 'Chào con! Hôm nay mình cùng tập đọc nhé.']
-const nhom = lapDanhSachThu(dl, loTrinh).filter((n) => n.dot <= Number(o.dot))
+const nhom = lapDanhSachThu(dl, loTrinh).filter((n) => n.dot <= Number(o.dot) && !o.bo.split(',').includes(n.id))
 const ds = o.mau ? MAU : nhom.flatMap((n) => n.muc.map((m) => m.chu))
 
-/** FPT.AI cần ít nhất 3 ký tự: chữ ngắn thì thêm dấu chấm phía sau. */
-const vanBan = (chu: string) => chu.normalize('NFC').padEnd(3, '.')
+/**
+ * Chữ gửi cho FPT, viết sao cho máy đọc đúng cách đánh vần:
+ * - câu, từ nhiều tiếng: viết hoa đầu câu, có dấu chấm (thiếu thì máy đọc líu, nuốt chữ);
+ * - vần/tiếng kết thúc bằng c, ch, p, t mà không dấu (ac, bac): đọc như thanh sắc (ác, bác);
+ * - ă, â đọc là á, ớ. FPT cần ít nhất 3 ký tự nên chữ ngắn thêm dấu chấm.
+ */
+function vanBan(chu: string): string {
+  const c = chu.normalize('NFC').trim()
+  if (c.includes(' ')) return c[0].toUpperCase() + c.slice(1) + (/[.!?]$/.test(c) ? '' : '.')
+  if (c === 'ă') return 'á..'
+  if (c === 'â') return 'ớ..'
+  const roi = c.normalize('NFD')
+  if (/(ch|[cpt])$/.test(c) && !/[\u0300\u0301\u0303\u0309\u0323]/.test(roi)) {
+    return roi.replace(/([aeiouy][\u0302\u0306\u031b]?)(ch|[cpt])$/, '$1\u0301$2').normalize('NFC').padEnd(3, '.')
+  }
+  return c.padEnd(3, '.')
+}
 
 if (o.dem) {
   for (const dot of [1, 2, 3, 4]) {
@@ -78,6 +95,6 @@ async function tho(): Promise<void> {
     }
   }
 }
-await Promise.all(Array.from({ length: 6 }, tho))
+await Promise.all(Array.from({ length: 10 }, tho))
 console.log(`Tạo mới ${xong} file, lỗi ${loi}${loi ? ' (chạy lại để làm tiếp)' : ''}`)
 if (loi) process.exitCode = 1
