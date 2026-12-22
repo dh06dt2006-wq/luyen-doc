@@ -20,10 +20,10 @@ export interface ThongSoPhongCach {
 
 export const PHONG_CACH: Record<PhongCachDoc, ThongSoPhongCach> = {
   'thuong': { ten: 'bình thường', caoDo: 1, heSoTocDo: 1, heSoNghi: 1 },
-  'truyen-cam': { ten: 'MC truyền cảm (trầm, chậm rãi)', caoDo: 0.9, heSoTocDo: 0.9, heSoNghi: 1.4 },
-  'thieu-nhi': { ten: 'MC thiếu nhi (trong, vui)', caoDo: 1.25, heSoTocDo: 1.05, heSoNghi: 1 },
-  'ban-tin': { ten: 'MC bản tin (rõ, dứt khoát)', caoDo: 0.95, heSoTocDo: 1.15, heSoNghi: 0.8 },
-  'ke-chuyen': { ten: 'kể chuyện (chậm, nghỉ lâu)', caoDo: 1.05, heSoTocDo: 0.85, heSoNghi: 1.7 },
+  'truyen-cam': { ten: 'MC truyền cảm', caoDo: 0.9, heSoTocDo: 0.9, heSoNghi: 1.4 },
+  'thieu-nhi': { ten: 'MC thiếu nhi', caoDo: 1.25, heSoTocDo: 1.05, heSoNghi: 1 },
+  'ban-tin': { ten: 'MC bản tin', caoDo: 0.95, heSoTocDo: 1.15, heSoNghi: 0.8 },
+  'ke-chuyen': { ten: 'kể chuyện', caoDo: 1.05, heSoTocDo: 0.85, heSoNghi: 1.7 },
 }
 
 export const CAC_PHONG_CACH = Object.keys(PHONG_CACH) as PhongCachDoc[]

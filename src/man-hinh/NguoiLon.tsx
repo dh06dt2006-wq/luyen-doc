@@ -446,7 +446,7 @@ function CaiDatGiongDoc(props: { cd: CaiDat }) {
           {CAC_PHONG_CACH.map((p) => <option key={p} value={p}>{PHONG_CACH[p].ten}</option>)}
         </select>
       </div>
-      <p className="ghi-chu-nmo">Đổi độ trầm bổng, nhanh chậm và khoảng nghỉ của giọng máy. Tốc độ đọc ở phần Cài đặt cho bé vẫn được tính.</p>
+      <p className="ghi-chu-nmo">MC truyền cảm: trầm, chậm rãi. MC thiếu nhi: trong, vui. MC bản tin: rõ, dứt khoát. Kể chuyện: chậm, nghỉ lâu. Phong cách chỉ áp dụng cho giọng máy. Tốc độ đọc ở phần Cài đặt cho bé vẫn được tính.</p>
       <div className="hang-cai-dat">
         <label htmlFor="gd-thu">Ưu tiên giọng người thật đã thu trong Phòng thu</label>
         <input id="gd-thu" type="checkbox" checked={cd.dungGiongThu} onChange={(e) => datCaiDat({ dungGiongThu: e.target.checked })} />
