@@ -38,15 +38,21 @@ function rmsKhung(mau: Float32Array, tanSo: number): { khung: number; rms: numbe
  * đỉnh, tối thiểu 0,005), chừa đệm 80 ms hai đầu để không mất phụ âm đầu/cuối.
  */
 export function catLang(mau: Float32Array, tanSo: number, demMs = 80): Float32Array {
+  const v = vungCoTieng(mau, tanSo, demMs)
+  return v ? mau.slice(Math.round(v.tu * tanSo), Math.round(v.den * tanSo)) : mau.slice(0, 0)
+}
+
+/** Đoạn có tiếng (giây, đã chừa đệm), im lặng hết thì undefined. */
+export function vungCoTieng(mau: Float32Array, tanSo: number, demMs = 80): { tu: number; den: number } | undefined {
   const { khung, rms } = rmsKhung(mau, tanSo)
   const dinh = Math.max(0, ...rms)
-  if (dinh === 0) return mau.slice(0, 0)
+  if (dinh === 0) return undefined
   const nguong = Math.max(dinh * 0.0316, 0.005)
   const dau = rms.findIndex((r) => r >= nguong)
   let cuoi = rms.length - 1
   while (cuoi > dau && rms[cuoi] < nguong) cuoi--
   const dem = Math.round((tanSo * demMs) / 1000)
-  return mau.slice(Math.max(0, dau * khung - dem), Math.min(mau.length, (cuoi + 1) * khung + dem))
+  return { tu: Math.max(0, dau * khung - dem) / tanSo, den: Math.min(mau.length, (cuoi + 1) * khung + dem) / tanSo }
 }
 
 export function dinhCua(mau: Float32Array): number {

@@ -9,6 +9,7 @@ import { layCaiDat } from './logic/cai-dat.ts'
 import { chonGiong, locGiongViet, PHONG_CACH } from './logic/giong-doc.ts'
 import { LOI_KHEN, LOI_NOI_TIEP } from './logic/loi-noi.ts'
 import { thuAmNgay } from './logic/kho-thu-am.ts'
+import { ghiThieu } from './logic/thieu-giong.ts'
 import { giongNgay } from './logic/giong-phu-huynh.ts'
 
 function timGiong(): SpeechSynthesisVoice | undefined {
@@ -172,7 +173,10 @@ export async function doc(nhip: string | Nhip[], tuyChon: TuyChonDoc | number = 
     // phát tiếng khi lệnh đọc chạy ngay trong lần bé chạm.
     const file = cd.dungGiongThu ? thuAmNgay(cau) ?? timFile(cau) ?? giongNgay(cau) : undefined
     if (file) await phatFile(file, laLuotHienTai, tieng && ((p) => toi(tiengDangDoc(tieng, p))))
-    else await noiMay(cau, tocDo, pc.caoDo, laLuotHienTai, tieng && ((vt) => toi(cau.slice(0, vt).split(' ').length - 1)))
+    else {
+      if (cd.dungGiongThu) ghiThieu(cau)
+      await noiMay(cau, tocDo, pc.caoDo, laLuotHienTai, tieng && ((vt) => toi(cau.slice(0, vt).split(' ').length - 1)))
+    }
     // Lời dẫn còn nói tiếp ("Con tìm chữ" → "a") thì nối gần như liền, không ngắt giữa câu.
     const nghiSau = LOI_NOI_TIEP.has(cau) ? nghi * 0.25 : nghi
     if (nghiSau && i < ds.length - 1) await new Promise((r) => setTimeout(r, nghiSau))
