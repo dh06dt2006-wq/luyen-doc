@@ -25,6 +25,10 @@ export function docLaiViet(bai: BaiViet, chuCai: ChuCai[]): DocLaiViet | undefin
     const ten = bai.ten.toLowerCase()
     return { chu: bai.nhan ?? bai.ten, dapAn: nhieu([ten, ten.replace(/^dấu\s+/, '')]), mau: bai.ten }
   }
+  if (loai === 'dau-rieng') {
+    const ten = bai.ten.toLowerCase()
+    return { chu: ten, dapAn: [ten, ten.replace(/^dấu\s+/, '')], mau: bai.ten }
+  }
   if (loai === 'van' || loai === 'tieng') return { chu: gt, dapAn: [gt], mau: gt }
   return undefined
 }

@@ -39,6 +39,8 @@ export interface TienDo {
   tapViet: Record<string, number>
   /** Nhìn hình đoán chữ: số lần đoán đúng ngay lần đầu của từng hình, theo id. */
   hinhDaBiet: Record<string, number>
+  /** Dấu thanh bé đã làm quen (nghe hết ví dụ), theo id thanh. */
+  dauDaQuen: Record<string, number>
 }
 
 export type LyDoNghi = 'phien' | 'ngay' | 'khung'
@@ -46,7 +48,7 @@ export type LyDoNghi = 'phien' | 'ngay' | 'khung'
 const KHOA_TIEN_DO_CU = 'luyen-doc:tien-do'
 const TIEN_TO_MOI = 'luyen-doc:tien-do:'
 const ID_MAC_DINH = 'hs-mac-dinh'
-const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, phutMoiNgay: PHUT_MOI_NGAY_MAC_DINH, phutNghi: PHUT_NGHI_MAC_DINH, gioHocLai: GIO_HOC_LAI, gioTu: 0, gioDen: 24, nghiDen: 0, sao: 0, tapViet: {}, hinhDaBiet: {} }
+const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, phutMoiNgay: PHUT_MOI_NGAY_MAC_DINH, phutNghi: PHUT_NGHI_MAC_DINH, gioHocLai: GIO_HOC_LAI, gioTu: 0, gioDen: 24, nghiDen: 0, sao: 0, tapViet: {}, hinhDaBiet: {}, dauDaQuen: {} }
 
 /** Nghỉ bao lâu sau khi hết phiên (mặc định; ba mẹ chỉnh được, xem `phutNghi`). */
 export const PHUT_NGHI = PHUT_NGHI_MAC_DINH
@@ -93,7 +95,7 @@ function docKhoa(s: string | null): TienDo | undefined {
     for (const [k, t] of Object.entries(d.the ?? {})) if (t && typeof t === 'object') the[k] = chuanHoaThe(t)
     // Lộ trình tạm cũ đã bỏ: chuyển sang lộ trình mặc định, học lại từ bài 1 (thẻ ôn tập giữ nguyên).
     if (d.loTrinh === 'tam-thoi') return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, loTrinh: MAC_DINH.loTrinh, baiDaXong: 0 }
-    return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, phutTheoNgay: d.phutTheoNgay ?? {}, tapViet: d.tapViet ?? {}, hinhDaBiet: d.hinhDaBiet ?? {} }
+    return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, phutTheoNgay: d.phutTheoNgay ?? {}, tapViet: d.tapViet ?? {}, hinhDaBiet: d.hinhDaBiet ?? {}, dauDaQuen: d.dauDaQuen ?? {} }
   } catch {
     return undefined
   }
@@ -163,6 +165,11 @@ export function themSao(n = 1): void {
 /** Nhìn hình đoán chữ: bé đoán đúng ngay lần đầu. */
 export function ghiHinh(id: string): void {
   ghi({ ...hienTai, hinhDaBiet: { ...hienTai.hinhDaBiet, [id]: (hienTai.hinhDaBiet[id] ?? 0) + 1 } })
+}
+
+/** Dấu thanh: bé đã làm quen xong một dấu. */
+export function ghiDauDaQuen(thanh: string): void {
+  if (!hienTai.dauDaQuen[thanh]) ghi({ ...hienTai, dauDaQuen: { ...hienTai.dauDaQuen, [thanh]: 1 } })
 }
 
 /** Tập viết: ghi sao của một nét/chữ (giữ lần cao nhất). Lần đầu viết xong được 1 sao Kho báu. */
