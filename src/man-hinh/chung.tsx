@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { doc, dungDoc } from '../am-thanh.ts'
+import { doc, dungDoc, type Nhip } from '../am-thanh.ts'
 import type { ManHinh } from '../App.tsx'
 import { taiAnh } from '../logic/anh-nguoi-dung.ts'
 import { daThanhThao, type MucNhac, type The } from '../logic/leitner.ts'
@@ -42,7 +42,7 @@ export function NutTieuDe(props: { tieuDe: string; hinh?: string; loi: string[] 
 }
 
 /** Nút loa: đọc lại. */
-export function NutLoa(props: { noiDung: string | string[]; nhan?: string }) {
+export function NutLoa(props: { noiDung: string | Nhip[]; nhan?: string }) {
   return (
     <button type="button" className="nut-tron loa" aria-label={props.nhan ?? 'Nghe lại'} onClick={() => doc(props.noiDung)}>
       🔊

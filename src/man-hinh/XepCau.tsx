@@ -16,7 +16,7 @@ export function XepCau(props: { dl: DuLieuApp; di: Di }) {
   const [daXep, setDaXep] = useState<TheTieng[]>([])
   const [lac, setLac] = useState(false)
 
-  useEffect(() => { setDaXep([]); if (cau) doc(['Con xếp thành câu', ...cau.split(' ')], { nghi: 200 }) }, [cau])
+  useEffect(() => { setDaXep([]); if (cau) doc(['Con xếp thành câu', cau]) }, [cau])
 
   if (!cau) {
     return <KhungMan di={props.di} tieuDe="Xếp câu" ben={<NutVeTroChoi di={props.di} />}><section className="hoan-thanh"><p className="sao-lon">📖</p></section></KhungMan>
@@ -31,14 +31,14 @@ export function XepCau(props: { dl: DuLieuApp; di: Di }) {
     const moi = [...daXep, t]
     setDaXep(moi)
     if (moi.length === the.length) {
-      if (dungThuTu(cau, moi)) setTimeout(() => doc([...cau.split(' '), loiKhen()], { nghi: 150 }), 300)
-      else { setLac(true); setTimeout(() => { setLac(false); setDaXep([]); doc(['Mình thử lại nhé', ...cau.split(' ')]) }, 900) }
+      if (dungThuTu(cau, moi)) setTimeout(() => doc([cau, loiKhen()]), 300)
+      else { setLac(true); setTimeout(() => { setLac(false); setDaXep([]); doc(['Mình thử lại nhé', cau]) }, 900) }
     }
   }
 
   return (
     <KhungMan di={props.di} tieuDe="Xếp câu" ben={<NutVeTroChoi di={props.di} />}>
-      <div className="dong-hoi"><NutLoa noiDung={cau.split(' ')} /></div>
+      <div className="dong-hoi"><NutLoa noiDung={cau} /></div>
       <p className={`khay-cau ${lac ? 'lac' : ''} ${dung ? 'dung' : ''}`} aria-label="Câu đang xếp">
         {daXep.map((t, i) => (
           <button key={t.id} type="button" className="the-xep" onClick={() => !xong && setDaXep(daXep.slice(0, i))}>
