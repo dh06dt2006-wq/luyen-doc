@@ -36,12 +36,15 @@
 }
 /* Điện thoại nằm ngang: ảnh bên trái, chữ bên phải. */
 @media (orientation: landscape) and (max-height: 520px) {
-  .man-nhin-hinh { display: grid; grid-template: auto auto 1fr auto / 1.2fr 1fr; column-gap: 14px; }
-  .man-nhin-hinh > * { grid-column: 2; min-width: 0; }
-  .man-nhin-hinh .thanh-tren { grid-column: 1 / -1; margin-bottom: 4px; }
-  .man-nhin-hinh .nh-anh { grid-column: 1; grid-row: 2 / 5; min-height: 0; }
-  .man-nhin-hinh .nh-lua-chon { grid-template-columns: 1fr; gap: 6px; margin-top: 0; align-content: center; }
-  .man-nhin-hinh .nh-dap-an { min-height: 48px; font-size: 26px; }
-  .man-nhin-hinh .nh-kien-thuc p { font-size: 20px; }
-  .man-nhin-hinh .nut-tron { width: 52px; height: 52px; }
+  .man.man-nhin-hinh { display: grid; grid-template: auto auto 1fr auto / 1.2fr 1fr; column-gap: 14px; }
+  .man.man-nhin-hinh > * { grid-column: 2; min-width: 0; }
+  .man.man-nhin-hinh .thanh-tren { grid-column: 1 / -1; margin-bottom: 4px; }
+  .man.man-nhin-hinh .nh-anh { grid-column: 1; grid-row: 2 / 5; min-height: 0; }
+  .man.man-nhin-hinh .nh-hang-nut { margin-top: 6px; }
+  .man.man-nhin-hinh .nh-lua-chon { grid-template-columns: 1fr; gap: 6px; margin-top: 0; align-content: center; }
+  .man.man-nhin-hinh .nh-dap-an { min-height: 48px; font-size: 26px; }
+  .man.man-nhin-hinh .nh-kien-thuc p:not(.nh-tu) { font-size: 20px; }
+  .man.man-nhin-hinh .nh-tu { font-size: 34px; }
+  .man.man-nhin-hinh .nh-kien-thuc { align-self: center; margin-top: 0; }
+  .man.man-nhin-hinh .nut-tron { width: 52px; height: 52px; }
 }
