@@ -13,7 +13,7 @@ import { docBanSua } from './sua-net.ts'
 export interface NetCoDiem { ten: string; d: string; diem: Diem[] }
 
 export interface BaiViet {
-  /** net:<id> · chu:<chữ> · so:<số> · dau:<thanh> */
+  /** net:<id> · chu:<chữ> · so:<số> · dau:<thanh> (trên chữ a) · dau-rieng:<thanh> */
   id: string
   ten: string
   /** Chữ hiện trên nút chọn (chữ cái, chữ số); nét cơ bản thì không có. */
@@ -77,6 +77,18 @@ export const DAU_THANH: BaiViet[] = chuJson.dau.map((d) => ({
   id: `dau:${d.id}`, ten: d.ten, nhan: d.vi_du, net: taoNet(d.ten, d.net, `dau:${d.id}`),
 }))
 
+/** Dấu thanh đứng riêng, phóng to cho vừa ô li: tập nét của dấu trước khi đặt lên chữ (màn Dấu thanh). */
+const NET_DAU_RIENG: Record<string, string> = {
+  huyen: 'M0.4 2 L1.6 0',
+  sac: 'M1.6 2 L0.4 0',
+  hoi: 'M0.34 1.21 C0.56 2.09 1.99 2.09 1.77 1.21 C1.66 0.77 1 0.66 1 0',
+  nga: 'M0.1 0.79 C0.44 1.55 0.86 1.55 1.2 1.13 C1.54 0.7 1.97 0.7 2.31 1.47',
+  nang: 'M1 1 L1 1',
+}
+export const DAU_RIENG: BaiViet[] = chuJson.dau.map((d) => ({
+  id: `dau-rieng:${d.id}`, ten: d.ten, net: taoNet(d.ten, [NET_DAU_RIENG[d.id]]),
+}))
+
 export const TAT_CA_BAI: BaiViet[] = [...NHOM_NET.flatMap((n) => n.bai), ...CHU_CAI, ...CHU_SO, ...DAU_THANH]
 
 /** Vần (an, ăn, oanh…) viết liền các chữ. */
@@ -93,7 +105,7 @@ export function baiTieng(tieng: string): BaiViet | undefined {
 export function timBai(id: string): BaiViet | undefined {
   if (id.startsWith('van:')) return baiVan(id.slice(4))
   if (id.startsWith('tieng:')) return baiTieng(id.slice(6))
-  return TAT_CA_BAI.find((b) => b.id === id)
+  return TAT_CA_BAI.find((b) => b.id === id) ?? DAU_RIENG.find((b) => b.id === id)
 }
 
 /** Vần mới theo thứ tự bài, kèm số bài dạy vần đó. */

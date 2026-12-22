@@ -126,7 +126,7 @@ function HinhNho(props: { bai: BaiViet }) {
 }
 
 /** Một nét/chữ qua 4 mức: xem mẫu → tô theo chấm → tô mờ → viết theo mẫu. */
-function TapMotBai(props: { bai: BaiViet; di: Di; chuCai: ChuCai[]; veDanhSach: () => void; sangBaiKe?: () => void }) {
+export function TapMotBai(props: { bai: BaiViet; di: Di; chuCai: ChuCai[]; veDanhSach: () => void; sangBaiKe?: () => void }) {
   const { bai } = props
   const cd = useCaiDat()
   const [muc, setMuc] = useState<MucViet>(1)
