@@ -5,7 +5,7 @@
   border: 3px solid var(--vien); border-radius: 24px; background: #fff; box-shadow: 0 5px 0 rgba(59, 42, 20, 0.1);
 }
 .nh-chu-de:active, .nh-o:active { transform: scale(0.97); }
-.nh-chu-de img, .nh-o img, .nh-xuc-xac { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #f6ead6; }
+.nh-chu-de img, .nh-o img, .nh-xuc-xac { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 15%; display: block; background: #f6ead6; }
 .nh-xuc-xac { display: grid; place-items: center; font-size: 76px; background: var(--cam-nhat); }
 .nh-ten, .nh-o span { padding: 8px 10px 10px; text-align: center; font-size: 22px; line-height: 1.25; font-weight: 700; }
 .nh-o em { font-style: normal; }

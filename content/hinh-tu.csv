@@ -150,7 +150,7 @@ qua,quả chuối,Banana,,Quả chuối mọc thành từng nải.
 qua,quả nho,Grape,,Quả nho mọc thành chùm.
 qua,quả lê,Pear,quả táo,Quả lê mọng nước và ngọt mát.
 qua,quả đào,Peach,,Vỏ quả đào có lông tơ mịn.
-qua,quả mận,Plum,,Quả mận có vị chua ngọt.
+qua,quả mận,Plum,quả nho,Quả mận có vị chua ngọt.
 qua,quả xoài,Mango,,Quả xoài chín vàng thơm và ngọt.
 qua,quả mít,Jackfruit,quả sầu riêng,Quả mít to và có nhiều múi vàng.
 qua,quả sầu riêng,Durian,quả mít,Sầu riêng có gai nhọn và mùi rất nồng.
@@ -163,7 +163,7 @@ qua,quả chôm chôm,Rambutan,quả vải,Vỏ chôm chôm có nhiều râu m�
 qua,quả vải,Lychee,quả nhãn|quả chôm chôm,Quả vải vỏ đỏ sần và cùi trắng.
 qua,quả nhãn,Longan,quả vải,Quả nhãn có hạt đen bóng như con mắt.
 qua,quả măng cụt,Mangosteen,,Măng cụt vỏ tím và múi trắng ngọt.
-qua,quả ổi,Guava,,Quả ổi thơm và có nhiều hạt nhỏ.
+qua,quả ổi,Guava,quả chanh|quả bưởi,Quả ổi thơm và có nhiều hạt nhỏ.
 qua,quả na,Sugar apple,,Quả na có nhiều mắt và rất ngọt.
 qua,quả khế,Carambola,,Cắt ngang quả khế thấy hình ngôi sao.
 qua,quả bơ,Avocado,,Quả bơ béo và có một hạt to.
@@ -181,7 +181,7 @@ rau-cu,củ khoai lang,Sweet potato,củ khoai tây,Khoai lang nướng rất th
 rau-cu,quả bí đỏ,Pumpkin,,Bí đỏ ruột vàng nấu canh rất ngon.
 rau-cu,quả dưa chuột,Cucumber,,Dưa chuột giòn mát và nhiều nước.
 rau-cu,quả mướp,Luffa,quả dưa chuột,Quả mướp già khô thành xơ để rửa bát.
-rau-cu,quả bầu,Calabash,,Vỏ quả bầu khô có thể làm bình đựng nước.
+rau-cu,quả bầu,Calabash,quả mướp,Vỏ quả bầu khô có thể làm bình đựng nước.
 rau-cu,bắp ngô,Maize,,Bắp ngô có nhiều hạt xếp thành hàng.
 rau-cu,cái bắp cải,Cabbage,rau xà lách,Bắp cải có nhiều lá cuộn tròn.
 rau-cu,rau xà lách,Lettuce,cái bắp cải,Xà lách thường được ăn sống.
@@ -225,7 +225,7 @@ nha-cua,chung cư,Apartment building,nhà cao tầng,Chung cư là nơi nhiều 
 nha-cua,nhà gỗ,Log cabin,,Nhà gỗ được ghép từ các thân cây.
 nha-cua,nhà tranh,Thatching,,Mái nhà tranh lợp bằng rơm hoặc lá khô.
 nha-cua,lều tuyết,Igloo,,Lều tuyết xây bằng khối tuyết mà bên trong vẫn ấm.
-nha-cua,cái lều,Tent,,Cái lều dựng lên để ngủ khi đi cắm trại.
+nha-cua,cái lều,Tent,nhà tranh,Cái lều dựng lên để ngủ khi đi cắm trại.
 nha-cua,lâu đài,Neuschwanstein Castle,,Lâu đài là nơi vua chúa ngày xưa ở.
 nha-cua,ngôi chùa,One Pillar Pagoda,,Ngôi chùa là nơi mọi người đến lễ Phật.
 nha-cua,nhà thờ,Notre-Dame Cathedral Basilica of Saigon,,Nhà thờ thường có tháp chuông cao.
@@ -316,7 +316,7 @@ do-dung,cái nón lá,Nón lá,,Nón lá che nắng che mưa cho người Việt
 do-dung,đôi giày,Shoe,,Con đi giày để bảo vệ bàn chân.
 do-dung,cái ba lô,Backpack,,Con đeo ba lô trên lưng khi đi học.
 do-dung,con gấu bông,Teddy bear,,Gấu bông mềm và rất thích để ôm.
-hoc-tap,quyển sách,Book,quyển vở,Sách cho con nhiều điều hay.
+hoc-tap,quyển sách,Book,quyển vở|bút mực,Sách cho con nhiều điều hay.
 hoc-tap,quyển vở,Exercise book,quyển sách,Con viết bài vào quyển vở.
 hoc-tap,bút chì,Pencil,bút mực|bút chì màu,Nét bút chì có thể tẩy đi được.
 hoc-tap,bút mực,Fountain pen,bút chì,Bút mực viết ra nét mực đều.
@@ -393,9 +393,9 @@ thien-nhien,con sông,Mekong,hồ nước,Con sông chảy ra biển.
 thien-nhien,hồ nước,Lake,con sông,Hồ là vùng nước có đất bao quanh.
 thien-nhien,bãi biển,Beach,,Bãi biển có cát mịn và sóng.
 thien-nhien,sóng biển,Wind wave,bãi biển,Sóng biển được gió đẩy vào bờ.
-thien-nhien,hòn đảo,Island,,Hòn đảo có nước bao quanh bốn phía.
+thien-nhien,hòn đảo,Island,hồ nước|con sông|bãi biển,Hòn đảo có nước bao quanh bốn phía.
 thien-nhien,sa mạc,Desert,,Sa mạc rất khô và ít mưa.
-thien-nhien,khu rừng,Rainforest,,Khu rừng là nhà của nhiều cây và con vật.
+thien-nhien,khu rừng,Rainforest,ngọn núi|ruộng bậc thang,Khu rừng là nhà của nhiều cây và con vật.
 thien-nhien,hang động,Cave,,Hang động tối và mát ở trong núi.
 thien-nhien,núi băng,Iceberg,,Núi băng nổi trên biển và phần chìm to hơn phần nổi.
 thien-nhien,ruộng bậc thang,Terrace (earthworks),,Ruộng bậc thang trồng lúa trên sườn núi.
@@ -415,4 +415,4 @@ viet-nam,tháp Bà,Po Nagar,,Tháp Bà ở Nha Trang do người Chăm xây.
 viet-nam,núi Bà Đen,Black Virgin Mountain,,Núi Bà Đen ở Tây Ninh là núi cao nhất Nam Bộ.
 viet-nam,hang Sơn Đoòng,Hang Sơn Đoòng,,Sơn Đoòng là hang động lớn nhất thế giới.
 viet-nam,chợ nổi,Cái Răng Floating Market,,Ở chợ nổi mọi người mua bán trên thuyền.
-viet-nam,đảo Phú Quốc,Phú Quốc,,Phú Quốc là hòn đảo lớn nhất nước ta.
+viet-nam,đảo Phú Quốc,Phú Quốc,vịnh Hạ Long,Phú Quốc là hòn đảo lớn nhất nước ta.
