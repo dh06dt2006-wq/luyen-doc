@@ -4,6 +4,7 @@ import { doc, dungDoc, loiKhen, rung } from '../am-thanh.ts'
 import { BANG_MAU, buocDangLam, cacBuoc, loiBuoc, mauTheoId, tenMau, TRANH_TO, type DaTo, type TranhTo } from '../logic/to-mau.ts'
 import { KhungMan, NutLoa, type Di } from './chung.tsx'
 import { NutVeTroChoi } from './TroChoi.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 type CheDo = 'nghe' | 'tu-do'
 
@@ -140,7 +141,7 @@ function BangTo(props: { tranh: TranhTo; di: Di; veDanhSach: () => void }) {
             <div className="xong-to">
               <p className="sao-lon">🌟🌟🌟</p>
               <div className="hang-nut">
-                <button type="button" className="nut-chinh" aria-label="Tô lại" onClick={() => { setDaTo({}); setChon(undefined) }}>🔁</button>
+                <button type="button" className="nut-chinh" aria-label="Tô lại" onClick={() => { setDaTo({}); setChon(undefined) }}><BieuTuong ten="choi-lai" /></button>
                 <button type="button" className="nut-chinh" aria-label="Tranh khác" onClick={props.veDanhSach}>🖼️</button>
               </div>
             </div>

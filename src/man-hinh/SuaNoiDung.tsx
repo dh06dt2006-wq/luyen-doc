@@ -5,6 +5,7 @@ import { tachTieng } from '../engine/noi-dung.ts'
 import {
   cacFileSuaDuoc, docBang, FILE_CAU, FILE_TRANH, FILE_TU_NGU, fileLoTrinh, giongNhau, kiemTraNhap, layNhap, luuNhap, taiGoc, tatCaNhap, xoaNhap,
 } from '../logic/noi-dung-nhap.ts'
+import { BieuTuong } from './BieuTuong.tsx'
 
 type Dong = Record<string, string>
 
@@ -143,7 +144,7 @@ function SuaTuNgu(props: { dl: DuLieuApp }) {
               const sai = kiem(x)
               return (
                 <li key={x} className={sai.length ? 'sai' : ''} title={sai.length ? `Tiếng chưa đúng: ${sai.join(', ')}` : undefined}>
-                  {x}<button type="button" aria-label={`Xoá ${x}`} onClick={() => sua(i, { tu: tu.filter((y) => y !== x).join('|') })}>✕</button>
+                  {x}<button type="button" aria-label={`Xoá ${x}`} onClick={() => sua(i, { tu: tu.filter((y) => y !== x).join('|') })}><BieuTuong ten="dong" /></button>
                 </li>
               )
             })}
@@ -191,7 +192,7 @@ function SuaCau(props: { dl: DuLieuApp }) {
           <li key={i} className={kiem(d.cau).length ? 'sai' : ''}>
             <label className="o-duyet"><input type="checkbox" aria-label="Đã duyệt" checked={d.da_duyet === 'co'} onChange={(e) => sua(i, { da_duyet: e.target.checked ? 'co' : '' })} /> ✓</label>
             <input value={d.cau} aria-label={`Câu ${i + 1}`} onChange={(e) => sua(i, { cau: e.target.value.normalize('NFC') })} />
-            <button type="button" aria-label="Xoá câu" onClick={() => b.dat(ds.filter((_, j) => j !== i))}>✕</button>
+            <button type="button" aria-label="Xoá câu" onClick={() => b.dat(ds.filter((_, j) => j !== i))}><BieuTuong ten="dong" /></button>
           </li>
         ))}
       </ul>
@@ -228,7 +229,7 @@ function SuaTranh(props: { dl: DuLieuApp }) {
           <li key={i}>
             <input className="o-emoji" aria-label={`Hình của ${d.tu}`} value={d.hinh} onChange={(e) => sua(i, { hinh: e.target.value.trim() })} />
             <span>{d.tu}</span>
-            <button type="button" aria-label={`Xoá ${d.tu}`} onClick={() => b.dat(ds.filter((_, j) => j !== i))}>✕</button>
+            <button type="button" aria-label={`Xoá ${d.tu}`} onClick={() => b.dat(ds.filter((_, j) => j !== i))}><BieuTuong ten="dong" /></button>
           </li>
         ))}
       </ul>

@@ -7,6 +7,7 @@ import { useTienDo } from '../logic/tien-do.ts'
 import { amDeChoi, khoHinhAm, loiHoi, taoCauAm, THU_TU_LOAI, toChuTranh, type CauAm, type HinhAm, type LoaiCau } from '../logic/tro-am.ts'
 import { ChoDocLai } from './ChoDocLai.tsx'
 import { AnhTu, KhungMan, NutLoa, useGoiY, type Di } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 const SO_CAU = THU_TU_LOAI.length
 
@@ -137,7 +138,7 @@ export function TroAm(props: { dl: DuLieuApp; di: Di }) {
               </button>
             ))}
           </section>
-          <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={choiLai}>🔁</button>
+          <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={choiLai}><BieuTuong ten="choi-lai" /></button>
         </section>
       </KhungMan>
     )

@@ -3,6 +3,7 @@ import { doc, dungDoc, loiKhen, rung } from '../am-thanh.ts'
 import { useCaiDat } from '../logic/cai-dat.ts'
 import { khopLoiDoc } from '../logic/nghe-be.ts'
 import { coNhanGiong, ngheMotLan } from '../nghe-giong.ts'
+import { BieuTuong } from './BieuTuong.tsx'
 
 type TrangThai = 'cho' | 'dang-nghe' | 'dung' | 'sai' | 'im-lang'
 
@@ -76,17 +77,17 @@ export function ChoDocLai(props: {
     <div className={`cho-doc-lai ${tt}`} aria-live="polite">
       <div className="hang-cho-doc">
         <button type="button" className="nut-tron loa" aria-label="Nghe lại" disabled={tt === 'dang-nghe'}
-          onClick={() => { rung(); props.docMau() }}>🔊</button>
+          onClick={() => { rung(); props.docMau() }}><BieuTuong ten="loa" /></button>
         {!khongNghe && (
           <button type="button" className={`nut-mic ${tt === 'dang-nghe' ? 'dang-nghe' : ''}`}
             aria-label={tt === 'dang-nghe' ? 'Đang nghe con đọc' : 'Chạm rồi đọc to'} onClick={nghe} disabled={tt === 'dung'}>
-            {tt === 'dung' ? '⭐' : '🎤'}
+            {tt === 'dung' ? '⭐' : <BieuTuong ten="mic" />}
           </button>
         )}
         {khongNghe && tt !== 'dung' && <span className="goi-y-doc" aria-hidden>🗣️</span>}
       </div>
       <p className="loi-cho-doc">
-        {tt === 'dung' ? 'Đúng rồi!' : tt === 'dang-nghe' ? <>Con đọc: <b>{props.chu}</b></> : tt === 'sai' ? 'Con thử lại nhé' : tt === 'im-lang' ? 'Con đọc to hơn nhé' : khongNghe ? <>Con đọc to: <b>{props.chu}</b></> : 'Chạm 🎤 rồi đọc to'}
+        {tt === 'dung' ? 'Đúng rồi!' : tt === 'dang-nghe' ? <>Con đọc: <b>{props.chu}</b></> : tt === 'sai' ? 'Con thử lại nhé' : tt === 'im-lang' ? 'Con đọc to hơn nhé' : khongNghe ? <>Con đọc to: <b>{props.chu}</b></> : <>Chạm <BieuTuong ten="mic" /> rồi đọc to</>}
       </p>
       {ngheDuoc && tt === 'sai' && <p className="ghi-chu-nho">Máy nghe: “{ngheDuoc}”</p>}
       {hienNutBaMe && tt !== 'dung' && tt !== 'dang-nghe' && (

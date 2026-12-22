@@ -6,6 +6,7 @@ import { theDenHan } from '../logic/leitner.ts'
 import { taoCauHoi, type CauHoi, type MucChu } from '../logic/nghe-tim.ts'
 import { ghiTraLoi, layTienDo } from '../logic/tien-do.ts'
 import { KhungMan, mucNhac, NutLoa, useGoiY, type Di } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 const SO_CAU = 10
 
@@ -65,7 +66,7 @@ export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean }) {
       <KhungMan di={props.di} tieuDe="Xong rồi!">
         <section className="hoan-thanh">
           <p className="sao-lon">{'⭐'.repeat(Math.min(sao, 10))}</p>
-          <button type="button" className="nut-chinh" onClick={() => { setCau(0); setSao(0); setQ(taoCauHoi(kho, soLuaChon, props.phanBiet, Math.random, undefined, denHan())) }}>🔁</button>
+          <button type="button" className="nut-chinh" onClick={() => { setCau(0); setSao(0); setQ(taoCauHoi(kho, soLuaChon, props.phanBiet, Math.random, undefined, denHan())) }}><BieuTuong ten="choi-lai" /></button>
         </section>
       </KhungMan>
     )

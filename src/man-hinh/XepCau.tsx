@@ -5,6 +5,7 @@ import { useDaHoc } from '../logic/dung-chung.ts'
 import { dungThuTu, taoXepCau, tron, type TheTieng } from '../logic/tro-choi.ts'
 import { KhungMan, NutLoa, type Di } from './chung.tsx'
 import { NutVeTroChoi } from './TroChoi.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 /** Xếp câu: chạm các thẻ tiếng theo đúng thứ tự để thành câu (ba / bé / có / bể / cá). */
 export function XepCau(props: { dl: DuLieuApp; di: Di }) {
@@ -50,7 +51,7 @@ export function XepCau(props: { dl: DuLieuApp; di: Di }) {
       <section className="hang-the-xep">
         {conLai.map((t) => <button key={t.id} type="button" className="the-xep to" onClick={() => chon(t)}>{t.tieng}</button>)}
       </section>
-      {dung && <button type="button" className="nut-chinh giua" aria-label="Câu khác" onClick={() => setICau((i) => i + 1)}>▶️</button>}
+      {dung && <button type="button" className="nut-chinh giua" aria-label="Câu khác" onClick={() => setICau((i) => i + 1)}><BieuTuong ten="tiep" /></button>}
     </KhungMan>
   )
 }

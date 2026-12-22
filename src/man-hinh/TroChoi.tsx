@@ -3,14 +3,14 @@ import type { ManHinh } from '../App.tsx'
 import { KhungMan, type Di } from './chung.tsx'
 
 const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
-  { man: 'lat-the', bieuTuong: '🃏', ten: 'Lật thẻ', mau: '#ffd6a5' },
-  { man: 'nho-chuoi', bieuTuong: '🔢', ten: 'Nhớ chuỗi', mau: '#caffbf' },
-  { man: 'xep-cau', bieuTuong: '🧱', ten: 'Xếp câu', mau: '#9bf6ff' },
-  { man: 'sao-bang', bieuTuong: '🌠', ten: 'Sao băng chữ', mau: '#ffc6ff' },
-  { man: 'to-mau', bieuTuong: '🎨', ten: 'Tô màu', mau: '#fdffb6' },
-  { man: 'hinh-hoc', bieuTuong: '🔺', ten: 'Hình học', mau: '#bdb2ff' },
-  { man: 'noi-diem', bieuTuong: '✏️', ten: 'Nối điểm', mau: '#ffadad' },
-  { man: 'bong-bong', bieuTuong: '🎈', ten: 'Bắn bong bóng', mau: '#a0e7e5' },
+  { man: 'lat-the', bieuTuong: '🃏', ten: 'Lật thẻ', mau: 'var(--o-cam)' },
+  { man: 'nho-chuoi', bieuTuong: '🔢', ten: 'Nhớ chuỗi', mau: 'var(--o-la)' },
+  { man: 'xep-cau', bieuTuong: '🧱', ten: 'Xếp câu', mau: 'var(--o-troi)' },
+  { man: 'sao-bang', bieuTuong: '🌠', ten: 'Sao băng chữ', mau: 'var(--o-tim)' },
+  { man: 'to-mau', bieuTuong: '🎨', ten: 'Tô màu', mau: 'var(--o-vang)' },
+  { man: 'hinh-hoc', bieuTuong: '🔺', ten: 'Hình học', mau: 'var(--o-cham)' },
+  { man: 'noi-diem', bieuTuong: '✏️', ten: 'Nối điểm', mau: 'var(--o-do)' },
+  { man: 'bong-bong', bieuTuong: '🎈', ten: 'Bắn bong bóng', mau: 'var(--o-bac-ha)' },
 ]
 
 /** Module 4: chọn trò chơi (trí nhớ, tô màu…). */

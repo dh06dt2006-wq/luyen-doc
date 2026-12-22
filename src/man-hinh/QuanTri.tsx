@@ -15,6 +15,7 @@ import { XuatBan } from './XuatBan.tsx'
 import { dangDungNhap, datDungNhap } from '../logic/noi-dung-nhap.ts'
 import { XuongNet } from './XuongNet.tsx'
 import '../tap-viet.css'
+import { BieuTuong } from './BieuTuong.tsx'
 
 /** Số bản thu: đổi mỗi khi kho bản thu thay đổi (để vẽ lại tiến độ). */
 function useSoBanThu(): number {
@@ -35,12 +36,14 @@ export function QuanTri(props: { dl: DuLieuApp; di: Di }) {
     return () => { clearInterval(id); removeEventListener('pointerdown', cham); removeEventListener('keydown', cham) }
   }, [])
 
-  if (!mo) return <KhungMan di={props.di} tieuDe="Quản trị nội dung"><CongPin moKhoa={() => setMo(true)} /></KhungMan>
+  if (!mo) return <KhungMan di={props.di} tieuDe="Quản trị nội dung" nguoiLon lui={{ nhan: 'Khu người lớn', ve: () => props.di('nguoi-lon') }}><CongPin moKhoa={() => setMo(true)} /></KhungMan>
 
-  const ve = <button type="button" onClick={() => (trang === 'menu' ? props.di('nguoi-lon') : setTrang('menu'))}>← {trang === 'menu' ? 'Khu người lớn' : 'Quản trị'}</button>
+  const lui = trang === 'menu'
+    ? { nhan: 'Khu người lớn', ve: () => props.di('nguoi-lon') }
+    : { nhan: 'Quản trị', ve: () => setTrang('menu') }
 
   return (
-    <KhungMan di={props.di} tieuDe={{ menu: 'Quản trị nội dung', 'phong-thu': 'Phòng thu', sua: 'Sửa nội dung', 'xuat-ban': 'Xuất bản', 'xuong-net': 'Xưởng nét' }[trang]} ben={ve}>
+    <KhungMan di={props.di} tieuDe={{ menu: 'Quản trị nội dung', 'phong-thu': 'Phòng thu', sua: 'Sửa nội dung', 'xuat-ban': 'Xuất bản', 'xuong-net': 'Xưởng nét' }[trang]} nguoiLon lui={lui}>
       <section className="nguoi-lon quan-tri">
         {trang === 'menu' && <MenuQuanTri dl={props.dl} di={setTrang} khoa={() => { khoaLai(); setMo(false) }} />}
         {trang === 'phong-thu' && <PhongThu dl={props.dl} />}
@@ -137,10 +140,13 @@ function MenuQuanTri(props: { dl: DuLieuApp; di: (t: 'phong-thu' | 'sua' | 'xuat
         <button type="button" className="nut-chinh" onClick={() => props.di('sua')}>✏️ Sửa nội dung</button>
         <button type="button" onClick={() => props.di('xuat-ban')}>🚀 Xuất bản lên GitHub</button>
       </div>
-      <p>
-        <label><input type="checkbox" checked={dungNhap} onChange={(e) => { datDungNhap(e.target.checked); setDungNhap(e.target.checked) }} />{' '}
-          Cho bé dùng bản nháp trên máy này (để thử trước khi xuất bản; mở lại app để áp dụng)</label>
-      </p>
+      <div className="nhom-cai-dat">
+        <div className="hang-cai-dat">
+          <label htmlFor="qt-nhap">Cho bé dùng bản nháp trên máy này</label>
+          <input id="qt-nhap" type="checkbox" checked={dungNhap} onChange={(e) => { datDungNhap(e.target.checked); setDungNhap(e.target.checked) }} />
+        </div>
+        <p className="ghi-chu-nmo">Để thử trước khi xuất bản; mở lại app để áp dụng.</p>
+      </div>
 
       <h2>Xưởng nét</h2>
       <p>Xem và sửa hình nét mẫu cho phần Tập viết: nét cơ bản, chữ cái, chữ số, dấu thanh.</p>
@@ -159,7 +165,7 @@ function MenuQuanTri(props: { dl: DuLieuApp; di: (t: 'phong-thu' | 'sua' | 'xuat
 
       <h2>Bảo vệ</h2>
       <div className="hang-nut-nl">
-        <button type="button" onClick={props.khoa}>🔒 Khoá ngay</button>
+        <button type="button" onClick={props.khoa}><BieuTuong ten="khoa" /> Khoá ngay</button>
         {doiPin ? (
           <form onSubmit={async (e) => { e.preventDefault(); if (!pinHopLe(pinMoi)) return setBao('Mã PIN gồm 4 đến 6 chữ số.'); await datPin(pinMoi); setDoiPin(false); setPinMoi(''); setBao('Đã đổi mã PIN.') }}>
             <input type="password" inputMode="numeric" aria-label="Mã PIN mới" maxLength={6} value={pinMoi} onChange={(e) => setPinMoi(e.target.value.replace(/\D/g, ''))} />
@@ -289,13 +295,13 @@ function PhongThu(props: { dl: DuLieuApp }) {
             {muc.goiY && <p className="ghi-chu-nmo">{muc.goiY}</p>}
             {daThu(muc.chu) && tt.loai === 'cho' && (
               <p className="hang-nut-nl">✓ Đã có bản thu.
-                <button type="button" onClick={ngheBanDaThu}>▶ Nghe</button>
+                <button type="button" onClick={ngheBanDaThu}><BieuTuong ten="tiep" /> Nghe</button>
                 <button type="button" onClick={() => xoaThuAm(muc.chu)}>Xoá</button>
               </p>
             )}
 
             {!mic ? (
-              <button type="button" className="nut-chinh" onClick={batMic}>🎤 Bật micro</button>
+              <button type="button" className="nut-chinh" onClick={batMic}><BieuTuong ten="mic" /> Bật micro</button>
             ) : (
               <button type="button" className={`nut-thu ${tt.loai === 'dang-thu' ? 'dang-thu' : ''}`} disabled={tt.loai === 'dang-xu-ly'}
                 onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); batDau() }}
@@ -349,7 +355,7 @@ function NgheThuDanhVan(props: { dl: DuLieuApp }) {
       <h2>Nghe thử đánh vần</h2>
       <form className="hang-nut-nl" onSubmit={(e) => { e.preventDefault(); nghe() }}>
         <input aria-label="Tiếng muốn nghe" value={tieng} onChange={(e) => { setTieng(e.target.value); setBao(undefined) }} />
-        <button type="submit">🔊 Nghe</button>
+        <button type="submit"><BieuTuong ten="loa" /> Nghe</button>
       </form>
       {bao && <p className="ghi-chu-nmo">{bao}</p>}
     </>

@@ -8,6 +8,7 @@ import '@fontsource/andika/vietnamese-400.css'
 import '@fontsource/andika/vietnamese-700.css'
 import './styles.css'
 import './mo-rong.css'
+import './nguoi-lon.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

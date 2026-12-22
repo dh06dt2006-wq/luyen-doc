@@ -7,6 +7,7 @@ import { ghiTraLoi, layTienDo } from '../logic/tien-do.ts'
 import { taoBoThe, type TheLat } from '../logic/tro-choi.ts'
 import { KhungMan, type Di } from './chung.tsx'
 import { NutVeTroChoi } from './TroChoi.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 /** Lật thẻ: tìm cặp chữ – hình (hoặc hình – hình khi bé chưa đọc được từ đó). 3 cặp, thắng thì thêm 1, tối đa 6. */
 export function LatThe(props: { dl: DuLieuApp; di: Di }) {
@@ -50,7 +51,7 @@ export function LatThe(props: { dl: DuLieuApp; di: Di }) {
       {thang ? (
         <section className="hoan-thanh">
           <p className="sao-lon">{soLat <= soCap + 2 ? '⭐⭐⭐' : soLat <= soCap * 2 ? '⭐⭐' : '⭐'}</p>
-          <button type="button" className="nut-chinh" aria-label="Chơi tiếp" onClick={() => { setSoCap((n) => Math.min(6, n + 1)); setVan((v) => v + 1) }}>▶️</button>
+          <button type="button" className="nut-chinh" aria-label="Chơi tiếp" onClick={() => { setSoCap((n) => Math.min(6, n + 1)); setVan((v) => v + 1) }}><BieuTuong ten="tiep" /></button>
         </section>
       ) : (
         <section className={`luoi-the so-${bo.length}`}>

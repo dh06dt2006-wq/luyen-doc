@@ -1,14 +1,14 @@
 /* Trò Bắn bong bóng chữ (tiền tố bb-) */
-.man-bong-bong .thanh-tren { grid-template-columns: 72px 1fr auto; }
+.man-bong-bong .thanh-tren { grid-template-columns: 64px 1fr auto; }
 .bb-tren { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .bb-nghe {
   display: flex; align-items: center; gap: 8px; min-height: 72px; min-width: 72px; padding: 0 16px; border-radius: 36px;
-  border: 3px solid var(--cam); background: #fff; font-size: 36px;
+  border: 3px solid var(--cam); background: var(--the); font-size: 36px;
 }
 .bb-chu-dich { font-size: 48px; font-weight: 700; line-height: 1; }
 .bb-diem { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 120px; }
 .bb-so { font-size: 32px; font-weight: 700; }
-.bb-so small { font-size: 18px; color: #9a8b74; }
+.bb-so small { font-size: 18px; color: var(--chu-phu); }
 .bb-diem.am .bb-so { color: #d9480f; }
 .bb-thanh { width: 120px; height: 10px; border-radius: 5px; background: var(--vien); overflow: hidden; }
 .bb-thanh span { display: block; height: 100%; background: var(--xanh); transition: width 0.3s; }
@@ -18,10 +18,10 @@
 @keyframes bb-bien { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-36px); opacity: 0; } }
 .bb-toc { display: flex; gap: 6px; }
 .bb-toc > * {
-  width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--vien);
-  background: #fff; font-size: 30px; opacity: 0.55;
+  width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; border: var(--net) solid var(--vien);
+  background: var(--the); font-size: 30px;
 }
-.bb-toc > .chon { opacity: 1; border-color: var(--cam); background: var(--cam-nhat); }
+.bb-toc > .chon { border-color: var(--cam); background: var(--cam-nhat); }
 
 .bb-troi {
   position: relative; flex: 1; min-height: 360px; margin-top: 12px; border-radius: 24px; overflow: hidden;
@@ -54,7 +54,3 @@
 /* Chế độ yên tĩnh: vẫn cho bóng bay (trò cần chuyển động), bỏ lắc lư và hiệu ứng nổ. */
 body.yen-tinh .bb-bong { animation: bb-bay var(--bay) linear forwards !important; }
 body.yen-tinh .bb-bong.no, body.yen-tinh .bb-bong.sai { visibility: hidden; }
-
-/* Khu người lớn: ô nhập chữ cho trò bong bóng */
-.hang-cai-dat.cot { flex-direction: column; align-items: stretch; }
-.hang-cai-dat.cot textarea { font-size: 16px; padding: 6px 8px; font-family: inherit; width: 100%; box-sizing: border-box; }

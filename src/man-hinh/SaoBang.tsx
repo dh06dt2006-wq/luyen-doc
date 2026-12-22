@@ -7,6 +7,7 @@ import { ghiTraLoi } from '../logic/tien-do.ts'
 import { chuBayTiep, thoiGianBay, tron } from '../logic/tro-choi.ts'
 import { KhungMan, NutLoa, type Di } from './chung.tsx'
 import { NutVeTroChoi } from './TroChoi.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 const SO_DICH = 10
 
@@ -63,7 +64,7 @@ export function SaoBang(props: { dl: DuLieuApp; di: Di }) {
       <KhungMan di={props.di} tieuDe="Sao băng chữ" ben={<NutVeTroChoi di={props.di} />}>
         <section className="hoan-thanh">
           <p className="sao-lon">🌟🌟🌟</p>
-          <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={() => { setDaTim(0); setDungLienTiep(0); setBay([]); setDich(tron(chuDaHoc)[0]) }}>🔁</button>
+          <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={() => { setDaTim(0); setDungLienTiep(0); setBay([]); setDich(tron(chuDaHoc)[0]) }}><BieuTuong ten="choi-lai" /></button>
         </section>
       </KhungMan>
     )
@@ -79,7 +80,7 @@ export function SaoBang(props: { dl: DuLieuApp; di: Di }) {
       <section className="bau-troi" aria-label="Bầu trời">
         {bay.map((b) => (
           <button key={b.id} type="button" className={`sao ${no === b.id ? 'no' : ''}`}
-            style={{ top: `${b.tren}%`, animationDuration: `${b.ms}ms` }}
+            style={{ top: `${b.tren}%`, ['--bay' as string]: `${b.ms}ms` }}
             onAnimationEnd={() => setBay((ds) => ds.filter((x) => x.id !== b.id))}
             onClick={() => cham(b)}>{b.chu}</button>
         ))}

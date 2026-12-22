@@ -14,14 +14,14 @@ import { HoanThanh, KhungMan, NutLoa, NutVeGhepVan, type Di } from './chung.tsx'
 import { usePhamViGhep } from './GhepVan.tsx'
 
 const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
-  { man: 'bang-chu', bieuTuong: '🔠', ten: 'Bảng chữ di động', mau: '#cde7ff' },
-  { man: 'may-ghep', bieuTuong: '🧩', ten: 'Máy ghép vần', mau: '#fdffb6' },
-  { man: 'nghe-ghep', bieuTuong: '👂', ten: 'Nghe rồi ghép', mau: '#caffbf' },
-  { man: 'tranh-ghep', bieuTuong: '🖼️', ten: 'Nhìn tranh ghép', mau: '#ffd6a5' },
-  { man: 'tach-tieng', bieuTuong: '✂️', ten: 'Tách tiếng', mau: '#9bf6ff' },
-  { man: 'thang-chu', bieuTuong: '🪜', ten: 'Thang chữ', mau: '#ffc6ff' },
-  { man: 'tim-van', bieuTuong: '🔎', ten: 'Tìm vần', mau: '#bdb2ff' },
-  { man: 'doc-tu', bieuTuong: '📖', ten: 'Đọc từ và câu', mau: '#ffadad' },
+  { man: 'bang-chu', bieuTuong: '🔠', ten: 'Bảng chữ di động', mau: 'var(--o-duong)' },
+  { man: 'may-ghep', bieuTuong: '🧩', ten: 'Máy ghép vần', mau: 'var(--o-vang)' },
+  { man: 'nghe-ghep', bieuTuong: '👂', ten: 'Nghe rồi ghép', mau: 'var(--o-la)' },
+  { man: 'tranh-ghep', bieuTuong: '🖼️', ten: 'Nhìn tranh ghép', mau: 'var(--o-cam)' },
+  { man: 'tach-tieng', bieuTuong: '✂️', ten: 'Tách tiếng', mau: 'var(--o-troi)' },
+  { man: 'thang-chu', bieuTuong: '🪜', ten: 'Thang chữ', mau: 'var(--o-tim)' },
+  { man: 'tim-van', bieuTuong: '🔎', ten: 'Tìm vần', mau: 'var(--o-cham)' },
+  { man: 'doc-tu', bieuTuong: '📖', ten: 'Đọc từ và câu', mau: 'var(--o-do)' },
 ]
 
 /** Module 2: các trò luyện ghép vần. */

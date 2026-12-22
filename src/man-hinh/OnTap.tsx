@@ -5,6 +5,7 @@ import { useCaiDat } from '../logic/cai-dat.ts'
 import { loiHoi, taoBuoiOn, type KhoOn, type MucOn } from '../logic/on-tap.ts'
 import { ghiTraLoi, layTienDo, themSao } from '../logic/tien-do.ts'
 import { KhungMan, mucNhac, NutLoa, useGoiY, type Di } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 /** Dựng kho nhiễu từ dữ liệu app (một lần). */
 export function khoOnTu(dl: DuLieuApp): KhoOn {
@@ -72,9 +73,9 @@ export function OnTap(props: { dl: DuLieuApp; di: Di }) {
           <p className="sao-box">{buoi.length ? 'Ôn xong rồi! Con được 1 sao.' : 'Hôm nay con ôn xong rồi!'}</p>
           {buoi.length > 0 && (
             <button type="button" className="nut-chinh" aria-label="Ôn thêm"
-              onClick={() => { setBuoi(taoBuoiOn(layTienDo().the, Date.now(), kho, Math.min(cd.soLuaChon, 4))); setI(0); setSao(0) }}>🔁</button>
+              onClick={() => { setBuoi(taoBuoiOn(layTienDo().the, Date.now(), kho, Math.min(cd.soLuaChon, 4))); setI(0); setSao(0) }}><BieuTuong ten="choi-lai" /></button>
           )}
-          <button type="button" className="nut-chinh" aria-label="Về trang chủ" onClick={() => props.di('trang-chu')}>🏠</button>
+          <button type="button" className="nut-chinh" aria-label="Về trang chủ" onClick={() => props.di('trang-chu')}><BieuTuong ten="nha" /></button>
         </section>
       </KhungMan>
     )

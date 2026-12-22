@@ -5,6 +5,7 @@ import { chuCuaBai } from '../logic/hanh-trinh.ts'
 import { baiDaMo, loiChuaMo } from '../logic/lo-trinh.ts'
 import { useTienDo } from '../logic/tien-do.ts'
 import { KhungMan, type Di } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 /**
  * Module 3: danh sách bài. Bài đã xong có ✓, bài kế tiếp sáng lên, bài sau đó khoá
@@ -28,7 +29,7 @@ export function DanhSachBai(props: { dl: DuLieuApp; di: Di; moBai: (bai: number)
               onClick={() => { if (khoa) { doc(loiChuaMo(td.baiDaXong + 1)); return } doc(`Bài ${b.bai}`); props.moBai(b.bai) }}>
               <span className="so-bai">{b.bai}</span>
               <span className="chu-bai">{nhan}</span>
-              <span className="dau-bai" aria-hidden>{xong ? '✓' : khoa ? '🔒' : '▶'}</span>
+              <span className="dau-bai" aria-hidden><BieuTuong ten={xong ? 'xong' : khoa ? 'khoa' : 'tiep'} /></span>
             </button>
           )
         })}

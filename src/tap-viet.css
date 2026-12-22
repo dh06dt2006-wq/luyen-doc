@@ -2,7 +2,7 @@
 .nhom-viet h2 { margin: 12px 0 8px; font-size: 22px; }
 .luoi-viet { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
 .o-viet {
-  aspect-ratio: 1; border: 3px solid var(--vien); border-radius: 18px; background: #fff; padding: 6px;
+  aspect-ratio: 1; border: var(--net) solid var(--vien); border-radius: 18px; background: var(--the); padding: 6px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
 }
 .o-viet.da-xong { border-color: var(--xanh); }
@@ -24,7 +24,7 @@
 }
 .bang-ve {
   width: min(100%, 760px); max-height: 70dvh; background: #fffdf7; border-radius: 16px;
-  box-shadow: 0 4px 0 rgba(59, 42, 20, 0.1);
+  box-shadow: var(--bong);
 }
 /* Không cuộn, không phóng to, không chọn chữ khi bé viết (Safari iPad/iPhone). */
 .bang-ve.viet-duoc { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -113,7 +113,7 @@ body.yen-tinh .dau-net .cham-dau { animation: none; }
 .bang-co-mau > .bang-ve { width: 100%; }
 .mau-goc {
   position: absolute; top: 6px; left: 6px; width: clamp(96px, 28%, 200px); max-height: 40%;
-  background: #fff; border: 2px solid #e8dccd; border-radius: 12px; padding: 4px; pointer-events: none;
+  background: var(--the); border: 2px solid #e8dccd; border-radius: 12px; padding: 4px; pointer-events: none;
   box-shadow: 0 2px 0 rgba(59, 42, 20, 0.08);
 }
 

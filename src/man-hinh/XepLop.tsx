@@ -5,6 +5,7 @@ import { chuaDonVi } from '../logic/mo-khoa.ts'
 import { datBaiDaXong, layTienDo } from '../logic/tien-do.ts'
 import { tachTieng } from '../engine/noi-dung.ts'
 import { KhungMan, type Di } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 /**
  * GĐ5.4 — Kiểm tra xếp lớp: giáo viên lật từng bài, bấm Biết/Chưa biết cho
@@ -56,9 +57,9 @@ export function XepLop(props: { dl: DuLieuApp; di: Di }) {
       <KhungMan di={props.di} tieuDe="Xếp lớp">
         <section className="the-xep-lop">
           <p>Bé nên bắt đầu từ <strong>bài {daKetLuan + 1}</strong> (đã đặt sẵn — chỉnh tay được trong khu người lớn).</p>
-          <p className="ghi-chu-nmo">Kiểm tra được {chuaBiet.size === 0 ? 'tất cả các bài' : `${iBai + 1} bài đầu`} — có thể bấm 🔁 làm lại.</p>
+          <p className="ghi-chu-nmo">Kiểm tra được {chuaBiet.size === 0 ? 'tất cả các bài' : `${iBai + 1} bài đầu`} — có thể bấm <BieuTuong ten="choi-lai" /> làm lại.</p>
           <div className="hang-nut">
-            <button type="button" className="nut-chinh" onClick={() => { setIBai(0); setChuaBiet(new Set()); setDaKetLuan(undefined) }}>🔁</button>
+            <button type="button" className="nut-chinh" onClick={() => { setIBai(0); setChuaBiet(new Set()); setDaKetLuan(undefined) }}><BieuTuong ten="choi-lai" /></button>
             <button type="button" className="nut-phu" onClick={() => props.di('nguoi-lon')}>Về khu người lớn</button>
           </div>
         </section>
