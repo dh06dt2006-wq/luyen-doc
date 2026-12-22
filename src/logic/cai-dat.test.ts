@@ -24,3 +24,11 @@ describe('choBeDocLai', () => {
     expect(hopNhat({ choBeDocLai: 3 }).choBeDocLai).toBe(1)
   })
 })
+
+describe('tuDocTrang', () => {
+  it('mặc định tắt, nhận bật/tắt, bỏ giá trị lạ', () => {
+    expect(hopNhat({}).tuDocTrang).toBe(false)
+    expect(hopNhat({ tuDocTrang: true }).tuDocTrang).toBe(true)
+    expect(hopNhat({ tuDocTrang: 'co' }).tuDocTrang).toBe(false)
+  })
+})

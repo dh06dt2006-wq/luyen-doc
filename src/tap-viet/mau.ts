@@ -3,8 +3,8 @@
  * học offline được). Mỗi "bài viết" là một nét cơ bản, một chữ, một chữ số hoặc một dấu
  * thanh trên chữ a, gồm các lần đặt bút theo thứ tự.
  */
-import chuJson from '../../content/tap-viet/chu.json'
-import netCoBan from '../../content/tap-viet/net-co-ban.json'
+import chuJson from '../../content/tap-viet/chu.json' with { type: 'json' }
+import netCoBan from '../../content/tap-viet/net-co-ban.json' with { type: 'json' }
 import type { BaiHoc } from '../engine/noi-dung.ts'
 import { khungBao, pathThanhDiem, type Diem } from '../engine/net-viet.ts'
 import { ghepChu } from './ghep-net.ts'
