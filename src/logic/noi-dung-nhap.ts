@@ -5,12 +5,18 @@
  *
  * Bản gốc lấy từ public/data/csv/ (do `npm run data` chép ra). Nháp trùng bản gốc
  * (ví dụ sau khi PR xuất bản đã merge và web cập nhật) thì tự xoá.
+ *
+ * Kèm mỗi nháp là bản gốc lúc bắt đầu sửa, để biết ba mẹ đã sửa những chỗ nào và ghép
+ * với nội dung mới hơn (ghep-nhap.ts) thay vì ghi đè.
  */
 import type { DuLieuApp } from '../du-lieu.ts'
 import { docCsv, tachDong } from '../engine/csv.ts'
+import { ghepNhap } from './ghep-nhap.ts'
 import { docCau, docLoTrinh, docTuCoHinh, docTuNgu, kiemTraNoiDung, tachTieng, type BaiHoc } from '../engine/noi-dung.ts'
 
 const TIEN_TO = 'luyen-doc:nhap:'
+const TIEN_TO_GOC = 'luyen-doc:nhap-goc:'
+const TIEN_TO_LUU_Y = 'luyen-doc:nhap-luu-y:'
 const KHOA_DUNG_NHAP = 'luyen-doc:dung-nhap'
 
 export const FILE_TU_NGU = 'tu-ngu.csv'
@@ -25,11 +31,21 @@ export function cacFileSuaDuoc(dl: Pick<DuLieuApp, 'loTrinh'>): string[] {
 export function layNhap(file: string): string | undefined {
   return localStorage.getItem(TIEN_TO + file) ?? undefined
 }
-export function luuNhap(file: string, noiDung: string): void {
+/** `goc`: bản gốc mà nháp này được sửa từ đó; chỉ ghi ở lần sửa đầu tiên. */
+export function luuNhap(file: string, noiDung: string, goc?: string): void {
+  if (goc !== undefined && layGocNhap(file) === undefined) localStorage.setItem(TIEN_TO_GOC + file, goc)
   localStorage.setItem(TIEN_TO + file, noiDung)
 }
 export function xoaNhap(file: string): void {
-  localStorage.removeItem(TIEN_TO + file)
+  for (const t of [TIEN_TO, TIEN_TO_GOC, TIEN_TO_LUU_Y]) localStorage.removeItem(t + file)
+}
+/** Bản gốc lúc bắt đầu nháp. */
+export function layGocNhap(file: string): string | undefined {
+  return localStorage.getItem(TIEN_TO_GOC + file) ?? undefined
+}
+/** Chỗ ba mẹ và bản web cùng sửa, gặp khi ghép nháp với bản web mới. */
+export function layLuuY(file: string): string[] {
+  return (localStorage.getItem(TIEN_TO_LUU_Y + file) ?? '').split('\n').filter(Boolean)
 }
 export function tatCaNhap(dl: Pick<DuLieuApp, 'loTrinh'>): Record<string, string> {
   const kq: Record<string, string> = {}
@@ -61,11 +77,23 @@ export async function taiGoc(file: string): Promise<string> {
 /** So bỏ khác biệt xuống dòng cuối / CRLF. */
 export const giongNhau = (a: string, b: string) => a.replace(/\r\n/g, '\n').trim() === b.replace(/\r\n/g, '\n').trim()
 
-/** Xoá các bản nháp đã trùng bản gốc. Trả về các file còn nháp. */
+/**
+ * Web có bản mới thì ghép nháp vào bản mới đó; nháp không còn gì khác thì xoá.
+ * Trả về các file còn nháp.
+ */
 export async function donNhap(dl: Pick<DuLieuApp, 'loTrinh'>): Promise<string[]> {
   const con: string[] = []
   for (const [f, n] of Object.entries(tatCaNhap(dl))) {
-    try { if (giongNhau(n, await taiGoc(f))) { xoaNhap(f); continue } } catch { /* mất mạng: giữ nháp */ }
+    try {
+      const web = await taiGoc(f)
+      // Nháp từ trước khi app biết lưu bản gốc: coi bản web hiện tại là bản gốc.
+      const goc = layGocNhap(f) ?? web
+      const kq = ghepNhap(f, goc, n, web)
+      if (giongNhau(kq.noiDung, web)) { xoaNhap(f); continue }
+      localStorage.setItem(TIEN_TO + f, kq.noiDung)
+      localStorage.setItem(TIEN_TO_GOC + f, web)
+      if (kq.luuY.length) localStorage.setItem(TIEN_TO_LUU_Y + f, [...new Set([...layLuuY(f), ...kq.luuY])].join('\n'))
+    } catch { /* mất mạng: giữ nháp */ }
     con.push(f)
   }
   return con

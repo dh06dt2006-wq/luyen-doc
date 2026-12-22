@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { DuLieuApp } from '../du-lieu.ts'
-import { apDungNhap, demThayDoi, docBang, kiemTraNhap } from './noi-dung-nhap.ts'
+import { apDungNhap, demThayDoi, docBang, donNhap, kiemTraNhap, layGocNhap, layNhap, luuNhap } from './noi-dung-nhap.ts'
 
 const dl = JSON.parse(readFileSync(new URL('../../public/data/noi-dung.json', import.meta.url), 'utf8')) as DuLieuApp
 const goc = (f: string) => readFileSync(new URL(`../../content/${f}`, import.meta.url), 'utf8')
@@ -28,5 +28,26 @@ describe('bản nháp nội dung', () => {
   it('đọc bảng giữ tên cột, đếm thay đổi', () => {
     expect(docBang('tu,hinh\nbà,👵\n').cot).toEqual(['tu', 'hinh'])
     expect(demThayDoi('a\nb\nc', 'a\nc\nd\ne')).toEqual({ them: 2, bo: 1 })
+  })
+})
+
+describe('web có bản mới khi đang có nháp', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  it('ghép nháp vào bản mới; nháp đã lên web thì tự xoá', async () => {
+    const kho = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => kho.get(k) ?? null, setItem: (k: string, v: string) => kho.set(k, v), removeItem: (k: string) => kho.delete(k),
+    })
+    const web: Record<string, string> = {
+      'cau.csv': 'cau,da_duyet\nbà bế bé,\ncò có cá,\n',
+      'tu-khoa.csv': 'tu,hinh\nbà,🧓\nbé,👶\n',
+    }
+    vi.stubGlobal('fetch', async (u: string) => new Response(web[u.split('/csv/')[1]]))
+    luuNhap('cau.csv', 'cau,da_duyet\nbà bế bé,co\n', 'cau,da_duyet\nbà bế bé,\n')
+    luuNhap('tu-khoa.csv', 'tu,hinh\nbà,🧓\n', 'tu,hinh\nbà,👵\n')
+    expect(await donNhap({ loTrinh: {} })).toEqual(['cau.csv'])
+    expect(layNhap('cau.csv')).toBe('cau,da_duyet\nbà bế bé,co\ncò có cá,\n')
+    expect(layGocNhap('cau.csv')).toBe(web['cau.csv'])
+    expect(kho.size).toBe(2)
   })
 })

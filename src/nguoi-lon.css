@@ -140,3 +140,4 @@
 }
 .quan-tri .ds-sua summary { min-height: 44px; padding: 10px 0; }
 .quan-tri .ds-sua input[type='checkbox'] { flex: none; width: 24px; height: 24px; }
+.quan-tri .ds-ban-thu label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 44px; }
