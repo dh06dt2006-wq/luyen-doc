@@ -55,6 +55,8 @@ Lưu ý: project site có base path là `/luyen-doc/` — workflow tự đặt q
 | `content/tu-ngu.csv` | Kho từ ngữ thông dụng cho bé, xếp theo chủ đề. Mọi tiếng có trong đây được máy ghép coi là **có nghĩa**; từ đứng đầu (theo thứ tự file) được dùng làm ví dụ ("gà → con gà") |
 | `content/tieng-it-gap.csv` | Tiếng có thật nhưng ít gặp với bé: máy ghép không chê, nhưng cũng không khen như tiếng thông dụng |
 | `content/cau.csv` | Câu ngắn để đọc; app tự tính bé đọc được câu nào theo bài đã học |
+| `content/hinh-tu.csv`, `hinh-chu-de.csv` | Kho Nhìn hình đoán chữ: từ, chủ đề, câu kiến thức, từ dễ nhầm (không đặt cạnh nhau trong một câu hỏi). Từ chưa có ảnh thì chưa hiện trong app |
+| `content/nguon-anh.csv`, `public/anh/` | Ảnh chụp thật từ Wikimedia Commons, kèm tác giả và giấy phép (bắt buộc có). Thêm ảnh bằng `scripts/tai-anh.py` |
 | `content/lo-trinh/` | Thứ tự bài học, mỗi file một bộ sách ([hướng dẫn](content/lo-trinh/README.md)) |
 | `src/engine/` | Engine ghép vần, đặt dấu thanh, dựng và kiểm tra dữ liệu |
 | `scripts/build-data.ts` | Sinh `public/data/noi-dung.json` từ `content/`, dừng nếu dữ liệu sai |

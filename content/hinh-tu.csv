@@ -1,0 +1,418 @@
+chu_de,tu,tim,de_nham,kien_thuc
+vat-nuoi,con chó,Dog,,Con chó giữ nhà và rất quấn chủ.
+vat-nuoi,con mèo,Cat,,Con mèo đi rất êm và hay bắt chuột.
+vat-nuoi,con gà trống,Rooster,,Gà trống gáy ò ó o mỗi sáng.
+vat-nuoi,con gà mái,Hen,con gà trống,Gà mái đẻ trứng rồi ấp nở thành gà con.
+vat-nuoi,con gà con,Chick (young bird),,Gà con có lông tơ mềm và kêu chiếp chiếp.
+vat-nuoi,con vịt,Domestic duck,con ngỗng|con ngan,Chân vịt có màng nên bơi rất giỏi.
+vat-nuoi,con ngỗng,Domestic goose,con vịt|con ngan,Ngỗng có cổ dài và kêu rất to.
+vat-nuoi,con ngan,Domestic Muscovy duck,con vịt|con ngỗng,Con ngan có mào đỏ quanh mắt.
+vat-nuoi,con heo,Pig,,Con heo có mũi tròn và thích dụi đất.
+vat-nuoi,con bò,Cattle,con trâu|con bê,Con bò ăn cỏ và cho sữa.
+vat-nuoi,con bê,Calf (animal),con bò|con trâu,Con bê là con của bò mẹ.
+vat-nuoi,con trâu,Water buffalo,con bò|con bê,Con trâu giúp bác nông dân kéo cày.
+vat-nuoi,con dê,Goat,con cừu,Con dê có râu và leo núi rất giỏi.
+vat-nuoi,con cừu,Sheep,con dê,Lông cừu dùng để dệt áo len ấm.
+vat-nuoi,con ngựa,Horse,con lừa,Con ngựa chạy nhanh và ngủ đứng được.
+vat-nuoi,con lừa,Donkey,con ngựa,Con lừa có tai dài và chở đồ rất khoẻ.
+vat-nuoi,con thỏ,Domestic rabbit,,Con thỏ có tai dài và răng mọc suốt đời.
+vat-nuoi,con chim bồ câu,Domestic pigeon,,Bồ câu nhớ đường về nhà rất tài.
+vat-nuoi,con chuột lang,Guinea pig,con thỏ,Chuột lang không có đuôi và thích ăn cỏ.
+vat-nuoi,con cá vàng,Goldfish,,Cá vàng ngủ mà vẫn mở mắt.
+vat-nuoi,con lạc đà,Camel,,Bướu của lạc đà chứa mỡ để dành.
+vat-nuoi,con gà tây,Domestic turkey,con gà trống|con gà mái,Gà tây xoè đuôi tròn như cái quạt.
+thu-rung,con voi,Elephant,,Voi dùng vòi để uống nước và lấy thức ăn.
+thu-rung,con hổ,Tiger,con báo,Mỗi con hổ có bộ vằn khác nhau.
+thu-rung,con sư tử,Lion,,Sư tử đực có bờm dày quanh cổ.
+thu-rung,con báo,Leopard,con hổ,Con báo có đốm và trèo cây rất giỏi.
+thu-rung,con gấu,Brown bear,,Gấu ngủ suốt mùa đông lạnh.
+thu-rung,con gấu trúc,Giant panda,,Gấu trúc ăn tre gần như cả ngày.
+thu-rung,con gấu trắng,Polar bear,,Gấu trắng sống ở nơi có nhiều băng tuyết.
+thu-rung,con khỉ,Rhesus macaque,con khỉ đột|con vượn,Con khỉ leo trèo và sống thành đàn.
+thu-rung,con khỉ đột,Gorilla,con khỉ|con vượn,Khỉ đột to khoẻ nhưng chủ yếu ăn lá cây.
+thu-rung,con vượn,Gibbon,con khỉ|con khỉ đột,Vượn có tay rất dài để đu cành.
+thu-rung,con hươu cao cổ,Giraffe,,Hươu cao cổ là con vật cao nhất trên cạn.
+thu-rung,con hươu sao,Sika deer,,Hươu sao có đốm trắng trên lưng.
+thu-rung,con ngựa vằn,Zebra,,Vằn của mỗi con ngựa vằn đều khác nhau.
+thu-rung,con hà mã,Hippopotamus,con tê giác,Hà mã ngâm mình dưới nước cả ngày cho mát.
+thu-rung,con tê giác,White rhinoceros,con hà mã,Sừng tê giác giống chất của móng tay.
+thu-rung,con sói,Wolf,con cáo,Sói sống thành đàn và hú để gọi nhau.
+thu-rung,con cáo,Red fox,con sói,Con cáo có cái đuôi to và xù.
+thu-rung,con sóc,Red squirrel,,Con sóc giấu hạt để dành ăn mùa đông.
+thu-rung,con nhím,Porcupine,,Nhím xù lông nhọn khi sợ.
+thu-rung,con chuột túi,Kangaroo,,Chuột túi mẹ nuôi con trong cái túi ở bụng.
+thu-rung,con gấu túi,Koala,,Gấu túi ngủ gần cả ngày trên cây.
+thu-rung,con dơi,Bat,,Dơi là con thú biết bay và treo ngược khi ngủ.
+thu-rung,con rái cá,Otter,,Rái cá bơi giỏi và thích bắt cá.
+thu-rung,con tê tê,Pangolin,,Tê tê có vảy cứng và cuộn tròn khi sợ.
+thu-rung,con lười,Sloth,,Con lười bò rất chậm trên cành cây.
+thu-rung,con heo rừng,Wild boar,,Heo rừng có răng nanh và lông cứng.
+thu-rung,con chồn hôi,Striped skunk,,Chồn hôi xịt mùi hôi để đuổi kẻ thù.
+chim,con công,Indian peafowl,,Con công trống xoè đuôi rực rỡ để múa.
+chim,con vẹt,Macaw,,Con vẹt có thể bắt chước tiếng người.
+chim,con đại bàng,Bald eagle,con diều hâu,Đại bàng nhìn thấy mồi từ rất xa.
+chim,con diều hâu,Black kite,con đại bàng,Diều hâu lượn vòng trên trời để tìm mồi.
+chim,con cú mèo,Eurasian eagle-owl,,Cú mèo đi săn vào ban đêm.
+chim,con quạ,Carrion crow,,Quạ rất thông minh và biết dùng que lấy thức ăn.
+chim,con cò,Little egret,con hạc|con sếu|con bồ nông,Con cò lội ruộng để bắt tôm tép.
+chim,con hạc,White stork,con cò|con sếu|con hồng hạc,Con hạc có chân dài và mỏ dài.
+chim,con sếu,Red-crowned crane,con cò|con hạc,Con sếu bay rất cao và hay múa cùng nhau.
+chim,con hồng hạc,American flamingo,con hạc,Hồng hạc có màu hồng nhờ thức ăn của nó.
+chim,con bồ nông,Pelican,con cò,Bồ nông có túi dưới mỏ để xúc cá.
+chim,con thiên nga,Mute swan,,Thiên nga có cổ dài và bơi rất đẹp.
+chim,con chim cánh cụt,Emperor penguin,,Chim cánh cụt không biết bay nhưng bơi rất giỏi.
+chim,con đà điểu,Common ostrich,,Đà điểu là loài chim to nhất và chạy rất nhanh.
+chim,con chim sẻ,Eurasian tree sparrow,con chim én,Chim sẻ nhỏ xíu và hay nhặt thóc.
+chim,con chim én,Barn swallow,con chim sẻ,Chim én bay về là báo mùa xuân đến.
+chim,con chim gõ kiến,Great spotted woodpecker,,Gõ kiến dùng mỏ gõ cây để tìm sâu.
+chim,con chim bói cá,Common kingfisher,,Bói cá lao xuống nước nhanh như tên để bắt cá.
+chim,con chim ruồi,Hummingbird,,Chim ruồi rất nhỏ và bay lùi được.
+chim,con chim cút,Common quail,con chim sẻ,Chim cút đẻ trứng nhỏ có đốm nâu.
+chim,con mòng biển,European herring gull,,Mòng biển sống gần biển và ăn cá.
+duoi-nuoc,con cá heo,Bottlenose dolphin,con cá voi|con cá mập,Cá heo thở bằng phổi và rất thông minh.
+duoi-nuoc,con cá voi,Humpback whale,con cá heo|con cá mập,Cá voi là loài thú khổng lồ sống ở biển.
+duoi-nuoc,con cá mập,Great white shark,con cá heo|con cá voi,Cá mập có nhiều hàng răng sắc.
+duoi-nuoc,con cá hề,Ocellaris clownfish,,Cá hề sống giữa đám hải quỳ.
+duoi-nuoc,con cá ngựa,Seahorse,,Cá ngựa bố mang con trong bụng.
+duoi-nuoc,con cá đuối,Manta ray,,Cá đuối bơi như đang vỗ cánh.
+duoi-nuoc,con cá chép,Eurasian carp,,Cá chép sống ở ao hồ và sông.
+duoi-nuoc,con cá nóc,Pufferfish,,Cá nóc phồng tròn lên khi sợ.
+duoi-nuoc,con tôm hùm,American lobster,con cua|con tôm,Tôm hùm có hai cái càng to.
+duoi-nuoc,con tôm,Whiteleg shrimp,con tôm hùm,Con tôm bơi giật lùi rất nhanh.
+duoi-nuoc,con cua,Crab,con tôm hùm,"Con cua có tám chân, hai càng và hay bò ngang."
+duoi-nuoc,con mực,Squid,con bạch tuộc,Con mực phun mực đen để trốn.
+duoi-nuoc,con bạch tuộc,Common octopus,con mực,Bạch tuộc có tám tay và ba trái tim.
+duoi-nuoc,con sứa,Jellyfish,,Con sứa trong suốt và chạm vào có thể bị ngứa.
+duoi-nuoc,con sao biển,Starfish,,Sao biển mọc lại được cánh bị đứt.
+duoi-nuoc,con rùa biển,Green sea turtle,,Rùa biển lên bãi cát để đẻ trứng.
+duoi-nuoc,con hải cẩu,Harbor seal,con hải mã,Hải cẩu có lớp mỡ dày giữ ấm.
+duoi-nuoc,con hải mã,Walrus,con hải cẩu,Hải mã có hai chiếc ngà dài.
+duoi-nuoc,con ốc,Pomacea canaliculata,,Con ốc mang ngôi nhà trên lưng.
+duoi-nuoc,con sò,Scallop,,Con sò có hai mảnh vỏ khép lại được.
+duoi-nuoc,con nhum biển,Sea urchin,,Nhum biển có gai nhọn khắp mình.
+duoi-nuoc,san hô,Coral,,San hô do rất nhiều con vật nhỏ xíu tạo thành.
+con-trung,con bướm,Monarch butterfly,,Con bướm nở ra từ cái kén của con sâu.
+con-trung,con sâu,Caterpillar,,Con sâu ăn lá rồi sẽ hoá thành bướm.
+con-trung,con ong,Western honey bee,con ruồi,Con ong hút mật hoa để làm mật ong.
+con-trung,con kiến,Ant,,Con kiến tha được vật nặng hơn mình nhiều lần.
+con-trung,con chuồn chuồn,Dragonfly,,Chuồn chuồn có bốn cánh mỏng và trong.
+con-trung,con bọ rùa,Coccinella septempunctata,,Bọ rùa ăn rệp nên giúp cây khoẻ mạnh.
+con-trung,con châu chấu,Grasshopper,con dế|con bọ ngựa,Châu chấu có chân sau khoẻ để nhảy xa.
+con-trung,con dế,Field cricket,con châu chấu,Con dế kêu bằng cách cọ hai cánh.
+con-trung,con bọ ngựa,Mantis,con châu chấu,Bọ ngựa giơ hai càng trước như đang võ.
+con-trung,con ve sầu,Cicada,con ruồi,Ve sầu kêu ran cả mùa hè.
+con-trung,con nhện,Araneus diadematus,,Con nhện có tám chân và biết giăng tơ.
+con-trung,con ruồi,Housefly,con ong|con muỗi,Ruồi đậu vào thức ăn nên con nhớ đậy lại nhé.
+con-trung,con muỗi,Mosquito,con ruồi,Con ngủ màn để muỗi không đốt nhé.
+con-trung,con đom đóm,Firefly,,Đom đóm có bụng phát sáng trong đêm.
+con-trung,con ốc sên,Cornu aspersum,,Ốc sên bò chậm và để lại vệt nhớt.
+con-trung,con giun đất,Earthworm,,Giun đất làm cho đất tơi xốp.
+con-trung,con rết,Scolopendra,,Con rết có rất nhiều chân.
+con-trung,con bọ cạp,Scorpion,,Bọ cạp có đuôi chứa nọc độc.
+con-trung,con ếch,Frog,con cóc,Con ếch sống cả dưới nước lẫn trên cạn.
+con-trung,con cóc,Common toad,con ếch,Con cóc có da sần sùi và ăn sâu bọ.
+con-trung,con nòng nọc,Tadpole,,Nòng nọc lớn lên sẽ thành ếch.
+con-trung,con rùa,Tortoise,,Con rùa rụt đầu vào mai khi sợ.
+con-trung,con rắn,King cobra,,Con rắn không có chân và trườn bằng bụng.
+con-trung,con cá sấu,Nile crocodile,,Cá sấu nằm im dưới nước chờ mồi.
+con-trung,con tắc kè,Tokay gecko,con thằn lằn|con tắc kè hoa,Tắc kè bám được trên tường và kêu tắc kè.
+con-trung,con tắc kè hoa,Chameleon,con tắc kè|con thằn lằn,Tắc kè hoa đổi được màu da.
+con-trung,con thằn lằn,Sand lizard,con tắc kè|con tắc kè hoa,Thằn lằn có thể đứt đuôi rồi mọc lại.
+hoa,hoa hồng,Rosa × centifolia,,Hoa hồng thơm và thân có gai.
+hoa,hoa sen,Nelumbo nucifera,hoa súng,Hoa sen mọc từ bùn mà vẫn thơm sạch.
+hoa,hoa súng,Nymphaea,hoa sen,Lá hoa súng nổi trên mặt nước.
+hoa,hoa hướng dương,Common sunflower,,Hoa hướng dương to tròn như ông mặt trời.
+hoa,hoa cúc,Leucanthemum vulgare,,Hoa cúc có nhiều cánh nhỏ xếp quanh nhuỵ.
+hoa,hoa mai,Ochna integerrima,,Hoa mai vàng nở vào dịp Tết ở miền Nam.
+hoa,hoa đào,Prunus persica,hoa anh đào,Hoa đào hồng nở vào dịp Tết ở miền Bắc.
+hoa,hoa anh đào,Cherry blossom,hoa đào,Hoa anh đào nổi tiếng ở nước Nhật.
+hoa,hoa lan,Phalaenopsis,,Nhiều loài hoa lan sống bám trên cây to.
+hoa,hoa loa kèn,Lilium longiflorum,,Hoa loa kèn có hình giống cái kèn.
+hoa,hoa giấy,Bougainvillea glabra,,Hoa giấy mỏng như tờ giấy màu.
+hoa,hoa phượng,Delonix regia,,Hoa phượng đỏ rực khi mùa hè đến.
+hoa,hoa sứ,Plumeria,,Hoa sứ có năm cánh và mùi rất thơm.
+hoa,hoa dâm bụt,Hibiscus rosa-sinensis,,Hoa dâm bụt có nhuỵ dài thò ra ngoài.
+hoa,hoa ti gôn,Antigonon,,Hoa ti gôn nhỏ màu hồng và mọc trên dây leo.
+hoa,hoa cẩm tú cầu,Hydrangea macrophylla,,Cẩm tú cầu gồm nhiều bông nhỏ chụm thành quả cầu.
+hoa,hoa oải hương,Lavandula angustifolia,,Hoa oải hương màu tím và rất thơm.
+hoa,hoa tu líp,Tulip,,Hoa tu líp mọc lên từ củ.
+hoa,hoa bồ công anh,Taraxacum officinale,,Hạt bồ công anh bay theo gió như chiếc dù.
+hoa,hoa cẩm chướng,Dianthus caryophyllus,,Hoa cẩm chướng có mép cánh hình răng cưa.
+hoa,hoa mười giờ,Portulaca grandiflora,,Hoa mười giờ nở vào buổi sáng có nắng.
+hoa,hoa trạng nguyên,Poinsettia,,Phần đỏ của cây trạng nguyên thật ra là lá.
+hoa,hoa mào gà,Celosia argentea var. cristata,,Hoa mào gà trông giống mào con gà trống.
+qua,quả táo,Apple,quả lê,Quả táo giòn và ngọt.
+qua,quả cam,Orange (fruit),quả quýt|quả bưởi,Quả cam có nhiều múi mọng nước.
+qua,quả quýt,Mandarin orange,quả cam,Quả quýt nhỏ và dễ bóc vỏ hơn cam.
+qua,quả bưởi,Pomelo,quả cam,Quả bưởi to và vỏ rất dày.
+qua,quả chanh,Lime (fruit),,Quả chanh chua và dùng để pha nước uống.
+qua,quả chuối,Banana,,Quả chuối mọc thành từng nải.
+qua,quả nho,Grape,,Quả nho mọc thành chùm.
+qua,quả lê,Pear,quả táo,Quả lê mọng nước và ngọt mát.
+qua,quả đào,Peach,,Vỏ quả đào có lông tơ mịn.
+qua,quả mận,Plum,quả nho,Quả mận có vị chua ngọt.
+qua,quả xoài,Mango,,Quả xoài chín vàng thơm và ngọt.
+qua,quả mít,Jackfruit,quả sầu riêng,Quả mít to và có nhiều múi vàng.
+qua,quả sầu riêng,Durian,quả mít,Sầu riêng có gai nhọn và mùi rất nồng.
+qua,quả dứa,Pineapple,,Quả dứa có nhiều mắt và chùm lá trên đầu.
+qua,quả dừa,Coconut,,Trong quả dừa có nước ngọt mát.
+qua,quả dưa hấu,Watermelon,,Dưa hấu ruột đỏ và nhiều nước.
+qua,quả đu đủ,Papaya,,Đu đủ chín có ruột cam và hạt đen.
+qua,quả thanh long,Pitaya,,Thanh long có hạt đen li ti như hạt vừng.
+qua,quả chôm chôm,Rambutan,quả vải,Vỏ chôm chôm có nhiều râu mềm.
+qua,quả vải,Lychee,quả nhãn|quả chôm chôm,Quả vải vỏ đỏ sần và cùi trắng.
+qua,quả nhãn,Longan,quả vải,Quả nhãn có hạt đen bóng như con mắt.
+qua,quả măng cụt,Mangosteen,,Măng cụt vỏ tím và múi trắng ngọt.
+qua,quả ổi,Guava,quả chanh|quả bưởi,Quả ổi thơm và có nhiều hạt nhỏ.
+qua,quả na,Sugar apple,,Quả na có nhiều mắt và rất ngọt.
+qua,quả khế,Carambola,,Cắt ngang quả khế thấy hình ngôi sao.
+qua,quả bơ,Avocado,,Quả bơ béo và có một hạt to.
+qua,quả lựu,Pomegranate,,Trong quả lựu có rất nhiều hạt đỏ mọng.
+qua,quả dâu tây,Strawberry,,Dâu tây có hạt nằm ở bên ngoài.
+qua,quả hồng,Persimmon,,Quả hồng chín có màu cam đỏ.
+qua,quả anh đào,Cherry,,"Quả anh đào nhỏ xíu, tròn và đỏ."
+qua,quả vú sữa,Chrysophyllum cainito,,Vú sữa có dòng nước trắng như sữa.
+qua,quả mâm xôi,Raspberry,,Quả mâm xôi gồm nhiều hạt mọng nhỏ dính vào nhau.
+rau-cu,củ cà rốt,Carrot,,Cà rốt giúp mắt khoẻ.
+rau-cu,quả cà chua,Tomato,,Cà chua chín đỏ và nhiều nước.
+rau-cu,quả cà tím,Eggplant,,Cà tím có vỏ tím bóng.
+rau-cu,củ khoai tây,Potato,củ khoai lang,Khoai tây mọc dưới đất.
+rau-cu,củ khoai lang,Sweet potato,củ khoai tây,Khoai lang nướng rất thơm và ngọt.
+rau-cu,quả bí đỏ,Pumpkin,,Bí đỏ ruột vàng nấu canh rất ngon.
+rau-cu,quả dưa chuột,Cucumber,,Dưa chuột giòn mát và nhiều nước.
+rau-cu,quả mướp,Luffa,quả dưa chuột,Quả mướp già khô thành xơ để rửa bát.
+rau-cu,quả bầu,Calabash,quả mướp,Vỏ quả bầu khô có thể làm bình đựng nước.
+rau-cu,bắp ngô,Maize,,Bắp ngô có nhiều hạt xếp thành hàng.
+rau-cu,cái bắp cải,Cabbage,rau xà lách,Bắp cải có nhiều lá cuộn tròn.
+rau-cu,rau xà lách,Lettuce,cái bắp cải,Xà lách thường được ăn sống.
+rau-cu,bông cải xanh,Broccoli,,Bông cải xanh trông như cái cây nhỏ.
+rau-cu,rau muống,Ipomoea aquatica,,Rau muống mọc được cả dưới nước.
+rau-cu,củ hành tây,Onion,,Cắt hành tây làm mình cay mắt.
+rau-cu,củ tỏi,Garlic,,Củ tỏi có nhiều tép và mùi hăng.
+rau-cu,củ gừng,Ginger,,Củ gừng cay và làm ấm người.
+rau-cu,quả ớt,Chili pepper,quả ớt chuông,Quả ớt rất cay.
+rau-cu,quả ớt chuông,Bell pepper,quả ớt,Ớt chuông to và không cay.
+rau-cu,củ cải trắng,Daikon,,Củ cải trắng dài và nhiều nước.
+rau-cu,củ dền,Beetroot,,Củ dền có màu đỏ tím rất đậm.
+rau-cu,đậu bắp,Okra,,Đậu bắp có nhớt và cắt ra có hình ngôi sao.
+rau-cu,hạt đậu xanh,Mung bean,,Đậu xanh nảy mầm thành giá.
+rau-cu,nấm rơm,Volvariella volvacea,,Nấm rơm mọc trên rơm ẩm.
+rau-cu,măng tây,Asparagus,,Măng tây là chồi non mọc thẳng từ đất.
+rau-cu,củ sen,Lotus root,,Củ sen cắt ra có nhiều lỗ tròn.
+cay,cây dừa,Coconut palm,,Cây dừa mọc nhiều ở gần biển.
+cay,cây tre,Bamboo,,Cây tre mọc thành bụi và lớn rất nhanh.
+cay,cây chuối,Musa acuminata,,Lá chuối to dùng để gói bánh.
+cay,cây thông,Pinus sylvestris,,Cây thông có lá nhọn như kim.
+cay,cây lúa,Oryza sativa,,Cây lúa cho hạt gạo để nấu cơm.
+cay,cây đa,Banyan,,Cây đa có nhiều rễ thả từ trên cành xuống.
+cay,cây xương rồng,Saguaro,,Xương rồng trữ nước trong thân để sống ở nơi khô.
+cay,cây bao báp,Adansonia digitata,,Cây bao báp có thân rất to để chứa nước.
+cay,cây liễu,Salix babylonica,,Cây liễu có cành mềm rủ xuống.
+cay,cây mía,Sugarcane,,Thân cây mía ép ra nước ngọt.
+cay,cây cà phê,Coffea arabica,,Hạt cà phê lấy từ quả chín đỏ.
+cay,cây chè,Camellia sinensis,,Lá chè dùng để pha trà.
+cay,cây cao su,Hevea brasiliensis,,Nhựa cây cao su dùng để làm lốp xe.
+cay,cây đước,Rhizophora,,Cây đước có rễ cắm xuống bùn để giữ đất.
+cay,cây phong,Acer palmatum,,Lá cây phong đổi sang màu đỏ vào mùa thu.
+cay,cây bắt ruồi,Venus flytrap,,Cây bắt ruồi khép lá lại để bắt côn trùng.
+cay,cây nắp ấm,Nepenthes,,Cây nắp ấm có cái bình để bẫy côn trùng.
+cay,cây nha đam,Aloe vera,,Trong lá nha đam có lớp gel mát.
+cay,cây dương xỉ,Fern,,Dương xỉ không có hoa và lá non cuộn tròn.
+cay,cỏ bốn lá,Four-leaf clover,,Cỏ bốn lá rất hiếm nên được coi là may mắn.
+nha-cua,nhà sàn,Stilt house,,Nhà sàn đứng trên cột cao để tránh nước.
+nha-cua,nhà cao tầng,Skyscraper,chung cư,Nhà cao tầng có rất nhiều tầng và thang máy.
+nha-cua,chung cư,Apartment building,nhà cao tầng,Chung cư là nơi nhiều gia đình cùng ở.
+nha-cua,nhà gỗ,Log cabin,,Nhà gỗ được ghép từ các thân cây.
+nha-cua,nhà tranh,Thatching,,Mái nhà tranh lợp bằng rơm hoặc lá khô.
+nha-cua,lều tuyết,Igloo,,Lều tuyết xây bằng khối tuyết mà bên trong vẫn ấm.
+nha-cua,cái lều,Tent,nhà tranh,Cái lều dựng lên để ngủ khi đi cắm trại.
+nha-cua,lâu đài,Neuschwanstein Castle,,Lâu đài là nơi vua chúa ngày xưa ở.
+nha-cua,ngôi chùa,One Pillar Pagoda,,Ngôi chùa là nơi mọi người đến lễ Phật.
+nha-cua,nhà thờ,Notre-Dame Cathedral Basilica of Saigon,,Nhà thờ thường có tháp chuông cao.
+nha-cua,kim tự tháp,Great Pyramid of Giza,,Kim tự tháp xây bằng đá từ hàng nghìn năm trước.
+nha-cua,ngọn hải đăng,Lighthouse,,Hải đăng chiếu sáng dẫn đường cho tàu thuyền.
+nha-cua,cối xay gió,Windmill,,Cối xay gió quay nhờ sức gió.
+nha-cua,cây cầu,Golden Gate Bridge,,Cây cầu giúp người và xe qua sông.
+nha-cua,cầu thang,Stairs,,Con vịn tay khi đi cầu thang nhé.
+nha-cua,cánh cửa,Door,,Con nhớ gõ cửa trước khi vào phòng nhé.
+nha-cua,cửa sổ,Window,,Cửa sổ cho nắng và gió vào nhà.
+nha-cua,hàng rào,Picket fence,,Hàng rào che chắn quanh nhà.
+nha-cua,cái giếng,Water well,,Giếng là hố sâu để lấy nước ngầm.
+nha-cua,mái ngói,Roof tiles,,Mái ngói che nắng che mưa cho nhà.
+nha-cua,phòng ngủ,Bedroom,,Phòng ngủ là nơi con nghỉ ngơi.
+nha-cua,nhà bếp,Kitchen,,Nhà bếp là nơi ba mẹ nấu ăn.
+nha-cua,phòng tắm,Bathroom,,Con tắm rửa sạch sẽ trong phòng tắm.
+nha-cua,phòng khách,Living room,phòng ngủ,Phòng khách là nơi cả nhà ngồi chơi và đón khách.
+nha-cua,đài phun nước,Fountain,,Đài phun nước bắn những tia nước lên cao.
+nha-cua,nhà kính,Greenhouse,,Nhà kính giữ ấm cho cây.
+xe-co,xe đạp,Bicycle,,Xe đạp chạy bằng sức chân đạp.
+xe-co,xe máy,Motorcycle,,Đi xe máy phải đội mũ bảo hiểm.
+xe-co,ô tô,Car,xe tắc xi,Ngồi ô tô con nhớ thắt dây an toàn nhé.
+xe-co,xe tắc xi,Taxi,ô tô,Xe tắc xi chở khách đến nơi khách cần.
+xe-co,xe buýt,Bus,,Xe buýt chở được rất nhiều người.
+xe-co,xe tải,Truck,,Xe tải chở hàng nặng.
+xe-co,xe cứu hoả,Fire engine,,Xe cứu hoả mang nước đi dập lửa.
+xe-co,xe cứu thương,Ambulance,,Xe cứu thương chở người bệnh đến bệnh viện.
+xe-co,xe cảnh sát,Police car,ô tô,Xe cảnh sát có đèn nháy và còi hú.
+xe-co,xe rác,Garbage truck,xe tải,Xe rác gom rác cho đường phố sạch.
+xe-co,xe múc,Excavator,,Xe múc có gầu to để đào đất.
+xe-co,xe ủi,Bulldozer,xe múc,Xe ủi đẩy đất đá cho bằng phẳng.
+xe-co,xe lu,Road roller,,Xe lu có bánh nặng để cán phẳng đường.
+xe-co,xe cẩu,Mobile crane,,Xe cẩu nhấc những vật rất nặng lên cao.
+xe-co,xe trộn bê tông,Concrete mixer,,Thùng xe trộn bê tông quay liên tục.
+xe-co,xe nâng,Forklift,,Xe nâng có hai càng để nhấc hàng.
+xe-co,máy cày,Tractor,,Máy cày giúp bác nông dân làm ruộng.
+xe-co,máy gặt,Combine harvester,máy cày,Máy gặt cắt và tuốt lúa rất nhanh.
+xe-co,xe xích lô,Cycle rickshaw,,Xích lô có ba bánh và người đạp chở khách.
+xe-co,xe ngựa,Carriage,,Xe ngựa do ngựa kéo đi.
+xe-co,xe lăn,Wheelchair,,Xe lăn giúp người khó đi lại di chuyển.
+xe-co,xe đẩy em bé,Baby transport,,Em bé nằm trong xe đẩy đi dạo.
+xe-co,xe trượt,Kick scooter,,Con đứng một chân và đẩy một chân để đi xe trượt.
+xe-co,tàu hoả,Train,tàu cao tốc,Tàu hoả chạy trên đường ray.
+xe-co,tàu cao tốc,Shinkansen,tàu hoả,Tàu cao tốc chạy rất nhanh và có mũi nhọn.
+xe-co,tàu điện,Tram,tàu hoả|tàu cao tốc|xe buýt,Tàu điện chạy trong phố bằng điện.
+xe-co,máy bay,Airplane,,Máy bay bay cao trên những đám mây.
+xe-co,trực thăng,Helicopter,,Trực thăng bay lên thẳng nhờ cánh quạt.
+xe-co,khinh khí cầu,Hot air balloon,,Khinh khí cầu bay lên nhờ khí nóng.
+xe-co,tên lửa,Rocket,,Tên lửa đưa người và máy móc lên vũ trụ.
+xe-co,tàu thuỷ,Cruise ship,,Tàu thuỷ chở nhiều người đi trên biển.
+xe-co,tàu ngầm,Submarine,,Tàu ngầm lặn được dưới biển sâu.
+xe-co,thuyền buồm,Sailboat,thuyền thúng,Thuyền buồm chạy nhờ gió.
+xe-co,thuyền thúng,Coracle,,Thuyền thúng tròn như cái thúng.
+xe-co,cáp treo,Gondola lift,,Cáp treo chở người lên núi bằng dây.
+do-dung,cái bàn,Table (furniture),,Cái bàn dùng để ăn cơm hay học bài.
+do-dung,cái ghế,Chair,,Con ngồi thẳng lưng trên ghế nhé.
+do-dung,cái giường,Bed,,Con ngủ trên giường.
+do-dung,cái tủ,Wardrobe,,Tủ dùng để cất quần áo.
+do-dung,tủ lạnh,Refrigerator,,Tủ lạnh giữ thức ăn tươi lâu.
+do-dung,máy giặt,Washing machine,,Máy giặt giúp quần áo sạch.
+do-dung,cái quạt,Fan (machine),,Con đừng cho tay vào quạt đang quay nhé.
+do-dung,cái ti vi,Television set,,Con ngồi xa ti vi để không mỏi mắt.
+do-dung,cái đèn bàn,Desk lamp,,Đèn bàn chiếu sáng khi con học bài.
+do-dung,cái đồng hồ,Clock,,Đồng hồ cho mình biết mấy giờ.
+do-dung,điện thoại,Telephone,,Điện thoại giúp mình nói chuyện với người ở xa.
+do-dung,cái nồi,Cookware and bakeware,cái chảo,Cái nồi dùng để nấu canh.
+do-dung,cái chảo,Frying pan,cái nồi,Cái chảo dùng để rán trứng.
+do-dung,cái ấm trà,Teapot,,Ấm trà có vòi để rót nước.
+do-dung,cái cốc,Mug,,Cái cốc có quai để cầm.
+do-dung,cái bát,Bowl,,Cái bát dùng để đựng cơm.
+do-dung,cái thìa,Spoon,cái nĩa,Cái thìa dùng để múc canh.
+do-dung,cái nĩa,Fork,cái thìa,Cái nĩa có răng để xiên thức ăn.
+do-dung,đôi đũa,Chopsticks,,Người Việt Nam dùng đũa để gắp thức ăn.
+do-dung,con dao,Kitchen knife,,Con dao rất sắc nên con đừng nghịch nhé.
+do-dung,cái kéo,Scissors,,Cái kéo dùng để cắt giấy và vải.
+do-dung,cái chổi,Broom,,Cái chổi dùng để quét nhà.
+do-dung,cái xô,Bucket,,Cái xô dùng để xách nước.
+do-dung,bàn chải đánh răng,Toothbrush,,Con đánh răng sáng và tối nhé.
+do-dung,cái lược,Comb,,Cái lược dùng để chải tóc.
+do-dung,cái gương,Mirror,,Soi gương con thấy chính mình.
+do-dung,cái ô,Umbrella,,Cái ô che mưa và che nắng.
+do-dung,chìa khoá,Key (lock),,Chìa khoá dùng để mở ổ khoá.
+do-dung,cái búa,Hammer,,Cái búa dùng để đóng đinh.
+do-dung,cái thang,Ladder,,Cái thang giúp leo lên cao.
+do-dung,cây nến,Candle,,Cây nến cháy sáng và nóng.
+do-dung,bóng đèn,Incandescent light bulb,,Bóng đèn sáng lên nhờ điện.
+do-dung,cái nón lá,Nón lá,,Nón lá che nắng che mưa cho người Việt Nam.
+do-dung,đôi giày,Shoe,,Con đi giày để bảo vệ bàn chân.
+do-dung,cái ba lô,Backpack,,Con đeo ba lô trên lưng khi đi học.
+do-dung,con gấu bông,Teddy bear,,Gấu bông mềm và rất thích để ôm.
+hoc-tap,quyển sách,Book,quyển vở|bút mực,Sách cho con nhiều điều hay.
+hoc-tap,quyển vở,Exercise book,quyển sách,Con viết bài vào quyển vở.
+hoc-tap,bút chì,Pencil,bút mực|bút chì màu,Nét bút chì có thể tẩy đi được.
+hoc-tap,bút mực,Fountain pen,bút chì,Bút mực viết ra nét mực đều.
+hoc-tap,bút chì màu,Colored pencil,bút chì,Con dùng bút màu để tô tranh.
+hoc-tap,cục tẩy,Eraser,,Cục tẩy xoá nét bút chì.
+hoc-tap,thước kẻ,Ruler,,Thước kẻ dùng để đo và kẻ đường thẳng.
+hoc-tap,cái gọt bút chì,Pencil sharpener,,Đồ gọt giúp bút chì nhọn trở lại.
+hoc-tap,com pa,Compass (drawing tool),,Com pa dùng để vẽ hình tròn.
+hoc-tap,bảng đen,Blackboard,,Cô giáo viết phấn lên bảng đen.
+hoc-tap,viên phấn,Sidewalk chalk,,Phấn dùng để viết lên bảng.
+hoc-tap,quả địa cầu,Globe,,Quả địa cầu là hình Trái Đất thu nhỏ.
+hoc-tap,bàn tính,Abacus,,Bàn tính có các hạt để tập đếm.
+hoc-tap,máy tính,Laptop,,Máy tính giúp mình học và làm việc.
+hoc-tap,kính lúp,Magnifying glass,,Kính lúp làm vật nhỏ trông to ra.
+hoc-tap,kính hiển vi,Microscope,kính thiên văn,Kính hiển vi giúp thấy vật nhỏ xíu.
+hoc-tap,kính thiên văn,Telescope,kính hiển vi,Kính thiên văn giúp nhìn rõ mặt trăng và các vì sao.
+hoc-tap,cọ vẽ,Paintbrush,,Cọ vẽ chấm màu để vẽ tranh.
+hoc-tap,băng dính,Adhesive tape,,Băng dính dùng để dán giấy.
+hoc-tap,cái ghim giấy,Paper clip,,Cái ghim giữ các tờ giấy với nhau.
+nhac-cu,đàn pi a nô,Piano,,Đàn pi a nô có phím trắng và phím đen.
+nhac-cu,đàn ghi ta,Guitar,,Đàn ghi ta thường có sáu dây.
+nhac-cu,đàn vi ô lông,Violin,,Đàn vi ô lông kéo bằng cây vĩ.
+nhac-cu,đàn tranh,Đàn tranh,,Đàn tranh là nhạc cụ của Việt Nam và có nhiều dây.
+nhac-cu,đàn bầu,Đàn bầu,,Đàn bầu của Việt Nam chỉ có một dây.
+nhac-cu,đàn hạc,Harp,,Đàn hạc rất to và gảy bằng hai tay.
+nhac-cu,cái trống,Drum,,Cái trống kêu tùng tùng khi gõ.
+nhac-cu,cái chiêng,Gong,,Cái chiêng bằng đồng kêu rất vang.
+nhac-cu,cây sáo,Bamboo flute,,Cây sáo thổi ra tiếng véo von.
+nhac-cu,kèn trôm pét,Trumpet,,Kèn trôm pét có ba nút bấm.
+nhac-cu,kèn ác mô ni ca,Harmonica,,Kèn này nhỏ và bỏ được vào túi áo.
+nhac-cu,đàn phong cầm,Accordion,,Đàn phong cầm kéo ra đẩy vào để kêu.
+nhac-cu,cái chuông,Bell,,Cái chuông kêu boong boong hay leng keng.
+nhac-cu,đàn phiến gỗ,Xylophone,,Đàn này có nhiều thanh dài ngắn để gõ.
+nhac-cu,trống lắc,Tambourine,,Trống lắc có những miếng kêu leng keng.
+do-an,phở,Pho,bún bò,Phở là món ăn nổi tiếng của Việt Nam.
+do-an,bún bò,Bún bò Huế,phở,Bún bò là món ngon của xứ Huế.
+do-an,bánh mì,Bánh mì,,Bánh mì Việt Nam giòn và kẹp nhiều nhân.
+do-an,bánh chưng,Bánh chưng,,Bánh chưng vuông được gói vào dịp Tết.
+do-an,bánh xèo,Bánh xèo,,Bánh xèo kêu xèo xèo khi đổ vào chảo.
+do-an,bánh bao,Baozi,,Bánh bao tròn trắng và có nhân bên trong.
+do-an,gỏi cuốn,Gỏi cuốn,chả giò,Gỏi cuốn có tôm và rau cuộn trong bánh tráng.
+do-an,chả giò,Chả giò,gỏi cuốn,Chả giò rán vàng và giòn.
+do-an,bát cơm,Cooked rice,,Cơm nấu từ hạt gạo.
+do-an,trứng rán,Fried egg,,Trứng rán có lòng đỏ tròn ở giữa.
+do-an,quả trứng,Egg as food,,Quả trứng có vỏ cứng mà dễ vỡ.
+do-an,sữa,Milk,,Uống sữa giúp xương chắc khoẻ.
+do-an,phô mai,Cheese,,Phô mai được làm từ sữa.
+do-an,mật ong,Honey,,Mật ong do con ong làm ra.
+do-an,kem,Ice cream,,Kem lạnh và ngọt.
+do-an,bánh kem,Birthday cake,,Bánh kem có nến để thổi trong ngày sinh nhật.
+do-an,bánh quy,Biscuit,,Bánh quy giòn tan.
+do-an,bánh vòng,Doughnut,,Bánh vòng có lỗ tròn ở giữa.
+do-an,kẹo mút,Lollipop,,Kẹo mút ngọt và ăn nhiều dễ sâu răng.
+do-an,sô cô la,Chocolate,,Sô cô la được làm từ hạt ca cao.
+do-an,bánh pít da,Pizza,,Bánh pít da tròn và có phô mai.
+do-an,mì Ý,Spaghetti,,Mì Ý có sợi dài và ăn với nước xốt.
+do-an,bỏng ngô,Popcorn,,Hạt ngô nóng lên nổ thành bỏng.
+do-an,xôi,Glutinous rice,bát cơm,Xôi nấu từ gạo nếp dẻo.
+do-an,tôm chiên,Tempura,,Tôm chiên có lớp bột giòn bên ngoài.
+thien-nhien,mặt trời,Sun,,Mặt trời cho ta ánh sáng và hơi ấm.
+thien-nhien,mặt trăng,Moon,,Mặt trăng quay quanh Trái Đất.
+thien-nhien,Trái Đất,Earth,,Trái Đất là ngôi nhà chung của chúng ta.
+thien-nhien,sao Thổ,Saturn,,Sao Thổ có vành đai rất đẹp.
+thien-nhien,sao chổi,Comet,,Sao chổi có cái đuôi sáng dài.
+thien-nhien,cầu vồng,Rainbow,,Cầu vồng hiện ra khi có nắng và mưa.
+thien-nhien,đám mây,Cumulus cloud,,Đám mây gồm nhiều giọt nước nhỏ xíu.
+thien-nhien,tia chớp,Lightning,,Tia chớp loé sáng trước rồi mới nghe tiếng sấm.
+thien-nhien,lốc xoáy,Tornado,,Lốc xoáy là cột gió quay rất mạnh.
+thien-nhien,bông tuyết,Snowflake,,Bông tuyết thường có sáu cánh.
+thien-nhien,ngọn núi,Mount Everest,núi lửa,Đây là ngọn núi cao nhất thế giới.
+thien-nhien,núi lửa,Volcano,ngọn núi,Núi lửa phun ra đá nóng chảy.
+thien-nhien,thác nước,Waterfall,,Thác nước đổ từ trên cao xuống.
+thien-nhien,con sông,Mekong,hồ nước,Con sông chảy ra biển.
+thien-nhien,hồ nước,Lake,con sông,Hồ là vùng nước có đất bao quanh.
+thien-nhien,bãi biển,Beach,,Bãi biển có cát mịn và sóng.
+thien-nhien,sóng biển,Wind wave,bãi biển,Sóng biển được gió đẩy vào bờ.
+thien-nhien,hòn đảo,Island,hồ nước|con sông|bãi biển,Hòn đảo có nước bao quanh bốn phía.
+thien-nhien,sa mạc,Desert,,Sa mạc rất khô và ít mưa.
+thien-nhien,khu rừng,Rainforest,ngọn núi|ruộng bậc thang,Khu rừng là nhà của nhiều cây và con vật.
+thien-nhien,hang động,Cave,,Hang động tối và mát ở trong núi.
+thien-nhien,núi băng,Iceberg,,Núi băng nổi trên biển và phần chìm to hơn phần nổi.
+thien-nhien,ruộng bậc thang,Terrace (earthworks),,Ruộng bậc thang trồng lúa trên sườn núi.
+thien-nhien,đống lửa,Campfire,,Lửa rất nóng nên con đừng lại gần nhé.
+thien-nhien,cực quang,Aurora,,Cực quang là dải sáng màu trên trời ở gần hai cực.
+thien-nhien,giọt sương,Dew,,Giọt sương đọng trên lá vào sáng sớm.
+viet-nam,vịnh Hạ Long,Ha Long Bay,,Vịnh Hạ Long có hàng nghìn hòn đảo đá.
+viet-nam,hồ Gươm,Hoàn Kiếm Lake,,Hồ Gươm ở Hà Nội có Tháp Rùa giữa hồ.
+viet-nam,chợ Bến Thành,Bến Thành Market,,Chợ Bến Thành nằm ở Thành phố Hồ Chí Minh.
+viet-nam,phố cổ Hội An,Hội An,,Hội An có nhiều nhà cổ và đèn lồng.
+viet-nam,cầu Rồng,Dragon Bridge (Da Nang),cầu Vàng,Cầu Rồng ở Đà Nẵng phun được lửa và nước.
+viet-nam,cầu Vàng,Golden Bridge (Vietnam),cầu Rồng,Cầu Vàng có đôi bàn tay khổng lồ nâng đỡ.
+viet-nam,kinh thành Huế,Imperial City of Huế,,Kinh thành Huế là nơi các vua nhà Nguyễn ở.
+viet-nam,lăng Bác Hồ,Ho Chi Minh Mausoleum,,Lăng Bác ở quảng trường Ba Đình tại Hà Nội.
+viet-nam,Văn Miếu,"Temple of Literature, Hanoi",,Văn Miếu là trường đại học đầu tiên của nước ta.
+viet-nam,tháp Bà,Po Nagar,,Tháp Bà ở Nha Trang do người Chăm xây.
+viet-nam,núi Bà Đen,Black Virgin Mountain,,Núi Bà Đen ở Tây Ninh là núi cao nhất Nam Bộ.
+viet-nam,hang Sơn Đoòng,Hang Sơn Đoòng,,Sơn Đoòng là hang động lớn nhất thế giới.
+viet-nam,chợ nổi,Cái Răng Floating Market,,Ở chợ nổi mọi người mua bán trên thuyền.
+viet-nam,đảo Phú Quốc,Phú Quốc,vịnh Hạ Long,Phú Quốc là hòn đảo lớn nhất nước ta.

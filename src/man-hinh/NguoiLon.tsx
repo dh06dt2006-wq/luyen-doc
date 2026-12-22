@@ -693,6 +693,7 @@ function QuanLyAnh() {
           ))}
         </ul>
       )}
+      <p className="ghi-chu-nmo">Ảnh trong trò Nhìn hình đoán chữ lấy từ Wikimedia Commons: <a href={`${import.meta.env.BASE_URL}data/nguon-anh.html`} target="_blank" rel="noreferrer">tác giả và giấy phép từng ảnh</a>.</p>
     </div>
   )
 }
