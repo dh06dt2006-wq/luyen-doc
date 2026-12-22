@@ -1,0 +1,42 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { docZip, taoZip } from '../lib/zip.ts'
+
+const kho = new Map<string, unknown>()
+vi.mock('../lib/idb.ts', () => ({
+  idbGet: async (k: string) => kho.get(k),
+  idbSet: async (k: string, v: unknown) => { kho.set(k, v) },
+  idbDel: async (k: string) => { kho.delete(k) },
+  idbKeys: async (t: string) => [...kho.keys()].filter((k) => k.startsWith(t)),
+}))
+
+const { nhapGoiSaoLuu, taoGoiSaoLuu } = await import('./sao-luu-thu-am.ts')
+const { layBanThu, luuThuAm } = await import('./kho-thu-am.ts')
+const goi = (dm: Record<string, string>) => taoZip([
+  { ten: 'danh-muc.json', du: new TextEncoder().encode(JSON.stringify(dm)) },
+  ...Object.keys(dm).map((ten) => ({ ten, du: new Uint8Array(8000) })),
+])
+
+describe('gói bản thu', () => {
+  beforeEach(() => kho.clear())
+
+  it('nhập giọng MP3, không đè bản người thật đã thu', async () => {
+    await luuThuAm('bờ', { wav: new Blob(['x'], { type: 'audio/wav' }), giay: 1, luc: 0 })
+    expect(await nhapGoiSaoLuu(goi({ 'am-thanh/1.mp3': 'bờ', 'am-thanh/2.mp3': 'cờ' }))).toBe(1)
+    expect((await layBanThu('bờ'))?.wav.type).toBe('audio/wav')
+    expect(await layBanThu('cờ')).toMatchObject({ giay: 1 })
+    expect((await layBanThu('cờ'))?.wav.type).toBe('audio/mpeg')
+  })
+
+  it('nhập lại gói MP3 mới thì thay bản MP3 cũ; bản WAV trong gói luôn thay', async () => {
+    await nhapGoiSaoLuu(goi({ 'am-thanh/1.mp3': 'bờ' }))
+    expect(await nhapGoiSaoLuu(goi({ 'am-thanh/1.mp3': 'bờ' }))).toBe(1)
+    await nhapGoiSaoLuu(goi({ 'am-thanh/1.wav': 'bờ' }))
+    expect((await layBanThu('bờ'))?.wav.type).toBe('audio/wav')
+  })
+
+  it('xuất ra giữ đúng đuôi file của từng loại', async () => {
+    await nhapGoiSaoLuu(goi({ 'am-thanh/1.mp3': 'cờ', 'am-thanh/2.wav': 'bờ' }))
+    const ten = docZip((await taoGoiSaoLuu()).zip).map((t) => t.ten)
+    expect(ten).toEqual(['danh-muc.json', 'am-thanh/bờ.wav', 'am-thanh/cờ.mp3'])
+  })
+})

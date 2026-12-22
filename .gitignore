@@ -4,3 +4,6 @@ dev-dist
 public/data/
 *.log
 .DS_Store
+
+# Giọng FPT.AI tạo thử, chưa đưa vào app
+giong-tam/
