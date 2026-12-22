@@ -7,6 +7,7 @@ import { chayMayGhep, goiYGan, loiKetQua } from '../logic/may-ghep.ts'
 import { docDuoc, phamViGhep, type DaMo, type PhamViGhep } from '../logic/mo-khoa.ts'
 import { ghiTraLoi, useTienDo } from '../logic/tien-do.ts'
 import { DauThanh, KhungMan, NutLoa, NutVeGhepVan, type Di } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 type Lan = 'amDau' | 'van' | 'thanh'
 type Chon = { amDau?: string; van?: string; thanh?: ThanhId }
@@ -153,7 +154,7 @@ function NhiemVu(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep; tranh: boolean 
       <KhungMan di={props.di} tieuDe={tieuDe} ben={<NutVeGhepVan di={props.di} />}>
         <section className="hoan-thanh">
           <p className="sao-lon">{dich ? '⭐'.repeat(SO_NHIEM_VU) : '📖'}</p>
-          {dich && <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={() => { setSo(0); setDich(chonDich()) }}>🔁</button>}
+          {dich && <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={() => { setSo(0); setDich(chonDich()) }}><BieuTuong ten="choi-lai" /></button>}
         </section>
       </KhungMan>
     )

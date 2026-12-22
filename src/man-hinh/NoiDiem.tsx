@@ -7,6 +7,7 @@ import { useCaiDat } from '../logic/cai-dat.ts'
 import { loiChuaMo, moTheoThuTu } from '../logic/lo-trinh.ts'
 import { KhungMan, NutLoa, type Di } from './chung.tsx'
 import { NutVeTroChoi } from './TroChoi.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 /** Bán kính chạm trúng chấm, tính bằng điểm ảnh trên màn hình (vừa ngón tay bé). */
 const CHAM_PX = 30
@@ -161,8 +162,8 @@ function BangNoi(props: { tranh: TranhNoi; di: Di; xong: () => void; veDanhSach:
         </svg>
         {xong && (
           <div className="nd-xong">
-            <button type="button" className="nut-chinh" aria-label="Nối lại" onClick={() => { dungDoc(); setDa(0) }}>🔁</button>
-            <button type="button" className="nut-chinh" aria-label="Hình tiếp theo" onClick={props.tiep}>▶</button>
+            <button type="button" className="nut-chinh" aria-label="Nối lại" onClick={() => { dungDoc(); setDa(0) }}><BieuTuong ten="choi-lai" /></button>
+            <button type="button" className="nut-chinh" aria-label="Hình tiếp theo" onClick={props.tiep}><BieuTuong ten="tiep" /></button>
           </div>
         )}
       </div>

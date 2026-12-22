@@ -10,6 +10,7 @@ import { apDungNhap, tatCaNhap } from '../logic/noi-dung-nhap.ts'
 import { chayHang, goiFpt, layKhoaFpt, luuKhoaFpt, timChuThieu, uocTinhUSD, xoaKhoaFpt } from '../logic/tao-giong.ts'
 import { boThieu, cacCauThieu } from '../logic/thieu-giong.ts'
 import { useTienDo } from '../logic/tien-do.ts'
+import { BieuTuong } from './BieuTuong.tsx'
 
 const usd = (n: number) => `${n < 0.01 ? 'dưới 0,01' : `khoảng ${n.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}`} USD`
 
@@ -137,7 +138,7 @@ export function TaoGiong(props: { dl: DuLieuApp }) {
         </div>
       ) : chon.length > 0 && (
         <button type="button" className="nut-chinh" onClick={() => tao(chon)}>
-          🔊 Tạo {chon.length} bản ({usd(uocTinhUSD(chon))})
+          Tạo {chon.length} bản ({usd(uocTinhUSD(chon))})
         </button>
       )}
       {bao && <p className="bao" role="status">{bao}</p>}
@@ -155,8 +156,8 @@ export function TaoGiong(props: { dl: DuLieuApp }) {
           <ul className="ds-sua ds-giong">
             {vuaTao.slice(0, 100).map((c) => (
               <li key={c}>
-                <button type="button" aria-label={`Nghe ${c}`} onClick={() => nghe(c)}>▶️</button>
-                <button type="button" aria-label={`Tạo lại ${c}`} disabled={dang} onClick={() => tao([c])}>↻</button>
+                <button type="button" aria-label={`Nghe ${c}`} onClick={() => nghe(c)}><BieuTuong ten="tiep" /></button>
+                <button type="button" aria-label={`Tạo lại ${c}`} disabled={dang} onClick={() => tao([c])}><BieuTuong ten="choi-lai" /></button>
                 <button type="button" aria-label={`Xoá ${c}`} disabled={dang} onClick={async () => { await xoaThuAm(c); setVuaTao((v) => v.filter((x) => x !== c)) }}>🗑️</button>
                 <span lang="vi">{c}</span>
               </li>

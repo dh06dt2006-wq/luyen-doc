@@ -7,6 +7,7 @@ import {
 } from '../logic/dem-hinh.ts'
 import { HoanThanh, KhungMan, type Di } from './chung.tsx'
 import { ChonPhamVi, VatDem } from './DemHinh.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 const SO_LUOT = 5
 
@@ -194,7 +195,7 @@ export function CongTru(props: { di: Di; nav: ReactNode }) {
 
   return (
     <KhungMan di={props.di} tieuDe="Cộng trừ" lop="man-so-nc"
-      ben={<button type="button" className="nut-tron" aria-label="Đếm cùng con" onClick={demCung}>🔊</button>}>
+      ben={<button type="button" className="nut-tron" aria-label="Đếm cùng con" onClick={demCung}><BieuTuong ten="loa" /></button>}>
       {props.nav}
       <div className="dong-hoi so-dong-hoi">
         <span className="so-pham-vi" role="group" aria-label="Loại phép tính">
@@ -228,7 +229,7 @@ export function CongTru(props: { di: Di; nav: ReactNode }) {
       <section className={`ct-san ${p.dau === '+' ? 'cong' : 'tru'}`} style={{ '--tong': Math.max(cotHienThi(p.a) + cotHienThi(p.b), 3) } as CSSProperties} aria-label="Hình minh hoạ">{canh}</section>
 
       <div className="ct-duoi">
-        {buoc < 2 && <button type="button" className="nut-chinh" aria-label="Bước tiếp" onClick={tiep}>▶</button>}
+        {buoc < 2 && <button type="button" className="nut-chinh" aria-label="Bước tiếp" onClick={tiep}><BieuTuong ten="tiep" /></button>}
         {buoc === 2 && !demXong && <p className="ct-goi-y" aria-hidden>👆 {p.dau === '+' ? 'Đếm tất cả' : 'Đếm phần còn lại'}</p>}
         {buoc === 3 && !xong && (
           <div className="dh-chon">
@@ -238,7 +239,7 @@ export function CongTru(props: { di: Di; nav: ReactNode }) {
             })}
           </div>
         )}
-        {xong && <button type="button" className="nut-chinh" aria-label="Phép tính mới" onClick={tiep}>▶</button>}
+        {xong && <button type="button" className="nut-chinh" aria-label="Phép tính mới" onClick={tiep}><BieuTuong ten="tiep" /></button>}
       </div>
     </KhungMan>
   )

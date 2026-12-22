@@ -5,6 +5,7 @@ import { useDaHoc } from '../logic/dung-chung.ts'
 import { doDaiTiepTheo, kiemTraChuoi, taoChuoi, taoNutChuoi } from '../logic/tro-choi.ts'
 import { KhungMan, NutLoa, type Di } from './chung.tsx'
 import { NutVeTroChoi } from './TroChoi.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 const SO_LUOT = 8
 
@@ -59,7 +60,7 @@ export function NhoChuoi(props: { dl: DuLieuApp; di: Di }) {
       <KhungMan di={props.di} tieuDe="Nhớ chuỗi" ben={<NutVeTroChoi di={props.di} />}>
         <section className="hoan-thanh">
           <p className="sao-lon">{'⭐'.repeat(sao) || '💪'}</p>
-          <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={() => { setLuot(0); setSao(0); setChuoi(taoChuoi(kho, doDai)) }}>🔁</button>
+          <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={() => { setLuot(0); setSao(0); setChuoi(taoChuoi(kho, doDai)) }}><BieuTuong ten="choi-lai" /></button>
         </section>
       </KhungMan>
     )

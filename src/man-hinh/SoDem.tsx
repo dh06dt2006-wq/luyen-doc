@@ -5,6 +5,7 @@ import { docSo, NHOM_SO } from '../logic/doc-so.ts'
 import { KhungMan, type Di } from './chung.tsx'
 import { DemHinh } from './DemHinh.tsx'
 import { CongTru } from './CongTru.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 export type CheDoSo = 'bang' | 'dem' | 'tinh'
 
@@ -69,7 +70,7 @@ function BangSo(props: { di: Di; nav: ReactNode }) {
 
   return (
     <KhungMan di={props.di} tieuDe="Số đếm"
-      ben={<button type="button" className="nut-tron" aria-label={`Đếm từ ${nhom.so[0]} đến ${nhom.so[9]}`} onClick={demCaNhom}>🔊</button>}>
+      ben={<button type="button" className="nut-tron" aria-label={`Đếm từ ${nhom.so[0]} đến ${nhom.so[9]}`} onClick={demCaNhom}><BieuTuong ten="loa" /></button>}>
       {props.nav}
       <nav className="hang-nhom-so" aria-label="Chọn nhóm số">
         {NHOM_SO.map((n, i) => (

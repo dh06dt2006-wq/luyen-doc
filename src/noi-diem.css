@@ -1,13 +1,13 @@
 /* Trò nối điểm */
-.man-noi-diem .thanh-tren { grid-template-columns: 72px 1fr auto; }
+.man-noi-diem .thanh-tren { grid-template-columns: 64px 1fr auto; }
 .man-noi-diem .thanh-tren .ben { gap: 8px; }
 .nd-khung { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 0; }
-.nd-bang { width: min(100%, calc(100dvh - 200px)); aspect-ratio: 1; background: #fff; border: 4px solid var(--vien); border-radius: 28px;
+.nd-bang { width: min(100%, calc(100dvh - 200px)); aspect-ratio: 1; background: var(--the); border: var(--net) solid var(--vien); border-radius: 28px;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .nd-cham circle { fill: #3b2a14; }
 .nd-cham text { font-size: 11px; font-weight: 700; fill: #3b2a14; pointer-events: none; }
 .nd-cham.da circle { fill: var(--xanh); }
-.nd-cham.da text { fill: #9a8b74; }
+.nd-cham.da text { fill: var(--chu-phu); }
 .nd-cham.goi-y circle { fill: var(--cam); animation: nd-nhap 0.9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .nd-cham.goi-y text { fill: #e65100; font-size: 13px; }
 .nd-cham.lac circle { fill: #f0a93e; }
@@ -22,7 +22,7 @@
 .nd-xong { display: flex; gap: 16px; }
 
 .nd-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; align-content: start; }
-.nd-o { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 10px 8px; border-radius: 24px; border: 3px solid var(--vien); background: #fff; box-shadow: 0 5px 0 rgba(59, 42, 20, 0.1); min-width: 0; }
+.nd-o { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 10px 8px; border-radius: 24px; border: var(--net) solid var(--vien); background: var(--the); box-shadow: var(--bong); min-width: 0; }
 .nd-o svg { width: 100%; aspect-ratio: 1; }
 .nd-o.xong { border-color: var(--xanh); }
 .nd-o:active { transform: scale(0.96); }
@@ -42,5 +42,4 @@
 }
 @media (max-width: 480px) {
   .man-noi-diem .thanh-tren { grid-template-columns: 56px 1fr auto; }
-  .man-noi-diem .nut-tron { width: 54px; height: 54px; }
 }

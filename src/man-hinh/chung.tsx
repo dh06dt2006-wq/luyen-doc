@@ -4,24 +4,29 @@ import type { ManHinh } from '../App.tsx'
 import { taiAnh } from '../logic/anh-nguoi-dung.ts'
 import { daThanhThao, type MucNhac, type The } from '../logic/leitner.ts'
 import { HUONG_DAN, loiTieuDe, type HuongDan } from '../logic/huong-dan.ts'
+import { BieuTuong } from './BieuTuong.tsx'
 
 export type Di = (m: ManHinh) => void
 
 /**
  * Khung một màn hình cho bé: nút về nhà to ở góc, không có chữ phải đọc.
  * Hình + tiêu đề ở đầu màn là một nút: bé chạm thì app đọc tên màn và việc cần làm.
+ * `lui`: thay nút nhà bằng nút lùi một cấp (khu người lớn).
+ * `nguoiLon`: tiêu đề là chữ thường, không đọc to.
  * `huongDan` cho màn có tiêu đề thay đổi; không có thì tra HUONG_DAN theo tiêu đề.
  */
-export function KhungMan(props: { di: Di; tieuDe: string; children: ReactNode; ben?: ReactNode; lop?: string; huongDan?: HuongDan }) {
+export function KhungMan(props: { di: Di; tieuDe: string; children: ReactNode; ben?: ReactNode; lop?: string; huongDan?: HuongDan; lui?: { nhan: string; ve: () => void }; nguoiLon?: boolean }) {
   const hd = props.huongDan ?? HUONG_DAN[props.tieuDe]
   return (
     <main className={props.lop ? `man ${props.lop}` : 'man'}>
       <header className="thanh-tren">
-        <button type="button" className="nut-tron nut-ve-nha" aria-label="Về nhà" onClick={() => { dungDoc(); props.di('trang-chu') }}>
-          🏠
-        </button>
+        {props.lui ? (
+          <button type="button" className="nut-tron" aria-label={props.lui.nhan} onClick={props.lui.ve}><BieuTuong ten="lui" /></button>
+        ) : (
+          <button type="button" className="nut-tron nut-ve-nha" aria-label="Về nhà" onClick={() => { dungDoc(); props.di('trang-chu') }}><BieuTuong ten="nha" /></button>
+        )}
         <h1 className="tieu-de">
-          <NutTieuDe tieuDe={props.tieuDe} hinh={hd?.hinh} loi={loiTieuDe(props.tieuDe, hd)} />
+          {props.nguoiLon ? props.tieuDe : <NutTieuDe tieuDe={props.tieuDe} hinh={hd?.hinh} loi={loiTieuDe(props.tieuDe, hd)} />}
         </h1>
         <div className="ben">{props.ben}</div>
       </header>
@@ -33,10 +38,10 @@ export function KhungMan(props: { di: Di; tieuDe: string; children: ReactNode; b
 /** Tiêu đề chạm được: hình + chữ + loa nhỏ. Gọi doc() ngay trong lần chạm (iOS). */
 export function NutTieuDe(props: { tieuDe: string; hinh?: string; loi: string[] }) {
   return (
-    <button type="button" className="nut-tieu-de" aria-label={`${props.tieuDe}. Nghe hướng dẫn`} onClick={() => doc(props.loi)}>
+    <button type="button" className={`nut-tieu-de${props.tieuDe.length > 12 ? ' dai' : ''}`} aria-label={`${props.tieuDe}. Nghe hướng dẫn`} onClick={() => doc(props.loi)}>
       {props.hinh && <span className="hinh-tieu-de" aria-hidden>{props.hinh}</span>}
       <span className="chu-tieu-de">{props.tieuDe}</span>
-      <span className="loa-tieu-de" aria-hidden>🔊</span>
+      <span className="loa-tieu-de" aria-hidden><BieuTuong ten="loa" /></span>
     </button>
   )
 }
@@ -45,7 +50,7 @@ export function NutTieuDe(props: { tieuDe: string; hinh?: string; loi: string[] 
 export function NutLoa(props: { noiDung: string | Nhip[]; nhan?: string }) {
   return (
     <button type="button" className="nut-tron loa" aria-label={props.nhan ?? 'Nghe lại'} onClick={() => doc(props.noiDung)}>
-      🔊
+      <BieuTuong ten="loa" />
     </button>
   )
 }
@@ -88,7 +93,7 @@ export function HoanThanh(props: { di: Di; tieuDe: string; sao: number; choiLai:
     <KhungMan di={props.di} tieuDe={props.tieuDe} ben={props.ben}>
       <section className="hoan-thanh">
         <p className="sao-lon">{props.sao > 0 ? '⭐'.repeat(Math.min(props.sao, 10)) : '📖'}</p>
-        <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={props.choiLai}>🔁</button>
+        <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={props.choiLai}><BieuTuong ten="choi-lai" /></button>
       </section>
     </KhungMan>
   )

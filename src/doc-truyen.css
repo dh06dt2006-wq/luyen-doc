@@ -2,19 +2,20 @@
 .dt-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; align-content: start; }
 .dt-bia {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  min-height: 150px; padding: 12px 8px; border-radius: 24px; border: 3px solid var(--vien); background: #fff;
-  box-shadow: 0 6px 0 rgba(59, 42, 20, 0.1);
+  min-height: 150px; padding: 12px 8px; border-radius: 24px; border: var(--net) solid var(--vien); background: var(--the);
+  box-shadow: var(--bong);
 }
 .dt-bia:active { transform: scale(0.96); }
 .dt-bia-hinh { font-size: 50px; line-height: 1; letter-spacing: -4px; white-space: nowrap; }
 .dt-bia-ten { font-size: 20px; font-weight: 700; text-align: center; }
 .dt-bia.xong { border-color: var(--xanh); }
+.dt-bia:active, .dt-tu-doc:active { background: var(--cam-nhat); }
 .dt-dau { position: absolute; top: 8px; right: 10px; font-size: 24px; }
 
 .man-doc-truyen .thanh-tren .tieu-de { font-size: 24px; }
 .dt-trang {
   flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; min-height: 0;
-  background: #fff; border-radius: 28px; padding: 14px 18px;
+  background: var(--the); border-radius: 28px; padding: 14px 18px;
   /* viền chấm như trang sách thiếu nhi */
   border: 6px dotted #ff8a65;
   /* vuốt ngang để lật trang, vẫn cuộn dọc được */
@@ -35,7 +36,7 @@
   display: inline-flex; flex-direction: column; align-items: center; padding: 2px 6px; border-radius: 20px;
   border: 3px solid transparent; background: none; font-size: inherit; line-height: inherit;
 }
-.dt-canh-hinh.sang, .dt-canh-hinh:active { background: #fff1c9; border-color: #ff9f1c; }
+.dt-canh-hinh.sang, .dt-canh-hinh:active { background: var(--dang-doc); border-color: var(--cam); }
 .dt-canh-ten { font-size: clamp(18px, 0.24em, 32px); line-height: 1.3; font-weight: 700; color: #d6246e; white-space: nowrap; visibility: hidden; }
 .dt-canh-ten.hien { visibility: visible; }
 .dt-chu { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
@@ -43,24 +44,29 @@
   margin: 0; display: flex; align-items: flex-start; gap: 10px;
   font-size: clamp(26px, 5.4vw, 56px); line-height: 1.5; padding: 2px 8px; border-radius: 16px;
 }
-.dt-cau.dang-doc { background: #fff1c9; }
+.dt-cau.dang-doc { background: var(--dang-doc); }
 .dt-tu {
-  border: 0; background: none; padding: 0 2px; border-radius: 10px; font-size: inherit; line-height: inherit;
+  border: 0; background: none; padding: 0 0.16em; border-radius: 10px; font-size: inherit; line-height: inherit;
+  /* vùng chạm phủ cả khoảng cách giữa các chữ để tay bé dễ trúng */
+  min-width: 36px; min-height: 44px;
 }
-.dt-tu:active, .dt-tu.sang { background: #ffd166; box-shadow: 0 0 0 3px #ff9f1c; }
+/* dấu câu nằm sát chữ dù nút chữ có đệm hai bên */
+.dt-tu + .dt-dau-cau, .dt-tranh + .dt-dau-cau { margin-left: -0.14em; padding-right: 0.16em; pointer-events: none; }
+.dt-tu:active, .dt-tu.sang { background: #ffd166; box-shadow: 0 0 0 3px var(--cam); }
 .dt-cum { display: inline-flex; align-items: center; white-space: nowrap; }
 .dt-tranh {
+  margin: 0 0.16em;
   display: inline-flex; flex-direction: column; align-items: center; padding: 2px 6px 0; border-radius: 14px;
-  border: 2px solid var(--vien); background: #fffaf0; font-size: inherit; line-height: 1;
+  border: var(--net) solid var(--vien); background: #fffaf0; font-size: inherit; line-height: 1;
 }
 .dt-tranh.sang, .dt-tranh:active { background: #ffd166; border-color: var(--cam); }
 .dt-tranh-hinh { font-size: 1.2em; line-height: 1.1; }
 .dt-tranh-chu { font-size: 0.42em; line-height: 1.3; min-height: 1.3em; visibility: hidden; color: #d6246e; font-weight: 700; }
 .dt-tranh-chu.hien { visibility: visible; }
-.dt-cau-chu { flex: 1; display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.32em; row-gap: 4px; }
+.dt-cau-chu { flex: 1; display: flex; flex-wrap: wrap; align-items: center; column-gap: 0; row-gap: 4px; }
 .dt-nut-cau { display: flex; flex-direction: column; gap: 6px; padding-top: 0.15em; }
 .dt-nghe-cau {
-  width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--vien); background: #fffaf0;
+  width: 48px; height: 48px; border-radius: 50%; border: var(--net) solid var(--vien); background: #fffaf0;
   font-size: 24px; display: inline-grid; place-items: center; padding: 0;
 }
 .dt-nghe-cau:active { background: #ffd166; }
@@ -76,24 +82,30 @@
 /* Công tắc "Tự đọc khi lật" */
 .dt-tu-doc {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 22px;
-  border: 2px solid var(--vien); background: #fff; font-size: 18px; font-weight: 700; white-space: nowrap;
+  border: var(--net) solid var(--vien); background: var(--the); font-size: 18px; font-weight: 700; white-space: nowrap;
 }
-.dt-tu-doc i { position: relative; width: 44px; height: 26px; border-radius: 13px; background: #cfc6b8; transition: background 0.2s; }
+.dt-tu-doc i { position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--chu-mo); transition: background 0.2s; }
 .dt-tu-doc i::after {
-  content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.2s;
+  content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--the); transition: transform 0.2s;
 }
 .dt-tu-doc[aria-checked='true'] { border-color: var(--xanh); }
 .dt-tu-doc[aria-checked='true'] i { background: var(--xanh); }
 .dt-tu-doc[aria-checked='true'] i::after { transform: translateX(18px); }
 @media (max-width: 600px) {
   /* bốn hình vẫn nằm chung một hàng trên iPhone thường */
+  .dt-bia-hinh { font-size: 42px; }
   .dt-canh { font-size: 13vw; gap: 2px; }
   .dt-canh-hinh { padding: 2px; }
   .dt-canh-ten { font-size: 16px; }
-  .dt-thanh-duoi { gap: 6px; margin-bottom: 64px; }
+  .dt-thanh-duoi { gap: 6px; }
   .dt-thanh-duoi .dt-nut-doc { min-width: 0; }
   .dt-thanh-duoi .nut-tron { width: 52px; height: 52px; font-size: 24px; flex: none; }
   .dt-thanh-duoi .dt-nut-doc { flex: 1; font-size: 18px; padding: 0 8px; min-height: 56px; }
+}
+@media (max-width: 380px) {
+  .dt-thanh-duoi .nut-tron { width: 48px; height: 48px; }
+  .dt-thanh-duoi .dt-nut-doc { font-size: 17px; padding: 0 4px; }
+  .dt-thanh-duoi .dt-nut-doc.cham { flex: 1.5; }
 }
 .dt-so-trang { display: flex; gap: 6px; }
 .dt-so-trang i { width: 12px; height: 12px; border-radius: 50%; background: var(--vien); }
@@ -109,14 +121,14 @@
   .dt-cau { font-size: 26px; }
   .dt-dieu-huong { margin-top: 6px; }
   .dt-hang-trang { margin-top: 4px; }
-  .dt-tu-doc { min-height: 36px; font-size: 16px; }
+  .dt-tu-doc { font-size: 16px; }
 }
 
 /* Ý nghĩa câu chuyện (cuối truyện) */
-.dt-y-nghia { width: min(100%, 720px); background: #fff; border: 3px solid var(--vien); border-radius: 24px; padding: 14px 18px; }
+.dt-y-nghia { width: min(100%, 720px); background: var(--the); border: var(--net) solid var(--vien); border-radius: 24px; padding: 14px 18px; }
 .dt-y-nghia h2 { margin: 0 0 8px; font-size: 24px; display: flex; align-items: center; gap: 10px; }
 .dt-y-nghia p { margin: 4px 0; font-size: clamp(20px, 3.6vw, 30px); line-height: 1.45; padding: 2px 8px; border-radius: 12px; }
-.dt-y-nghia p.dang-doc { background: #fff1c9; }
+.dt-y-nghia p.dang-doc { background: var(--dang-doc); }
 .dt-y-nghia .dt-hoi { color: #d6246e; font-weight: 700; }
 .man-het-truyen .hoan-thanh { gap: 16px; }
 .man-het-truyen .tieu-de { font-size: 24px; }

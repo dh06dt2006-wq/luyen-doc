@@ -1,10 +1,10 @@
 /* Bảng chữ di động (Montessori PR 5). Tiền tố bc-. Nguyên âm xanh, phụ âm hồng như học cụ. */
 .bc-che { display: flex; justify-content: center; gap: 8px; margin-bottom: 8px; }
-.bc-che button { font-size: 20px; padding: 8px 16px; border-radius: 999px; border: 2px solid #e8d9bf; background: #fff; font-family: inherit; }
+.bc-che button { min-height: 44px; font-size: 20px; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--vien); background: var(--the); font-family: inherit; }
 .bc-che button.dang-chon { background: #ffe8a3; border-color: #f59e0b; }
 .bc-de { display: flex; align-items: center; justify-content: center; gap: 16px; }
 .bc-hinh-de { width: 100px; min-height: 84px; font-size: 56px; }
-.bc-goi-y { font-size: 40px; margin: 0; color: #9a8f80; letter-spacing: 2px; }
+.bc-goi-y { font-size: 40px; margin: 0; color: var(--chu-phu); letter-spacing: 2px; }
 .bc-tham { min-height: 96px; background: #f3ead8; border-radius: 18px; padding: 14px; display: flex; flex-wrap: wrap;
   gap: 22px; align-items: flex-end; justify-content: center; border: 3px solid transparent; }
 .bc-tham.dung { border-color: var(--xanh); background: #e2f6ea; }
@@ -12,13 +12,15 @@
 .bc-am-tiet.dang { outline: 2px dashed #d8c7a6; outline-offset: 6px; border-radius: 10px; }
 .bc-dau { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 30px; height: 30px; color: #b42318; }
 .bc-dau svg { width: 30px; height: 30px; }
-.bc-trong { font-size: 44px; color: #c9b893; width: 40px; text-align: center; }
+.bc-trong { font-size: 44px; color: var(--chu-mo); width: 40px; text-align: center; }
 .bc-chu { font-size: 40px; min-width: 56px; min-height: 64px; border-radius: 12px; border: 2px solid rgba(0,0,0,0.08);
   font-family: inherit; color: #1f2a44; padding: 0 6px; }
 .bc-chu.nguyen-am { background: #b9d8f5; }
 .bc-chu.phu-am { background: #f9c9d4; }
-.bc-chu.chua-hoc { opacity: 0.55; }
-.bc-chu.thanh { background: #fff; color: #b42318; display: inline-flex; align-items: center; justify-content: center; }
+.bc-chu.chua-hoc { color: var(--chu-phu); border-color: transparent; }
+.bc-chu.nguyen-am.chua-hoc { background: #e3eff9; }
+.bc-chu.phu-am.chua-hoc { background: #fbe9ed; }
+.bc-chu.thanh { background: var(--the); color: #b42318; display: inline-flex; align-items: center; justify-content: center; }
 .bc-chu.thanh svg { width: 32px; height: 32px; }
 .bc-chu.thanh.dang-chon { background: #ffe8a3; border-color: #f59e0b; }
 .bc-ket-qua { min-height: 0; display: flex; align-items: center; justify-content: center; gap: 16px; }
@@ -29,6 +31,8 @@
 .bc-khay { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .bc-hang { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 @media (max-width: 600px) {
-  .bc-chu { font-size: 28px; min-width: 40px; min-height: 48px; }
+  .bc-chu { font-size: 28px; min-width: 44px; min-height: 50px; }
+  .bc-hang { gap: 5px; }
+  .bc-che button { font-size: 17px; }
   .bc-viet { font-size: 40px; }
 }

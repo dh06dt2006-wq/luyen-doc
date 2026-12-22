@@ -18,14 +18,14 @@ export interface Viec {
 
 /** Việc vui đổi theo ngày, để kệ không lúc nào cũng y hệt. */
 const VIEC_XOAY: Viec[] = [
-  { man: 'ghep-van', bieuTuong: '🧩', ten: 'Ghép vần', mau: '#fdffb6' },
-  { man: 'tro-choi', bieuTuong: '🎮', ten: 'Trò chơi', mau: '#a0c4ff' },
-  { man: 'nghe-tim', bieuTuong: '👂', ten: 'Nghe và tìm', mau: '#caffbf' },
-  { man: 'bang-tieng', bieuTuong: '📋', ten: 'Bảng tiếng', mau: '#bdb2ff' },
-  { man: 'thanh-dieu', bieuTuong: '🎵', ten: 'Dấu thanh', mau: '#ffc6ff' },
-  { man: 'tro-am', bieuTuong: '🎧', ten: 'Trò chơi âm', mau: '#ffd6a5' },
-  { man: 'bang-chu', bieuTuong: '🔠', ten: 'Bảng chữ', mau: '#ffe5ec' },
-  { man: 'doc-truyen', bieuTuong: '📚', ten: 'Đọc truyện', mau: '#b5ead7' },
+  { man: 'ghep-van', bieuTuong: '🧩', ten: 'Ghép vần', mau: 'var(--o-vang)' },
+  { man: 'tro-choi', bieuTuong: '🎮', ten: 'Trò chơi', mau: 'var(--o-duong)' },
+  { man: 'nghe-tim', bieuTuong: '👂', ten: 'Nghe và tìm', mau: 'var(--o-la)' },
+  { man: 'bang-tieng', bieuTuong: '📋', ten: 'Bảng tiếng', mau: 'var(--o-cham)' },
+  { man: 'thanh-dieu', bieuTuong: '🎵', ten: 'Dấu thanh', mau: 'var(--o-tim)' },
+  { man: 'tro-am', bieuTuong: '🎧', ten: 'Trò chơi âm', mau: 'var(--o-cam)' },
+  { man: 'bang-chu', bieuTuong: '🔠', ten: 'Bảng chữ', mau: 'var(--o-hong)' },
+  { man: 'doc-truyen', bieuTuong: '📚', ten: 'Đọc truyện', mau: 'var(--o-bac-ha)' },
 ]
 
 export function keViec(opts: { dsBai: BaiHoc[]; baiDaXong: number; soCanOn: number; ngay: Date }): Viec[] {
@@ -34,10 +34,10 @@ export function keViec(opts: { dsBai: BaiHoc[]; baiDaXong: number; soCanOn: numb
   const baiKe = dsBai.find((b) => b.bai === baiDaXong + 1)
   const moi = baiKe ? [...new Set([...baiKe.chuMoi, ...baiKe.amDauMoi, ...baiKe.vanMoi])].slice(0, 3).join(' ') : ''
   ke.push(baiKe
-    ? { man: 'bai-hoc', bieuTuong: '📖', ten: 'Bài mới', phu: `Bài ${baiKe.bai}${moi ? `: ${moi}` : ''}`, mau: '#ffadad' }
-    : { man: 'bai-hoc', bieuTuong: '📖', ten: 'Bài học', phu: 'Học lại bài con thích', mau: '#ffadad' })
-  if (soCanOn > 0) ke.push({ man: 'on-tap', bieuTuong: '🔁', ten: 'Ôn tập', phu: `${Math.min(soCanOn, 8)} chữ`, mau: '#ffe8a3' })
-  ke.push({ man: 'tap-viet', bieuTuong: '✏️', ten: 'Tập viết', mau: '#ffd6e8' })
+    ? { man: 'bai-hoc', bieuTuong: '📖', ten: 'Bài mới', phu: `Bài ${baiKe.bai}${moi ? `: ${moi}` : ''}`, mau: 'var(--o-do)' }
+    : { man: 'bai-hoc', bieuTuong: '📖', ten: 'Bài học', phu: 'Học lại bài con thích', mau: 'var(--o-do)' })
+  if (soCanOn > 0) ke.push({ man: 'on-tap', bieuTuong: '🔁', ten: 'Ôn tập', phu: `${Math.min(soCanOn, 8)} chữ`, mau: 'var(--o-vang)' })
+  ke.push({ man: 'tap-viet', bieuTuong: '✏️', ten: 'Tập viết', mau: 'var(--o-hong)' })
   const ngayThu = Math.floor(new Date(ngay.getFullYear(), ngay.getMonth(), ngay.getDate()).getTime() / 86_400_000)
   ke.push(VIEC_XOAY[ngayThu % VIEC_XOAY.length])
   return ke.slice(0, 4)

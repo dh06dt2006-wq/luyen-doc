@@ -6,6 +6,7 @@ import type { ThanhId } from '../engine/thanh.ts'
 import { chuDaHoc, docTu, dungTu, tachAmTiet, tuDeGhep, type AmTiet } from '../logic/bang-chu.ts'
 import { useTienDo } from '../logic/tien-do.ts'
 import { AnhTu, DauThanh, KhungMan, NutVeGhepVan, type Di } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 const THANH: ThanhId[] = ['ngang', 'huyen', 'sac', 'hoi', 'nga', 'nang']
 const MOI = (): AmTiet[] => [{ chu: [], thanh: 'ngang' }]
@@ -121,12 +122,12 @@ export function BangChuDiDong(props: { dl: DuLieuApp; di: Di }) {
       </div>
 
       <div className="bc-nut">
-        <button type="button" className="nut-tron" aria-label="Đọc" onClick={doc1}>🔊</button>
+        <button type="button" className="nut-tron" aria-label="Đọc" onClick={doc1}><BieuTuong ten="loa" /></button>
         <button type="button" className="nut-tron" aria-label="Tiếng mới" onClick={tiengMoi}>␣</button>
         <button type="button" className="nut-tron" aria-label="Xoá chữ cuối" onClick={xoaCuoi}>⌫</button>
         <button type="button" className="nut-tron" aria-label="Xoá hết" onClick={() => { setDs(MOI()); setDungRoi(false) }}>🧽</button>
         {che === 'nghe' && (dungRoi
-          ? <button type="button" className="nut-chinh" aria-label="Từ khác" onClick={deMoi}>▶️</button>
+          ? <button type="button" className="nut-chinh" aria-label="Từ khác" onClick={deMoi}><BieuTuong ten="tiep" /></button>
           : <button type="button" className="nut-chinh" aria-label="Xem đúng chưa" onClick={kiemTra}>✅</button>)}
       </div>
 

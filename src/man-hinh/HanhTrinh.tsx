@@ -12,6 +12,8 @@ import { useTienDo } from '../logic/tien-do.ts'
 import { CanhDich, CanhVung } from './CanhBanDo.tsx'
 import { KhungMan, type Di } from './chung.tsx'
 import '../ban-do.css'
+import { BieuTuong } from './BieuTuong.tsx'
+import { HopThoai } from './HopThoai.tsx'
 
 export function useChang(dl: DuLieuApp): Chang[] {
   const td = useTienDo()
@@ -97,7 +99,7 @@ export function HanhTrinh(props: { dl: DuLieuApp; di: Di; moBai: (bai: number) =
                   onClick={() => chamBai(p.bai)}>
                   {xong && <span className="sao-man" aria-hidden>⭐</span>}
                   {dangHoc && <span className="be-dung" aria-hidden>🧒</span>}
-                  <span className="nut-man" aria-hidden>{p.bai.bai}{!mo && <span className="khoa-man-choi">🔒</span>}</span>
+                  <span className="nut-man" aria-hidden>{p.bai.bai}{!mo && <span className="khoa-man-choi"><BieuTuong ten="khoa" /></span>}</span>
                   <span className="chu-man" aria-hidden>{chuCuaBai(p.bai)}</span>
                 </button>
               )
@@ -113,31 +115,27 @@ export function HanhTrinh(props: { dl: DuLieuApp; di: Di; moBai: (bai: number) =
       {xaBe && <button type="button" className="nut-tron nut-cho-be" aria-label="Về bài đang học" onClick={() => veChoBe(true)}>🧒</button>}
 
       {baiXem && (
-        <div className="modal-nen" onClick={() => setBaiXem(undefined)}>
-          <div className="modal-hop hop-man" role="dialog" aria-label={`Bài ${baiXem.bai}`} onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="nut-tron nho dong-hop" aria-label="Đóng" onClick={() => setBaiXem(undefined)}>✕</button>
-            <p className="ruy-bang">Bài {baiXem.bai}</p>
-            <p className="chu-hop">{chuCuaBai(baiXem)}</p>
-            <button type="button" className="nut-chinh nut-vao-hoc" aria-label="Vào học" onClick={() => props.moBai(baiXem.bai)}>▶</button>
-          </div>
-        </div>
+        <HopThoai nhan={`Bài ${baiXem.bai}`} lop="hop-man" dong={() => setBaiXem(undefined)}>
+          <button type="button" className="nut-tron nho dong-hop" aria-label="Đóng" onClick={() => setBaiXem(undefined)}><BieuTuong ten="dong" /></button>
+          <p className="ruy-bang">Bài {baiXem.bai}</p>
+          <p className="chu-hop">{chuCuaBai(baiXem)}</p>
+          <button type="button" className="nut-chinh nut-vao-hoc" aria-label="Vào học" onClick={() => props.moBai(baiXem.bai)}><BieuTuong ten="tiep" /></button>
+        </HopThoai>
       )}
 
       {xemAlbum && (
-        <div className="modal-nen" onClick={() => setXemAlbum(false)}>
-          <div className="modal-hop hop-album" role="dialog" aria-label="Album của con" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="nut-tron nho dong-hop" aria-label="Đóng" onClick={() => setXemAlbum(false)}>✕</button>
-            <h2>Album của con · {soXong}/{chang.length}</h2>
-            <section className="album">
-              {chang.map((c) => (
-                <button key={c.stt} type="button" className={`o-album ${c.trangThai === 'xong' ? 'co' : ''}`}
-                  aria-label={c.trangThai === 'xong' ? c.ten : `${c.ten}: chưa có`} onClick={() => chamNhan(c)}>
-                  <span aria-hidden>{c.trangThai === 'xong' ? c.nhan : '❔'}</span>
-                </button>
-              ))}
-            </section>
-          </div>
-        </div>
+        <HopThoai nhan="Album của con" lop="hop-album" dong={() => setXemAlbum(false)}>
+          <button type="button" className="nut-tron nho dong-hop" aria-label="Đóng" onClick={() => setXemAlbum(false)}><BieuTuong ten="dong" /></button>
+          <h2>Album của con · {soXong}/{chang.length}</h2>
+          <section className="album">
+            {chang.map((c) => (
+              <button key={c.stt} type="button" className={`o-album ${c.trangThai === 'xong' ? 'co' : ''}`}
+                aria-label={c.trangThai === 'xong' ? c.ten : `${c.ten}: chưa có`} onClick={() => chamNhan(c)}>
+                <span aria-hidden>{c.trangThai === 'xong' ? c.nhan : '❔'}</span>
+              </button>
+            ))}
+          </section>
+        </HopThoai>
       )}
     </KhungMan>
   )

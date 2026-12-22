@@ -1,13 +1,13 @@
 /* Trò hình học */
-.man-hinh-hoc .thanh-tren { grid-template-columns: 72px 1fr auto; }
+.man-hinh-hoc .thanh-tren { grid-template-columns: 64px 1fr auto; }
 .man-hinh-hoc .thanh-tren .ben { gap: 8px; }
-@media (max-width: 480px) { .man-hinh-hoc .thanh-tren { grid-template-columns: 56px 1fr auto; } .man-hinh-hoc .nut-tron { width: 54px; height: 54px; } }
+@media (max-width: 480px) { .man-hinh-hoc .thanh-tren { grid-template-columns: 56px 1fr auto; } }
 .hh-net { stroke: #3b2a14; stroke-width: 3.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .hh-canh { stroke: #ff6f00; stroke-width: 10; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 
 .hh-luoi-mau { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-content: center; max-width: 760px; width: 100%; margin: 0 auto; }
 @media (orientation: landscape) { .hh-luoi-mau { grid-template-columns: repeat(4, 1fr); max-width: 1000px; } }
-.hh-mau { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px 12px; border-radius: 26px; border: 3px solid var(--vien); background: #fff; box-shadow: 0 5px 0 rgba(59, 42, 20, 0.1); }
+.hh-mau { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px 12px; border-radius: 26px; border: var(--net) solid var(--vien); background: var(--the); box-shadow: var(--bong); }
 .hh-mau svg { width: 100%; max-width: 200px; aspect-ratio: 1; }
 .hh-mau.dang-chon { border-color: var(--cam); background: #fffaf0; }
 .hh-mau:active { transform: scale(0.97); }
@@ -17,13 +17,13 @@
 .hh-luoi { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-content: center; max-width: 820px; width: 100%; margin: 0 auto; }
 @media (orientation: portrait) and (max-width: 600px) { .hh-luoi { grid-template-columns: repeat(2, 1fr); } }
 @media (orientation: landscape) { .hh-luoi { max-width: min(820px, calc((100dvh - 210px) * 1.5 + 28px)); gap: 10px; } }
-.hh-o { aspect-ratio: 1; min-width: 0; min-height: 0; padding: 6px; border-radius: 24px; border: 3px solid var(--vien); background: #fff; }
+.hh-o { aspect-ratio: 1; min-width: 0; min-height: 0; padding: 6px; border-radius: 24px; border: var(--net) solid var(--vien); background: var(--the); }
 .hh-o svg { width: 100%; height: 100%; display: block; }
 .hh-o.lac { animation: lac 0.4s; border-color: var(--vang-cam); }
 .hh-o.dung { border-color: var(--xanh); background: #e8f7ee; animation: pop 0.4s; }
 .hh-o.goi-y { animation: dap 0.8s ease-in-out infinite; border-color: var(--cam); }
 
-.hh-tranh { flex: 1; width: 100%; max-height: calc(100dvh - 190px); background: #fff; border: 4px solid var(--vien); border-radius: 28px; touch-action: manipulation; }
+.hh-tranh { flex: 1; width: 100%; max-height: calc(100dvh - 190px); background: var(--the); border: var(--net) solid var(--vien); border-radius: 28px; touch-action: manipulation; }
 .hh-tranh .hh-cham { cursor: pointer; transform-box: fill-box; transform-origin: center; }
 .hh-tranh .lac { animation: lac 0.4s; stroke: #f0a93e; stroke-width: 6; }
 .hh-tranh .dung { stroke: var(--xanh); stroke-width: 7; animation: pop 0.4s; }

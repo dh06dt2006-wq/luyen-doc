@@ -35,7 +35,7 @@ export function NhacGioHoc() {
   }
 
   return (
-    <div className="nhac-gio">
+    <div className="nhac-gio nhom-cai-dat">
       <div className="hang-cai-dat">
         <label htmlFor="nhac-gio">Giờ học</label>
         <input id="nhac-gio" type="time" value={nhac.gio} onChange={(e) => e.target.value && doi({ gio: e.target.value })} />

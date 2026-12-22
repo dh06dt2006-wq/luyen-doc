@@ -4,6 +4,7 @@ import type { DuLieuApp } from '../du-lieu.ts'
 import { amDeTim, nhiemVuNgoai } from '../logic/gio-hoc.ts'
 import { useTienDo } from '../logic/tien-do.ts'
 import type { Di } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 /**
  * Hết giờ học: màn hình nghỉ. Chỉ người lớn (qua cổng) mới cho học thêm.
@@ -31,9 +32,9 @@ export function Nghi(props: { di: Di; dl: DuLieuApp; nghiDen: number }) {
           <li key={d.chu}><span aria-hidden>{d.hinh}</span> {d.chu}</li>
         ))}
       </ul>
-      <button type="button" className="nut-tron" aria-label="Nghe lại" onClick={docNhiemVu}>🔊</button>
+      <button type="button" className="nut-tron" aria-label="Nghe lại" onClick={docNhiemVu}><BieuTuong ten="loa" /></button>
       <p className="ghi-chu-nho">{new Date(props.nghiDen).toDateString() !== new Date().toDateString() ? `Mai học tiếp lúc ${gio}.` : `Học tiếp lúc ${gio}.`}</p>
-      <button type="button" className="nut-tron nho" aria-label="Dành cho người lớn" onClick={() => props.di('cong')}>⚙️</button>
+      <button type="button" className="nut-tron nho" aria-label="Dành cho người lớn" onClick={() => props.di('cong')}><BieuTuong ten="cai-dat" /></button>
     </main>
   )
 }

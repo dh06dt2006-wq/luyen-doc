@@ -14,7 +14,7 @@ export function HoiPhuHuynh(props: { loiHoi: string; khiDung: () => void }) {
 
   return (
     <form className="cong" onSubmit={(e) => { e.preventDefault(); gui() }}>
-      <label htmlFor="cong-tra-loi">{props.loiHoi}: {a} × {b} = ?</label>
+      <label htmlFor="cong-tra-loi">{props.loiHoi}:<br />{a} × {b} = ?</label>
       <input id="cong-tra-loi" inputMode="numeric" pattern="[0-9]*" autoComplete="off" value={nhap}
         onChange={(e) => { setNhap(e.target.value.replace(/\D/g, '')); setSai(false) }} />
       <button type="submit" className="nut-chinh">Vào</button>
@@ -26,7 +26,7 @@ export function HoiPhuHuynh(props: { loiHoi: string; khiDung: () => void }) {
 /** Cổng phụ huynh trước khu người lớn. */
 export function CongPhuHuynh(props: { di: Di }) {
   return (
-    <KhungMan di={props.di} tieuDe="Dành cho người lớn">
+    <KhungMan di={props.di} tieuDe="Dành cho người lớn" nguoiLon>
       <HoiPhuHuynh loiHoi="Ba mẹ trả lời để vào phần cài đặt" khiDung={() => props.di('nguoi-lon')} />
     </KhungMan>
   )

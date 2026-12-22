@@ -16,6 +16,7 @@ import { ChuNham } from './ChuNham.tsx'
 import { ChoDocLai } from './ChoDocLai.tsx'
 import { docLaiViet, type DocLaiViet } from '../logic/doc-lai-viet.ts'
 import type { ChuCai } from '../engine/noi-dung.ts'
+import { BieuTuong } from './BieuTuong.tsx'
 
 const DO_KHO: DoKho[] = ['de', 'vua', 'chuan']
 const ICON_MUC = ['👀', '✏️', '🖍️', '✍️']
@@ -173,7 +174,7 @@ function TapMotBai(props: { bai: BaiViet; di: Di; chuCai: ChuCai[]; veDanhSach: 
   }
 
   const nutTiep = muc === 1 && xemXong
-    ? <button type="button" className="nut-tron" aria-label="Con tô nhé" onClick={() => { dungDoc(); setMuc(2) }}>▶️</button>
+    ? <button type="button" className="nut-tron" aria-label="Con tô nhé" onClick={() => { dungDoc(); setMuc(2) }}><BieuTuong ten="tiep" /></button>
     : <button type="button" className="nut-tron" aria-label="Các nét" onClick={() => { dungDoc(); props.veDanhSach() }}>📋</button>
 
   if (ketQua !== undefined) {
@@ -188,8 +189,8 @@ function TapMotBai(props: { bai: BaiViet; di: Di; chuCai: ChuCai[]; veDanhSach: 
             </>
           )}
           {!choDoc && <div className="nut-viet">
-            <button type="button" className="nut-chinh" aria-label="Tập lại" onClick={() => { setKetQua(undefined); setSaoCacMuc([]); setLanDung(0); setMuc(1); setXemXong(false); setLanXem((x) => x + 1) }}>🔁</button>
-            {props.sangBaiKe && <button type="button" className="nut-chinh" aria-label="Nét tiếp theo" onClick={props.sangBaiKe}>▶️</button>}
+            <button type="button" className="nut-chinh" aria-label="Tập lại" onClick={() => { setKetQua(undefined); setSaoCacMuc([]); setLanDung(0); setMuc(1); setXemXong(false); setLanXem((x) => x + 1) }}><BieuTuong ten="choi-lai" /></button>
+            {props.sangBaiKe && <button type="button" className="nut-chinh" aria-label="Nét tiếp theo" onClick={props.sangBaiKe}><BieuTuong ten="tiep" /></button>}
           </div>}
         </section>
       </KhungMan>
@@ -205,8 +206,8 @@ function TapMotBai(props: { bai: BaiViet; di: Di; chuCai: ChuCai[]; veDanhSach: 
         <div className="khu-viet">
           <XemMau bai={bai} lan={lanXem} xong={() => setXemXong(true)} />
           <div className="nut-viet">
-            <button type="button" className="nut-tron" aria-label="Xem lại" onClick={() => { setXemXong(false); setLanXem((x) => x + 1); doc(bai.ten) }}>🔁</button>
-            {xemXong && <button type="button" className="nut-chinh" aria-label="Con tô nhé" onClick={() => { dungDoc(); setMuc(2) }}>✏️ ▶️</button>}
+            <button type="button" className="nut-tron" aria-label="Xem lại" onClick={() => { setXemXong(false); setLanXem((x) => x + 1); doc(bai.ten) }}><BieuTuong ten="choi-lai" /></button>
+            {xemXong && <button type="button" className="nut-chinh" aria-label="Con tô nhé" onClick={() => { dungDoc(); setMuc(2) }}>✏️ <BieuTuong ten="tiep" /></button>}
           </div>
         </div>
       ) : (

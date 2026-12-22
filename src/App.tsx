@@ -41,6 +41,8 @@ import { ChuyenCan } from './man-hinh/ChuyenCan.tsx'
 import { DocTruyen } from './man-hinh/DocTruyen.tsx'
 import { layCaiDat } from './logic/cai-dat.ts'
 import { ngayKhoa, nhanCuaNgay, vuaDat } from './logic/chuyen-can.ts'
+import { BieuTuong } from './man-hinh/BieuTuong.tsx'
+import { HopThoai } from './man-hinh/HopThoai.tsx'
 import { NutKhoa, vaoToanManHinh } from './man-hinh/NutKhoa.tsx'
 import { baiDaMo } from './logic/lo-trinh.ts'
 import { choPhep, datKhoa, khoaDuoc, layKhoa, nhomCua, useKhoa } from './logic/khoa-man.ts'
@@ -268,14 +270,13 @@ export function App() {
     case 'xep-lop': manHinh = <XepLop dl={dl} di={di} />; break
     default: manHinh = <TrangChu di={di} dl={dl} />
   }
-  const nutKhoa = khoaDuoc(man) && (!khoa || trongKhoa) ? <NutKhoa man={man} khoa={khoa} /> : null
+  const nutKhoa = !laManNguoiLon(man) && khoaDuoc(man) && (!khoa || trongKhoa) ? <NutKhoa man={man} khoa={khoa} /> : null
   const thongBaoNhan = nhanMoi ? (
-    <div className="modal-nen" onClick={() => setNhanMoi(undefined)}>
-      <div className="modal-hop nhan-moi" role="dialog" aria-label="Nhãn dán hôm nay">
-        <p className="nhan-to" aria-hidden>{nhanMoi}</p>
-        <p className="sao-box">Hôm nay con học đủ rồi! ⭐</p>
-      </div>
-    </div>
+    <HopThoai nhan="Nhãn dán hôm nay" lop="nhan-moi" dong={() => setNhanMoi(undefined)}>
+      <p className="nhan-to" aria-hidden>{nhanMoi}</p>
+      <p className="sao-box">Hôm nay con học đủ rồi! ⭐</p>
+      <button type="button" className="nut-chinh" aria-label="Đóng" onClick={() => setNhanMoi(undefined)}><BieuTuong ten="xong" /></button>
+    </HopThoai>
   ) : null
   return <>{thanhGio}{manHinh}{nutKhoa}{thongBaoNhan}</>
 }

@@ -8,6 +8,7 @@ import { useTienDo } from '../logic/tien-do.ts'
 import { baiDayChu, CHU_CAI, type BaiViet } from '../tap-viet/mau.ts'
 import { BangVe } from './BangVe.tsx'
 import { KhungMan, type Di } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 /** Mỗi chữ tô mấy lần: Montessori cho bé lặp lại tới khi thuộc tay. */
 const SO_LAN_TO = 3
@@ -75,8 +76,8 @@ export function ChuNham(props: { di: Di; dl: DuLieuApp; veTapViet: () => void })
           <section className="hoan-thanh">
             <p className="sao-lon">🖐️✨</p>
             <div className="nut-viet">
-              <button type="button" className="nut-chinh" aria-label="Tô lại" onClick={() => { setLan(0); doc(am(dang)) }}>🔁</button>
-              {ds[i + 1] && <button type="button" className="nut-chinh" aria-label="Chữ tiếp theo" onClick={() => setDang(ds[i + 1])}>▶️</button>}
+              <button type="button" className="nut-chinh" aria-label="Tô lại" onClick={() => { setLan(0); doc(am(dang)) }}><BieuTuong ten="choi-lai" /></button>
+              {ds[i + 1] && <button type="button" className="nut-chinh" aria-label="Chữ tiếp theo" onClick={() => setDang(ds[i + 1])}><BieuTuong ten="tiep" /></button>}
             </div>
           </section>
         )}
