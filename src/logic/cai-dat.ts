@@ -4,6 +4,7 @@
  * Mỗi giá trị đều có lý do giáo dục — xem mô tả từng field.
  */
 import { useSyncExternalStore } from 'react'
+import { CAC_PHONG_CACH, type PhongCachDoc } from './giong-doc.ts'
 import { hopNhatBongBong, MAC_DINH_BONG_BONG, type CauHinhBongBong } from './bong-bong.ts'
 
 export interface CaiDat {
@@ -14,6 +15,12 @@ export interface CaiDat {
   choGiay: 0 | 3 | 5 | 10
   /** Tốc độ đọc của giọng máy: 0.5 chậm … 1.2 nhanh. */
   tocDoDoc: number
+  /** Giọng máy đã chọn (voiceURI); rỗng = tự chọn. Máy không có giọng này thì tự chọn. */
+  giongMay: string
+  /** Phong cách đọc của giọng máy (cao độ, nhịp nhanh chậm, khoảng nghỉ). */
+  phongCachDoc: PhongCachDoc
+  /** Chữ nào có bản thu giọng người thật thì phát bản thu; tắt = luôn dùng giọng máy. */
+  dungGiongThu: boolean
   /** Nghỉ giữa các nhịp khi đọc (ms). */
   nghiMs: number
   /** Cho rung khi chạm (tắt với bé nhạy cảm xúc giác). */
@@ -78,6 +85,9 @@ export const MAC_DINH: CaiDat = {
   soLuaChon: 6,
   choGiay: 5,
   tocDoDoc: 0.8,
+  giongMay: '',
+  phongCachDoc: 'thuong',
+  dungGiongThu: true,
   nghiMs: 250,
   coRung: true,
   giamHoatAnh: false,
@@ -124,9 +134,12 @@ export function hopNhat(goc: unknown): CaiDat {
   }
   const td = d.tocDoDoc
   if (typeof td === 'number' && Number.isFinite(td) && td >= 0.5 && td <= 1.2) kq.tocDoDoc = td
+  if (typeof d.giongMay === 'string') kq.giongMay = d.giongMay.slice(0, 300)
+  const pc = CAC_PHONG_CACH.find((p) => p === d.phongCachDoc)
+  if (pc) kq.phongCachDoc = pc
   const nghi = d.nghiMs
   if (typeof nghi === 'number' && Number.isFinite(nghi) && nghi >= 0 && nghi <= 1000) kq.nghiMs = nghi
-  for (const tenKhoa of ['coRung', 'giamHoatAnh', 'khongTuNhayBuoc', 'tapToTrongBai', 'baGiaiDoan', 'onBaiCu', 'troChoiTrongBai', 'keChuyenTrongBai', 'khoBauBat', 'keViec', 'hocTheoLoTrinh'] as const) {
+  for (const tenKhoa of ['dungGiongThu', 'coRung', 'giamHoatAnh', 'khongTuNhayBuoc', 'tapToTrongBai', 'baGiaiDoan', 'onBaiCu', 'troChoiTrongBai', 'keChuyenTrongBai', 'khoBauBat', 'keViec', 'hocTheoLoTrinh'] as const) {
     if (typeof d[tenKhoa] === 'boolean') kq[tenKhoa] = d[tenKhoa] as boolean
   }
   if (Array.isArray(d.khoBau)) {

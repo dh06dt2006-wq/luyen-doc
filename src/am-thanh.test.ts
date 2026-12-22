@@ -2,13 +2,16 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 // Giả lập giọng đọc của máy để kiểm tra thứ tự gọi.
 const daDoc: string[] = []
-let cauCuoi: { onend?: () => void; onerror?: () => void } | undefined
+let cauCuoi: { voice?: { voiceURI: string }; pitch?: number; rate?: number; onend?: () => void; onerror?: () => void } | undefined
 
 beforeAll(() => {
   vi.stubGlobal('SpeechSynthesisUtterance', class { text: string; constructor(t: string) { this.text = t } })
   vi.stubGlobal('speechSynthesis', {
     paused: false,
-    getVoices: () => [],
+    getVoices: () => [
+      { name: 'Linh', lang: 'vi-VN', voiceURI: 'linh' },
+      { name: 'Giọng 2', lang: 'vi-VN', voiceURI: 'giong-2' },
+    ],
     addEventListener: () => {},
     resume: () => {},
     cancel: () => {},
@@ -23,6 +26,17 @@ describe('doc()', () => {
     void doc(['Bài học', 'một'])
     // Chưa qua một vòng await nào mà nhịp đầu đã phải được đọc.
     expect(daDoc).toEqual(['Bài học'])
+  })
+
+  it('dùng ngay giọng và phong cách ba mẹ vừa chọn', async () => {
+    const { doc } = await import('./am-thanh.ts')
+    const { datCaiDat } = await import('./logic/cai-dat.ts')
+    void doc('a')
+    expect(cauCuoi).toMatchObject({ voice: { voiceURI: 'linh' }, pitch: 1, rate: 0.8 })
+    datCaiDat({ giongMay: 'giong-2', phongCachDoc: 'thieu-nhi' })
+    void doc('a')
+    expect(cauCuoi).toMatchObject({ voice: { voiceURI: 'giong-2' }, pitch: 1.25 })
+    datCaiDat({ giongMay: '', phongCachDoc: 'thuong' })
   })
 
   it('máy không báo đọc xong thì vẫn kết thúc, bài học không bị treo', async () => {

@@ -6,25 +6,28 @@
  * Tốc độ đọc, nghỉ giữa nhịp và bật/tắt rung lấy từ cài đặt của bé (GĐ2.3).
  */
 import { layCaiDat } from './logic/cai-dat.ts'
+import { chonGiong, locGiongViet, PHONG_CACH } from './logic/giong-doc.ts'
 import { LOI_KHEN } from './logic/loi-noi.ts'
 import { thuAmNgay } from './logic/kho-thu-am.ts'
 import { giongNgay } from './logic/giong-phu-huynh.ts'
 
-let giongViet: SpeechSynthesisVoice | undefined
-let daTimGiong = false
-
 function timGiong(): SpeechSynthesisVoice | undefined {
   if (typeof speechSynthesis === 'undefined') return undefined
-  if (!daTimGiong || !giongViet) {
-    const ds = speechSynthesis.getVoices()
-    giongViet = ds.find((g) => g.lang === 'vi-VN') ?? ds.find((g) => g.lang.toLowerCase().startsWith('vi'))
-    daTimGiong = ds.length > 0
-  }
-  return giongViet
+  return chonGiong(speechSynthesis.getVoices(), layCaiDat().giongMay)
 }
 
-if (typeof speechSynthesis !== 'undefined') {
-  speechSynthesis.addEventListener?.('voiceschanged', () => { daTimGiong = false; timGiong() })
+/** Các giọng tiếng Việt có trên máy này. */
+export function danhSachGiongViet(): SpeechSynthesisVoice[] {
+  return typeof speechSynthesis === 'undefined' ? [] : locGiongViet(speechSynthesis.getVoices())
+}
+
+/** Báo khi máy nạp xong danh sách giọng (thường chậm hơn lúc mở app); trả về hàm huỷ. */
+export function theoDoiGiong(f: () => void): () => void {
+  if (typeof speechSynthesis === 'undefined') return () => {}
+  speechSynthesis.addEventListener?.('voiceschanged', f)
+  // Vài bản Safari không phát sự kiện voiceschanged: hỏi lại một lần.
+  const hen = setTimeout(f, 1000)
+  return () => { clearTimeout(hen); speechSynthesis.removeEventListener?.('voiceschanged', f) }
 }
 
 export function coGiongViet(): boolean {
@@ -68,7 +71,7 @@ function phatFile(url: string, laLuotHienTai: () => boolean): Promise<void> {
  */
 let cauDangDoc: SpeechSynthesisUtterance | undefined
 
-function noiMay(cau: string, tocDo: number, laLuotHienTai: () => boolean): Promise<void> {
+function noiMay(cau: string, tocDo: number, caoDo: number, laLuotHienTai: () => boolean): Promise<void> {
   return new Promise((xong) => {
     if (typeof speechSynthesis === 'undefined' || !laLuotHienTai()) return xong()
     let daXong = false
@@ -79,6 +82,7 @@ function noiMay(cau: string, tocDo: number, laLuotHienTai: () => boolean): Promi
     const giong = timGiong()
     if (giong) u.voice = giong
     u.rate = tocDo
+    u.pitch = caoDo
     u.onend = ket
     u.onerror = ket
     // Lưới an toàn: máy không báo đọc xong thì sau một lúc vẫn coi như xong.
@@ -127,8 +131,9 @@ export async function doc(nhip: string | string[], tuyChon: TuyChonDoc | number 
   const cd = layCaiDat()
   const tc: TuyChonDoc = typeof tuyChon === 'number' ? { tocDo: tuyChon } : tuyChon
   const ds = (Array.isArray(nhip) ? nhip : [nhip]).filter(Boolean)
-  const tocDo = tc.tocDo ?? cd.tocDoDoc
-  const nghi = tc.nghi ?? cd.nghiMs
+  const pc = PHONG_CACH[cd.phongCachDoc]
+  const tocDo = Math.max(0.5, (tc.tocDo ?? cd.tocDoDoc) * pc.heSoTocDo)
+  const nghi = (tc.nghi ?? cd.nghiMs) * pc.heSoNghi
   dungDoc()
   const cuaToi = ++luot
   const laLuotHienTai = () => cuaToi === luot
@@ -137,9 +142,9 @@ export async function doc(nhip: string | string[], tuyChon: TuyChonDoc | number 
     tc.khiDocNhip?.(i)
     // Không được có `await` nào trước lệnh đọc nhịp đầu: iPhone/iPad/Safari chỉ cho
     // phát tiếng khi lệnh đọc chạy ngay trong lần bé chạm.
-    const file = thuAmNgay(ds[i]) ?? timFile(ds[i]) ?? giongNgay(ds[i])
+    const file = cd.dungGiongThu ? thuAmNgay(ds[i]) ?? timFile(ds[i]) ?? giongNgay(ds[i]) : undefined
     if (file) await phatFile(file, laLuotHienTai)
-    else await noiMay(ds[i], tocDo, laLuotHienTai)
+    else await noiMay(ds[i], tocDo, pc.caoDo, laLuotHienTai)
     if (nghi && i < ds.length - 1) await new Promise((r) => setTimeout(r, nghi))
   }
 }
