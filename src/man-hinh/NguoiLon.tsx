@@ -5,12 +5,13 @@ import { NhacGioHoc } from './NhacGioHoc.tsx'
 import { BangTuan } from './BangTuan.tsx'
 import { DanhSachGiayKhen } from './HanhTrinh.tsx'
 import { useEffect, useMemo, useState } from 'react'
-import { coGiongViet, doc } from '../am-thanh.ts'
+import { coGiongViet, danhSachGiongViet, doc, theoDoiGiong } from '../am-thanh.ts'
 import { coNhanGiong } from '../nghe-giong.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import type { ThanhId } from '../engine/thanh.ts'
 import { chayMayGhep } from '../logic/may-ghep.ts'
 import { datCaiDat, useCaiDat, type CaiDat } from '../logic/cai-dat.ts'
+import { CAC_PHONG_CACH, PHONG_CACH, tenGiong } from '../logic/giong-doc.ts'
 import { CAC_TOC_DO, tachDanhSach, TOC_DO, type CauHinhBongBong } from '../logic/bong-bong.ts'
 import { chonHoSo, danhSachHoSo, layHoSoHienTai, taoHoSo, xoaHoSo } from '../logic/ho-so.ts'
 import { ngayKhoa } from '../logic/chuyen-can.ts'
@@ -73,6 +74,9 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
 
         <h2>Cài đặt cho bé</h2>
         <CaiDatBai cd={cd} />
+
+        <h2>Giọng đọc</h2>
+        <CaiDatGiongDoc cd={cd} />
 
         <h2>Trò Bắn bong bóng chữ</h2>
         <CaiDatBongBong cd={cd} />
@@ -408,6 +412,49 @@ function CaiDatBai(props: { cd: CaiDat }) {
           <input id="cd-qua" type="text" maxLength={4} value={cd.khoBau[0] ?? '🎁'} onChange={(e) => dat({ khoBau: [e.target.value, ...cd.khoBau.slice(1)] })} />
         </div>
       )}
+    </div>
+  )
+}
+
+const CAU_NGHE_THU = ['Chào con!', 'Hôm nay mình cùng tập đọc nhé.', 'Bà bế bé.']
+
+/** Chọn giọng tiếng Việt có trên máy, phong cách đọc kiểu MC, và có dùng bản thu hay không. */
+function CaiDatGiongDoc(props: { cd: CaiDat }) {
+  const { cd } = props
+  const [ds, setDs] = useState(danhSachGiongViet)
+  useEffect(() => theoDoiGiong(() => setDs(danhSachGiongViet())), [])
+  // Đổi xong đọc thử ngay trong lần chạm (iPhone/iPad chỉ cho phát tiếng như vậy).
+  const dat = (p: Partial<CaiDat>) => { datCaiDat(p); void doc(CAU_NGHE_THU) }
+  const coGiongDaChon = ds.some((g) => g.voiceURI === cd.giongMay)
+  return (
+    <div>
+      <div className="hang-cai-dat">
+        <label htmlFor="gd-giong">Giọng</label>
+        <select id="gd-giong" value={coGiongDaChon ? cd.giongMay : ''} onChange={(e) => dat({ giongMay: e.target.value })}>
+          <option value="">tự chọn</option>
+          {ds.map((g) => <option key={g.voiceURI} value={g.voiceURI}>{tenGiong(g)}</option>)}
+        </select>
+      </div>
+      <p className="ghi-chu-nmo">
+        {ds.length === 0
+          ? 'Máy này chưa có giọng tiếng Việt. Cài thêm giọng Tiếng Việt trong cài đặt của máy rồi mở lại app.'
+          : `Máy này có ${ds.length} giọng tiếng Việt. Số giọng tuỳ máy và trình duyệt: iPhone/iPad thường chỉ có một giọng (Linh); Android và trình duyệt Edge có nhiều hơn.`}
+      </p>
+      <div className="hang-cai-dat">
+        <label htmlFor="gd-phong-cach">Phong cách đọc</label>
+        <select id="gd-phong-cach" value={cd.phongCachDoc} onChange={(e) => dat({ phongCachDoc: e.target.value as CaiDat['phongCachDoc'] })}>
+          {CAC_PHONG_CACH.map((p) => <option key={p} value={p}>{PHONG_CACH[p].ten}</option>)}
+        </select>
+      </div>
+      <p className="ghi-chu-nmo">MC truyền cảm: trầm, chậm rãi. MC thiếu nhi: trong, vui. MC bản tin: rõ, dứt khoát. Kể chuyện: chậm, nghỉ lâu. Phong cách chỉ áp dụng cho giọng máy. Tốc độ đọc ở phần Cài đặt cho bé vẫn được tính.</p>
+      <div className="hang-cai-dat">
+        <label htmlFor="gd-thu">Ưu tiên giọng người thật đã thu trong Phòng thu</label>
+        <input id="gd-thu" type="checkbox" checked={cd.dungGiongThu} onChange={(e) => datCaiDat({ dungGiongThu: e.target.checked })} />
+      </div>
+      <p className="ghi-chu-nmo">Chữ nào có bản thu thì phát bản thu, còn lại dùng giọng máy ở trên. Tắt thì luôn dùng giọng máy.</p>
+      <div className="hang-nut-nl">
+        <button type="button" onClick={() => void doc(CAU_NGHE_THU)}>🔊 Nghe thử</button>
+      </div>
     </div>
   )
 }

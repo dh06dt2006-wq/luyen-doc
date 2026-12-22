@@ -139,6 +139,7 @@ body.yen-tinh *::after {
   padding: 8px 0;
   border-bottom: 1px solid #eee;
 }
+.hang-cai-dat select { min-width: 0; max-width: 100%; }
 .hang-cai-dat select,
 .hang-cai-dat input[type='text'],
 .hang-cai-dat input[type='number'] {
