@@ -1,0 +1,83 @@
+/* Bản đồ Hành trình kiểu level. --u: 1 đơn vị bản đồ (rộng 360 u, xem logic/ban-do.ts). */
+.man.man-ban-do { --u: calc(min(100vw, 560px) / 360); max-width: none; padding: 0; }
+.man-ban-do .thanh-tren {
+  position: sticky; top: 0; z-index: 20; margin: 0;
+  padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+  background: #fff8ec; box-shadow: 0 3px 12px rgba(59, 42, 20, 0.18);
+}
+.man-ban-do .chu-tieu-de { white-space: nowrap; }
+.ban-do { position: relative; overflow: hidden; flex: none; }
+.canh-ban-do {
+  position: absolute; top: 0; left: 50%; width: calc(360 * var(--u)); height: 100%;
+  transform: translateX(-50%); overflow: visible; pointer-events: none;
+}
+.duong-di path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.vien-duong { stroke: rgba(74, 45, 12, 0.28); stroke-width: 40; }
+.long-duong { stroke: #fff6e0; stroke-width: 32; }
+.da-di { stroke: #ffc53d; stroke-width: 32; }
+.vach-duong { stroke: rgba(160, 104, 30, 0.35); stroke-width: 4; stroke-dasharray: 1 16; }
+
+/* Một màn (bài): nút tròn bóng như viên kẹo, tâm nút nằm đúng trên đường. */
+.man-choi, .nhan-chang, .bien-chang { position: absolute; transform: translate(-50%, -50%); }
+.man-choi {
+  --mat: #3fb8f0; --day: #1f86bd;
+  width: calc(66 * var(--u)); height: calc(66 * var(--u)); padding: 0; border: 0; background: none; border-radius: 50%;
+}
+.nut-man {
+  position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%;
+  border: calc(4 * var(--u)) solid #fff; color: #fff; font-size: calc(27 * var(--u)); font-weight: 700; line-height: 1;
+  background: radial-gradient(ellipse 58% 34% at 50% 20%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 100%), var(--mat);
+  box-shadow: 0 calc(6 * var(--u)) 0 var(--day), 0 calc(10 * var(--u)) calc(10 * var(--u)) rgba(40, 24, 4, 0.3);
+  text-shadow: 0 2px 3px rgba(40, 24, 4, 0.45);
+  transition: transform 120ms ease-out;
+}
+.man-choi:active .nut-man, .nhan-chang:active span { transform: translateY(calc(4 * var(--u))) scale(0.97); }
+.man-choi.xong { --mat: #37b36b; --day: #1f7d47; }
+.man-choi.dang-hoc { --mat: #ff8a1f; --day: #c85c00; z-index: 3; width: calc(78 * var(--u)); height: calc(78 * var(--u)); }
+.man-choi.khoa-lt { --mat: #a9b1c2; --day: #7d879c; }
+.khoa-man-choi { position: absolute; right: calc(-8 * var(--u)); bottom: calc(-6 * var(--u)); font-size: calc(20 * var(--u)); text-shadow: none; }
+.chu-man {
+  position: absolute; left: 50%; top: calc(100% + 5 * var(--u)); transform: translateX(-50%); white-space: nowrap;
+  padding: 0 calc(9 * var(--u)); border-radius: 999px; background: #fff; color: #5a3d14;
+  font-size: calc(16 * var(--u)); font-weight: 700; line-height: 1.4; box-shadow: 0 2px 4px rgba(40, 24, 4, 0.22);
+}
+.man-choi.dang-hoc .chu-man { font-size: calc(19 * var(--u)); }
+.sao-man { position: absolute; z-index: 1; left: 50%; top: calc(-17 * var(--u)); transform: translateX(-50%); font-size: calc(24 * var(--u)); line-height: 1; }
+.man-choi.dang-hoc::before {
+  content: ''; position: absolute; inset: calc(-9 * var(--u)); border-radius: 50%; background: rgba(255, 255, 255, 0.65);
+  animation: man-toa 1.8s ease-in-out infinite;
+}
+@keyframes man-toa { 50% { transform: scale(1.14); opacity: 0.45; } }
+.be-dung {
+  position: absolute; z-index: 1; left: 50%; bottom: calc(100% - 9 * var(--u)); font-size: calc(46 * var(--u)); line-height: 1;
+  transform: translateX(-50%); animation: be-nhun 1.4s ease-in-out infinite;
+}
+@keyframes be-nhun { 50% { transform: translate(-50%, calc(-7 * var(--u))); } }
+
+.nhan-chang { width: calc(80 * var(--u)); height: calc(80 * var(--u)); padding: 0; border: 0; background: none; }
+.nhan-chang span {
+  display: grid; place-items: center; width: 100%; height: 100%; border-radius: 28%; font-size: calc(44 * var(--u)); line-height: 1;
+  background: rgba(255, 255, 255, 0.88); border: calc(4 * var(--u)) dashed #d9b779; box-shadow: 0 calc(5 * var(--u)) 0 rgba(74, 45, 12, 0.3);
+}
+.nhan-chang.co span { background: #fff3c4; border: calc(5 * var(--u)) solid #ffb200; }
+.bien-chang {
+  padding: calc(3 * var(--u)) calc(12 * var(--u)); border-radius: calc(10 * var(--u)); white-space: nowrap;
+  background: #a9692f; color: #fff; border: calc(3 * var(--u)) solid #7f4a1b; font-size: calc(17 * var(--u)); font-weight: 700;
+  box-shadow: 0 calc(3 * var(--u)) 0 rgba(74, 45, 12, 0.35);
+}
+
+.nut-tron.nut-cho-be { position: fixed; z-index: 20; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); border-color: var(--cam); box-shadow: 0 4px 12px rgba(59, 42, 20, 0.3); }
+
+.modal-hop.hop-man, .modal-hop.hop-album { position: relative; text-align: center; }
+.modal-hop.hop-man { width: min(360px, 88vw); border: 6px solid #ffc53d; border-radius: 32px; padding: 20px 20px 26px; background: #fffaf0; }
+.dong-hop { position: absolute; right: 10px; top: 10px; }
+.ruy-bang { display: inline-block; margin: 0; padding: 4px 28px; border-radius: 999px; background: #f0508c; color: #fff; font-size: 28px; font-weight: 700; }
+.chu-hop { margin: 14px 0 18px; font-size: 60px; line-height: 1.25; font-weight: 700; color: #3b2a14; }
+.hop-man .nut-vao-hoc { width: 100%; min-height: 76px; font-size: 40px; background: #37b36b; color: #fff; box-shadow: 0 6px 0 #1f7d47; }
+.hop-man .nut-vao-hoc:active { transform: translateY(4px); box-shadow: 0 2px 0 #1f7d47; }
+.hop-album h2 { margin: 10px 56px 16px; }
+.hop-album .album { margin-bottom: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .man-choi.dang-hoc::before, .be-dung { animation: none; }
+}

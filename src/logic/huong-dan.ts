@@ -8,7 +8,7 @@ export type HuongDan = { hinh?: string; loi: string[] }
 
 export const HUONG_DAN: Record<string, HuongDan> = {
   'Bài học': { hinh: '📖', loi: ['Con chạm vào bài đang sáng để học nhé'] },
-  'Hành trình': { hinh: '🗺️', loi: ['Con chạm vào chặng đã mở để xem các bài nhé'] },
+  'Hành trình': { hinh: '🗺️', loi: ['Con chạm vào chỗ bạn nhỏ đang đứng để học tiếp nhé'] },
   'Đọc truyện': { hinh: '📚', loi: ['Con chọn một truyện để đọc nhé'] },
   'Chữ cái': { hinh: '🔤', loi: ['Con chạm vào một chữ để nghe đọc nhé'] },
   'Số đếm': { hinh: '🔢', loi: ['Con chạm vào một số để nghe đọc nhé'] },
