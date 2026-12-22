@@ -11,6 +11,7 @@ import type { MucHoc } from '../logic/ba-giai-doan.ts'
 import { nhomTheoChang, laTiengMoi, type BuocBai, type TruyenCuaBai, type TuTroChoi } from '../logic/khung-bai.ts'
 import { ghiTraLoi } from '../logic/tien-do.ts'
 import { taoBoThe, type TheLat } from '../logic/tro-choi.ts'
+import { CanhTruyen } from './CanhTruyen.tsx'
 import { cauDeDoc, ghiDaDoc, gomCum, tachCau } from '../logic/truyen.ts'
 import { NhanRa } from './BaGiaiDoan.tsx'
 import { AnhTu, NutLoa } from './chung.tsx'
@@ -169,7 +170,7 @@ export function KeChuyenBai(props: { tc: TruyenCuaBai; tenDonVi: string; xong: (
     <section className="ke-chuyen">
       <p className="kc-ten">{truyen.bia} {truyen.ten}</p>
       <p className="kc-tim nho">Con tìm tiếng có <b className="kc-moi">{props.tenDonVi}</b> nhé</p>
-      <p className="dt-canh kc-canh" aria-hidden>{trang.canh}</p>
+      <CanhTruyen key={so} truyen={truyen} trang={trang} lop="kc-canh" khiCham={() => setCauSang(undefined)} />
       <div className="kc-chu">
         {trang.cau.map((c, i) => (
           <p key={`${so}-${i}`} className={`kc-cau ${cauSang === i ? 'dang-doc' : ''}`}>

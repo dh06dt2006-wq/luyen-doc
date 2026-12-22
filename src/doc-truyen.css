@@ -26,7 +26,18 @@
 .dt-trang.lat-lui { transform-origin: right center; animation: lat-lui 0.45s ease-out; }
 @keyframes lat-toi { from { transform: rotateY(-70deg); opacity: 0.3; } to { transform: none; opacity: 1; } }
 @keyframes lat-lui { from { transform: rotateY(70deg); opacity: 0.3; } to { transform: none; opacity: 1; } }
-.dt-canh { margin: 0; text-align: center; font-size: clamp(56px, 15vw, 150px); line-height: 1.15; }
+.dt-canh {
+  margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px;
+  font-size: clamp(56px, 15vw, 150px); line-height: 1.15;
+}
+/* Từng hình trong tranh lớn: chạm để nghe tên, tên hiện dưới hình (chừa chỗ sẵn để trang không nhảy) */
+.dt-canh-hinh {
+  display: inline-flex; flex-direction: column; align-items: center; padding: 2px 6px; border-radius: 20px;
+  border: 3px solid transparent; background: none; font-size: inherit; line-height: inherit;
+}
+.dt-canh-hinh.sang, .dt-canh-hinh:active { background: #fff1c9; border-color: #ff9f1c; }
+.dt-canh-ten { font-size: clamp(18px, 0.24em, 32px); line-height: 1.3; font-weight: 700; color: #d6246e; white-space: nowrap; visibility: hidden; }
+.dt-canh-ten.hien { visibility: visible; }
 .dt-chu { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
 .dt-cau {
   margin: 0; display: flex; align-items: flex-start; gap: 10px;
@@ -61,6 +72,10 @@
 .dt-nut-doc.cham { background: #b5ead7; }
 .dt-so-trang { justify-content: center; margin-top: 10px; }
 @media (max-width: 600px) {
+  /* bốn hình vẫn nằm chung một hàng trên iPhone thường */
+  .dt-canh { font-size: 13vw; gap: 2px; }
+  .dt-canh-hinh { padding: 2px; }
+  .dt-canh-ten { font-size: 16px; }
   .dt-thanh-duoi { gap: 6px; margin-bottom: 64px; }
   .dt-thanh-duoi .dt-nut-doc { min-width: 0; }
   .dt-thanh-duoi .nut-tron { width: 52px; height: 52px; font-size: 24px; flex: none; }
@@ -74,7 +89,9 @@
 /* Điện thoại nằm ngang: tranh cảnh bên trái, chữ bên phải */
 @media (orientation: landscape) and (max-height: 500px) {
   .dt-trang { flex-direction: row; align-items: center; padding: 8px 14px; }
-  .dt-canh { font-size: 64px; max-width: 30%; }
+  .dt-canh { font-size: 44px; max-width: 42%; flex: none; gap: 2px; }
+  .dt-canh-hinh { padding: 2px; }
+  .dt-canh-ten { font-size: 15px; }
   .dt-cau { font-size: 26px; }
   .dt-dieu-huong { margin-top: 6px; }
 }
