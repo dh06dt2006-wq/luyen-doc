@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import {
   docCau, docLoTrinh, docNoiDung, docTiengItGap, docTuCoHinh, docTuNgu, dungBangTieng, ganNghia, kiemTraNoiDung, type BaiHoc,
 } from '../src/engine/noi-dung.ts'
+import { docKhoHinh, docNguonAnh, giayPhepDuoc, kiemTraKhoHinh } from '../src/engine/nhin-hinh.ts'
 import type { KieuDatDau } from '../src/engine/thanh.ts'
 
 const goc = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -51,6 +52,20 @@ ganNghia(tieng, {
   tuCoHinh,
 })
 
+// Kho Nhìn hình đoán chữ: chỉ đưa vào app những từ đã có ảnh, ảnh nào cũng phải ghi rõ nguồn.
+const khoHinh = docKhoHinh(doc('hinh-chu-de.csv'), doc('hinh-tu.csv'))
+loi.push(...kiemTraKhoHinh(khoHinh, new Set(tieng.map((t) => t.tieng))))
+const nguonAnh = docNguonAnh(doc('nguon-anh.csv'))
+const coNguon = new Set(nguonAnh.map((n) => `${n.chuDe}/${n.id}`))
+for (const n of nguonAnh) if (!giayPhepDuoc(n.giayPhep)) loi.push(`nguon-anh.csv: ảnh "${n.id}" có giấy phép "${n.giayPhep}" không dùng được`)
+const thieuAnh: string[] = []
+const tuCoAnh = khoHinh.tu.filter((t) => {
+  const co = existsSync(join(goc, 'public/anh', t.chuDe, `${t.id}.webp`))
+  if (!co) thieuAnh.push(t.tu)
+  else if (!coNguon.has(`${t.chuDe}/${t.id}`)) loi.push(`nguon-anh.csv: ảnh "${t.tu}" chưa ghi nguồn`)
+  return co
+})
+
 if (loi.length) {
   console.error(`Dữ liệu có ${loi.length} lỗi:\n- ${loi.join('\n- ')}`)
   process.exit(1)
@@ -75,6 +90,16 @@ mkdirSync(dirname(ra), { recursive: true })
 // Bỏ các trường rỗng cho nhẹ file.
 const tiengGon = tieng.map((t) => Object.fromEntries(Object.entries(t).filter(([, v]) => v !== undefined)))
 writeFileSync(ra, JSON.stringify({ kieuDatDau: KIEU_DAT_DAU, ...nd, loTrinh, tuCoHinh, tuNgu, cau, fileAm, tieng: tiengGon }))
+writeFileSync(join(goc, 'public/data/nhin-hinh.json'), JSON.stringify({ chuDe: khoHinh.chuDe, tu: tuCoAnh }))
+// Trang ghi công tác giả ảnh (giấy phép CC BY, CC BY-SA yêu cầu), mở từ khu người lớn.
+const h = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+const tenTu = new Map(khoHinh.tu.map((t) => [`${t.chuDe}/${t.id}`, t.tu]))
+writeFileSync(join(goc, 'public/data/nguon-anh.html'), `<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Nguồn ảnh</title>
+<body style="font:16px/1.5 system-ui;max-width:900px;margin:auto;padding:16px"><h1>Nguồn ảnh</h1>
+<p>Ảnh trong trò Nhìn hình đoán chữ lấy từ Wikimedia Commons, đã thu nhỏ. Ảnh đã chỉnh dùng lại theo đúng giấy phép của ảnh gốc.</p><ul>
+${nguonAnh.map((n) => `<li><b>${h(tenTu.get(`${n.chuDe}/${n.id}`) ?? n.id)}</b>: <a href="${h(n.trang)}">${h(n.file)}</a>, ${h(n.tacGia)}, ${h(n.giayPhep)}</li>`).join('\n')}
+</ul></body></html>`)
+console.log(`Nhìn hình: ${tuCoAnh.length} từ có ảnh / ${khoHinh.chuDe.length} chủ đề${thieuAnh.length ? `; chưa có ảnh: ${thieuAnh.join(', ')}` : ''}`)
 console.log(
   `OK: ${nd.chuCai.length} chữ cái, ${nd.amDau.length - 1} âm đầu, ${nd.van.length} vần, ` +
     `${tieng.length} tiếng đúng chính tả (${tieng.filter((t) => t.muc === 'thong_dung').length} thông dụng, ` +

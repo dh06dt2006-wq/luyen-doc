@@ -16,6 +16,7 @@ const NHOM: Partial<Record<ManHinh, string>> = {
   'hinh-hoc': 'tro-choi',
   'noi-diem': 'tro-choi',
   'bong-bong': 'tro-choi',
+  'nhin-hinh': 'tro-choi',
 }
 
 /** Màn không cho khoá: trang chủ và khu người lớn. */

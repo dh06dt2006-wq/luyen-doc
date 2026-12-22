@@ -159,6 +159,7 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
 
         <h2>Ảnh thật cho từ khoá</h2>
         <QuanLyAnh />
+        <p className="ghi-chu-nmo">Ảnh trong trò Nhìn hình đoán chữ lấy từ Wikimedia Commons: <a href={`${import.meta.env.BASE_URL}data/nguon-anh.html`} target="_blank" rel="noreferrer">tác giả và giấy phép từng ảnh</a>.</p>
 
         <h2>Bé học trên nhiều máy (iPad ↔ iPhone)</h2>
         <ChuyenMay />

@@ -27,6 +27,7 @@ export const HUONG_DAN: Record<string, HuongDan> = {
   'Chữ nhám': { hinh: '✋', loi: ['Con chọn một chữ', 'rồi lấy hai ngón tay tô theo chữ nhé'] },
   'Xong rồi!': { hinh: '⭐', loi: ['Con giỏi lắm'] },
   // Trò chơi
+  'Nhìn hình đoán chữ': { hinh: '📷', loi: ['Con chọn một chủ đề', 'xem hình rồi đoán tên nhé'] },
   'Lật thẻ': { hinh: '🃏', loi: ['Con lật thẻ, tìm hai thẻ giống nhau nhé'] },
   'Nhớ chuỗi': { hinh: '🔢', loi: ['Con nghe các âm', 'rồi chạm lại đúng thứ tự nhé'] },
   'Xếp câu': { hinh: '🧱', loi: ['Con chạm các tiếng theo đúng thứ tự để thành câu nhé'] },
