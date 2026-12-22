@@ -6,6 +6,7 @@ import type { DuLieuApp } from '../du-lieu.ts'
 import { taoTraCuu } from '../engine/noi-dung.ts'
 import { themSao, useTienDo } from '../logic/tien-do.ts'
 import { cauDeDoc, dsTruyen, ghiDaDoc, gomCum, nhipTungChu, tachCau, truyenDaDoc, type Truyen } from '../logic/truyen.ts'
+import { CanhTruyen } from './CanhTruyen.tsx'
 import { KhungMan, type Di } from './chung.tsx'
 
 /** Đọc truyện cùng bé: danh sách truyện (mở dần theo lộ trình) và màn đọc từng trang. */
@@ -33,7 +34,7 @@ export function DocTruyen(props: { dl: DuLieuApp; di: Di }) {
           </button>
         ))}
       </nav>
-      <p className="ghi-chu-nmo">Chạm vào chữ hay tranh để nghe. Vuốt sang trái để lật trang sau, sang phải để lật lại.</p>
+      <p className="ghi-chu-nmo">Mở truyện rồi chạm vào hình hay chữ để nghe. Vuốt sang trái để lật trang sau, sang phải để lật lại.</p>
     </KhungMan>
   )
 }
@@ -144,7 +145,7 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; veDanhSach: () => void })
         style={dx ? { transform: `translateX(${dx * 0.35}px) rotateY(${Math.max(-25, Math.min(25, dx / 8))}deg)` } : undefined}
         onPointerDown={batDauKeo} onPointerMove={dangKeo} onPointerUp={thaKeo}
         onPointerCancel={() => { keo.current = undefined; setDx(0) }}>
-        <p className="dt-canh" aria-hidden>{trang.canh}</p>
+        <CanhTruyen truyen={truyen} trang={trang} khiCham={ket} />
         <div className="dt-chu">
           {trang.cau.map((c, i) => {
             let k = -1

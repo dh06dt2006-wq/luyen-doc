@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import d from '../../public/data/noi-dung.json'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { taoTraCuu } from '../engine/noi-dung.ts'
-import { baiCanHoc, cauDeDoc, dsTruyen, HINH, nhipTungChu, tachCau, tiengCuaTruyen, TRUYEN } from './truyen.ts'
+import { baiCanHoc, cauDeDoc, dsTruyen, HINH, hinhTrongCanh, nhipTungChu, tachCau, tiengCuaTruyen, TRUYEN } from './truyen.ts'
 
 const dl = d as unknown as DuLieuApp
 const loTrinh = Object.values(dl.loTrinh)[0]
@@ -61,5 +61,29 @@ describe('gom dấu câu', () => {
     const c = gomCum(tachCau('[chim sẻ] hót: “Chào [mèo con]!”'))
     expect(c.map((x) => `${x.truoc}|${x.m.loai === 'chu' ? x.m.chu : x.m.tu}|${x.sau}`)).toEqual(['|chim sẻ|', '|hót|:', '“|Chào|', '|mèo con|!”'])
     expect(c.length).toBe(nhipTungChu('[chim sẻ] hót: “Chào [mèo con]!”').length)
+  })
+})
+
+describe('tranh lớn đầu trang', () => {
+  const ten = (id: string, trang: number) => {
+    const t = TRUYEN.find((x) => x.id === id)!
+    return hinhTrongCanh(t, t.trang[trang]).map((x) => x.ten)
+  }
+
+  it('mọi hình đều có tên để đọc, không sót emoji nào', () => {
+    for (const t of TRUYEN) for (const tr of t.trang) {
+      const ds = hinhTrongCanh(t, tr)
+      expect(ds.map((x) => x.hinh).join(''), t.id).toBe(tr.canh)
+      for (const x of ds) expect(x.ten, `${t.id}: ${x.hinh}`).toBeTruthy()
+    }
+  })
+
+  it('gọi đúng tên nhân vật trong truyện', () => {
+    expect(ten('di-bo', 0)).toEqual(['bà', 'bé', 'cây'])
+    expect(ten('meo-di-hoc', 2)).toEqual(['lớp', 'cô giáo'])
+    expect(ten('qua-khat-nuoc', 1)).toEqual(['quạ', 'cái bình'])
+    expect(ten('hai-de-qua-cau', 0)).toEqual(['dê đen', 'cầu', 'dê trắng'])
+    expect(ten('hai-de-qua-cau', 2)).toEqual(['dê đen', 'húc nhau', 'dê trắng'])
+    expect(ten('bo-dua', 0)).toEqual(['ba', 'con trai', 'con gái'])
   })
 })
