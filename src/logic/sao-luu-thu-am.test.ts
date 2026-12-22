@@ -48,4 +48,10 @@ describe('gói bản thu', () => {
     const ten = docZip((await taoGoiSaoLuu()).zip).map((t) => t.ten)
     expect(ten).toEqual(['danh-muc.json', 'am-thanh/bờ.wav', 'am-thanh/cờ.mp3'])
   })
+
+  it('nhập bộ giọng mới vẫn giữ bản ba mẹ tự tạo thêm', async () => {
+    await luuThuAm('câu mới', { wav: new Blob(['x'], { type: 'audio/mpeg' }), giay: 1, luc: 0, tuTao: true })
+    await nhapGoiSaoLuu(goi({ 'am-thanh/1.mp3': 'bờ' }))
+    expect(await layBanThu('câu mới')).toBeDefined()
+  })
 })

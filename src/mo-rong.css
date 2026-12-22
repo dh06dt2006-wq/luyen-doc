@@ -553,3 +553,4 @@ body.dang-khoa .nut-ve-nha { visibility: hidden; }
 .hom-nay-the.chu { background: #f9c9d4; }
 .hom-nay-the.van { background: #b9d8f5; }
 .hom-nay-the.tieng { background: #d0f4de; }
+.quan-tri .ds-giong button { font-size: 24px; min-width: 44px; min-height: 44px; }

@@ -11,6 +11,7 @@ import { docSo } from './doc-so.ts'
 import { BUOC_BAI, HUONG_DAN, MUC_VIET } from './huong-dan.ts'
 import { CHANG_BAI } from './khung-bai.ts'
 import { LOI_DAN, LOI_KHEN } from './loi-noi.ts'
+import { loiTroChoi } from './loi-tro-choi.ts'
 import { cauDeDoc, nhipTungChu, TRUYEN } from './truyen.ts'
 
 export interface MucThu {
@@ -88,5 +89,8 @@ export function lapDanhSachThu(dl: DuLieuApp, loTrinh: string): NhomThu[] {
       ...Object.values(TEN_THANH).filter(Boolean).map((t) => `dấu ${t}`),
       ...Array.from({ length: 101 }, (_, i) => docSo(i)),
     ].map((chu) => ({ chu, goiY: 'Giọng vui, ấm' })))
+  them({ id: 'tro-choi', ten: 'Câu trong trò chơi', dot: 4, toiDaGiay: 6 }, loiTroChoi(dl).map((chu) => ({ chu, goiY: 'Giọng vui, ấm' })))
+  them({ id: 'bang-tieng', ten: 'Tiếng thông dụng trong Bảng tiếng', dot: 4, toiDaGiay: 1.5 },
+    dl.tieng.filter((t) => t.muc === 'thong_dung').flatMap((t) => [t.tieng, ...(t.viDu ? [t.viDu] : [])]).map((chu) => ({ chu })))
   return nhom
 }

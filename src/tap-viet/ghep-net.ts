@@ -6,7 +6,7 @@
  *   → dấu thanh, như cô dạy ở lớp.
  * - Dấu thanh đặt trên/dưới đúng chữ mang dấu trong chuỗi (chuỗi NFC đã có sẵn vị trí dấu).
  */
-import chuJson from '../../content/tap-viet/chu.json'
+import chuJson from '../../content/tap-viet/chu.json' with { type: 'json' }
 import { khungBao, pathThanhDiem, type Diem } from '../engine/net-viet.ts'
 import type { BaiViet, NetCoDiem } from './mau.ts'
 import { docBanSua } from './sua-net.ts'
