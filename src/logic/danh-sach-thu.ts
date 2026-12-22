@@ -7,7 +7,12 @@ import type { DuLieuApp } from '../du-lieu.ts'
 import { danhVanVan, TEN_AM_CUOI, TEN_THANH } from '../engine/danh-van.ts'
 import { chayMayGhep } from './may-ghep.ts'
 import { khoaAm } from './kho-thu-am.ts'
+import { docSo } from './doc-so.ts'
+import { BUOC_BAI, HUONG_DAN, MUC_VIET } from './huong-dan.ts'
+import { CHANG_BAI } from './khung-bai.ts'
 import { LOI_DAN, LOI_KHEN } from './loi-noi.ts'
+import { loiTroChoi } from './loi-tro-choi.ts'
+import { cauDeDoc, nhipTungChu, TRUYEN } from './truyen.ts'
 
 export interface MucThu {
   chu: string
@@ -67,9 +72,25 @@ export function lapDanhSachThu(dl: DuLieuApp, loTrinh: string): NhomThu[] {
     them({ id: `bai-${b.bai}`, ten: `Bài ${b.bai}: ${b.ten}`, dot: 2, toiDaGiay: 4 }, ds)
   }
 
+  them({ id: 'tu-hinh', ten: 'Tên các tranh trong bài', dot: 2, toiDaGiay: 2.5 }, dl.tuCoHinh.map((t) => ({ chu: t.tu })))
+  // Chặng Kể chuyện: từng câu trong truyện, từng chữ khi đọc chậm, ý nghĩa và câu hỏi cuối truyện.
+  them({ id: 'truyen', ten: 'Truyện kể', dot: 3, toiDaGiay: 8 }, TRUYEN.flatMap((t) => [
+    t.ten, ...t.trang.flatMap((p) => p.cau.flatMap((c) => [cauDeDoc(c), ...nhipTungChu(c)])), ...t.yNghia, t.hoi,
+  ]).map((chu) => ({ chu, goiY: 'Giọng kể chuyện, rõ từng tiếng' })))
+
   them({ id: 'tu-ngu', ten: 'Từ ngữ', dot: 3, toiDaGiay: 2.5 }, dl.tuNgu.map((chu) => ({ chu })))
   them({ id: 'cau', ten: 'Câu', dot: 3, toiDaGiay: 6 }, dl.cau.map((chu) => ({ chu, goiY: 'Đọc chậm, rõ từng tiếng' })))
   them({ id: 'loi-dan', ten: 'Lời khen, lời dẫn', dot: 4, toiDaGiay: 4 },
-    [...LOI_KHEN, ...LOI_DAN].map((chu) => ({ chu, goiY: 'Giọng vui, ấm' })))
+    [
+      ...LOI_KHEN, ...LOI_DAN,
+      ...[...CHANG_BAI, ...Object.values(BUOC_BAI), ...MUC_VIET].flatMap((b) => [b.ten, b.loi]),
+      ...Object.entries(HUONG_DAN).flatMap(([ten, h]) => [ten, ...h.loi]),
+      ...(dl.loTrinh[loTrinh] ?? []).map((b) => `Bài ${b.bai}`),
+      ...Object.values(TEN_THANH).filter(Boolean).map((t) => `dấu ${t}`),
+      ...Array.from({ length: 101 }, (_, i) => docSo(i)),
+    ].map((chu) => ({ chu, goiY: 'Giọng vui, ấm' })))
+  them({ id: 'tro-choi', ten: 'Câu trong trò chơi', dot: 4, toiDaGiay: 6 }, loiTroChoi(dl).map((chu) => ({ chu, goiY: 'Giọng vui, ấm' })))
+  them({ id: 'bang-tieng', ten: 'Tiếng thông dụng trong Bảng tiếng', dot: 4, toiDaGiay: 1.5 },
+    dl.tieng.filter((t) => t.muc === 'thong_dung').flatMap((t) => [t.tieng, ...(t.viDu ? [t.viDu] : [])]).map((chu) => ({ chu })))
   return nhom
 }

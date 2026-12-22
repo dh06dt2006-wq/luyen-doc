@@ -27,6 +27,8 @@ export interface Truyen {
   yNghia: string[]
   /** Câu hỏi gợi ý để ba mẹ trò chuyện với bé. */
   hoi: string
+  /** Tên riêng của tranh lớn trong truyện này, khi khác tên thường gọi (TEN_CANH). */
+  tenCanh?: Record<string, string>
   trang: TrangTruyen[]
 }
 
@@ -47,6 +49,16 @@ export const HINH: Record<string, string> = {
   'dê đen': '🐐', 'dê trắng': '🐐', 'suối': '🌊', 'đũa': '🥢', 'bó đũa': '🥢', 'ba': '👨', 'các con': '👦👧',
   'bồ câu': '🕊️', 'chiếc lá': '🍃', 'mèo': '🐈', 'chuông': '🔔', 'chó': '🐕', 'khúc xương': '🦴', 'bóng': '🌊',
   'gió': '🌬️', 'mặt trời': '☀️', 'áo khoác': '🧥', 'người': '🚶',
+}
+
+/** Tên các hình trong tranh lớn đầu trang, dùng khi truyện không có sẵn từ `[...]` cho hình đó. */
+export const TEN_CANH: Record<string, string> = {
+  '👵': 'bà', '👧': 'bé', '👦': 'cậu bé', '👨': 'ba', '👴': 'ông lão', '👩': 'mẹ',
+  '🌳': 'cây', '🌿': 'cỏ', '☀️': 'mặt trời', '🌙': 'mặt trăng', '🖍️': 'bút màu', '🍲': 'nồi canh', '🌉': 'cầu',
+  '🏆': 'cúp vàng', '❤️': 'yêu thương', '💬': 'nói chuyện', '💨': 'chạy nhanh', '⬆️': 'nhảy lên cao',
+  '🎶': 'ca hát', '😴': 'ngủ', '🙏': 'cầu xin', '📢': 'la to', '😆': 'cười khúc khích', '👀': 'nhìn',
+  '💭': 'suy nghĩ', '😢': 'buồn', '❌': 'không còn', '😠': 'tức giận', '💥': 'húc nhau', '✋': 'bàn tay',
+  '🤗': 'ôm nhau', '🦵': 'cái chân', '💡': 'nghĩ ra cách', '👏': 'vỗ tay', '❓': 'câu hỏi', '😊': 'vui vẻ',
 }
 
 export const TRUYEN: Truyen[] = [
@@ -82,6 +94,7 @@ export const TRUYEN: Truyen[] = [
     bia: '🌱🌼',
     yNghia: ["Một hạt bí nhỏ, nhờ chăm sóc mỗi ngày mà thành quả bí to.", "Việc gì mình chăm chỉ làm từng chút, rồi sẽ có kết quả tốt."],
     hoi: "Con có muốn trồng một cái cây không?",
+    tenCanh: { '🌿': 'dây bí' },
     trang: [
       { canh: '👵👧🏡', cau: ['Bà cho bé [hạt bí].', 'Bé gieo [hạt bí] ở góc [vườn].'] },
       { canh: '🌧️☀️🌱', cau: ['[mưa] rơi, rồi [nắng] lên.', '[hạt bí] nảy [mầm].'] },
@@ -136,6 +149,7 @@ export const TRUYEN: Truyen[] = [
     bia: '🦊🍇',
     yNghia: ["Cáo không hái được nho, lại nói là nho chua.", "Khi chưa làm được, mình nên nói thật và thử lại, đừng chê bai."],
     hoi: "Có việc gì con chưa làm được mà muốn thử lại không?",
+    tenCanh: { '🌿': 'lá nho', '💨': 'bỏ đi' },
     trang: [
       { canh: '🦊☀️', cau: ['Một hôm, [cáo] đi tìm cái ăn.', 'Bụng [cáo] đói meo.'] },
       { canh: '🍇🌿', cau: ['[cáo] thấy [chùm nho] chín mọng treo trên cao.'] },
@@ -227,6 +241,7 @@ export const TRUYEN: Truyen[] = [
     bia: '🥢',
     yNghia: ["Một chiếc đũa thì dễ gãy, cả bó đũa thì rất chắc.", "Anh chị em trong nhà thương yêu nhau, đoàn kết, thì sẽ mạnh mẽ."],
     hoi: "Con sẽ làm gì để anh chị em trong nhà vui?",
+    tenCanh: { '👦': 'con trai', '👧': 'con gái' },
     trang: [
       { canh: '👨👦👧', cau: ['Có [ba] và [các con] hay cãi nhau.'] },
       { canh: '🥢', cau: ['[ba] đưa ra một [bó đũa]: “Ai bẻ gãy được bó này?”', 'Không ai bẻ được.'] },
@@ -266,6 +281,7 @@ export const TRUYEN: Truyen[] = [
     bia: '🐕🦴',
     yNghia: ["Chó đã có khúc xương, lại muốn lấy thêm, nên mất cả cái mình có.", "Biết quý những gì mình đang có, đừng tham lam con nhé."],
     hoi: "Cái bóng dưới nước là gì vậy con?",
+    tenCanh: { '💬': 'sủa to' },
     trang: [
       { canh: '🐕🦴', cau: ['[chó] ngậm một [khúc xương] to, đi qua [cầu].'] },
       { canh: '🌊🐕', cau: ['Nhìn xuống [suối], nó thấy một con chó khác.', 'Con chó kia cũng ngậm [khúc xương].'] },
@@ -322,6 +338,33 @@ export function gomCum(ds: Manh[]): Cum[] {
     else ra[ra.length - 1].sau += m.chu
   }
   return ra
+}
+
+/** Một emoji trọn vẹn, kể cả emoji ghép (👩‍🏫, 🐦‍⬛). */
+const RE_EMOJI = /\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu
+
+/** Các từ `[...]` có hình này, theo thứ tự xuất hiện, không lặp. */
+function tuCoHinh(cacTrang: TrangTruyen[], hinh: string): string[] {
+  const ra = new Set<string>()
+  for (const tr of cacTrang) for (const c of tr.cau) for (const m of tachCau(c)) if (m.loai === 'hinh' && m.hinh === hinh) ra.add(m.tu)
+  return [...ra]
+}
+
+/**
+ * Tách tranh lớn đầu trang thành từng hình kèm tên để bé chạm nghe. Ưu tiên đúng từ
+ * truyện đang dùng (trong trang, rồi cả truyện), sau đó mới tới tên thường gọi.
+ * Hình lặp lại thì lấy lần lượt các tên: 🐐🌉🐐 là dê đen, cầu, dê trắng.
+ */
+export function hinhTrongCanh(t: Truyen, trang: TrangTruyen): { hinh: string; ten: string }[] {
+  const lan = new Map<string, number>()
+  return (trang.canh.match(RE_EMOJI) ?? []).map((hinh) => {
+    const n = lan.get(hinh) ?? 0
+    lan.set(hinh, n + 1)
+    const trongTrang = tuCoHinh([trang], hinh)
+    const tu = trongTrang.length ? trongTrang : tuCoHinh(t.trang, hinh)
+    const ten = t.tenCanh?.[hinh] ?? tu[Math.min(n, tu.length - 1)] ?? TEN_CANH[hinh] ?? ''
+    return { hinh, ten }
+  })
 }
 
 /** Câu để máy đọc: tranh đổi thành chữ, viết hoa chữ đầu câu. */

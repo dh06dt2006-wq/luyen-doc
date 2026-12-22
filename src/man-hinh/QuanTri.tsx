@@ -11,6 +11,7 @@ import { nhapGoiSaoLuu, taoGoiSaoLuu } from '../logic/sao-luu-thu-am.ts'
 import { useTienDo } from '../logic/tien-do.ts'
 import { KhungMan, type Di } from './chung.tsx'
 import { SuaNoiDung, useFileCoNhap } from './SuaNoiDung.tsx'
+import { TaoGiong, useChuThieu } from './TaoGiong.tsx'
 import { XuatBan } from './XuatBan.tsx'
 import { dangDungNhap, datDungNhap } from '../logic/noi-dung-nhap.ts'
 import { XuongNet } from './XuongNet.tsx'
@@ -24,7 +25,7 @@ function useSoBanThu(): number {
 /** Khu Quản trị nội dung: khoá bằng mã PIN, gồm Phòng thu và sao lưu bản thu. */
 export function QuanTri(props: { dl: DuLieuApp; di: Di }) {
   const [mo, setMo] = useState(dangMo())
-  const [trang, setTrang] = useState<'menu' | 'phong-thu' | 'sua' | 'xuat-ban' | 'xuong-net'>('menu')
+  const [trang, setTrang] = useState<'menu' | 'phong-thu' | 'sua' | 'xuat-ban' | 'xuong-net' | 'tao-giong'>('menu')
 
   // Tự khoá khi để yên quá 10 phút; mọi lần chạm trong khu này gia hạn thêm.
   useEffect(() => {
@@ -40,12 +41,13 @@ export function QuanTri(props: { dl: DuLieuApp; di: Di }) {
   const ve = <button type="button" onClick={() => (trang === 'menu' ? props.di('nguoi-lon') : setTrang('menu'))}>← {trang === 'menu' ? 'Khu người lớn' : 'Quản trị'}</button>
 
   return (
-    <KhungMan di={props.di} tieuDe={{ menu: 'Quản trị nội dung', 'phong-thu': 'Phòng thu', sua: 'Sửa nội dung', 'xuat-ban': 'Xuất bản', 'xuong-net': 'Xưởng nét' }[trang]} ben={ve}>
+    <KhungMan di={props.di} tieuDe={{ menu: 'Quản trị nội dung', 'phong-thu': 'Phòng thu', sua: 'Sửa nội dung', 'xuat-ban': 'Xuất bản', 'xuong-net': 'Xưởng nét', 'tao-giong': 'Tạo giọng đọc' }[trang]} ben={ve}>
       <section className="nguoi-lon quan-tri">
         {trang === 'menu' && <MenuQuanTri dl={props.dl} di={setTrang} khoa={() => { khoaLai(); setMo(false) }} />}
         {trang === 'phong-thu' && <PhongThu dl={props.dl} />}
         {trang === 'sua' && <SuaNoiDung dl={props.dl} />}
         {trang === 'xuat-ban' && <XuatBan dl={props.dl} />}
+        {trang === 'tao-giong' && <TaoGiong dl={props.dl} />}
         {trang === 'xuong-net' && <XuongNet />}
       </section>
     </KhungMan>
@@ -100,8 +102,9 @@ function CongPin(props: { moKhoa: () => void }) {
   )
 }
 
-function MenuQuanTri(props: { dl: DuLieuApp; di: (t: 'phong-thu' | 'sua' | 'xuat-ban' | 'xuong-net') => void; khoa: () => void }) {
+function MenuQuanTri(props: { dl: DuLieuApp; di: (t: 'phong-thu' | 'sua' | 'xuat-ban' | 'xuong-net' | 'tao-giong') => void; khoa: () => void }) {
   const so = useSoBanThu()
+  const thieu = useChuThieu(props.dl).nhom.reduce((s, n) => s + n.chu.length, 0)
   const coNhap = useFileCoNhap(props.dl, null)
   const [dungNhap, setDungNhap] = useState(dangDungNhap())
   const [bao, setBao] = useState<string>()
@@ -129,6 +132,11 @@ function MenuQuanTri(props: { dl: DuLieuApp; di: (t: 'phong-thu' | 'sua' | 'xuat
       <h2>Phòng thu</h2>
       <p>Thu giọng ba mẹ đọc âm, vần, tiếng, từ và câu để thay giọng máy. Đã thu: <strong>{so}</strong> bản.</p>
       <button type="button" className="nut-chinh" onClick={() => props.di('phong-thu')}>🎙️ Vào Phòng thu</button>
+
+      <h2>Tạo giọng đọc</h2>
+      <p>Thêm bài học, câu chuyện hay phần mới thì tạo giọng Kim Ngân cho từ, câu chưa có bản thu.{' '}
+        {thieu ? <>Còn thiếu: <strong>{thieu}</strong> mục.</> : 'Hiện không thiếu mục nào.'}</p>
+      <button type="button" className="nut-chinh" onClick={() => props.di('tao-giong')}>🔊 Tạo giọng đọc</button>
 
       <h2>Nội dung bài học</h2>
       <p>Sửa từ ngữ, câu, tranh và lộ trình; duyệt nội dung Claude soạn sẵn. Chỗ sửa lưu thành bản nháp trên máy này.

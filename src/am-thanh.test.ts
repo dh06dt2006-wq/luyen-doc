@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 // Giả lập giọng đọc của máy để kiểm tra thứ tự gọi.
 const daDoc: string[] = []
-let cauCuoi: { voice?: { voiceURI: string }; pitch?: number; rate?: number; onend?: () => void; onerror?: () => void } | undefined
+let cauCuoi: { voice?: { voiceURI: string }; pitch?: number; rate?: number; onboundary?: (e: { charIndex: number }) => void; onend?: () => void; onerror?: () => void } | undefined
 
 beforeAll(() => {
   vi.stubGlobal('SpeechSynthesisUtterance', class { text: string; constructor(t: string) { this.text = t } })
@@ -48,5 +48,26 @@ describe('doc()', () => {
     await vi.advanceTimersByTimeAsync(10_000)
     expect(xong).toBe(true)
     vi.useRealTimers()
+  })
+
+  it('mảng các tiếng là một câu: đọc liền một hơi, vẫn báo tiếng đang đọc', async () => {
+    const { doc } = await import('./am-thanh.ts')
+    daDoc.length = 0
+    const nhip: number[] = []
+    const xong = doc([['bé', 'có', 'bò'], 'Giỏi quá'], { nghi: 0, khiDocNhip: (i) => nhip.push(i) })
+    expect(daDoc).toEqual(['bé có bò'])
+    cauCuoi?.onboundary?.({ charIndex: 3 })
+    cauCuoi?.onboundary?.({ charIndex: 6 })
+    cauCuoi?.onend?.()
+    await vi.waitFor(() => expect(daDoc).toEqual(['bé có bò', 'Giỏi quá']))
+    cauCuoi?.onend?.()
+    await xong
+    expect(nhip).toEqual([0, 1, 2, 3])
+  })
+
+  it('chia thời lượng câu cho từng tiếng để tô sáng', async () => {
+    const { tiengDangDoc } = await import('./am-thanh.ts')
+    const cau = ['bé', 'nghiêng', 'ô']
+    expect([0, 0.2, 0.4, 0.75, 0.95, 1].map((p) => tiengDangDoc(cau, p))).toEqual([0, 0, 1, 1, 2, 2])
   })
 })

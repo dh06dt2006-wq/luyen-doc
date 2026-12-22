@@ -352,9 +352,9 @@ export function DocTu(props: { dl: DuLieuApp; di: Di }) {
         ))}
       </p>
       <div className="hang-nut-doc">
-        <NutLoa noiDung={tieng} nhan="Nghe cả câu" />
+        <NutLoa noiDung={[tieng]} nhan="Nghe cả câu" />
         <button type="button" className="nut-chinh" aria-label="Con đọc xong rồi"
-          onClick={() => doc(tieng, { khiDocNhip: setDangDoc, nghi: 150 }).then(() => { setDangDoc(undefined); doc(loiKhen()); setBuoc((b) => b + 1) })}>✅</button>
+          onClick={() => doc([tieng], { khiDocNhip: setDangDoc }).then(() => { setDangDoc(undefined); doc(loiKhen()); setBuoc((b) => b + 1) })}>✅</button>
       </div>
     </KhungMan>
   )

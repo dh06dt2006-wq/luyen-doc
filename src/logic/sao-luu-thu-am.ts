@@ -5,7 +5,7 @@
  */
 import { docZip, taoZip, type TepZip } from '../lib/zip.ts'
 import { TAN_SO_LUU } from '../lib/xu-ly-am.ts'
-import { danhSachDaThu, layBanThu, luuThuAm } from './kho-thu-am.ts'
+import { danhSachDaThu, layBanThu, luuThuAm, theoLo, xoaThuAm } from './kho-thu-am.ts'
 
 /** Giọng tạo sẵn lưu bằng MP3 64 kbps cho nhẹ; người thu trong Phòng thu là WAV. */
 const LOAI_MP3 = 'audio/mpeg'
@@ -43,20 +43,27 @@ export async function nhapGoiSaoLuu(du: Uint8Array): Promise<number> {
   const dm = tep.find((t) => t.ten === 'danh-muc.json')
   if (!dm) throw new Error('Gói không có danh-muc.json — không phải gói bản thu của app')
   const danhMuc = JSON.parse(new TextDecoder().decode(dm.du)) as Record<string, string>
+  // Bộ giọng tạo sẵn mới thay hẳn bộ cũ, để không lẫn hai giọng. Bản ba mẹ tự tạo thêm thì giữ.
+  if (tep.some((t) => t.ten.endsWith('.mp3') && danhMuc[t.ten])) {
+    await theoLo(await danhSachDaThu(), async (chu) => {
+      const cu = await layBanThu(chu)
+      if (cu && laMp3(cu.wav) && !cu.tuTao) await xoaThuAm(chu)
+    })
+  }
   let so = 0
-  for (const t of tep) {
+  await theoLo(tep, async (t) => {
     const chu = danhMuc[t.ten]
-    if (!chu) continue
+    if (!chu) return
     if (t.ten.endsWith('.mp3')) {
       const cu = await layBanThu(chu)
-      if (cu && !laMp3(cu.wav)) continue
+      if (cu && !laMp3(cu.wav)) return
       await luuThuAm(chu, { wav: new Blob([t.du as BlobPart], { type: LOAI_MP3 }), giay: t.du.length / 8000, luc: Date.now() })
       so++
-      continue
+      return
     }
-    if (!t.ten.endsWith('.wav')) continue
+    if (!t.ten.endsWith('.wav')) return
     await luuThuAm(chu, { wav: new Blob([t.du as BlobPart], { type: 'audio/wav' }), giay: (t.du.length - 44) / 2 / TAN_SO_LUU, luc: Date.now() })
     so++
-  }
+  })
   return so
 }

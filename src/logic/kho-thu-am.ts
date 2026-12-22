@@ -10,7 +10,13 @@ import { idbDel, idbGet, idbKeys, idbSet } from '../lib/idb.ts'
 
 const TIEN_TO = 'thu-am:'
 
-export interface BanThu { wav: Blob; giay: number; luc: number }
+export interface BanThu {
+  wav: Blob
+  giay: number
+  luc: number
+  /** Ba mẹ tạo bằng FPT ngay trên máy này (màn Tạo giọng đọc). */
+  tuTao?: true
+}
 
 export function khoaAm(chu: string): string {
   return chu.normalize('NFC').trim().toLowerCase()
@@ -18,7 +24,9 @@ export function khoaAm(chu: string): string {
 
 const cacheURL = new Map<string, string>()
 const nghe = new Set<() => void>()
-const baoDoi = () => nghe.forEach((f) => f())
+let henBao: ReturnType<typeof setTimeout> | undefined
+/** Gộp các lần đổi trong 50 ms thành một lần báo: nhập gói vài nghìn bản không phải vẽ lại màn từng bản. */
+const baoDoi = () => { henBao ??= setTimeout(() => { henBao = undefined; nghe.forEach((f) => f()) }, 50) }
 
 /** Đăng ký nghe khi kho thay đổi; trả về hàm huỷ. */
 export function theoDoiKho(f: () => void): () => void {
@@ -69,14 +77,20 @@ export async function danhSachDaThu(): Promise<string[]> {
   try { return (await idbKeys(TIEN_TO)).map((k) => k.slice(TIEN_TO.length)) } catch { return [] }
 }
 
+/** Chạy việc cho cả danh sách, mỗi lô 100 mục cùng lúc. */
+export async function theoLo<T>(ds: readonly T[], viec: (x: T) => Promise<void>): Promise<void> {
+  for (let i = 0; i < ds.length; i += 100) await Promise.all(ds.slice(i, i + 100).map(viec))
+}
+
 let daNap = false
 /** Nạp sẵn mọi bản thu vào bộ nhớ. Gọi một lần khi mở app. */
 export async function napThuAm(): Promise<void> {
   if (daNap) return
   daNap = true
-  for (const k of await danhSachDaThu()) {
+  // Bộ giọng có vài nghìn bản: đọc từng lô song song cho kịp lúc bé chạm chữ đầu tiên.
+  await theoLo(await danhSachDaThu(), async (k) => {
     const b = await idbGet<BanThu>(TIEN_TO + k).catch(() => undefined)
     if (b?.wav instanceof Blob) datCache(k, b.wav)
-  }
+  })
   baoDoi()
 }

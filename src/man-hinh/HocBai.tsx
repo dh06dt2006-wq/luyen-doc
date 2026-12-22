@@ -305,7 +305,7 @@ function DocCau(props: { cau: string[]; dung: (tu: string) => boolean; tenDonVi:
   const tieng = cau.split(/\s+/)
   const canGach = tieng.map((t, i) => (props.dung(t) ? i : -1)).filter((i) => i >= 0)
 
-  const karaoke = () => doc(tieng, { tocDo: 0.7, nghi: 250, khiDocNhip: setDangDoc }).then(() => setDangDoc(undefined))
+  const karaoke = () => doc([tieng], { khiDocNhip: setDangDoc }).then(() => setDangDoc(undefined))
   useEffect(() => { setGach(new Set()); karaoke() }, [iCau])
 
   const chamTieng = (i: number) => {
@@ -326,7 +326,7 @@ function DocCau(props: { cau: string[]; dung: (tu: string) => boolean; tenDonVi:
   return (
     <section className="doc-cau">
       <div className="dong-hoi">
-        <NutLoa noiDung={tieng} />
+        <NutLoa noiDung={[tieng]} />
         {canGach.length > 0 && <button type="button" className="nut-tron" aria-label="Tìm tiếng có âm mới" onClick={() => doc(['Con chạm vào tiếng có', props.tenDonVi])}>✏️</button>}
       </div>
       <p className="cau-lon">
