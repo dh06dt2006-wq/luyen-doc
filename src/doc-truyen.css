@@ -71,6 +71,20 @@
 .dt-thanh-duoi .dt-nut-doc { font-size: 22px; min-width: 0; padding: 0 18px; white-space: nowrap; }
 .dt-nut-doc.cham { background: #b5ead7; }
 .dt-so-trang { justify-content: center; margin-top: 10px; }
+.dt-hang-trang .dt-so-trang { margin-top: 0; }
+.dt-hang-trang { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; }
+/* Công tắc "Tự đọc khi lật" */
+.dt-tu-doc {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 22px;
+  border: 2px solid var(--vien); background: #fff; font-size: 18px; font-weight: 700; white-space: nowrap;
+}
+.dt-tu-doc i { position: relative; width: 44px; height: 26px; border-radius: 13px; background: #cfc6b8; transition: background 0.2s; }
+.dt-tu-doc i::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.2s;
+}
+.dt-tu-doc[aria-checked='true'] { border-color: var(--xanh); }
+.dt-tu-doc[aria-checked='true'] i { background: var(--xanh); }
+.dt-tu-doc[aria-checked='true'] i::after { transform: translateX(18px); }
 @media (max-width: 600px) {
   /* bốn hình vẫn nằm chung một hàng trên iPhone thường */
   .dt-canh { font-size: 13vw; gap: 2px; }
@@ -94,6 +108,8 @@
   .dt-canh-ten { font-size: 15px; }
   .dt-cau { font-size: 26px; }
   .dt-dieu-huong { margin-top: 6px; }
+  .dt-hang-trang { margin-top: 4px; }
+  .dt-tu-doc { min-height: 36px; font-size: 16px; }
 }
 
 /* Ý nghĩa câu chuyện (cuối truyện) */
