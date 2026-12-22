@@ -18,6 +18,7 @@ import { KhungMan, AnhTu, lopTongQuat, mucNhac, NutLoa, useGoiY, type Di } from 
 import { chonOnBaiCu, chonTruyenChoBai, docDuocToiBai, tuChoTroChoi, xepBuoc, type BuocBai } from '../logic/khung-bai.ts'
 import { truyenDaDoc } from '../logic/truyen.ts'
 import { KeChuyenBai, LatTheBai, OnBaiCu, ThanhChang, TongKet } from './BaiHocThem.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 type Buoc = BuocBai
 
@@ -120,7 +121,7 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
 
   if (!b) return <KhungMan di={props.di} tieuDe="Bài học"><p>Không tìm thấy bài.</p></KhungMan>
 
-  const nutTiep = <button type="button" className="nut-tron" aria-label="Tiếp" onClick={tiep}>▶️</button>
+  const nutTiep = <button type="button" className="nut-tron" aria-label="Tiếp" onClick={tiep}><BieuTuong ten="tiep" /></button>
   const thanhBuoc = <ThanhChang cacBuoc={cacBuoc} iBuoc={iBuoc} />
 
   return (
@@ -140,7 +141,7 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
       {buoc === 'tro-choi' && <LatTheBai tu={tuChoi} xong={ketThuc} />}
       {buoc === 'ke-chuyen' && truyen && <KeChuyenBai tc={truyen} tenDonVi={tenDonVi} xong={tiep} />}
       {choTiep && buoc !== 'xong' && (
-        <button type="button" className="nut-chinh" aria-label="Tiếp" onClick={() => { setChoTiep(false); tiep() }}>▶️</button>
+        <button type="button" className="nut-chinh" aria-label="Tiếp" onClick={() => { setChoTiep(false); tiep() }}><BieuTuong ten="tiep" /></button>
       )}
       {buoc === 'xong' && (
         <section className="hoan-thanh">
@@ -340,7 +341,7 @@ function DocCau(props: { cau: string[]; dung: (tu: string) => boolean; tenDonVi:
       </p>
       {xongCau && !daXong && (
         <button type="button" className="nut-chinh" aria-label="Tiếp"
-          onClick={() => { if (iCau + 1 < props.cau.length) setICau(iCau + 1); else { setDaXong(true); props.xong() } }}>▶️</button>
+          onClick={() => { if (iCau + 1 < props.cau.length) setICau(iCau + 1); else { setDaXong(true); props.xong() } }}><BieuTuong ten="tiep" /></button>
       )}
     </section>
   )
@@ -432,7 +433,7 @@ function GhiAm(props: { cau: string }) {
           : <button type="button" className="nut-ghi dang-ghi" aria-label="Dừng ghi" onClick={() => rec.current?.stop()}>⏹️</button>}
         {trangThai === 'co-ban-ghi' && <button type="button" className="nut-ghi" aria-label="Nghe lại giọng con" onClick={() => url.current && new Audio(url.current).play()}>👂</button>}
       </div>
-      {trangThai === 'loi' && <p className="ghi-chu-nho">Máy chưa cho dùng micro. Ba mẹ có thể bấm ▶️ để bỏ qua.</p>}
+      {trangThai === 'loi' && <p className="ghi-chu-nho">Máy chưa cho dùng micro. Ba mẹ có thể bấm <BieuTuong ten="tiep" /> để bỏ qua.</p>}
       <p className="ghi-chu-nho">Bản ghi chỉ nằm trong máy, tự mất khi rời bài.</p>
     </section>
   )

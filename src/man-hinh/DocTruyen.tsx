@@ -8,6 +8,7 @@ import { themSao, useTienDo } from '../logic/tien-do.ts'
 import { cauDeDoc, dsTruyen, ghiDaDoc, gomCum, nhipTungChu, tachCau, truyenDaDoc, type Truyen } from '../logic/truyen.ts'
 import { CanhTruyen } from './CanhTruyen.tsx'
 import { KhungMan, type Di } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 type DangNghe = { cau: number; chu?: number } | undefined
 
@@ -155,13 +156,13 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; boNghe: BoNghe; veDanhSac
           <p className="dt-het">⭐ Hết truyện</p>
           <div className="dt-y-nghia">
             <h2>💡 Ý nghĩa câu chuyện
-              <button type="button" className="dt-nghe-cau" aria-label="Nghe ý nghĩa câu chuyện" onClick={() => docYNghia()}>🔊</button>
+              <button type="button" className="dt-nghe-cau" aria-label="Nghe ý nghĩa câu chuyện" onClick={() => docYNghia()}><BieuTuong ten="loa" /></button>
             </h2>
             {truyen.yNghia.map((c, i) => <p key={i} className={nghe?.cau === i + 1 ? 'dang-doc' : ''}>{c}</p>)}
             <p className={`dt-hoi ${nghe?.cau === truyen.yNghia.length + 1 ? 'dang-doc' : ''}`}>💬 {truyen.hoi}</p>
           </div>
           <div className="dt-dieu-huong">
-            <button type="button" className="nut-chinh" aria-label="Đọc lại" onClick={() => { setXong(false); toiTrang(0) }}>🔁</button>
+            <button type="button" className="nut-chinh" aria-label="Đọc lại" onClick={() => { setXong(false); toiTrang(0) }}><BieuTuong ten="choi-lai" /></button>
             <button type="button" className="nut-chinh" aria-label="Truyện khác" onClick={props.veDanhSach}>📚</button>
           </div>
         </section>
@@ -222,11 +223,11 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; boNghe: BoNghe; veDanhSac
       </button>
       </div>
       <nav className="dt-dieu-huong dt-thanh-duoi">
-        <button type="button" className="nut-tron" aria-label="Trang trước" disabled={so === 0} onClick={() => sang(-1)}>◀</button>
-        <button type="button" className="nut-chinh dt-nut-doc" aria-label="Đọc cả trang" onClick={() => docTrang()}>🔊 Đọc</button>
+        <button type="button" className="nut-tron" aria-label="Trang trước" disabled={so === 0} onClick={() => sang(-1)}><BieuTuong ten="lui" /></button>
+        <button type="button" className="nut-chinh dt-nut-doc" aria-label="Đọc cả trang" onClick={() => docTrang()}><BieuTuong ten="loa" /> Đọc</button>
         <button type="button" className="nut-chinh dt-nut-doc cham" aria-label="Đọc chậm từng chữ" onClick={docChamTrang}>🐢 Đọc chậm</button>
         <button type="button" className="nut-tron" aria-label={so === truyen.trang.length - 1 ? 'Xong' : 'Trang sau'} onClick={() => sang(1)}>
-          {so === truyen.trang.length - 1 ? '✅' : '▶'}
+          {so === truyen.trang.length - 1 ? <BieuTuong ten="xong" /> : <BieuTuong ten="tiep" />}
         </button>
       </nav>
     </KhungMan>

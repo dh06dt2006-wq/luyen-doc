@@ -2,10 +2,10 @@
 .nh-luoi, .nh-album { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
 .nh-chu-de, .nh-o {
   position: relative; display: flex; flex-direction: column; align-items: stretch; padding: 0; overflow: hidden;
-  border: 3px solid var(--vien); border-radius: 24px; background: #fff; box-shadow: 0 5px 0 rgba(59, 42, 20, 0.1);
+  border: var(--net) solid var(--vien); border-radius: 24px; background: var(--the); box-shadow: var(--bong);
 }
 .nh-chu-de:active, .nh-o:active { transform: scale(0.97); }
-.nh-chu-de img, .nh-o img, .nh-xuc-xac { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 15%; display: block; background: #f6ead6; }
+.nh-chu-de img, .nh-o img, .nh-xuc-xac { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 15%; display: block; background: var(--vien); }
 .nh-xuc-xac { display: grid; place-items: center; font-size: 76px; background: var(--cam-nhat); }
 .nh-ten, .nh-o span { padding: 8px 10px 10px; text-align: center; font-size: 22px; line-height: 1.25; font-weight: 700; }
 .nh-o em { font-style: normal; }
@@ -14,12 +14,12 @@
 .nh-hang-nut.tren { margin: 0 0 16px; }
 
 /* Màn đoán và xem to: vừa một màn hình, ảnh chiếm phần còn lại. */
-.man.man-nhin-hinh { height: 100dvh; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
-.nh-tien-do { margin: 0 0 6px; text-align: center; font-size: 18px; font-weight: 700; opacity: 0.7; }
+.man.man-nhin-hinh { height: 100dvh; }
+.nh-tien-do { margin: 0 0 6px; text-align: center; font-size: 18px; font-weight: 700; color: var(--chu-phu); }
 .nh-anh { flex: 1 1 0; min-height: 160px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; }
-.nh-anh img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: 24px; box-shadow: 0 4px 14px rgba(59, 42, 20, 0.22); }
+.nh-anh img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: 24px; box-shadow: var(--bong); }
 .nh-lua-chon { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
-.nh-dap-an { min-height: 84px; padding: 8px 12px; border: 3px solid var(--vien); border-radius: 22px; background: #fff; font-size: 34px; line-height: 1.2; font-weight: 700; }
+.nh-dap-an { min-height: 84px; padding: 8px 12px; border: var(--net) solid var(--vien); border-radius: 22px; background: var(--the); box-shadow: var(--bong); font-size: 34px; line-height: 1.2; font-weight: 700; }
 .nh-dap-an:active { transform: scale(0.97); }
 .nh-dap-an.sai { opacity: 0.4; text-decoration: line-through; animation: lac 0.4s; }
 .nh-dap-an.dang-doc { border-color: var(--cam); background: var(--cam-nhat); }
@@ -36,7 +36,7 @@
 }
 /* Điện thoại nằm ngang: ảnh bên trái, chữ bên phải. */
 @media (orientation: landscape) and (max-height: 520px) {
-  .man.man-nhin-hinh { display: grid; grid-template: auto auto 1fr auto / 1.2fr 1fr; column-gap: 14px; }
+  .man.man-nhin-hinh { display: grid; grid-template: auto auto 1fr auto / 1.2fr 1fr; column-gap: 14px; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
   .man.man-nhin-hinh > * { grid-column: 2; min-width: 0; }
   .man.man-nhin-hinh .thanh-tren { grid-column: 1 / -1; margin-bottom: 4px; }
   .man.man-nhin-hinh .nh-anh { grid-column: 1; grid-row: 2 / 5; min-height: 0; }

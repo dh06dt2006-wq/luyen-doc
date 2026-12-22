@@ -24,8 +24,8 @@ export function ChuyenMay() {
       </ol>
       <div className="hang-nut-nl">
         <button type="button" onClick={() => guiTienDo()}>📤 Gửi tiến độ</button>
-        <label className="nut-phu">📥 Nhận tiến độ{' '}
-          <input type="file" accept="application/json,.json" style={{ width: 200 }}
+        <label className="nut-file">📥 Nhận tiến độ
+          <input type="file" accept="application/json,.json"
             onChange={(e) => { const f = e.target.files?.[0]; if (f) nhan(f); e.target.value = '' }} />
         </label>
       </div>

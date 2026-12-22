@@ -5,6 +5,7 @@ import { luaChonGiaiDoan2, luotHoi, type MucHoc } from '../logic/ba-giai-doan.ts
 import { ghiTraLoi } from '../logic/tien-do.ts'
 import { ChoDocLai } from './ChoDocLai.tsx'
 import { mucNhac, NutLoa, useGoiY } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 /**
  * Giai đoạn 2 của bài học 3 giai đoạn: "Con chạm vào mờ".
@@ -89,11 +90,11 @@ export function GoiTen(props: { moi: MucHoc[]; ten: (chu: string) => string; dun
           khiDung={() => { ghiTraLoi(m.khoa, true, Date.now(), 'doc-lap'); ke() }} />
       ) : (
         <>
-          <p className="ghi-chu-nho">Con nói to nhé, rồi chạm 🔊 nghe xem đúng không.</p>
+          <p className="ghi-chu-nho">Con nói to nhé, rồi chạm <BieuTuong ten="loa" /> nghe xem đúng không.</p>
           <div className="hang-nut-gd">
             <button type="button" className="nut-tron loa" aria-label="Nghe đáp án"
-              onClick={() => { rung(); setDaNghe(true); doc(ten) }}>🔊</button>
-            {daNghe && <button type="button" className="nut-chinh" aria-label="Tiếp" onClick={ke}>▶️</button>}
+              onClick={() => { rung(); setDaNghe(true); doc(ten) }}><BieuTuong ten="loa" /></button>
+            {daNghe && <button type="button" className="nut-chinh" aria-label="Tiếp" onClick={ke}><BieuTuong ten="tiep" /></button>}
           </div>
         </>
       )}

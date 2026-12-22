@@ -3,6 +3,7 @@ import { useCaiDat } from '../logic/cai-dat.ts'
 import { cacNgayDat, HUY_HIEU, huyHieuKeTiep, ngayKhoa, nhanCuaNgay, tuanNay, type NgayTrongTuan } from '../logic/chuyen-can.ts'
 import { useTienDo } from '../logic/tien-do.ts'
 import { KhungMan, type Di } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 /** Một hàng 7 ô T2…CN: ngày đạt có nhãn dán, hôm nay có vòng tiến độ. */
 export function HangTuan(props: { tuan: NgayTrongTuan[]; mucTieu: number; lon?: boolean; onClick?: () => void }) {
@@ -49,7 +50,7 @@ export function ChuyenCan(props: { di: Di }) {
             return (
               <button key={h.soNgay} type="button" className={`huy-hieu${co ? '' : ' khoa'}`} aria-label={h.ten}
                 onClick={() => doc(co ? h.ten : `Còn ${h.soNgay - soNgay} ngày nữa`)}>
-                <span aria-hidden>{co ? h.hinh : '🔒'}</span>
+                <span aria-hidden>{co ? h.hinh : <BieuTuong ten="khoa" />}</span>
                 <small>{h.soNgay} ngày</small>
               </button>
             )

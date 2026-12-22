@@ -9,6 +9,7 @@ import { useCaiDat } from '../logic/cai-dat.ts'
 import { tron } from '../logic/tro-choi.ts'
 import { HoanThanh, KhungMan, NutLoa, type Di } from './chung.tsx'
 import { NutVeTroChoi } from './TroChoi.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 const SO_LUOT = 10
 /** Lượt thứ mấy là tìm hình trong tranh (đếm từ 0). */
@@ -77,7 +78,7 @@ function LamQuen(props: { di: Di; choi: () => void }) {
           onClick={() => {
             if (!choiDuoc) { doc(['Con chạm xem hết các hình trước nhé', `Còn ${CAC_LOAI.length - daXem.length} hình nữa`]); return }
             doc('Tìm hình'); props.choi()
-          }}>🔍 ▶</button>
+          }}>🔍 <BieuTuong ten="tiep" /></button>
       </div>
     </KhungMan>
   )

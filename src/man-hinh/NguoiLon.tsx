@@ -4,7 +4,7 @@ import { ChuyenMay } from './ChuyenMay.tsx'
 import { NhacGioHoc } from './NhacGioHoc.tsx'
 import { BangTuan } from './BangTuan.tsx'
 import { DanhSachGiayKhen } from './HanhTrinh.tsx'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { coGiongViet, danhSachGiongViet, doc, theoDoiGiong } from '../am-thanh.ts'
 import { coNhanGiong } from '../nghe-giong.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
@@ -22,19 +22,137 @@ import { datBaiDaXong, datGioHoc, hetNghi, layTienDo, useTienDo, xoaTienDo } fro
 import { coKhungGio, MUC_GIO_DEN, MUC_GIO_HOC_LAI, MUC_GIO_TU, MUC_PHUT_MOI_NGAY, MUC_PHUT_MOI_PHIEN, MUC_PHUT_NGHI, tenGio } from '../logic/gio-hoc.ts'
 import { nhapDuLieu, taiCSV, taiJSON, xuatDuLieu } from '../logic/xuat-nhap-client.ts'
 import { KhungMan, type Di } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
-/** Khu người lớn: hồ sơ, cài đặt theo bé, báo cáo kỹ năng, dữ liệu, công cụ thử ghép. */
+/** Các mục trong khu người lớn, chia nhóm như ứng dụng Cài đặt của iPhone/iPad. */
+const NHOM = [
+  [
+    { id: 'tuan', hinh: '📅', mau: 'troi', ten: 'Tuần này của bé' },
+    { id: 'bao-cao', hinh: '📊', mau: 'la', ten: 'Tiến độ và báo cáo' },
+    { id: 'vo', hinh: '✍️', mau: 'hong', ten: 'Vở tập viết của bé' },
+    { id: 'giay-khen', hinh: '🏅', mau: 'vang', ten: 'Giấy khen' },
+  ],
+  [
+    { id: 'cai-dat', hinh: '🎛️', mau: 'cam', ten: 'Cài đặt cho bé' },
+    { id: 'giong', hinh: '🗣️', mau: 'hong', ten: 'Giọng đọc' },
+    { id: 'gio-hoc', hinh: '⏳', mau: 'tim', ten: 'Thời gian học và khoá app' },
+    { id: 'nhac-gio', hinh: '⏰', mau: 'do', ten: 'Nhắc giờ học' },
+    { id: 'bong-bong', hinh: '🎈', mau: 'troi', ten: 'Trò Bắn bong bóng chữ' },
+    { id: 'khoa-man', hinh: '🔒', mau: 'cham', ten: 'Khoá bé trong màn đang học' },
+  ],
+  [
+    { id: 'anh', hinh: '🖼️', mau: 'bac-ha', ten: 'Ảnh thật cho từ khoá' },
+    { id: 'may', hinh: '📲', mau: 'duong', ten: 'Bé học trên nhiều máy' },
+    { id: 'du-lieu', hinh: '🗂️', mau: 'cam', ten: 'Dữ liệu và thử ghép' },
+  ],
+] as const
+type Muc = (typeof NHOM)[number][number]['id']
+
+/** Khu người lớn: hồ sơ bé ở ngoài; mỗi phần (tuần này, báo cáo, cài đặt…) mở thành một trang riêng, có nút lùi. */
 export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
   const { dl } = props
-  const [amDau, setAmDau] = useState('b')
-  const [van, setVan] = useState('an')
-  const [thanh, setThanh] = useState<ThanhId>('huyen')
-  const kq = useMemo(() => chayMayGhep(dl, amDau, van, thanh), [dl, amDau, van, thanh])
+  const [muc, setMuc] = useState<Muc>()
+  // Lùi ra danh sách thì về đúng chỗ đang cuộn dở.
+  const choCuon = useRef(0)
+  useLayoutEffect(() => { window.scrollTo(0, muc ? 0 : choCuon.current) }, [muc])
+  const mo = (m: Muc) => { choCuon.current = window.scrollY; setMuc(m) }
+
+  if (muc) {
+    const trang: Record<Muc, () => ReactNode> = {
+      tuan: () => <BangTuan dl={dl} />,
+      'cai-dat': () => <CaiDatBai />,
+      giong: () => <CaiDatGiongDoc />,
+      'gio-hoc': () => <CaiDatGioHoc />,
+      'nhac-gio': () => <NhacGioHoc />,
+      'bong-bong': () => <CaiDatBongBong />,
+      'khoa-man': () => <HuongDanKhoa />,
+      'bao-cao': () => <BaoCao dl={dl} di={props.di} />,
+      vo: () => <TrangVo />,
+      'giay-khen': () => (
+        <>
+          <p>Mỗi chủ đề bé học xong có một giấy khen. Bấm để in (trên iPhone/iPad chọn Chia sẻ → In, hoặc lưu PDF).</p>
+          <DanhSachGiayKhen dl={dl} />
+        </>
+      ),
+      anh: () => <QuanLyAnh />,
+      may: () => <ChuyenMay />,
+      'du-lieu': () => <DuLieuVaThuGhep dl={dl} />,
+    }
+    return (
+      <KhungMan di={props.di} tieuDe={NHOM.flat().find((x) => x.id === muc)!.ten} nguoiLon lui={{ nhan: 'Khu người lớn', ve: () => setMuc(undefined) }}>
+        <section className="nguoi-lon">{trang[muc]()}</section>
+      </KhungMan>
+    )
+  }
+
+  return (
+    <KhungMan di={props.di} tieuDe="Dành cho người lớn" nguoiLon>
+      <section className="nguoi-lon">
+        <CacHoSo />
+        {NHOM.map((nhom, i) => (
+          <nav key={i} className="nhom-cai-dat" aria-label={['Việc học của bé', 'Cài đặt', 'Dữ liệu'][i]}>
+            {nhom.map((m) => <HangMuc key={m.id} {...m} mo={() => mo(m.id)} />)}
+            {i === 2 && <HangMuc hinh="🎙️" mau="do" ten="Giọng ba mẹ và nội dung (Phòng thu)" mo={() => props.di('quan-tri')} />}
+          </nav>
+        ))}
+        <p className="ghi-chu-nmo">Phòng thu: thu giọng ba mẹ đọc âm, vần, tiếng, từ, câu và lời khen để thay giọng máy. Khu này có mã PIN riêng.</p>
+      </section>
+    </KhungMan>
+  )
+}
+
+function HangMuc(props: { hinh: string; mau: string; ten: string; mo: () => void }) {
+  return (
+    <button type="button" className="hang-muc" onClick={props.mo}>
+      <span className="hinh-muc" style={{ background: `var(--o-${props.mau})` }} aria-hidden>{props.hinh}</span>
+      <span className="ten-muc">{props.ten}</span>
+      <span className="mui-muc" aria-hidden><BieuTuong ten="lui" /></span>
+    </button>
+  )
+}
+
+/** Chọn, thêm, xoá hồ sơ bé. */
+function CacHoSo() {
+  // Danh sách hồ sơ nằm trong localStorage: đổi xong thì tự vẽ lại.
+  const [, veLai] = useState(0)
+  const hien = layHoSoHienTai()
+  return (
+    <>
+      <h2>Bé nào đang học?</h2>
+      <div className="nhom-cai-dat">
+        {danhSachHoSo().map((h) => (
+          <div key={h.id} className="hang-ho-so">
+            <button type="button" className="hang-muc" aria-pressed={h.id === hien.id} onClick={() => { chonHoSo(h.id); veLai((n) => n + 1) }}>
+              <span className="ten-muc">{h.ten}{h.chuaNoi ? ' (chưa nói)' : ''}</span>
+              {h.id === hien.id && <span className="dau-chon" aria-hidden><BieuTuong ten="xong" /></span>}
+            </button>
+            {h.id !== 'hs-mac-dinh' && (
+              <button type="button" className="nut-xoa" onClick={() => { if (confirm(`Xoá hồ sơ ${h.ten}? Tiến độ của bé cũng mất.`)) { xoaHoSo(h.id); veLai((n) => n + 1) } }}>Xoá</button>
+            )}
+          </div>
+        ))}
+      </div>
+      <TaoHoSoMoi xong={() => veLai((n) => n + 1)} />
+    </>
+  )
+}
+
+function TrangVo() {
   const td = useTienDo()
-  const cd = useCaiDat()
+  return (
+    <>
+      <p>Đã tập xong {Object.keys(td.tapViet ?? {}).length} nét/chữ ở Tập viết. Nét xanh là chữ bé tự viết, nét mờ là chữ mẫu.</p>
+      <VoCuaBe />
+    </>
+  )
+}
+
+/** Tiến độ, báo cáo kỹ năng, bản lưu, mở bài, xoá tiến độ. */
+function BaoCao(props: { dl: DuLieuApp; di: Di }) {
+  const { dl } = props
+  const td = useTienDo()
   const [xacNhanXoa, setXacNhanXoa] = useState(false)
   const dsBai = dl.loTrinh[td.loTrinh] ?? []
-  const hoSoHien = layHoSoHienTai()
 
   // GĐ5.2: bảng theo kỹ năng — đang quên trước, hộp thấp trước.
   const bang = useMemo(() => {
@@ -50,59 +168,18 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
     const d = ngayKhoa(new Date(Date.now() - (6 - i) * 86_400_000))
     return { ngay: d.slice(5).split('-').reverse().join('/'), phut: td.phutTheoNgay[d] ?? 0 }
   })
-
   return (
-    <KhungMan di={props.di} tieuDe="Dành cho người lớn">
-      <section className="nguoi-lon">
-        <h2>Bé nào đang học?</h2>
-        <ul>
-          {danhSachHoSo().map((h) => (
-            <li key={h.id} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <button type="button" onClick={() => chonHoSo(h.id)} disabled={h.id === hoSoHien.id}>
-                {h.id === hoSoHien.id ? '✓' : 'Chọn'} {h.ten}{h.chuaNoi ? ' (chưa nói)' : ''}
-              </button>
-              {h.id !== 'hs-mac-dinh' && (
-                <button type="button" onClick={() => { if (confirm(`Xoá hồ sơ ${h.ten}?`)) xoaHoSo(h.id) }}>Xoá</button>
-              )}
-            </li>
-          ))}
-        </ul>
-        <TaoHoSoMoi />
+    <>
+      <h2>Tiến độ của bé</h2>
+      <ul>
+        <li>Đã học xong {td.baiDaXong}/{dsBai.length} bài{td.baiDaXong < dsBai.length && dsBai[td.baiDaXong] ? `; bài tiếp theo: ${dsBai[td.baiDaXong].ten}` : ''}; đang có {td.sao} sao</li>
+        <li>Đúng độc lập {tongDocLap + tongSai ? Math.round((100 * tongDocLap) / (tongDocLap + tongSai)) : 0}% ({tongDocLap} lần); {daNho} chữ/tiếng đã nhớ chắc (hộp 3 trở lên)</li>
+        <li>Đang chờ ôn: {soCanOn(td.the, Date.now())} chữ/tiếng (bé bấm "Ôn tập hôm nay" ở trang chủ, mỗi lần tối đa 8 câu)</li>
+        <li>Phút học 7 ngày qua: {bayNgay.map((d) => `${d.ngay}: ${d.phut}`).join(' · ')}</li>
+      </ul>
 
-        <h2>Tuần này của {hoSoHien.ten}</h2>
-        <BangTuan dl={dl} />
-
-        <h2>Cài đặt cho bé</h2>
-        <CaiDatBai cd={cd} />
-
-        <h2>Giọng đọc</h2>
-        <CaiDatGiongDoc cd={cd} />
-
-        <h2>Trò Bắn bong bóng chữ</h2>
-        <CaiDatBongBong cd={cd} />
-
-        <h2>Thời gian học và khoá app</h2>
-        <CaiDatGioHoc />
-
-        <h2>Tiến độ của bé</h2>
-        <ul>
-          <li>Đã học xong {td.baiDaXong}/{dsBai.length} bài{td.baiDaXong < dsBai.length && dsBai[td.baiDaXong] ? `; bài tiếp theo: ${dsBai[td.baiDaXong].ten}` : ''}; đang có {td.sao} sao</li>
-          <li>Đúng độc lập {tongDocLap + tongSai ? Math.round((100 * tongDocLap) / (tongDocLap + tongSai)) : 0}% ({tongDocLap} lần); {daNho} chữ/tiếng đã nhớ chắc (hộp 3 trở lên)</li>
-          <li>Đang chờ ôn: {soCanOn(td.the, Date.now())} chữ/tiếng (bé bấm "Ôn tập hôm nay" ở trang chủ, mỗi lần tối đa 8 câu)</li>
-          <li>Phút học 7 ngày qua: {bayNgay.map((d) => `${d.ngay}: ${d.phut}`).join(' · ')}</li>
-        </ul>
-
-        <h2>Nhắc giờ học</h2>
-        <NhacGioHoc />
-        <h2>Giấy khen</h2>
-        <p className="ghi-chu-nmo">Mỗi chủ đề bé học xong có một giấy khen. Bấm để in (trên iPhone/iPad chọn Chia sẻ → In, hoặc lưu PDF).</p>
-        <DanhSachGiayKhen dl={props.dl} />
-
-        <h2>Vở tập viết của bé</h2>
-        <p className="ghi-chu-nmo">Đã tập xong {Object.keys(td.tapViet ?? {}).length} nét/chữ ở Tập viết. Nét xanh là chữ bé tự viết, nét mờ là chữ mẫu.</p>
-        <VoCuaBe />
-
-        <h2>Báo cáo theo kỹ năng (họp IEP)</h2>
+      <h2>Báo cáo theo kỹ năng (họp IEP)</h2>
+      <div className="cuon-ngang">
         <table className="bang-bao-cao">
           <thead>
             <tr><th>Chữ/tiếng</th><th>Hộp</th><th>Độc lập</th><th>Chuỗi</th><th>10 lần gần nhất</th></tr>
@@ -120,86 +197,103 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
             {bang.length === 0 && <tr><td colSpan={5}>Chưa có dữ liệu — cho bé làm một bài là có.</td></tr>}
           </tbody>
         </table>
-        <div className="hang-nut-nl">
-          <button type="button" onClick={() => taiCSV(bang)}>Tải CSV báo cáo</button>
-          <button type="button" onClick={() => taiJSON(xuatDuLieu())}>Tải bản lưu (JSON)</button>
-          <label className="nut-phu">Nhập bản lưu{' '}
-            <input type="file" accept="application/json" style={{ width: 200 }}
-              onChange={(e) => { const f = e.target.files?.[0]; if (f) nhapDuLieu(f) }} />
-          </label>
-          <label>Mở tới bài{' '}
-            <select value={td.baiDaXong} onChange={(e) => datBaiDaXong(Number(e.target.value))}>
-              {[0, ...dsBai.map((b) => b.bai)].map((n) => <option key={n} value={n}>{n === 0 ? 'chưa học' : `xong tới bài ${n}`}</option>)}
-            </select>
-          </label>
-          <button type="button" onClick={() => props.di('xep-lop')}>Kiểm tra xếp lớp</button>
-          <button type="button" onClick={() => { if (xacNhanXoa) { xoaTienDo(); setXacNhanXoa(false) } else setXacNhanXoa(true) }}>
-            {xacNhanXoa ? 'Bấm lần nữa để xoá hết tiến độ' : 'Xoá tiến độ'}
-          </button>
-        </div>
+      </div>
 
-        <h2>Khoá bé trong màn đang học</h2>
-        <div className="huong-dan-khoa">
-          <p><strong>Trong app:</strong> mở chức năng muốn cho bé học (Bài học, Ghép vần, Trò chơi…), rồi <strong>giữ nút 🔓 ở góc dưới bên phải 2 giây</strong>.
-            Khi khoá, nút 🏠 biến mất, nút Back không ra được, bé chỉ đi lại trong chức năng đó. Muốn mở: chạm 🔒 và trả lời phép nhân.</p>
-          <p>Web không chặn được nút Home hay thao tác vuốt của máy. Để bé <strong>không thoát ra khỏi app</strong>, bật thêm khoá của máy:</p>
-          <p><strong>iPad / iPhone – Truy cập được hướng dẫn (Guided Access):</strong></p>
-          <ol>
-            <li>Mở Cài đặt → Trợ năng → Truy cập được hướng dẫn → bật, rồi vào Cài đặt mật mã để đặt mã riêng.</li>
-            <li>Mở app Luyện Đọc (tốt nhất là biểu tượng đã “Thêm vào MH chính”), vào chức năng cần học, khoá 🔓 như trên.</li>
-            <li>Bấm nhanh 3 lần nút sườn (máy Face ID) hoặc nút Home (máy có nút Home) → Bắt đầu.</li>
-            <li>Muốn thoát: bấm 3 lần lại, nhập mã → Kết thúc. Có thể đặt Giới hạn thời gian trong mục Tuỳ chọn.</li>
-          </ol>
-          <p><strong>Android – Ghim ứng dụng:</strong> Cài đặt → Bảo mật → Ghim ứng dụng → bật, chọn “Hỏi mã PIN trước khi bỏ ghim”. Mở màn đa nhiệm, chạm biểu tượng app → Ghim.</p>
-        </div>
-
-        <h2>Giọng ba mẹ và nội dung</h2>
-        <p className="ghi-chu-nmo">Thu giọng ba mẹ đọc âm, vần, tiếng, từ, câu và lời khen để thay giọng máy. Khu này có mã PIN riêng.</p>
-        <button type="button" onClick={() => props.di('quan-tri')}>🎙️ Quản trị nội dung (Phòng thu)</button>
-
-        <h2>Ảnh thật cho từ khoá</h2>
-        <QuanLyAnh />
-        <p className="ghi-chu-nmo">Ảnh trong trò Nhìn hình đoán chữ lấy từ Wikimedia Commons: <a href={`${import.meta.env.BASE_URL}data/nguon-anh.html`} target="_blank" rel="noreferrer">tác giả và giấy phép từng ảnh</a>.</p>
-
-        <h2>Bé học trên nhiều máy (iPad ↔ iPhone)</h2>
-        <ChuyenMay />
-
-        <h2>Dữ liệu</h2>
-        <ul>
-          <li>{dl.chuCai.length} chữ cái, {dl.amDau.length - 1} âm đầu, {dl.van.length} vần, {dl.thanh.length} thanh</li>
-          <li>{dl.tieng.length.toLocaleString('vi')} tiếng viết đúng chính tả; kiểu đặt dấu: {dl.kieuDatDau === 'moi' ? 'hoà, thuỷ' : 'hòa, thủy'}</li>
-          <li>Lộ trình: {Object.keys(dl.loTrinh).join(', ')}</li>
-          <li>File thu âm thật: {dl.fileAm.length} (còn lại dùng giọng máy)</li>
-          <li>Giọng đọc tiếng Việt trên máy này: {coGiongViet() ? 'có' : 'chưa thấy (cài giọng Tiếng Việt trong cài đặt máy để bé nghe được)'}</li>
-        </ul>
-
-        <h2>Thử ghép</h2>
-        <div className="thu-ghep">
-          <select aria-label="Âm đầu" value={amDau} onChange={(e) => setAmDau(e.target.value)}>
-            {dl.amDau.map((a) => <option key={a.am} value={a.am}>{a.am || '(không)'}</option>)}
-          </select>
-          <select aria-label="Vần" value={van} onChange={(e) => setVan(e.target.value)}>
-            {dl.van.map((v) => <option key={v.van} value={v.van}>{v.van}</option>)}
-          </select>
-          <select aria-label="Thanh" value={thanh} onChange={(e) => setThanh(e.target.value as ThanhId)}>
-            {dl.thanh.map((t) => <option key={t.id} value={t.id}>{t.ten}</option>)}
+      <h2>Bài đang học</h2>
+      <div className="nhom-cai-dat">
+        <div className="hang-cai-dat">
+          <label htmlFor="mo-toi-bai">Mở tới bài</label>
+          <select id="mo-toi-bai" value={td.baiDaXong} onChange={(e) => datBaiDaXong(Number(e.target.value))}>
+            {[0, ...dsBai.map((b) => b.bai)].map((n) => <option key={n} value={n}>{n === 0 ? 'chưa học' : `xong tới bài ${n}`}</option>)}
           </select>
         </div>
-        {kq?.hopLe && <p><strong className="tieng-vua">{kq.tieng}</strong> · đánh vần: {[...kq.nhipVan, ...kq.nhip].join(' – ')}</p>}
-        {kq && !kq.hopLe && <p>Không ghép được ({kq.lyDo}). Lời nhắc cho bé: “{kq.loiNhac}”</p>}
-      </section>
-    </KhungMan>
+      </div>
+      <div className="hang-nut-nl">
+        <button type="button" onClick={() => props.di('xep-lop')}>Kiểm tra xếp lớp</button>
+      </div>
+
+      <h2>Bản lưu</h2>
+      <div className="hang-nut-nl">
+        <button type="button" onClick={() => taiCSV(bang)}>Tải CSV báo cáo</button>
+        <button type="button" onClick={() => taiJSON(xuatDuLieu())}>Tải bản lưu (JSON)</button>
+        <label className="nut-file">Nhập bản lưu
+          <input type="file" accept="application/json" onChange={(e) => { const f = e.target.files?.[0]; if (f) nhapDuLieu(f) }} />
+        </label>
+      </div>
+
+      <h2>Xoá</h2>
+      <div className="hang-nut-nl">
+        <button type="button" className="nut-xoa" onClick={() => { if (xacNhanXoa) { xoaTienDo(); setXacNhanXoa(false) } else setXacNhanXoa(true) }}>
+          {xacNhanXoa ? 'Bấm lần nữa để xoá hết tiến độ' : 'Xoá tiến độ'}
+        </button>
+        {xacNhanXoa && <button type="button" onClick={() => setXacNhanXoa(false)}>Không xoá</button>}
+      </div>
+    </>
   )
 }
 
-function TaoHoSoMoi() {
+/** Cách khoá bé trong một chức năng, trong app và bằng khoá của máy. */
+function HuongDanKhoa() {
+  return (
+    <div className="huong-dan-khoa">
+      <p><strong>Trong app:</strong> mở chức năng muốn cho bé học (Bài học, Ghép vần, Trò chơi…), rồi <strong>giữ nút <BieuTuong ten="mo-khoa" /> ở góc dưới bên phải 2 giây</strong>.
+        Khi khoá, nút <BieuTuong ten="nha" /> biến mất, nút Back không ra được, bé chỉ đi lại trong chức năng đó. Muốn mở: chạm <BieuTuong ten="khoa" /> và trả lời phép nhân.</p>
+      <p>Web không chặn được nút Home hay thao tác vuốt của máy. Để bé <strong>không thoát ra khỏi app</strong>, bật thêm khoá của máy:</p>
+      <p><strong>iPad / iPhone – Truy cập được hướng dẫn (Guided Access):</strong></p>
+      <ol>
+        <li>Mở Cài đặt → Trợ năng → Truy cập được hướng dẫn → bật, rồi vào Cài đặt mật mã để đặt mã riêng.</li>
+        <li>Mở app Luyện Đọc (tốt nhất là biểu tượng đã “Thêm vào MH chính”), vào chức năng cần học, khoá <BieuTuong ten="mo-khoa" /> như trên.</li>
+        <li>Bấm nhanh 3 lần nút sườn (máy Face ID) hoặc nút Home (máy có nút Home) → Bắt đầu.</li>
+        <li>Muốn thoát: bấm 3 lần lại, nhập mã → Kết thúc. Có thể đặt Giới hạn thời gian trong mục Tuỳ chọn.</li>
+      </ol>
+      <p><strong>Android – Ghim ứng dụng:</strong> Cài đặt → Bảo mật → Ghim ứng dụng → bật, chọn “Hỏi mã PIN trước khi bỏ ghim”. Mở màn đa nhiệm, chạm biểu tượng app → Ghim.</p>
+    </div>
+  )
+}
+
+function DuLieuVaThuGhep(props: { dl: DuLieuApp }) {
+  const { dl } = props
+  const [amDau, setAmDau] = useState('b')
+  const [van, setVan] = useState('an')
+  const [thanh, setThanh] = useState<ThanhId>('huyen')
+  const kq = useMemo(() => chayMayGhep(dl, amDau, van, thanh), [dl, amDau, van, thanh])
+  return (
+    <>
+      <h2>Dữ liệu</h2>
+      <ul>
+        <li>{dl.chuCai.length} chữ cái, {dl.amDau.length - 1} âm đầu, {dl.van.length} vần, {dl.thanh.length} thanh</li>
+        <li>{dl.tieng.length.toLocaleString('vi')} tiếng viết đúng chính tả; kiểu đặt dấu: {dl.kieuDatDau === 'moi' ? 'hoà, thuỷ' : 'hòa, thủy'}</li>
+        <li>Lộ trình: {Object.keys(dl.loTrinh).join(', ')}</li>
+        <li>File thu âm thật: {dl.fileAm.length} (còn lại dùng giọng máy)</li>
+        <li>Giọng đọc tiếng Việt trên máy này: {coGiongViet() ? 'có' : 'chưa thấy (cài giọng Tiếng Việt trong cài đặt máy để bé nghe được)'}</li>
+      </ul>
+
+      <h2>Thử ghép</h2>
+      <div className="thu-ghep">
+        <select aria-label="Âm đầu" value={amDau} onChange={(e) => setAmDau(e.target.value)}>
+          {dl.amDau.map((a) => <option key={a.am} value={a.am}>{a.am || '(không)'}</option>)}
+        </select>
+        <select aria-label="Vần" value={van} onChange={(e) => setVan(e.target.value)}>
+          {dl.van.map((v) => <option key={v.van} value={v.van}>{v.van}</option>)}
+        </select>
+        <select aria-label="Thanh" value={thanh} onChange={(e) => setThanh(e.target.value as ThanhId)}>
+          {dl.thanh.map((t) => <option key={t.id} value={t.id}>{t.ten}</option>)}
+        </select>
+      </div>
+      {kq?.hopLe && <p><strong className="tieng-vua">{kq.tieng}</strong> · đánh vần: {[...kq.nhipVan, ...kq.nhip].join(' – ')}</p>}
+      {kq && !kq.hopLe && <p>Không ghép được ({kq.lyDo}). Lời nhắc cho bé: “{kq.loiNhac}”</p>}
+    </>
+  )
+}
+
+function TaoHoSoMoi(props: { xong: () => void }) {
   const [ten, setTen] = useState('')
   const [chuaNoi, setChuaNoi] = useState(false)
   return (
     <div className="hang-nut-nl">
       <input type="text" placeholder="Tên bé mới" value={ten} onChange={(e) => setTen(e.target.value)} />
       <label><input type="checkbox" checked={chuaNoi} onChange={(e) => setChuaNoi(e.target.checked)} /> Chưa nói được</label>
-      <button type="button" onClick={() => { if (ten.trim()) { taoHoSo(ten, chuaNoi); setTen('') } }}>Thêm hồ sơ</button>
+      <button type="button" onClick={() => { if (ten.trim()) { taoHoSo(ten, chuaNoi); setTen(''); props.xong() } }}>Thêm hồ sơ</button>
     </div>
   )
 }
@@ -218,7 +312,7 @@ function CaiDatGioHoc() {
   const gioMo = new Date(td.nghiDen).toLocaleString('vi', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })
   const lyDo = td.lyDoNghi === 'khung' ? 'ngoài khung giờ học' : td.lyDoNghi === 'ngay' ? 'đã học đủ giờ hôm nay' : 'hết phiên, đang nghỉ mắt'
   return (
-    <div>
+    <div className="nhom-cai-dat">
       <div className="hang-cai-dat">
         <label htmlFor="gh-phien">Mỗi phiên học</label>
         <select id="gh-phien" value={td.phutMoiPhien} onChange={(e) => datGioHoc({ phutMoiPhien: Number(e.target.value) })}>
@@ -272,11 +366,13 @@ function CaiDatGioHoc() {
   )
 }
 
-function CaiDatBai(props: { cd: CaiDat }) {
-  const { cd } = props
+function CaiDatBai() {
+  const cd = useCaiDat()
   const dat = datCaiDat
   return (
-    <div>
+    <>
+    <h2>Cách học</h2>
+    <div className="nhom-cai-dat">
       <div className="hang-cai-dat">
         <label htmlFor="cd-solua">Số lựa chọn</label>
         <select id="cd-solua" value={cd.soLuaChon} onChange={(e) => dat({ soLuaChon: Number(e.target.value) as 2 | 4 | 6 })}>
@@ -317,7 +413,10 @@ function CaiDatBai(props: { cd: CaiDat }) {
         <label htmlFor="cd-nhay">Tự sang bước kế tiếp</label>
         <input id="cd-nhay" type="checkbox" checked={!cd.khongTuNhayBuoc} onChange={(e) => dat({ khongTuNhayBuoc: !e.target.checked })} />
       </div>
-      <p className="ghi-chu-nmo">Tắt = bấm nút ▶️ mới sang bước (bé có thời gian thưởng thức lời khen).</p>
+      <p className="ghi-chu-nmo">Tắt = bấm nút <BieuTuong ten="tiep" /> mới sang bước (bé có thời gian thưởng thức lời khen).</p>
+    </div>
+    <h2>Bảng tiếng và Chữ cái</h2>
+    <div className="nhom-cai-dat">
       <div className="hang-cai-dat">
         <label htmlFor="cd-khoa">Bảng tiếng: chọn tiếng tiếp sau</label>
         <select id="cd-khoa" value={cd.khoaBangTieng} onChange={(e) => dat({ khoaBangTieng: Number(e.target.value) as CaiDat['khoaBangTieng'] })}>
@@ -336,12 +435,15 @@ function CaiDatBai(props: { cd: CaiDat }) {
         </select>
       </div>
       <p className="ghi-chu-nmo">
-        Ở Chữ cái và Bảng tiếng: app đọc mẫu, bé chạm 🎤 rồi đọc to, máy nghe đúng mới sang chữ tiếp theo.
+        Ở Chữ cái và Bảng tiếng: app đọc mẫu, bé chạm <BieuTuong ten="mic" /> rồi đọc to, máy nghe đúng mới sang chữ tiếp theo.
         Bé đọc sai 2 lần (hoặc máy không nghe được) thì hiện nút 👍 để ba mẹ xác nhận.
         {coNhanGiong()
           ? ' iPhone/iPad: cần bật Đọc chính tả (Cài đặt › Cài đặt chung › Bàn phím) và cho phép micro.'
           : ' Trình duyệt này không nhận được giọng nói: chỉ dùng nút 👍 của ba mẹ.'}
       </p>
+    </div>
+    <h2>Tập viết</h2>
+    <div className="nhom-cai-dat">
       <div className="hang-cai-dat">
         <label htmlFor="cd-viet">Tập viết: chấm nét</label>
         <select id="cd-viet" value={cd.doKhoViet} onChange={(e) => dat({ doKhoViet: Number(e.target.value) as CaiDat['doKhoViet'] })}>
@@ -357,6 +459,9 @@ function CaiDatBai(props: { cd: CaiDat }) {
           {[1, 2, 3].map((n) => <option key={n} value={n}>{n} lần</option>)}
         </select>
       </div>
+    </div>
+    <h2>Bài học</h2>
+    <div className="nhom-cai-dat">
       <p className="ghi-chu-nmo">Mỗi bài học đi theo chặng: 🔁 Ôn bài cũ → 🌱 Học chữ mới → 📖 Đọc → ✏️ Viết → 🎮 Trò chơi → 📚 Kể chuyện → ⭐ Tổng kết. Ba mẹ tắt được từng chặng thêm bên dưới.</p>
       <div className="hang-cai-dat">
         <label htmlFor="cd-on-cu">Bài học mở đầu bằng ôn bài cũ</label>
@@ -393,11 +498,14 @@ function CaiDatBai(props: { cd: CaiDat }) {
           <option value={3}>khó — đổi nét chữ</option>
         </select>
       </div>
+    </div>
+    <h2>Lộ trình và trang chủ</h2>
+    <div className="nhom-cai-dat">
       <div className="hang-cai-dat">
         <label htmlFor="cd-lo-trinh">Học theo lộ trình: chưa xong bài trước thì chưa vào được bài sau</label>
         <input id="cd-lo-trinh" type="checkbox" checked={cd.hocTheoLoTrinh} onChange={(e) => dat({ hocTheoLoTrinh: e.target.checked })} />
       </div>
-      <p className="ghi-chu-nmo">Áp dụng cho Bài học, Hành trình, Tập viết, Chữ nhám, Bảng tiếng, Nối điểm và Hình học. Tắt thì bé vào được mọi bài; tiến độ của bé vẫn giữ nguyên. Muốn mở tới một bài nhất định thì dùng ô "Mở tới bài" ở phần báo cáo phía trên.</p>
+      <p className="ghi-chu-nmo">Áp dụng cho Bài học, Hành trình, Tập viết, Chữ nhám, Bảng tiếng, Nối điểm và Hình học. Tắt thì bé vào được mọi bài; tiến độ của bé vẫn giữ nguyên. Muốn mở tới một bài nhất định thì dùng ô "Mở tới bài" ở mục Tiến độ và báo cáo.</p>
       <div className="hang-cai-dat">
         <label htmlFor="cd-ke-viec">Trang chủ kiểu "kệ việc" (Montessori): chỉ bày 3–4 việc vừa sức để bé tự chọn</label>
         <input id="cd-ke-viec" type="checkbox" checked={cd.keViec} onChange={(e) => dat({ keViec: e.target.checked })} />
@@ -414,21 +522,22 @@ function CaiDatBai(props: { cd: CaiDat }) {
         </div>
       )}
     </div>
+    </>
   )
 }
 
 const CAU_NGHE_THU = ['Chào con!', 'Hôm nay mình cùng tập đọc nhé.', 'Bà bế bé.']
 
 /** Chọn giọng tiếng Việt có trên máy, phong cách đọc kiểu MC, và có dùng bản thu hay không. */
-function CaiDatGiongDoc(props: { cd: CaiDat }) {
-  const { cd } = props
+function CaiDatGiongDoc() {
+  const cd = useCaiDat()
   const [ds, setDs] = useState(danhSachGiongViet)
   useEffect(() => theoDoiGiong(() => setDs(danhSachGiongViet())), [])
   // Đổi xong đọc thử ngay trong lần chạm (iPhone/iPad chỉ cho phát tiếng như vậy).
   const dat = (p: Partial<CaiDat>) => { datCaiDat(p); void doc(CAU_NGHE_THU) }
   const coGiongDaChon = ds.some((g) => g.voiceURI === cd.giongMay)
   return (
-    <div>
+    <div className="nhom-cai-dat">
       <div className="hang-cai-dat">
         <label htmlFor="gd-giong">Giọng</label>
         <select id="gd-giong" value={coGiongDaChon ? cd.giongMay : ''} onChange={(e) => dat({ giongMay: e.target.value })}>
@@ -447,25 +556,25 @@ function CaiDatGiongDoc(props: { cd: CaiDat }) {
           {CAC_PHONG_CACH.map((p) => <option key={p} value={p}>{PHONG_CACH[p].ten}</option>)}
         </select>
       </div>
-      <p className="ghi-chu-nmo">MC truyền cảm: trầm, chậm rãi. MC thiếu nhi: trong, vui. MC bản tin: rõ, dứt khoát. Kể chuyện: chậm, nghỉ lâu. Phong cách chỉ áp dụng cho giọng máy. Tốc độ đọc ở phần Cài đặt cho bé vẫn được tính.</p>
+      <p className="ghi-chu-nmo">MC truyền cảm: trầm, chậm rãi. MC thiếu nhi: trong, vui. MC bản tin: rõ, dứt khoát. Kể chuyện: chậm, nghỉ lâu. Phong cách chỉ áp dụng cho giọng máy. Tốc độ đọc ở mục Cài đặt cho bé vẫn được tính.</p>
       <div className="hang-cai-dat">
         <label htmlFor="gd-thu">Ưu tiên giọng người thật đã thu trong Phòng thu</label>
         <input id="gd-thu" type="checkbox" checked={cd.dungGiongThu} onChange={(e) => datCaiDat({ dungGiongThu: e.target.checked })} />
       </div>
       <p className="ghi-chu-nmo">Chữ nào có bản thu thì phát bản thu, còn lại dùng giọng máy ở trên. Tắt thì luôn dùng giọng máy.</p>
       <div className="hang-nut-nl">
-        <button type="button" onClick={() => void doc(CAU_NGHE_THU)}>🔊 Nghe thử</button>
+        <button type="button" onClick={() => void doc(CAU_NGHE_THU)}><BieuTuong ten="loa" /> Nghe thử</button>
       </div>
     </div>
   )
 }
 
 /** Luật trò Bắn bong bóng chữ: điểm thắng/thua, trừ điểm, tốc độ, chữ trên bóng. */
-function CaiDatBongBong(props: { cd: CaiDat }) {
-  const bb = props.cd.bongBong
+function CaiDatBongBong() {
+  const bb = useCaiDat().bongBong
   const dat = (p: Partial<CauHinhBongBong>) => datCaiDat({ bongBong: { ...bb, ...p } })
   return (
-    <div>
+    <div className="nhom-cai-dat">
       <div className="hang-cai-dat">
         <label htmlFor="bb-thang">Thắng khi đạt</label>
         <select id="bb-thang" value={bb.diemThang} onChange={(e) => dat({ diemThang: Number(e.target.value) as CauHinhBongBong['diemThang'] })}>
@@ -570,18 +679,21 @@ function QuanLyAnh() {
       <p className="ghi-chu-nmo">Ví dụ: từ “bà” → ảnh bà ngoại. Từ có ảnh thật sẽ hiện trong bài học thay cho hình vẽ.</p>
       <div className="hang-nut-nl">
         <input type="text" placeholder="Từ (vd: bà)" value={tu} onChange={(e) => setTu(e.target.value)} />
-        <input type="file" accept="image/*" aria-label="Chọn ảnh cho từ" onChange={(e) => { void chon(e.target.files?.[0]) }} />
+        <label className="nut-file">Chọn ảnh
+          <input type="file" accept="image/*" onChange={(e) => { void chon(e.target.files?.[0]); e.target.value = '' }} />
+        </label>
       </div>
       {danhSach.length > 0 && (
         <ul>
           {danhSach.map((t) => (
             <li key={t} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               🖼️ {t}
-              <button type="button" aria-label={`Xoá ảnh của ${t}`} onClick={async () => { await xoaAnh(t); setDanhSach(await danhSachTuCoAnh()) }}>✖</button>
+              <button type="button" aria-label={`Xoá ảnh của ${t}`} onClick={async () => { await xoaAnh(t); setDanhSach(await danhSachTuCoAnh()) }}><BieuTuong ten="dong" /></button>
             </li>
           ))}
         </ul>
       )}
+      <p className="ghi-chu-nmo">Ảnh trong trò Nhìn hình đoán chữ lấy từ Wikimedia Commons: <a href={`${import.meta.env.BASE_URL}data/nguon-anh.html`} target="_blank" rel="noreferrer">tác giả và giấy phép từng ảnh</a>.</p>
     </div>
   )
 }

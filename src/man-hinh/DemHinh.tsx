@@ -5,6 +5,7 @@ import {
   cacLuaChon, daySoDem, doVatTiep, loiCo, luuPhamVi, nhipDem, phamViDaLuu, type DoVat, type PhamVi,
 } from '../logic/dem-hinh.ts'
 import { HoanThanh, KhungMan, NutLoa, type Di } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 const SO_LUOT = 8
 
@@ -124,7 +125,7 @@ export function DemHinh(props: { di: Di; nav: ReactNode }) {
 
   const cuoi = dem[dem.length - 1]
   const ben = (
-    <button type="button" className="nut-tron" aria-label="Đếm cùng con" onClick={demCung}>🔊</button>
+    <button type="button" className="nut-tron" aria-label="Đếm cùng con" onClick={demCung}><BieuTuong ten="loa" /></button>
   )
 
   return (

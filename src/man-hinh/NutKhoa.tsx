@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { ManHinh } from '../App.tsx'
 import { datKhoa } from '../logic/khoa-man.ts'
 import { HoiPhuHuynh } from './CongPhuHuynh.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
+import { HopThoai } from './HopThoai.tsx'
 
 /** Giữ bao lâu thì khoá (bé bấm lướt không khoá nhầm). */
 export const GIU_MS = 2000
@@ -69,14 +71,12 @@ export function NutKhoa(props: { man: ManHinh; khoa: ManHinh | undefined }) {
   if (props.khoa) {
     return (
       <>
-        <button type="button" className="nut-khoa dang-khoa" aria-label="Mở khoá (dành cho người lớn)" onClick={() => setHoi(true)}>🔒</button>
+        <button key="dang-khoa" type="button" className="nut-khoa dang-khoa" aria-label="Mở khoá (dành cho người lớn)" onClick={() => setHoi(true)}><BieuTuong ten="khoa" /></button>
         {hoi && (
-          <div className="lop-phu" role="dialog" aria-modal="true" aria-label="Mở khoá">
-            <div className="hop-phu">
-              <HoiPhuHuynh loiHoi="Ba mẹ trả lời để mở khoá" khiDung={() => { setHoi(false); datKhoa(undefined); thoatToanManHinh() }} />
-              <button type="button" className="nut-phu" onClick={() => setHoi(false)}>Đóng</button>
-            </div>
-          </div>
+          <HopThoai nhan="Mở khoá" dong={() => setHoi(false)}>
+            <HoiPhuHuynh loiHoi="Ba mẹ trả lời để mở khoá" khiDung={() => { setHoi(false); datKhoa(undefined); thoatToanManHinh() }} />
+            <button type="button" className="nut-phu" onClick={() => setHoi(false)}>Đóng</button>
+          </HopThoai>
         )}
       </>
     )
@@ -84,11 +84,11 @@ export function NutKhoa(props: { man: ManHinh; khoa: ManHinh | undefined }) {
 
   return (
     <>
-      <button type="button" className={`nut-khoa ${dangGiu ? 'dang-giu' : ''}`} aria-label="Khoá màn hình học: người lớn giữ 2 giây"
+      <button key="chua-khoa" type="button" className={`nut-khoa ${dangGiu ? 'dang-giu' : ''}`} aria-label="Khoá màn hình học: người lớn giữ 2 giây"
         style={{ ['--giu' as string]: `${GIU_MS}ms` }}
         onPointerDown={batDauGiu} onPointerUp={buongTay} onPointerLeave={buongTay} onPointerCancel={buongTay}
         onContextMenu={(e) => e.preventDefault()}>
-        🔓
+        <BieuTuong ten="mo-khoa" />
       </button>
       {nhac && <p className="nhac-khoa" role="status">Ba mẹ giữ nút 2 giây để khoá bé ở màn này</p>}
     </>

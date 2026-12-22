@@ -4,6 +4,7 @@ import type { DuLieuApp } from '../du-lieu.ts'
 import { tenThanh } from '../engine/danh-van.ts'
 import { datDauThanh, type ThanhId } from '../engine/thanh.ts'
 import { KhungMan, type Di } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 const TIENG_GOC = [
   { amDau: 'm', van: 'a' },
@@ -28,7 +29,7 @@ export function ThanhDieu(props: { dl: DuLieuApp; di: Di }) {
 
   return (
     <KhungMan di={props.di} tieuDe="Dấu thanh"
-      ben={<button type="button" className="nut-tron" aria-label="Đổi tiếng" onClick={() => { setGoc((goc + 1) % TIENG_GOC.length); setThanh('ngang') }}>🔄</button>}>
+      ben={<button type="button" className="nut-tron" aria-label="Đổi tiếng" onClick={() => { setGoc((goc + 1) % TIENG_GOC.length); setThanh('ngang') }}><BieuTuong ten="doi" /></button>}>
       <section className="the-tieng">
         <button type="button" className="tieng-lon" onClick={() => doc(tieng)}>{tieng}</button>
       </section>

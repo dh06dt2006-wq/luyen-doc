@@ -11,6 +11,7 @@ import { NHOM_DE_LAN } from '../logic/nghe-tim.ts'
 import { ghiTraLoi } from '../logic/tien-do.ts'
 import { KhungMan, type Di } from './chung.tsx'
 import { NutVeTroChoi } from './TroChoi.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 interface Bong { id: number; chu: string; trai: number; ms: number; mau: string; lac: number }
 
@@ -152,7 +153,7 @@ export function BongBong(props: { dl: DuLieuApp; di: Di }) {
           {ketQua === 'thang'
             ? <><p className="bb-ket" aria-hidden>🏆🎈🎉</p><p className="bb-loi">Con thắng rồi! {diem} điểm</p></>
             : <><p className="bb-ket" aria-hidden>🎈💨</p><p className="bb-loi">Mình chơi lại nhé!</p></>}
-          <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={() => { doc('Chơi lại'); choiLai() }}>🔁</button>
+          <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={() => { doc('Chơi lại'); choiLai() }}><BieuTuong ten="choi-lai" /></button>
         </section>
       </KhungMan>
     )
@@ -163,7 +164,7 @@ export function BongBong(props: { dl: DuLieuApp; di: Di }) {
     <KhungMan di={props.di} tieuDe="Bắn bong bóng" ben={ben} lop="man-bong-bong">
       <div className="bb-tren">
         <button type="button" className="bb-nghe" aria-label="Nghe lại chữ cần bắn" onClick={() => doc(loiGoi)}>
-          <span aria-hidden>🔊</span>
+          <span aria-hidden><BieuTuong ten="loa" /></span>
           {ch.hienChu && <span className="bb-chu-dich" style={{ fontSize: `${48 * Math.max(0.5, heSoCo(dich.chu))}px` }}>{dich.chu}</span>}
         </button>
         <div className={`bb-diem ${diem < 0 ? 'am' : ''}`} aria-label={`Điểm: ${diem} trên ${ch.diemThang}`}>

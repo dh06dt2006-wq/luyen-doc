@@ -11,21 +11,23 @@ import { NutTieuDe, type Di } from './chung.tsx'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { keViec } from '../logic/ke-viec.ts'
 import { loiHomNay, viecHomNay } from '../logic/hom-nay.ts'
+import { BieuTuong } from './BieuTuong.tsx'
+import { HopThoai } from './HopThoai.tsx'
 
 const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
-  { man: 'bai-hoc', bieuTuong: '📖', ten: 'Bài học', mau: '#ffadad' },
-  { man: 'hanh-trinh', bieuTuong: '🗺️', ten: 'Hành trình', mau: '#e9d5ff' },
-  { man: 'doc-truyen', bieuTuong: '📚', ten: 'Đọc truyện', mau: '#b5ead7' },
-  { man: 'chu-cai', bieuTuong: '🔤', ten: 'Chữ cái', mau: '#ffd6a5' },
-  { man: 'so-dem', bieuTuong: '🔢', ten: 'Số đếm', mau: '#d0f4de' },
-  { man: 'tro-am', bieuTuong: '🎧', ten: 'Trò chơi âm', mau: '#ffe5b4' },
-  { man: 'nghe-tim', bieuTuong: '👂', ten: 'Nghe và tìm', mau: '#caffbf' },
-  { man: 'phan-biet', bieuTuong: '🔍', ten: 'Phân biệt chữ', mau: '#9bf6ff' },
-  { man: 'thanh-dieu', bieuTuong: '🎵', ten: 'Dấu thanh', mau: '#ffc6ff' },
-  { man: 'tap-viet', bieuTuong: '✏️', ten: 'Tập viết', mau: '#ffd6e8' },
-  { man: 'ghep-van', bieuTuong: '🧩', ten: 'Ghép vần', mau: '#fdffb6' },
-  { man: 'bang-tieng', bieuTuong: '📋', ten: 'Bảng tiếng', mau: '#bdb2ff' },
-  { man: 'tro-choi', bieuTuong: '🎮', ten: 'Trò chơi', mau: '#a0c4ff' },
+  { man: 'bai-hoc', bieuTuong: '📖', ten: 'Bài học', mau: 'var(--o-do)' },
+  { man: 'hanh-trinh', bieuTuong: '🗺️', ten: 'Hành trình', mau: 'var(--o-tim)' },
+  { man: 'doc-truyen', bieuTuong: '📚', ten: 'Đọc truyện', mau: 'var(--o-bac-ha)' },
+  { man: 'chu-cai', bieuTuong: '🔤', ten: 'Chữ cái', mau: 'var(--o-cam)' },
+  { man: 'so-dem', bieuTuong: '🔢', ten: 'Số đếm', mau: 'var(--o-la)' },
+  { man: 'tro-am', bieuTuong: '🎧', ten: 'Trò chơi âm', mau: 'var(--o-cam)' },
+  { man: 'nghe-tim', bieuTuong: '👂', ten: 'Nghe và tìm', mau: 'var(--o-la)' },
+  { man: 'phan-biet', bieuTuong: '🔍', ten: 'Phân biệt chữ', mau: 'var(--o-troi)' },
+  { man: 'thanh-dieu', bieuTuong: '🎵', ten: 'Dấu thanh', mau: 'var(--o-tim)' },
+  { man: 'tap-viet', bieuTuong: '✏️', ten: 'Tập viết', mau: 'var(--o-hong)' },
+  { man: 'ghep-van', bieuTuong: '🧩', ten: 'Ghép vần', mau: 'var(--o-vang)' },
+  { man: 'bang-tieng', bieuTuong: '📋', ten: 'Bảng tiếng', mau: 'var(--o-cham)' },
+  { man: 'tro-choi', bieuTuong: '🎮', ten: 'Trò chơi', mau: 'var(--o-duong)' },
 ]
 
 /** Trang chủ: first–then (GĐ3.4) + Kho báu đổi quà bằng sao (GĐ4.1). */
@@ -62,7 +64,7 @@ export function TrangChu(props: { di: Di; dl: DuLieuApp }) {
         <h1 className="tieu-de lon">
           <NutTieuDe tieuDe="Luyện Đọc" loi={['Luyện Đọc', 'Con chọn một ô để học nhé']} />
         </h1>
-        <button type="button" className="nut-tron nho" aria-label="Dành cho người lớn" onClick={() => props.di('cong')}>⚙️</button>
+        <button type="button" className="nut-tron nho" aria-label="Dành cho người lớn" onClick={() => props.di('cong')}><BieuTuong ten="cai-dat" /></button>
       </header>
       {nhacHoc && (
         <button type="button" className="nhac-den-gio" onClick={() => { doc('Đến giờ học rồi'); props.di('bai-hoc') }}>
@@ -102,7 +104,7 @@ export function TrangChu(props: { di: Di; dl: DuLieuApp }) {
         {canOn > 0 && (
           <button type="button" className="nut-on-tap" aria-label={`Ôn tập hôm nay, ${canOn} chữ`}
             onClick={() => { doc('Ôn tập hôm nay'); props.di('on-tap') }}>
-            🔁 Ôn tập hôm nay <span className="so-on">{Math.min(canOn, 8)}</span>
+            <BieuTuong ten="choi-lai" /> Ôn tập hôm nay <span className="so-on">{Math.min(canOn, 8)}</span>
           </button>
         )}
         <nav className="luoi-o">
@@ -134,7 +136,7 @@ export function TrangChu(props: { di: Di; dl: DuLieuApp }) {
         <section className="hom-nay" aria-label="Hôm nay con đã làm">
           <h2 className="hom-nay-tieu-de">
             Hôm nay con đã làm
-            <button type="button" className="nut-tron nho" aria-label="Nghe" onClick={docHomNay}>🔊</button>
+            <button type="button" className="nut-tron nho" aria-label="Nghe" onClick={docHomNay}><BieuTuong ten="loa" /></button>
           </h2>
           {viec.phut > 0 && <p className="hom-nay-phut">⏱️ {viec.phut} phút</p>}
           {[...viec.chu, ...viec.van, ...viec.tieng].length ? (
@@ -147,12 +149,10 @@ export function TrangChu(props: { di: Di; dl: DuLieuApp }) {
         </section>
       )}
       {quaVuaMua && (
-        <div className="modal-nen" onClick={() => setQuaVuaMua(undefined)}>
-          <div className="modal-hop" role="dialog" aria-label="Phần thưởng">
-            <p style={{ fontSize: 72, textAlign: 'center', margin: 0 }}>{quaVuaMua}</p>
-            <p className="sao-box">Quà của con!</p>
-          </div>
-        </div>
+        <HopThoai nhan="Phần thưởng" dong={() => setQuaVuaMua(undefined)}>
+          <p style={{ fontSize: 72, textAlign: 'center', margin: 0 }}>{quaVuaMua}</p>
+          <p className="sao-box">Quà của con!</p>
+        </HopThoai>
       )}
     </main>
   )

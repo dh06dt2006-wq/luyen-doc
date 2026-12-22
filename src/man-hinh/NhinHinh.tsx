@@ -4,6 +4,7 @@ import { doc, dungDoc, loiKhen, rung } from '../am-thanh.ts'
 import type { ChuDeHinh, KhoHinh, TuHinh } from '../engine/nhin-hinh.ts'
 import { duongAnh, soDaBiet, taiKhoHinh, taoLuotHinh, type CauHinh } from '../logic/nhin-hinh.ts'
 import { ghiHinh, layTienDo, themSao, useTienDo } from '../logic/tien-do.ts'
+import { BieuTuong } from './BieuTuong.tsx'
 import { HoanThanh, KhungMan, type Di } from './chung.tsx'
 import { NutVeTroChoi } from './TroChoi.tsx'
 
@@ -22,7 +23,7 @@ export function NhinHinh(props: { di: Di }) {
     return (
       <KhungMan di={props.di} tieuDe={TEN} ben={<NutVeTroChoi di={props.di} />}>
         <section className="hoan-thanh">
-          {loi ? <button type="button" className="nut-chinh" aria-label="Tải lại" onClick={taiLai}>🔁</button> : <p className="sao-lon" aria-busy="true">⏳</p>}
+          {loi ? <button type="button" className="nut-chinh" aria-label="Tải lại" onClick={taiLai}><BieuTuong ten="choi-lai" /></button> : <p className="sao-lon" aria-busy="true">⏳</p>}
         </section>
       </KhungMan>
     )
@@ -86,9 +87,9 @@ function Album(props: { di: Di; cd: ChuDeHinh; ds: TuHinh[]; ve: () => void; cho
         <AnhTo t={t} cham={() => doc(t.tu)} />
         <TheKienThuc t={t} />
         <div className="nh-hang-nut">
-          <button type="button" className="nut-tron" aria-label="Hình trước" onClick={() => xem(i - 1)}>⬅️</button>
-          <button type="button" className="nut-tron loa" aria-label="Nghe lại" onClick={() => doc([t.tu, t.kienThuc])}>🔊</button>
-          <button type="button" className="nut-tron" aria-label="Hình sau" onClick={() => xem(i + 1)}>➡️</button>
+          <button type="button" className="nut-tron" aria-label="Hình trước" onClick={() => xem(i - 1)}><BieuTuong ten="lui" /></button>
+          <button type="button" className="nut-tron loa" aria-label="Nghe lại" onClick={() => doc([t.tu, t.kienThuc])}><BieuTuong ten="loa" /></button>
+          <button type="button" className="nut-tron" aria-label="Hình sau" onClick={() => xem(i + 1)}><BieuTuong ten="toi" /></button>
         </div>
       </KhungMan>
     )
@@ -96,7 +97,7 @@ function Album(props: { di: Di; cd: ChuDeHinh; ds: TuHinh[]; ve: () => void; cho
   return (
     <KhungMan di={props.di} tieuDe={cd.ten} huongDan={huongDan} ben={<NutVe ve={props.ve} />}>
       <div className="nh-hang-nut tren">
-        <button type="button" className="nut-chinh" onClick={props.choi}>▶️ Đoán chữ</button>
+        <button type="button" className="nut-chinh" onClick={props.choi}><BieuTuong ten="tiep" /> Đoán chữ</button>
       </div>
       <section className="nh-album">
         {ds.map((t, k) => (
@@ -166,8 +167,8 @@ function Choi(props: { di: Di; cd: ChuDeHinh; ds: TuHinh[]; kho: KhoHinh; ve: ()
         <>
           <TheKienThuc t={dich} />
           <div className="nh-hang-nut">
-            <button type="button" className="nut-tron loa" aria-label="Nghe lại" onClick={() => doc([dich.tu, dich.kienThuc])}>🔊</button>
-            <button type="button" className="nut-chinh" aria-label="Hình tiếp theo" onClick={tiep}>➡️</button>
+            <button type="button" className="nut-tron loa" aria-label="Nghe lại" onClick={() => doc([dich.tu, dich.kienThuc])}><BieuTuong ten="loa" /></button>
+            <button type="button" className="nut-chinh" aria-label="Hình tiếp theo" onClick={tiep}><BieuTuong ten="toi" /></button>
           </div>
         </>
       ) : (
@@ -179,7 +180,7 @@ function Choi(props: { di: Di; cd: ChuDeHinh; ds: TuHinh[]; kho: KhoHinh; ve: ()
             ))}
           </section>
           <div className="nh-hang-nut">
-            <button type="button" className="nut-tron loa" aria-label="Nghe các đáp án" onClick={ngheDapAn}>🔊</button>
+            <button type="button" className="nut-tron loa" aria-label="Nghe các đáp án" onClick={ngheDapAn}><BieuTuong ten="loa" /></button>
           </div>
         </>
       )}

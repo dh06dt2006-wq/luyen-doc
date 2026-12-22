@@ -10,6 +10,7 @@ import { useTienDo } from '../logic/tien-do.ts'
 import { tuUngDung } from '../logic/tu-ung-dung.ts'
 import { ChoDocLai } from './ChoDocLai.tsx'
 import { DauThanh, KhungMan, type Di } from './chung.tsx'
+import { BieuTuong } from './BieuTuong.tsx'
 
 /**
  * Module 2: bảng lưới tiếng như trong sách (ba bà bá bả bã bạ), chạm ô nào đọc ô đó.
@@ -183,7 +184,7 @@ export function BangTieng(props: { dl: DuLieuApp; di: Di }) {
                 </span>
                 {chon.viDu && chon.viDu !== chon.tieng && <span className="danh-van-vi-du">{chon.viDu}</span>}
               </button>
-            ) : <span className="goi-y-danh-van" aria-label="Chạm vào một tiếng để nghe đánh vần">👆 🔊</span>}
+            ) : <span className="goi-y-danh-van" aria-label="Chạm vào một tiếng để nghe đánh vần">👆 <BieuTuong ten="loa" /></span>}
           </div>
           {choDoc && (
             <ChoDocLai key={choDoc.tieng} chu={choDoc.tieng} dapAn={[choDoc.tieng]}
@@ -216,7 +217,7 @@ export function BangTieng(props: { dl: DuLieuApp; di: Di }) {
                           setDaNghe((s) => new Set([...s, ...caDong]))
                         }}>
                         <span className="chu-dong">{h.nhan}</span>
-                        <span className="loa-dong" aria-hidden>🔊</span>
+                        <span className="loa-dong" aria-hidden><BieuTuong ten="loa" /></span>
                       </button>
                     </th>
                     {CAC_THANH.map((t) => {
