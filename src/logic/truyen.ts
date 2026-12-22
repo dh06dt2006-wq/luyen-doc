@@ -347,11 +347,13 @@ export function tiengCuaTruyen(t: Truyen): string[] {
  * undefined: có tiếng không có trong bảng tiếng (viết sai) hoặc lộ trình chưa dạy.
  */
 export function baiCanHoc(t: Truyen, loTrinh: BaiHoc[], traCuu: Map<string, Tieng>): number | undefined {
+  // Tính phần đã mở của mỗi bài một lần cho cả truyện, không tính lại theo từng tiếng.
+  const mo: ReturnType<typeof daMoToiBai>[] = []
   let lon = 1
   for (const x of tiengCuaTruyen(t)) {
     const tg = traCuu.get(x)
     if (!tg) return undefined
-    const k = loTrinh.findIndex((_, i) => docDuoc(tg, daMoToiBai(loTrinh, i + 1)))
+    const k = loTrinh.findIndex((_, i) => docDuoc(tg, (mo[i] ??= daMoToiBai(loTrinh, i + 1))))
     if (k < 0) return undefined
     lon = Math.max(lon, k + 1)
   }
