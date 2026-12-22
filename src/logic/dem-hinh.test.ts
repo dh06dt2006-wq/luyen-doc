@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  cacLuaChon, daySoDem, DO_VAT, doVatTiep, loiCo, loiHoiDem, loiPhepTinh, loiThemBot, nhipDem, taoPhepTinh,
+  cacLuaChon, cacPhanDem, daySoDem, DO_VAT, doVatTiep, LOI_HANG_TREN, LOI_TRAI_PHAI, LOI_TREN_DUOI, loiChamSai, loiCo, loiHoiDem,
+  loiPhepTinh, loiThemBot, loiThuTu, nhipDem, soCotDem, taoPhepTinh,
 } from './dem-hinh.ts'
 
 /** Rng cố định để test lặp lại được. */
@@ -23,21 +24,48 @@ describe('Đếm hình', () => {
   it('phạm vi 10, 8 lượt: không lặp số nào', () => {
     expect(new Set(daySoDem(8, 10, rngTu(7))).size).toBe(8)
   })
-  it('3 lựa chọn: có số đúng, khác nhau, xếp tăng dần, trong phạm vi', () => {
+  it('3 lựa chọn: có số đúng, khác nhau, trong phạm vi', () => {
     for (let n = 1; n <= 10; n++) {
       for (let h = 1; h < 20; h++) {
         const c = cacLuaChon(n, 10, rngTu(h))
         expect(c).toHaveLength(3)
         expect(c).toContain(n)
         expect(new Set(c).size).toBe(3)
-        expect([...c].sort((a, b) => a - b)).toEqual(c)
         c.forEach((x) => { expect(x).toBeGreaterThanOrEqual(1); expect(x).toBeLessThanOrEqual(10) })
       }
     }
   })
-  it('lựa chọn là số gần số đúng để bé phải đếm', () => {
-    const c = cacLuaChon(5, 10, rngTu(3))
-    c.forEach((x) => expect(Math.abs(x - 5)).toBeLessThanOrEqual(2))
+  it('số đúng nằm đều ở cả ba ô, số sai ngẫu nhiên trong cả phạm vi', () => {
+    const rng = rngTu(3)
+    const viTri = [0, 0, 0]
+    const gap = new Set<number>()
+    for (let i = 0; i < 3000; i++) {
+      const c = cacLuaChon(5, 10, rng)
+      viTri[c.indexOf(5)]++
+      c.forEach((x) => gap.add(x))
+    }
+    viTri.forEach((v) => { expect(v).toBeGreaterThan(850); expect(v).toBeLessThan(1150) })
+    expect(gap.size).toBe(10)
+  })
+  it('xếp nhiều nhất 5 cột, 2 hàng; phạm vi 5 cũng gặp cách xếp nhiều hàng', () => {
+    for (let n = 1; n <= 10; n++) {
+      for (let h = 1; h < 50; h++) {
+        const cot = soCotDem(n, rngTu(h * 7919))
+        expect(cot).toBeLessThanOrEqual(5)
+        expect(cot).toBeGreaterThanOrEqual(1)
+        expect(Math.ceil(n / cot)).toBeLessThanOrEqual(2)
+      }
+    }
+    expect(soCotDem(5, () => 0)).toBe(3)
+    expect(soCotDem(5, () => 0.99)).toBe(5)
+  })
+  it('lời dặn thứ tự và lời nhắc khi chạm nhảy cóc', () => {
+    expect(loiThuTu(4, 4)).toEqual([LOI_TRAI_PHAI])
+    expect(loiThuTu(2, 1)).toEqual([LOI_TREN_DUOI])
+    expect(loiThuTu(5, 3)).toHaveLength(2)
+    expect(loiChamSai(2, 0, 3)).toBe(LOI_TRAI_PHAI)
+    expect(loiChamSai(3, 1, 3)).toBe(LOI_HANG_TREN)
+    expect(loiChamSai(1, 0, 1)).toBe(LOI_TREN_DUOI)
   })
   it('đồ vật lượt sau khác lượt trước', () => {
     for (const d of DO_VAT) for (let h = 1; h < 10; h++) expect(doVatTiep(d, rngTu(h))).not.toBe(d)
@@ -79,6 +107,16 @@ describe('Cộng trừ', () => {
       expect(p.a === truoc.a && p.b === truoc.b).toBe(false)
       truoc = p
     }
+  })
+  it('đếm xong từng phần: nhóm đầu, nhóm thêm/bớt, rồi cả hai theo thứ tự', () => {
+    const cong = { a: 3, b: 2, dau: '+' as const, kq: 5 }
+    expect(cacPhanDem(cong, 0)).toEqual([{ tu: 0, den: 3 }])
+    expect(cacPhanDem(cong, 1)).toEqual([{ tu: 3, den: 5 }])
+    expect(cacPhanDem(cong, 2)).toEqual([{ tu: 0, den: 3 }, { tu: 3, den: 5 }])
+    const tru = { a: 5, b: 2, dau: '-' as const, kq: 3 }
+    expect(cacPhanDem(tru, 0)).toEqual([{ tu: 0, den: 5 }])
+    expect(cacPhanDem(tru, 1)).toEqual([{ tu: 3, den: 5 }])
+    expect(cacPhanDem(tru, 2)).toEqual([{ tu: 0, den: 3 }])
   })
   it('lời từng bước', () => {
     const tao = { ten: 'quả táo', emoji: '🍎' }

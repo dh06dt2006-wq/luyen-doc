@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { doc, loiKhen, rung } from '../am-thanh.ts'
 import { docSo } from '../logic/doc-so.ts'
 import {
-  cacLuaChon, doVatTiep, loiCo, loiHoiDem, loiPhepTinh, loiThemBot, nhipDem, phamViDaLuu, taoPhepTinh,
+  cacLuaChon, cacPhanDem, doVatTiep, LOI_PHAN_KE, LOI_PHAN_NAY, loiChamSai, loiCo, loiHoiDem, loiPhepTinh, loiThemBot,
+  loiThuTu, nhipDem, phamViDaLuu, taoPhepTinh,
   type Dau, type DoVat, type PhamVi, type PhepTinh,
 } from '../logic/dem-hinh.ts'
 import { HoanThanh, KhungMan, type Di } from './chung.tsx'
-import { ChonPhamVi, VatDem } from './DemHinh.tsx'
+import { ChonPhamVi, useNhacKe, VatDem } from './DemHinh.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
 
 const SO_LUOT = 5
@@ -30,18 +31,25 @@ function taoLuot(loai: LoaiPhep, max: number, truoc?: Luot): Luot {
 /** Bước của một phép tính: 0 có, 1 thêm/bớt, 2 đếm, 3 chọn kết quả. */
 type Buoc = 0 | 1 | 2 | 3
 
-/** Số cột cho một nhóm đồ vật: ≤4 một hàng, nhiều hơn thì chia hai hàng. */
-const cotHienThi = (n: number) => n <= 4 ? n : Math.ceil(n / 2)
+/** Số cột cho một nhóm đồ vật: ≤3 một hàng, nhiều hơn thì chia hai hàng. */
+const cotHienThi = (n: number) => n <= 3 ? n : Math.ceil(n / 2)
 const cot = (n: number) => ({ '--cot': cotHienThi(n) }) as CSSProperties
+
+/** Dòng nhắc dưới hình khi bé đang đếm, theo bước. */
+const CHU_DEM: Record<Dau, string[]> = {
+  '+': ['Đếm phần đầu', 'Đếm phần thêm', 'Đếm tất cả'],
+  '-': ['Đếm tất cả', 'Đếm phần bớt đi', 'Đếm phần còn lại'],
+}
 
 const hoiBangMay = (p: PhepTinh) => `${docSo(p.a)} ${p.dau === '+' ? 'cộng' : 'trừ'} ${docSo(p.b)} bằng mấy?`
 
 /**
  * Cộng trừ bằng hình, đi từng bước để bé thấy phép tính "làm" gì:
- * 1. Có: hiện a đồ vật, app đếm và nói "Có ba quả táo".
- * 2. Thêm / Bớt: cộng thì b đồ vật mới bay vào nhóm thứ hai; trừ thì b đồ vật bị gạch, dời sang ô "bớt đi".
- * 3. Đếm: cộng thì gộp hai nhóm lại, bé đếm tất cả; trừ thì bé đếm số còn lại.
+ * 1. Có: hiện a đồ vật, bé đếm rồi app nói "Có ba quả táo".
+ * 2. Thêm / Bớt: cộng thì b đồ vật mới bay vào nhóm thứ hai; trừ thì b đồ vật bị gạch, dời sang ô "bớt đi". Bé đếm nhóm này.
+ * 3. Đếm: cộng thì gộp hai nhóm lại, bé đếm hết nhóm đầu rồi mới đếm tiếp nhóm thêm; trừ thì bé đếm số còn lại.
  * 4. Kết quả: bé chọn số, phép tính hiện đủ và app đọc "Ba cộng hai bằng năm".
+ * Mỗi bước phải đếm xong mới sang bước sau; trong một nhóm đếm từ trái qua phải, trên xuống dưới (xem cacPhanDem).
  * Phép tính ở trên lớn dần theo bước: 3 → 3 + 2 → 3 + 2 = ? → 3 + 2 = 5.
  */
 export function CongTru(props: { di: Di; nav: ReactNode }) {
@@ -50,27 +58,21 @@ export function CongTru(props: { di: Di; nav: ReactNode }) {
   const [iLuot, setILuot] = useState(0)
   const [luot, setLuot] = useState<Luot>(() => taoLuot('+', phamVi))
   const [buoc, setBuoc] = useState<Buoc>(0)
-  const [sang, setSang] = useState<number>()
-  const [dem, setDem] = useState<number[]>([])
+  const [dem, setDem] = useState(0)
   const [sai, setSai] = useState(0)
   const [sao, setSao] = useState(0)
   const [lac, setLac] = useState<number>()
   const [xong, setXong] = useState(false)
-  const lanLuot = useRef(0)
+  const [nhac, batNhac] = useNhacKe(`${iLuot}-${buoc}-${dem}`)
 
   const { p, vat } = luot
 
-  // Bước 1 tự chạy khi có phép tính mới: đếm nhóm đầu, tô sáng từng đồ vật.
   useEffect(() => {
-    const cua = lanLuot.current
-    doc([...nhipDem(luot.p.a), loiCo(luot.p.a, luot.vat)], {
-      khiDocNhip: (i) => { if (cua === lanLuot.current) setSang(i < luot.p.a ? i : undefined) },
-    }).then(() => { if (cua === lanLuot.current) setSang(undefined) })
+    doc([`Có mấy ${luot.vat.ten}?`, ...loiThuTu(luot.p.a, cotHienThi(luot.p.a))])
   }, [luot])
 
   const moiLuot = (l: Luot) => {
-    lanLuot.current++
-    setBuoc(0); setDem([]); setSai(0); setXong(false); setSang(undefined); setLac(undefined)
+    setBuoc(0); setDem(0); setSai(0); setXong(false); setLac(undefined)
     setLuot(l)
   }
 
@@ -83,9 +85,16 @@ export function CongTru(props: { di: Di; nav: ReactNode }) {
     return <HoanThanh di={props.di} tieuDe="Cộng trừ" sao={sao} choiLai={() => batDau(loai, phamVi)} />
   }
 
-  // Đồ vật nào bé đếm ở bước 3: cộng thì tất cả, trừ thì những cái còn lại (0..kq-1).
-  const soDem = p.kq
-  const demXong = dem.length >= soDem
+  // Các đồ vật phải đếm ở bước này luôn liền nhau: dau, dau + 1, …
+  const phan = cacPhanDem(p, buoc)
+  const dau = phan[0].tu
+  const soDem = phan[phan.length - 1].den - dau
+  const demXong = dem >= soDem
+  const ke = dau + dem
+  const phanDang = demXong ? undefined : phan.find((x) => ke < x.den)
+
+  /** Lời nói ngay khi vừa đếm xong bước này. */
+  const loiXongBuoc = buoc === 0 ? loiCo(p.a, vat) : buoc === 1 ? loiThemBot(p, vat) : hoiBangMay(p)
 
   const tiep = () => {
     rung()
@@ -95,34 +104,40 @@ export function CongTru(props: { di: Di; nav: ReactNode }) {
       if (moi < SO_LUOT) moiLuot(taoLuot(loai, phamVi, luot))
       return
     }
-    lanLuot.current++
-    setSang(undefined)
-    if (buoc === 0) { setBuoc(1); doc(loiThemBot(p, vat)) }
+    setDem(0)
+    if (buoc === 0) { setBuoc(1); doc([loiThemBot(p, vat), 'Con chạm để đếm nhé']) }
     else if (buoc === 1) { setBuoc(2); doc(loiHoiDem(p, vat)) }
   }
 
   const chamVat = (i: number) => {
-    if (buoc < 2 || xong) return
-    if (i >= soDem) { doc(p.dau === '-' ? `${vat.ten[0].toUpperCase()}${vat.ten.slice(1)} này bớt đi rồi` : vat.ten); return }
-    const vt = dem.indexOf(i)
-    if (vt >= 0) { doc(docSo(vt + 1)); return }
+    if (xong) return
+    if (i >= dau && i < ke) { doc(docSo(i - dau + 1)); return }
+    if (p.dau === '-' && buoc >= 2 && i >= p.kq) { doc(`${vat.ten[0].toUpperCase()}${vat.ten.slice(1)} này bớt đi rồi`); return }
+    if (!phanDang) { doc(vat.ten); return }
+    if (i !== ke) {
+      batNhac()
+      const cungPhan = i >= phanDang.tu && i < phanDang.den
+      doc(cungPhan ? loiChamSai(i - phanDang.tu, ke - phanDang.tu, cotHienThi(phanDang.den - phanDang.tu)) : LOI_PHAN_NAY)
+      return
+    }
     rung()
-    const moi = [...dem, i]
+    const moi = dem + 1
     setDem(moi)
-    if (moi.length === soDem) { setBuoc(3); doc([docSo(soDem), hoiBangMay(p)]) }
-    else doc(docSo(moi.length))
+    if (moi === soDem) {
+      if (buoc === 2) setBuoc(3)
+      doc([docSo(moi), loiXongBuoc])
+    } else if (ke + 1 === phanDang.den) doc([docSo(moi), LOI_PHAN_KE])
+    else doc(docSo(moi))
   }
 
   const demCung = () => {
     if (xong) return
     rung()
-    if (buoc < 2) { setBuoc(2) }
-    setDem([])
-    lanLuot.current++
-    doc([...nhipDem(soDem), hoiBangMay(p)], {
+    setDem(0)
+    doc([...nhipDem(soDem), loiXongBuoc], {
       khiDocNhip: (i) => {
-        if (i < soDem) setDem(Array.from({ length: i + 1 }, (_, k) => k))
-        if (i === soDem) setBuoc(3)
+        if (i < soDem) setDem(i + 1)
+        if (i === soDem && buoc === 2) setBuoc(3)
       },
     })
   }
@@ -149,13 +164,17 @@ export function CongTru(props: { di: Di; nav: ReactNode }) {
     else doc(docSo(p.a))
   }
 
-  const cuoi = dem[dem.length - 1]
+  // Cái đầu mỗi hàng của phần đang đếm luôn được chỉ sẵn.
+  const chiKe = phanDang !== undefined && (nhac || (ke - phanDang.tu) % cotHienThi(phanDang.den - phanDang.tu) === 0)
+  const lopPhan = (tu: number) => phanDang === undefined ? '' : phanDang.tu === tu ? 'dang-dem' : ke > tu ? '' : 'cho-dem'
   const vatO = (i: number, lopThem = '', tre?: number) => {
-    const vt = dem.indexOf(i)
-    const lop = [lopThem, sang === i ? 'sang' : '', xong && i < soDem ? 'dung' : '', sai > 0 && !xong && i === cuoi ? 'goi-y' : ''].join(' ')
+    const daDem = i >= dau && i < ke
+    const lop = [
+      lopThem, i === ke && chiKe ? 'ke-tiep' : '', xong && i < soDem ? 'dung' : '', sai > 0 && !xong && i === ke - 1 ? 'goi-y' : '',
+    ].join(' ')
     return (
-      <VatDem key={`${iLuot}-${i}`} vat={vat} so={vt >= 0 ? vt + 1 : undefined} lop={lop} tre={tre}
-        nhan={vt >= 0 ? `${vat.ten} số ${vt + 1}` : vat.ten} onClick={() => chamVat(i)} />
+      <VatDem key={`${iLuot}-${i}`} vat={vat} so={daDem ? i - dau + 1 : undefined} lop={lop} tre={tre}
+        nhan={daDem ? `${vat.ten} số ${i - dau + 1}` : vat.ten} onClick={() => chamVat(i)} />
     )
   }
 
@@ -164,19 +183,19 @@ export function CongTru(props: { di: Di; nav: ReactNode }) {
   if (p.dau === '+') {
     canh = (
       <div className={`ct-canh ${buoc >= 2 ? 'gop' : ''}`}>
-        <div className="ct-nhom nhom-a" style={cot(p.a)}>{chiSo(0, p.a).map((i) => vatO(i))}</div>
+        <div className={`ct-nhom nhom-a ${lopPhan(0)}`} style={cot(p.a)}>{chiSo(0, p.a).map((i) => vatO(i))}</div>
         {buoc >= 1 && <span className="ct-dau" aria-hidden>+</span>}
-        {buoc >= 1 && <div className="ct-nhom nhom-b" style={cot(p.b)}>{chiSo(p.a, p.kq).map((i, k) => vatO(i, buoc === 1 ? 'bay-vao' : '', k * 180))}</div>}
+        {buoc >= 1 && <div className={`ct-nhom nhom-b ${lopPhan(p.a)}`} style={cot(p.b)}>{chiSo(p.a, p.kq).map((i, k) => vatO(i, buoc === 1 ? 'bay-vao' : '', k * 180))}</div>}
       </div>
     )
   } else {
     const conLai = buoc >= 1 ? p.kq : p.a
     canh = (
       <div className="ct-canh">
-        <div className="ct-nhom nhom-a" style={cot(conLai)}>{chiSo(0, conLai).map((i) => vatO(i))}</div>
+        <div className={`ct-nhom nhom-a ${lopPhan(0)}`} style={cot(conLai)}>{chiSo(0, conLai).map((i) => vatO(i))}</div>
         {buoc >= 1 && <span className="ct-dau mui-ten" aria-hidden>➜</span>}
         {buoc >= 1 && (
-          <div className="ct-nhom nhom-bot" style={cot(p.b)} aria-label={`Bớt đi ${p.b}`}>
+          <div className={`ct-nhom nhom-bot ${buoc === 1 ? lopPhan(p.kq) : ''}`} style={cot(p.b)} aria-label={`Bớt đi ${p.b}`}>
             {chiSo(p.kq, p.a).map((i, k) => vatO(i, buoc === 1 ? 'bay-ra' : '', k * 180))}
           </div>
         )}
@@ -226,11 +245,11 @@ export function CongTru(props: { di: Di; nav: ReactNode }) {
         {buoc >= 2 && <><span className="dau">=</span><span className={xong ? 'so-kq' : 'hoi'}>{xong ? p.kq : '?'}</span></>}
       </button>
 
-      <section className={`ct-san ${p.dau === '+' ? 'cong' : 'tru'}`} style={{ '--tong': Math.max(cotHienThi(p.a) + cotHienThi(p.b), 3) } as CSSProperties} aria-label="Hình minh hoạ">{canh}</section>
+      <section className={`ct-san ${p.dau === '+' ? 'phep-cong' : 'phep-tru'}`} style={{ '--tong': Math.max(cotHienThi(p.a) + cotHienThi(p.b), 3) } as CSSProperties} aria-label="Hình minh hoạ">{canh}</section>
 
       <div className="ct-duoi">
-        {buoc < 2 && <button type="button" className="nut-chinh" aria-label="Bước tiếp" onClick={tiep}><BieuTuong ten="tiep" /></button>}
-        {buoc === 2 && !demXong && <p className="ct-goi-y" aria-hidden>👆 {p.dau === '+' ? 'Đếm tất cả' : 'Đếm phần còn lại'}</p>}
+        {buoc < 2 && demXong && <button type="button" className="nut-chinh" aria-label="Bước tiếp" onClick={tiep}><BieuTuong ten="tiep" /></button>}
+        {buoc < 3 && !demXong && <p className="ct-goi-y" aria-hidden>👆 {CHU_DEM[p.dau][buoc]}</p>}
         {buoc === 3 && !xong && (
           <div className="dh-chon">
             {luot.chon.map((x) => {

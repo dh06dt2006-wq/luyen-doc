@@ -46,21 +46,42 @@ export function daySoDem(soLuot: number, max: number, rng: Rng = Math.random): n
 }
 
 /**
- * Ba số cho bé chọn: số đúng và hai số gần nó (để bé phải đếm thật), xếp từ bé đến lớn.
- * Số nằm trong [min, max].
+ * Ba số cho bé chọn: số đúng và hai số ngẫu nhiên trong [min, max], thứ tự trộn lẫn.
+ * Không theo quy luật nào (không xếp tăng dần, không luôn là số liền kề) để bé không đoán được.
  */
 export function cacLuaChon(dung: number, max: number, rng: Rng = Math.random, min = 1, soNut = 3): number[] {
-  const gan = tron([-2, -1, 1, 2], rng)
-    .sort((x, y) => Math.abs(x) - Math.abs(y))
-    .map((d) => dung + d)
-    .filter((n) => n >= min && n <= max)
-  const xa = tron(Array.from({ length: max - min + 1 }, (_, i) => i + min), rng)
-  const chon = new Set([dung])
-  for (const n of [...gan, ...xa]) {
-    if (chon.size >= soNut) break
-    chon.add(n)
-  }
-  return [...chon].sort((x, y) => x - y)
+  const khac = Array.from({ length: max - min + 1 }, (_, i) => i + min).filter((n) => n !== dung)
+  return tron([dung, ...tron(khac, rng).slice(0, soNut - 1)], rng)
+}
+
+// ---------- Thứ tự đếm: trái qua phải, trên xuống dưới ----------
+
+/**
+ * Số cột xếp n đồ vật: mỗi lượt một kiểu, nhiều nhất 5 cột và 2 hàng, để bé gặp cả
+ * hàng ngang lẫn nhiều hàng (tập đếm từ trên xuống dưới ngay trong phạm vi 5).
+ */
+export function soCotDem(n: number, rng: Rng = Math.random): number {
+  const it = Math.ceil(n / 2)
+  return it + Math.floor(rng() * (Math.min(n, 5) - it + 1))
+}
+
+export const LOI_TRAI_PHAI = 'Con đếm từ trái qua phải nhé'
+export const LOI_TREN_DUOI = 'Con đếm từ trên xuống dưới nhé'
+export const LOI_HAI_CHIEU = ['Con đếm từ trái qua phải', 'từ trên xuống dưới nhé']
+export const LOI_HANG_TREN = 'Con đếm hết hàng trên trước nhé'
+export const LOI_PHAN_NAY = 'Con đếm xong phần này trước nhé'
+export const LOI_PHAN_KE = 'Con đếm tiếp phần kế tiếp nhé'
+
+/** Lời dặn thứ tự đếm cho cách xếp n đồ vật thành các hàng `cot` cái. */
+export function loiThuTu(n: number, cot: number): string[] {
+  if (n <= cot) return [LOI_TRAI_PHAI]
+  return cot === 1 ? [LOI_TREN_DUOI] : LOI_HAI_CHIEU
+}
+
+/** Bé chạm cái thứ `cham` trong khi phải đếm cái thứ `ke` (đều tính từ 0): nhắc theo hàng. */
+export function loiChamSai(cham: number, ke: number, cot: number): string {
+  if (cot === 1) return LOI_TREN_DUOI
+  return Math.floor(cham / cot) > Math.floor(ke / cot) ? LOI_HANG_TREN : LOI_TRAI_PHAI
 }
 
 /** Lời đếm "một, hai, …" đến n. */
@@ -113,8 +134,24 @@ export function loiThemBot(p: PhepTinh, vat: DoVat): string {
 /** Lời bước 3: hỏi bé đếm. */
 export function loiHoiDem(p: PhepTinh, vat: DoVat): string[] {
   return p.dau === '+'
-    ? [`Gộp lại, có tất cả mấy ${vat.ten}?`, 'Con chạm để đếm nhé']
+    ? [`Gộp lại, có tất cả mấy ${vat.ten}?`, 'Con đếm xong từng phần nhé']
     : [`Còn lại mấy ${vat.ten}?`, 'Con chạm để đếm nhé']
+}
+
+/** Một phần bé phải đếm trọn: các đồ vật từ `tu` đến trước `den`. */
+export interface Phan { tu: number; den: number }
+
+/**
+ * Các phần phải đếm ở mỗi bước, theo đúng thứ tự. Đồ vật 0..a-1 là nhóm đầu, cộng thì
+ * a..kq-1 là nhóm thêm vào; trừ thì kq..a-1 là nhóm bớt đi.
+ * Bước 0: nhóm đầu. Bước 1: nhóm thêm/bớt. Bước 2 trở đi: cộng thì nhóm đầu rồi nhóm thêm, trừ thì phần còn lại.
+ */
+export function cacPhanDem(p: PhepTinh, buoc: number): Phan[] {
+  const dau = { tu: 0, den: p.a }
+  if (buoc === 0) return [dau]
+  const sau = p.dau === '+' ? { tu: p.a, den: p.kq } : { tu: p.kq, den: p.a }
+  if (buoc === 1) return [sau]
+  return p.dau === '+' ? [dau, sau] : [{ tu: 0, den: p.kq }]
 }
 
 // ---------- Ghi nhớ lựa chọn của ba mẹ/bé ----------
