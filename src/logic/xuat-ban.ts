@@ -62,13 +62,24 @@ export function sangBase64(du: Uint8Array): string {
 
 export interface TepXuatBan { duongDan: string; noiDung: string | Uint8Array }
 
+/** Đọc một file chữ trên GitHub tại đúng commit `sha`. */
+async function docTep(c: CauHinhGitHub, duongDan: string, sha: string): Promise<string> {
+  const r = await goi<{ content: string }>(c, `/repos/${c.repo}/contents/${duongDan.split('/').map(encodeURIComponent).join('/')}?ref=${sha}`)
+  return new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\s/g, '')), (ch) => ch.charCodeAt(0)))
+}
+
+export interface GoiXuatBan { tep: TepXuatBan[]; moTa: string }
+
 /**
  * Tạo nhánh + commit + pull request. Trả về đường dẫn PR.
+ * `chuanBi` nhận hàm đọc file ở bản mới nhất trên GitHub (chính là commit mà PR dựa vào)
+ * để ghép bản nháp trước khi gửi.
  * `nhanhMoi` mặc định là noi-dung/<ngày-giờ>.
  */
-export async function xuatBan(c: CauHinhGitHub, tep: TepXuatBan[], tieuDe: string, moTa: string, bayGio = new Date()): Promise<string> {
-  if (!tep.length) throw new Error('Không có gì để xuất bản.')
+export async function xuatBan(c: CauHinhGitHub, chuanBi: (docMoiNhat: (duongDan: string) => Promise<string>) => Promise<GoiXuatBan>, tieuDe: string, bayGio = new Date()): Promise<string> {
   const ref = await goi<{ object: { sha: string } }>(c, `/repos/${c.repo}/git/ref/heads/${c.nhanh}`)
+  const { tep, moTa } = await chuanBi((duongDan) => docTep(c, duongDan, ref.object.sha))
+  if (!tep.length) throw new Error('Không có gì để xuất bản: nội dung này đã có trên GitHub.')
   const commitGoc = await goi<{ tree: { sha: string } }>(c, `/repos/${c.repo}/git/commits/${ref.object.sha}`)
   const cay: { path: string; mode: '100644'; type: 'blob'; sha: string }[] = []
   for (const t of tep) {

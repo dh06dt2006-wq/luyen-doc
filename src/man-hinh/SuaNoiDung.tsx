@@ -33,7 +33,7 @@ function useBang(file: string, cotMacDinh: string[]) {
     // Sửa về đúng như bản gốc thì không giữ nháp nữa. Bản gốc đã tải lúc mở bảng nên có ngay.
     let goc: string | undefined
     try { goc = await taiGoc(file) } catch { /* mất mạng */ }
-    if (goc !== undefined && giongNhau(goc, t)) { xoaNhap(file); setCoNhap(false) } else { luuNhap(file, t); setCoNhap(true) }
+    if (goc !== undefined && giongNhau(goc, t)) { xoaNhap(file); setCoNhap(false) } else { luuNhap(file, t, goc); setCoNhap(true) }
     setBang({ cot, dong })
   }
   const boNhap = async () => {
