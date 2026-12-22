@@ -10,5 +10,18 @@ export const LOI_DAN = [
   'Con giỏi lắm!', 'Hôm nay mình học', 'Đây là', 'Tranh này là', 'Chữ này là', 'Con bắt chữ', 'Con tìm chữ',
   'Con nghe đánh vần nhé', 'Con chạm vào tiếng có', 'Con tìm tranh có vần', 'Con xếp thành câu',
   'Con đọc câu này nhé', 'Con đọc to câu này nhé', 'Con đọc rồi chọn tranh nhé', 'Con tìm hai thẻ giống nhau nhé',
+  // Trong bài học
+  'Xong bài', 'Hôm nay con học', 'Con chạm vào hình có', 'Con nối chữ với hình nhé', 'Nghe rồi chỉ', 'Đây là gì?',
+  'Con lật thẻ, tìm hai thẻ giống nhau nhé', 'Con tìm được hết các cặp rồi', 'Câu chuyện muốn nói với con rằng',
+  'Con kể lại chuyện cho ba mẹ nghe nhé', 'Con đọc hết truyện rồi', 'Con đọc lại nhé', 'Con đọc to hơn nhé',
+  'Ba mẹ nghe con đọc nhé', 'Con nghe lại nhé', 'Gần được rồi', 'Mình làm lại nhé', 'Con viết thêm lần nữa nhé',
+  'Con đọc to chữ vừa viết nhé', 'Mình tập tô', 'Con xem mẫu nhé', 'Con xem lại nhé', 'Con đặt bút vào chấm màu cam nhé',
+  'Con đi theo từng chấm màu cam nhé', 'Con giỏi lắm', 'Giỏi quá', 'Đúng rồi', 'Chưa đúng',
+  // Trò chơi, ghép vần, trang chủ
+  'Con ghép tiếng', 'Con ghép tiếng đó nhé', 'Con ghép chữ', 'Con ghép được', 'Con xếp chữ thành tiếng nhé', 'Con tìm',
+  'Con tìm âm đầu', 'Con tìm vần', 'Con thắng rồi!', 'Ôi, hết điểm rồi', 'Mình chơi lại nhé', 'Con chọn một chữ để tô nhé',
+  'Con lấy hai ngón tay', 'tô theo chữ nhé', 'Con nói theo nhé', 'Mình tô lần nữa', 'Con được một sao', 'Hôm nay con ôn xong rồi',
+  'Hôm nay con học đủ rồi', 'Con được một nhãn dán', 'Con bấm nút tam giác để học nhé', 'Đến giờ học rồi', 'Lịch của con',
+  'Tất cả', 'Ôn tập hôm nay', 'Con chạm vào số đúng nhé',
   'Mình nghe lại nhé', 'Mình thử lại nhé', 'Sắp hết giờ nhé', 'Hết giờ rồi! Con về nhà nhé', 'Hết giờ rồi! Con gọi ba mẹ nhé',
 ]
