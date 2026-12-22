@@ -62,14 +62,22 @@ async function tao(chu: string): Promise<Buffer> {
 const thuMuc = join(goc, 'giong-tam', o.giong)
 mkdirSync(thuMuc, { recursive: true })
 let loi = 0
-for (const [i, chu] of ds.entries()) {
-  const file = join(thuMuc, `${chu.normalize('NFC').toLowerCase().replace(/[/\\?]/g, '_')}.mp3`)
-  if (existsSync(file)) continue
-  try {
-    writeFileSync(file, await tao(chu))
-    console.log(`${i + 1}/${ds.length} ${chu}`)
-  } catch (e) {
-    console.error(`Lỗi "${chu}": ${(e as Error).message}`)
-    if (++loi >= 5) throw new Error('Lỗi quá nhiều, dừng để không tốn ký tự')
+let xong = 0
+const hang = [...new Set(ds)].map((chu) => ({ chu, file: join(thuMuc, `${chu.normalize('NFC').toLowerCase().replace(/[/\\?]/g, '_')}.mp3`) }))
+  .filter((m) => !existsSync(m.file))
+
+async function tho(): Promise<void> {
+  for (let m = hang.shift(); m; m = hang.shift()) {
+    if (loi >= 10) return
+    try {
+      writeFileSync(m.file, await tao(m.chu))
+      if (++xong % 100 === 0) console.log(`Xong ${xong}, còn ${hang.length}`)
+    } catch (e) {
+      loi++
+      console.error(`Lỗi "${m.chu}": ${(e as Error).message}`)
+    }
   }
 }
+await Promise.all(Array.from({ length: 6 }, tho))
+console.log(`Tạo mới ${xong} file, lỗi ${loi}${loi ? ' (chạy lại để làm tiếp)' : ''}`)
+if (loi) process.exitCode = 1

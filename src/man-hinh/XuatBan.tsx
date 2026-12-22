@@ -16,6 +16,7 @@ async function banThuCanXuat(_dl: DuLieuApp): Promise<{ chu: string; luc: number
   for (const chu of await danhSachDaThu()) {
     if (chu.includes('/')) continue
     const b = await layBanThu(chu)
+    if (b?.wav.type === 'audio/mpeg') continue // giọng tạo sẵn: chỉ dùng trên máy này, không đăng công khai
     if (!b) continue
     const ten = `${chu}.wav`
     if ((da[chu] ?? 0) >= b.luc) continue
