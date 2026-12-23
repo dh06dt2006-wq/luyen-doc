@@ -6,7 +6,7 @@ import { TEN_THANH } from '../engine/danh-van.ts'
 import { taoTraCuu, type Tieng } from '../engine/noi-dung.ts'
 import { tiengMay } from '../lib/tieng-may.ts'
 import {
-  CAC_MAN_GHEP, CAC_PHAN, khoaMan, LOI_GAT_CAN, LOI_LAP_KHOI, LOI_NGHE_LAP, LOI_TRANH_LAP, SO_CAU_MAN, saoManGhep, taoManGhep, tenMan, XUONG, type ManGhep,
+  CAC_MAN_GHEP, CAC_PHAN, khoaMan, LOI_GAT_CAN, LOI_LAP_KHOI, LOI_NGHE_LAP, LOI_TRANH_LAP, saoManGhep, taoManGhep, tenMan, XUONG, type ManGhep,
 } from '../logic/level-ghep.ts'
 import type { Phan } from '../logic/luyen-van.ts'
 import { chayMayGhep } from '../logic/may-ghep.ts'
@@ -14,6 +14,7 @@ import { ghiSaoMan, ghiTraLoi } from '../logic/tien-do.ts'
 import { BieuTuong } from './BieuTuong.tsx'
 import { DauThanh, KhungMan, NutVeGhepVan, type Di } from './chung.tsx'
 import { ChonMan } from './ChonMan.tsx'
+import { XongMan } from './XongMan.tsx'
 import { GhepVan } from './GhepVan.tsx'
 
 type TroMay = 'may-ghep' | 'nghe-ghep' | 'tranh-ghep'
@@ -41,7 +42,7 @@ export function MayGhepMan(props: { dl: DuLieuApp; di: Di; tro: TroMay }) {
   if (dang === 'them') return <GhepVan dl={props.dl} di={props.di} cheDo={tro.them.cheDo} lui={ve} />
   const man = CAC_MAN_GHEP.find((m) => m.id === dang)
   if (man) return <ChoiMan key={luot} dl={props.dl} di={props.di} tro={props.tro} man={man} ve={ve} vao={vao} />
-  return <ChonMan di={props.di} tieuDe={tro.ten} tro={props.tro} xuong={XUONG} vao={vao}
+  return <ChonMan di={props.di} tieuDe={tro.ten} tro={props.tro} xuong={XUONG} ben={<NutVeGhepVan di={props.di} />} vao={vao}
     mau={(m) => <HinhMau man={m} />} them={{ ...tro.them, vao: () => vao('them') }} />
 }
 
@@ -58,7 +59,7 @@ function HinhMau(props: { man: ManGhep }) {
 type Pha = 'lap' | 'san' | 'chay' | 'ra'
 const cho = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
-function MatKhoi(props: { phan: Phan; gt: string }) {
+export function MatKhoi(props: { phan: Phan; gt: string }) {
   return props.phan === 'thanh' ? <DauThanh thanh={props.gt} /> : <>{props.gt || '◌'}</>
 }
 
@@ -104,7 +105,8 @@ function ChoiMan(props: { dl: DuLieuApp; di: Di; tro: TroMay; man: ManGhep; ve: 
   const khung = { di: props.di, tieuDe: `Màn ${man.id}`, huongDan, lui: { nhan: 'Chọn màn', ve: props.ve }, lop: 'man-may-ghep', ben: <NutVeGhepVan di={props.di} /> }
 
   if (!cau || !dich) {
-    return <KhungMan {...khung}><XongMan man={man} sao={saoManGhep(saiMan)} sanPham={dsCau.map((c) => c.dich)} vao={props.vao} ve={props.ve} /></KhungMan>
+    return <KhungMan {...khung}><XongMan id={man.id} soMan={CAC_MAN_GHEP.length} sao={saoManGhep(saiMan)} vao={props.vao} ve={props.ve}
+      sanPham={dsCau.map(({ dich: d }) => ({ hinh: d.hinh, chu: d.tieng, loi: d.viDu ?? d.tieng }))} /></KhungMan>
   }
 
   const docKhoi = (p: Phan, gt: string): string =>
@@ -215,32 +217,5 @@ function ChoiMan(props: { dl: DuLieuApp; di: Di; tro: TroMay; man: ManGhep; ve: 
         </section>
       </div>
     </KhungMan>
-  )
-}
-
-/** Xong màn: sao, kệ các tiếng bé vừa ghép (chạm để nghe lại), sang màn sau hoặc chơi lại. */
-function XongMan(props: { man: ManGhep; sao: number; sanPham: Tieng[]; vao: (m: number) => void; ve: () => void }) {
-  const { man, sao } = props
-  const sau = CAC_MAN_GHEP.find((m) => m.id === man.id + 1)
-  useEffect(() => {
-    doc(['Con giỏi lắm!', ['Con được một sao', 'Con được hai sao', 'Con được ba sao'][sao - 1], sau ? 'Màn mới mở rồi' : ''])
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <section className="hoan-thanh mg-xong">
-      <p className="mg-sao to" role="img" aria-label={`${sao} trên 3 sao`}>{[1, 2, 3].map((i) => <i key={i} className={i <= sao ? 'co' : ''}>★</i>)}</p>
-      <div className="mg-ke">
-        {props.sanPham.slice(0, SO_CAU_MAN).map((t) => (
-          <button key={t.tieng} type="button" onClick={() => doc([t.tieng, t.viDu ?? ''])}>
-            <span aria-hidden>{t.hinh}</span><b>{t.tieng}</b>
-          </button>
-        ))}
-      </div>
-      <div className="hang-nut">
-        <button type="button" className="nut-chinh mg-phu" aria-label="Chơi lại màn này" onClick={() => props.vao(man.id)}><BieuTuong ten="choi-lai" /></button>
-        {sau
-          ? <button type="button" className="nut-chinh" aria-label={`Sang màn ${sau.id}`} onClick={() => props.vao(sau.id)}>{sau.id} <BieuTuong ten="tiep" /></button>
-          : <button type="button" className="nut-chinh" aria-label="Chọn màn" onClick={props.ve}><BieuTuong ten="xong" /></button>}
-      </div>
-    </section>
   )
 }

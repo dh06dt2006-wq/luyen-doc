@@ -25,10 +25,8 @@ import { XepCau } from './man-hinh/XepCau.tsx'
 import { BangTieng } from './man-hinh/BangTieng.tsx'
 import { CongPhuHuynh } from './man-hinh/CongPhuHuynh.tsx'
 import { MayGhepMan } from './man-hinh/MayGhepMan.tsx'
-import { DocTu, LuyenVan, TachTieng, ThangChu, TimVan } from './man-hinh/LuyenVan.tsx'
-import { NgheTim } from './man-hinh/NgheTim.tsx'
-import { BangChuDiDong } from './man-hinh/BangChuDiDong.tsx'
-import { TroAm } from './man-hinh/TroAm.tsx'
+import { LuyenVan } from './man-hinh/LuyenVan.tsx'
+import { TroTheoMan } from './man-hinh/TroTheoMan.tsx'
 import { OnTap } from './man-hinh/OnTap.tsx'
 import { NguoiLon } from './man-hinh/NguoiLon.tsx'
 import { QuanTri } from './man-hinh/QuanTri.tsx'
@@ -251,20 +249,20 @@ export function App() {
     case 'chuyen-can': manHinh = <ChuyenCan di={di} />; break
     case 'tap-viet': manHinh = <TapViet di={di} dl={dl} />; break
     case 'on-tap': manHinh = <OnTap dl={dl} di={di} />; break
-    case 'bang-chu': manHinh = <BangChuDiDong dl={dl} di={di} />; break
+    case 'bang-chu': manHinh = <TroTheoMan key="bang-chu" dl={dl} di={di} tro="bang-chu" />; break
     case 'doc-truyen': manHinh = <DocTruyen dl={dl} di={di} />; break
-    case 'tro-am': manHinh = <TroAm dl={dl} di={di} />; break
-    case 'nghe-tim': manHinh = <NgheTim dl={dl} di={di} phanBiet={false} />; break
-    case 'phan-biet': manHinh = <NgheTim dl={dl} di={di} phanBiet />; break
+    case 'tro-am': manHinh = <TroTheoMan key="tro-am" dl={dl} di={di} tro="tro-am" />; break
+    case 'nghe-tim': manHinh = <TroTheoMan key="nghe-tim" dl={dl} di={di} tro="nghe-tim" />; break
+    case 'phan-biet': manHinh = <TroTheoMan key="phan-biet" dl={dl} di={di} tro="phan-biet" />; break
     case 'thanh-dieu': manHinh = <ThanhDieu dl={dl} di={di} />; break
     case 'ghep-van': manHinh = <LuyenVan di={di} />; break
     case 'may-ghep': manHinh = <MayGhepMan key="may" dl={dl} di={di} tro="may-ghep" />; break
     case 'nghe-ghep': manHinh = <MayGhepMan key="nghe" dl={dl} di={di} tro="nghe-ghep" />; break
     case 'tranh-ghep': manHinh = <MayGhepMan key="tranh" dl={dl} di={di} tro="tranh-ghep" />; break
-    case 'tach-tieng': manHinh = <TachTieng dl={dl} di={di} />; break
-    case 'thang-chu': manHinh = <ThangChu dl={dl} di={di} />; break
-    case 'tim-van': manHinh = <TimVan dl={dl} di={di} />; break
-    case 'doc-tu': manHinh = <DocTu dl={dl} di={di} />; break
+    case 'tach-tieng': manHinh = <TroTheoMan key="tach-tieng" dl={dl} di={di} tro="tach-tieng" />; break
+    case 'thang-chu': manHinh = <TroTheoMan key="thang-chu" dl={dl} di={di} tro="thang-chu" />; break
+    case 'tim-van': manHinh = <TroTheoMan key="tim-van" dl={dl} di={di} tro="tim-van" />; break
+    case 'doc-tu': manHinh = <TroTheoMan key="doc-tu" dl={dl} di={di} tro="doc-tu" />; break
     case 'bang-tieng': manHinh = <BangTieng dl={dl} di={di} />; break
     case 'cong': manHinh = <CongPhuHuynh di={di} />; break
     case 'nguoi-lon': manHinh = <NguoiLon dl={dl} di={di} />; break

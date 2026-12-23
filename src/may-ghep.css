@@ -209,3 +209,121 @@
   .mg-khoi { height: 58px; font-size: 34px; }
   .mg-khay { gap: 10px; }
 }
+
+/* ---------- Bạn máy: các trò chạm để chọn ---------- */
+.mg-may.thang-chu { --m1: #b9a2f2; --m2: #977bdf; --m3: #6a4db5; --m4: #553d94; }
+.mg-may.tim-van { --m1: #8fa8f5; --m2: #6683e0; --m3: #4159b0; --m4: #334893; }
+.mg-may.doc-tu { --m1: #f7a8b8; --m2: #e97f97; --m3: #b84f69; --m4: #963d54; }
+.mg-may.tro-am { --m1: #ffc27a; --m2: #f59b3f; --m3: #b8650f; --m4: #96500a; }
+.mg-may.nghe-tim { --m1: #8ed694; --m2: #5cb865; --m3: #35803d; --m4: #296631; }
+.mg-may.phan-biet { --m1: #8fd0ee; --m2: #57aed8; --m3: #2b7aa3; --m4: #206184; }
+.mg-ban .mg-man-hinh { width: auto; min-width: 170px; max-width: 100%; padding: 6px 46px; }
+.mg-ban .mg-man-hinh.co-chu { grid-auto-flow: column; gap: 14px; }
+.mg-chu-de { font-size: 60px; font-weight: 700; line-height: 1.15; animation: pop 250ms ease-out; }
+.mg-khe.dang { box-shadow: 0 0 0 5px rgba(255, 210, 63, 0.8); }
+.mg-thuong { --k: #fff; --kd: #b98b4b; }
+
+.mg-chon { --g: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--g); width: 100%; max-width: 480px; margin-top: 6px; }
+.mg-chon .mg-khoi { flex: 0 1 104px; }
+.mg-chon.chu .mg-khoi { flex: 0 1 calc(50% - var(--g) / 2); height: 104px; font-size: 60px; }
+.mg-chon.chu.so-3 .mg-khoi { flex-basis: calc((100% - 2 * var(--g)) / 3 - 0.5px); font-size: clamp(34px, 10vw, 54px); }
+.mg-khoi.dung { background: var(--xanh-nhat); border-color: var(--xanh); box-shadow: 0 5px 0 var(--xanh); }
+.mg-tranh {
+  flex: 0 1 calc(50% - var(--g) / 2); min-width: 0; min-height: 128px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 3px solid var(--vien); border-radius: 24px; background: var(--the); box-shadow: 0 5px 0 rgba(74, 48, 12, 0.16); font-size: 68px; line-height: 1.1;
+  transition: transform 120ms ease-out, opacity 200ms;
+}
+.mg-tranh:active { transform: translateY(4px); }
+.mg-chon.so-3 .mg-tranh, .mg-chon.so-6 .mg-tranh { flex-basis: calc((100% - 2 * var(--g)) / 3 - 0.5px); }
+.mg-tranh .anh-nguoi-dung { max-height: 84px; }
+.mg-tranh.dung { border-color: var(--xanh); background: var(--xanh-nhat); box-shadow: 0 5px 0 var(--xanh); }
+.mg-tranh.nham { animation: lac 0.4s; border-color: var(--vang-cam); }
+.mg-tranh.goi-y { border-color: var(--cam); box-shadow: 0 5px 0 var(--cam), 0 0 0 7px rgba(255, 210, 63, 0.9); }
+.mg-tranh.dang-doc { border-color: var(--cam); background: var(--cam-nhat); transform: scale(1.04); }
+.mg-tranh.thua { opacity: 0.55; }
+.mg-chu-tranh { font-size: 26px; line-height: 1.2; }
+.mg-chu-tranh b { color: #d6246e; text-decoration: underline 3px; text-underline-offset: 4px; }
+
+/* Tìm vần: tranh tìm được lên toa tàu. */
+.mg-tau { display: flex; align-items: flex-end; justify-content: center; gap: 6px; width: 100%; padding: 0 6px 8px; border-bottom: 6px dotted #fff; }
+.mg-tau .dau { font-size: 60px; line-height: 1; transform: scaleX(1); }
+.mg-tau .toa { flex: 0 1 84px; height: 62px; display: grid; place-items: center; border-radius: 10px 10px 16px 16px; border: 3px dashed #fff; background: rgba(10, 30, 60, 0.28); font-size: 42px; line-height: 1; }
+.mg-tau .toa.day { background: #fff3c4; border: 3px solid #e0a400; }
+.mg-may.ra .mg-tau { animation: mg-nhay 0.6s ease-in-out infinite; }
+
+/* Thang chữ */
+.mg-thang-leo {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(300px, 100%); padding: 12px 34px; border: 5px solid var(--m3); border-radius: 26px;
+  background: linear-gradient(90deg, transparent 24px, #c98a4b 24px 34px, transparent 34px calc(100% - 34px), #c98a4b calc(100% - 34px) calc(100% - 24px), transparent calc(100% - 24px)), linear-gradient(#cdeafc, #fffbe9);
+}
+.mg-thang-leo .dich { font-size: 34px; line-height: 1; }
+.mg-thang-leo .bac {
+  position: relative; display: grid; place-items: center; width: 100%; min-height: 48px; border-radius: 10px; background: #e2a867; border: 3px solid #a9692f; font-size: 32px; line-height: 1;
+}
+.mg-thang-leo .bac.dang { min-height: 78px; background: #fff3c4; border-color: var(--cam); font-size: 58px; animation: mg-roi 320ms ease-out; }
+.mg-thang-leo .bac.toi { background: rgba(255, 255, 255, 0.75); border-style: dashed; color: var(--chu-phu); }
+.mg-thang-leo .khi { position: absolute; left: -30px; bottom: 6px; font-size: 48px; }
+
+/* Đọc câu */
+.mg-cau { width: 100%; padding: 14px 8px 18px; border-radius: 26px; border: 5px solid var(--m3); background: #fffbe9; display: grid; justify-items: center; gap: 14px; }
+.mg-cau .cau-lon { margin: 0; font-size: clamp(40px, 11vw, 64px); }
+
+.mg-ke.dai { grid-template-columns: 1fr; }
+.mg-ke b.to { font-size: 52px; }
+.mg-ke.dai b { font-size: 26px; }
+
+/* Bảng chữ di động theo màn: hộp ít chữ nên chữ to hơn. */
+.bc-khay.to .bc-chu { font-size: 44px; min-width: 64px; min-height: 72px; }
+.bc-khay.to .bc-hang { gap: 10px; }
+.bc-khay.to .bc-chu.thanh { min-width: 50px; }
+
+@media (orientation: landscape) { .mg-chon { flex: 1 1 0; margin-top: 0; } }
+@media (min-width: 700px) and (min-height: 700px) {
+  .mg-chon { --g: 18px; max-width: 600px; }
+  .mg-ban .mg-man-hinh { width: auto; min-width: 260px; padding: 6px 60px; }
+  .mg-chu-de { font-size: 88px; }
+  .mg-tranh { min-height: 170px; font-size: 96px; }
+  .mg-chu-tranh { font-size: 34px; }
+  .mg-chon .mg-khoi { flex-basis: 132px; }
+  .mg-chon.chu .mg-khoi { height: 140px; font-size: 84px; }
+  .mg-tau .toa { flex-basis: 110px; height: 84px; font-size: 58px; }
+  .mg-tau .dau { font-size: 82px; }
+  .mg-thang-leo { width: 400px; }
+  .mg-thang-leo .bac.dang { min-height: 110px; font-size: 82px; }
+}
+@media (orientation: portrait) and (max-height: 760px) {
+  .mg-tranh { min-height: 100px; font-size: 52px; }
+  .mg-chon.chu .mg-khoi { height: 82px; font-size: 50px; }
+  .mg-chu-tranh { font-size: 22px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .mg-tranh { min-height: 84px; font-size: 42px; }
+  .mg-chu-tranh { font-size: 18px; }
+  .mg-chu-de { font-size: 40px; }
+  .mg-chon.chu .mg-khoi { height: 74px; font-size: 42px; }
+  .mg-chon { --g: 10px; }
+  .mg-tau .toa { height: 44px; font-size: 28px; } .mg-tau .dau { font-size: 40px; }
+  .mg-thang-leo { padding-block: 6px; gap: 5px; }
+  .mg-thang-leo .dich { display: none; }
+  .mg-thang-leo .bac { min-height: 32px; font-size: 22px; }
+  .mg-thang-leo .bac.dang { min-height: 50px; font-size: 38px; }
+}
+
+/* Bốn khối nằm gọn một hàng; thang giữ nguyên chiều cao khi bé leo. */
+.mg-chon.khoi.so-4 .mg-khoi { flex-basis: calc((100% - 3 * var(--g)) / 4 - 0.5px); }
+.mg-thang-leo { min-height: 270px; }
+@media (min-width: 700px) and (min-height: 700px) { .mg-thang-leo { min-height: 306px; } }
+@media (orientation: landscape) and (max-height: 520px) { .mg-thang-leo { min-height: 166px; } }
+.mg-thang-leo .bac.dang { z-index: 1; }
+@media (max-width: 600px) {
+  .mg-chu-de.dai { font-size: 44px; }
+  .mg-ban .mg-man-hinh.co-chu { padding: 6px 40px 6px 20px; }
+}
+@media (max-width: 380px) { .mg-ke b { font-size: 27px; } }
+@media (orientation: portrait) and (max-height: 760px) {
+  .mg-thang-leo { min-height: 214px; padding-block: 8px; gap: 6px; }
+  .mg-thang-leo .bac { min-height: 38px; font-size: 26px; }
+  .mg-thang-leo .bac.dang { min-height: 64px; font-size: 48px; }
+}
+/* Bốn khối một hàng trên điện thoại: chữ nhỏ lại để "uyên", "ương" vừa khối. */
+@media (max-width: 600px), (max-height: 520px) { .mg-chon.khoi.so-4 .mg-khoi, .mg-hang:has(> :nth-child(4)) .mg-khoi { font-size: 28px; padding: 0; } }

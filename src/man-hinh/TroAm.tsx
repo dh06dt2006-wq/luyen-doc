@@ -6,7 +6,7 @@ import { useCaiDat } from '../logic/cai-dat.ts'
 import { useTienDo } from '../logic/tien-do.ts'
 import { amDeChoi, khoHinhAm, loiHoi, taoCauAm, THU_TU_LOAI, toChuTranh, type CauAm, type HinhAm, type LoaiCau } from '../logic/tro-am.ts'
 import { ChoDocLai } from './ChoDocLai.tsx'
-import { AnhTu, KhungMan, NutLoa, useGoiY, type Di } from './chung.tsx'
+import { AnhTu, KhungMan, NutLoa, nutLui, useGoiY, type Di } from './chung.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
 
 const SO_CAU = THU_TU_LOAI.length
@@ -22,7 +22,7 @@ const SO_CAU = THU_TU_LOAI.length
  * ba mẹ tắt "Chờ bé đọc lại" trong Góc ba mẹ thì tự sang câu như cũ.
  * Âm bé chọn sai được hỏi lại ở câu âm đầu sau.
  */
-export function TroAm(props: { dl: DuLieuApp; di: Di }) {
+export function TroAm(props: { dl: DuLieuApp; di: Di; lui?: () => void }) {
   const cd = useCaiDat()
   const td = useTienDo()
   const kho = useMemo(() => khoHinhAm(props.dl), [props.dl])
@@ -118,7 +118,7 @@ export function TroAm(props: { dl: DuLieuApp; di: Di }) {
 
   if (!q) {
     return (
-      <KhungMan di={props.di} tieuDe="Trò chơi âm">
+      <KhungMan di={props.di} lui={nutLui(props.lui)} tieuDe="Trò chơi âm">
         <p className="ghi-chu-nho">Chưa đủ tranh để chơi.</p>
       </KhungMan>
     )
@@ -126,7 +126,7 @@ export function TroAm(props: { dl: DuLieuApp; di: Di }) {
 
   if (cau >= SO_CAU) {
     return (
-      <KhungMan di={props.di} tieuDe="Xong rồi!">
+      <KhungMan di={props.di} lui={nutLui(props.lui)} tieuDe="Xong rồi!">
         <section className="hoan-thanh">
           <p className="sao-lon">{'⭐'.repeat(Math.min(sao, 10))}</p>
           <p className="ta-on-lai" aria-hidden>👂</p>
@@ -146,7 +146,7 @@ export function TroAm(props: { dl: DuLieuApp; di: Di }) {
 
   const xong = dung !== undefined
   return (
-    <KhungMan di={props.di} tieuDe="Trò chơi âm" ben={<NutLoa noiDung={hoi} />}>
+    <KhungMan di={props.di} lui={nutLui(props.lui)} tieuDe="Trò chơi âm" ben={<NutLoa noiDung={hoi} />}>
       <p className="tien-do" aria-label={`Câu ${cau + 1} trên ${SO_CAU}`}>{'⭐'.repeat(sao)}<span className="mo">{'☆'.repeat(SO_CAU - sao)}</span></p>
       {q.loai === 'cung-van' && q.mau && (
         <div className="ta-mau">

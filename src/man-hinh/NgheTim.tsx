@@ -5,7 +5,7 @@ import type { DuLieuApp } from '../du-lieu.ts'
 import { theDenHan } from '../logic/leitner.ts'
 import { taoCauHoi, type CauHoi, type MucChu } from '../logic/nghe-tim.ts'
 import { ghiTraLoi, layTienDo } from '../logic/tien-do.ts'
-import { KhungMan, mucNhac, NutLoa, useGoiY, type Di } from './chung.tsx'
+import { KhungMan, mucNhac, NutLoa, nutLui, useGoiY, type Di } from './chung.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
 
 const SO_CAU = 10
@@ -15,7 +15,7 @@ const SO_CAU = 10
  * GĐ1.3: sai lần 1 → gợi ý (đọc tên + tô sáng sau choGiay giây), không phạt;
  * chạm theo tô sáng → theo-mau; đúng sau gợi ý → co-nhac; đúng ngay → doc-lap.
  */
-export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean }) {
+export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean; lui?: () => void }) {
   const cd = useCaiDat()
   const kho: MucChu[] = useMemo(() => {
     const ds = new Map<string, MucChu>()
@@ -63,7 +63,7 @@ export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean }) {
 
   if (cau >= SO_CAU) {
     return (
-      <KhungMan di={props.di} tieuDe="Xong rồi!">
+      <KhungMan di={props.di} lui={nutLui(props.lui)} tieuDe="Xong rồi!">
         <section className="hoan-thanh">
           <p className="sao-lon">{'⭐'.repeat(Math.min(sao, 10))}</p>
           <button type="button" className="nut-chinh" onClick={() => { setCau(0); setSao(0); setQ(taoCauHoi(kho, soLuaChon, props.phanBiet, Math.random, undefined, denHan())) }}><BieuTuong ten="choi-lai" /></button>
@@ -73,7 +73,7 @@ export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean }) {
   }
 
   return (
-    <KhungMan di={props.di} tieuDe={props.phanBiet ? 'Phân biệt chữ' : 'Nghe và tìm'} ben={<NutLoa noiDung={['Con tìm chữ', q.dich.tenAm]} />}>
+    <KhungMan di={props.di} lui={nutLui(props.lui)} tieuDe={props.phanBiet ? 'Phân biệt chữ' : 'Nghe và tìm'} ben={<NutLoa noiDung={['Con tìm chữ', q.dich.tenAm]} />}>
       <p className="tien-do" aria-label={`Câu ${cau + 1} trên ${SO_CAU}`}>{'⭐'.repeat(sao)}<span className="mo">{'☆'.repeat(SO_CAU - sao)}</span></p>
       <section className={`luoi-lua-chon so-${q.luaChon.length}`}>
         {q.luaChon.map((m) => (

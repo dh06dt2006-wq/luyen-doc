@@ -13,8 +13,9 @@ import { tron, type Rng } from './tro-choi.ts'
 export const CAC_PHAN: Phan[] = ['amDau', 'van', 'thanh']
 export const SO_CAU_MAN = 6
 
-/** Các trò Ghép vần có chia màn. Ba trò đầu dùng chung 12 màn dưới đây. */
+/** Các trò có chia màn. Ba trò đầu dùng chung 12 màn dưới đây. */
 export type TroMan = 'may-ghep' | 'nghe-ghep' | 'tranh-ghep'
+  | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'bang-chu' | 'tro-am' | 'nghe-tim' | 'phan-biet'
 /** Khoá lưu sao trong TienDo.saoMan. */
 export const khoaMan = (tro: TroMan, id: number) => `${tro}:${id}`
 
