@@ -12,8 +12,10 @@ describe('khoá màn hình học', () => {
     expect(choPhep('ghep-van', 'lat-the')).toBe(false)
     expect(choPhep('ghep-van', 'bai-hoc')).toBe(false)
   })
-  it('khoá ở Bài học: chỉ bài học', () => {
-    expect(choPhep('bai-hoc', 'bai-hoc')).toBe(true)
+  it('khoá ở Hành trình: đi lại giữa bản đồ và bài học, không ra ngoài', () => {
+    expect(choPhep('hanh-trinh', 'bai-hoc')).toBe(true)
+    expect(choPhep('bai-hoc', 'hanh-trinh')).toBe(true)
+    expect(choPhep('hanh-trinh', 'trang-chu')).toBe(false)
     expect(choPhep('bai-hoc', 'chu-cai')).toBe(false)
   })
   it('cổng phụ huynh luôn vào được (đã có câu hỏi chặn)', () => {

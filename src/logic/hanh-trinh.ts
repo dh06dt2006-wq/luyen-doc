@@ -44,7 +44,7 @@ export function chiaChang(bai: BaiHoc[], baiDaXong: number): Chang[] {
   })
 }
 
-/** Chữ, vần mới của một bài, để hiện dưới màn trên bản đồ và ở danh sách bài. */
+/** Chữ, vần mới của một bài, để hiện dưới màn trên bản đồ. */
 export function chuCuaBai(b: BaiHoc): string {
   return [...new Set([...b.chuMoi, ...b.amDauMoi.filter((a) => a.length > 1), ...b.vanMoi.filter((v) => v.length > 1)])].join(' ') || b.vanMoi.join(' ')
 }

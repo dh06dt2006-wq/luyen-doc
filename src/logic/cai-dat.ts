@@ -67,7 +67,7 @@ export interface CaiDat {
   /** Trang chủ kiểu "kệ việc" Montessori: chỉ bày 3–4 việc vừa sức, bé tự chọn. */
   keViec: boolean
   /**
-   * Học theo lộ trình: chưa xong bài trước thì chưa vào được bài sau (Bài học, Hành trình,
+   * Học theo lộ trình: chưa xong bài trước thì chưa vào được bài sau (Hành trình,
    * Tập viết, Bảng tiếng, Nối điểm…). Tắt thì mọi thứ mở, tiến độ của bé giữ nguyên.
    */
   hocTheoLoTrinh: boolean

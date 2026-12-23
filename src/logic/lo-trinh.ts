@@ -1,6 +1,6 @@
 /**
  * Học theo lộ trình: bé chưa xong bài trước thì chưa vào được bài sau.
- * Áp dụng cho Bài học, Hành trình, Tập viết, Chữ nhám, Bảng tiếng và trò Nối điểm, Hình học.
+ * Áp dụng cho Hành trình, Tập viết, Chữ nhám, Bảng tiếng và trò Nối điểm, Hình học.
  * Ba mẹ tắt được ở khu người lớn (cài đặt `hocTheoLoTrinh`); tắt thì mọi thứ mở, tiến độ giữ nguyên.
  * Hàm thuần, test được.
  */

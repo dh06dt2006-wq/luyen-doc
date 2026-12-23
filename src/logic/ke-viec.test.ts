@@ -8,7 +8,7 @@ const ds = [bai(1, ['a']), bai(2, ['b'], ['b']), bai(3, [], ['ch', 'kh'])]
 describe('Kệ việc của con', () => {
   it('bài kế, ôn tập (nếu có), tập viết, một việc vui; tối đa 4', () => {
     const k = keViec({ dsBai: ds, baiDaXong: 2, soCanOn: 12, ngay: new Date(2026, 11, 16) })
-    expect(k.map((v) => v.man).slice(0, 3)).toEqual(['bai-hoc', 'on-tap', 'tap-viet'])
+    expect(k.map((v) => v.man).slice(0, 3)).toEqual(['hanh-trinh', 'on-tap', 'tap-viet'])
     expect(k).toHaveLength(4)
     expect(k[0].phu).toBe('Bài 3: ch kh')
     expect(k[1].phu).toBe('8 chữ')
@@ -24,6 +24,6 @@ describe('Kệ việc của con', () => {
     const a = keViec({ dsBai: ds, baiDaXong: 9, soCanOn: 0, ngay: new Date(2026, 11, 16) })
     const b = keViec({ dsBai: ds, baiDaXong: 9, soCanOn: 0, ngay: new Date(2026, 11, 17) })
     expect(a[a.length - 1].man).not.toBe(b[b.length - 1].man)
-    expect(a[0].ten).toBe('Bài học') // học hết lộ trình
+    expect(a[0].phu).toBe('Học lại bài con thích') // học hết lộ trình
   })
 })

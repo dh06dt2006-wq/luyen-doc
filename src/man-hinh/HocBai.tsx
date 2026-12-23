@@ -39,7 +39,7 @@ function tron<T>(a: T[]): T[] {
  * Bước nào không đủ dữ liệu thì tự bỏ qua.
  * GĐ6.1: bé "chưa nói" thì bước ghi âm thay bằng nghe–chỉ, không bao giờ hỏi micro.
  */
-export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: () => void }) {
+export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veBanDo: () => void }) {
   const { dl } = props
   const td = useTienDo()
   const cd = useCaiDat()
@@ -119,7 +119,7 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
   // Rời bài (về danh sách, về nhà, hết giờ) thì tắt tiếng đang đọc.
   useEffect(() => () => dungDoc(), [])
 
-  if (!b) return <KhungMan di={props.di} tieuDe="Bài học"><p>Không tìm thấy bài.</p></KhungMan>
+  if (!b) return <KhungMan di={props.di} tieuDe="Hành trình"><p>Không tìm thấy bài.</p></KhungMan>
 
   const nutTiep = <button type="button" className="nut-tron" aria-label="Tiếp" onClick={tiep}><BieuTuong ten="tiep" /></button>
   const thanhBuoc = <ThanhChang cacBuoc={cacBuoc} iBuoc={iBuoc} />
@@ -149,7 +149,7 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veDanhSach: 
           <TongKet cacBuoc={cacBuoc} chuMoi={moi3.map((m) => m.chu)} ten={tenMuc}
             tuKhoa={b.tuKhoa.map((tu) => ({ tu, hinh: dl.tuCoHinh.find((h) => h.tu === tu)?.hinh }))} />
           <p className="ghi-chu-nho">{duocSao ? `Con được thêm 1 sao — đang có ${td.sao} sao` : `Con đang có ${td.sao} sao`}</p>
-          <button type="button" className="nut-chinh" aria-label="Về danh sách bài" onClick={props.veDanhSach}>📖</button>
+          <button type="button" className="nut-chinh" aria-label="Về bản đồ Hành trình" onClick={props.veBanDo}>🗺️</button>
           <NutChoiCung dl={dl} b={b} />
         </section>
       )}
