@@ -21,11 +21,11 @@ const SO_NHIEM_VU = 5
  * - Nhìn tranh ghép: thấy tranh (🐔), tự nghĩ ra tiếng rồi ghép; nút loa là gợi ý.
  * Làn chỉ hiện những gì đã học tới bài đang học; mỗi làn hiện sẵn vài nút mới nhất, còn lại mở bằng nút "＋".
  */
-export function GhepVan(props: { dl: DuLieuApp; di: Di; cheDo: 'tu-do' | 'nghe' | 'tranh' }) {
+export function GhepVan(props: { dl: DuLieuApp; di: Di; cheDo: 'tu-do' | 'nghe' | 'tranh'; lui?: () => void }) {
   const pv = usePhamViGhep(props.dl)
   return props.cheDo === 'tu-do'
-    ? <TuDo dl={props.dl} di={props.di} pv={pv} />
-    : <NhiemVu key={props.cheDo} dl={props.dl} di={props.di} pv={pv} tranh={props.cheDo === 'tranh'} />
+    ? <TuDo dl={props.dl} di={props.di} pv={pv} lui={props.lui} />
+    : <NhiemVu key={props.cheDo} dl={props.dl} di={props.di} pv={pv} tranh={props.cheDo === 'tranh'} lui={props.lui} />
 }
 
 export function usePhamViGhep(dl: DuLieuApp): PhamViGhep {
@@ -34,7 +34,7 @@ export function usePhamViGhep(dl: DuLieuApp): PhamViGhep {
   return useMemo(() => phamViGhep(dsBai, td.baiDaXong), [dsBai, td.baiDaXong])
 }
 
-function TuDo(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep }) {
+function TuDo(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep; lui?: () => void }) {
   const { dl, pv } = props
   const [chon, setChon] = useState<Chon>({})
   const [nhayLan, setNhayLan] = useState<Lan>()
@@ -66,7 +66,8 @@ function TuDo(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep }) {
   const chonTieng = (t: Tieng) => { lanCuoi.current = ''; setChon({ amDau: t.amDau, van: t.van, thanh: t.thanh }) }
 
   return (
-    <KhungMan di={props.di} tieuDe="Máy ghép vần" ben={<NutVeGhepVan di={props.di} />}>
+    <KhungMan di={props.di} tieuDe="Ghép tự do" ben={<NutVeGhepVan di={props.di} />}
+      lui={props.lui && { nhan: 'Chọn màn', ve: props.lui }}>
       <BaLan dl={dl} pv={pv} chon={chon} nhayLan={nhayLan}
         doi={{
           amDau: (a) => { setChon((c) => ({ ...c, amDau: a })); doc(dl.amDau.find((x) => x.am === a)?.tenDoc || 'không có âm đầu') },
@@ -125,9 +126,11 @@ function ungVienTranh(dl: DuLieuApp, mo: DaMo): Tieng[] {
   return nho.length >= 3 ? nho : coTranh
 }
 
-function NhiemVu(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep; tranh: boolean }) {
+function NhiemVu(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep; tranh: boolean; lui?: () => void }) {
   const { dl, pv, tranh } = props
   const tieuDe = tranh ? 'Nhìn tranh ghép' : 'Nghe rồi ghép'
+  const huongDan = { hinh: tranh ? '🖼️' : '👂', loi: tranh ? ['Con nhìn tranh', 'rồi ghép tiếng gọi tên tranh nhé'] : ['Con nghe tiếng', 'rồi ghép lại tiếng đó nhé'] }
+  const lui = props.lui && { nhan: 'Chọn màn', ve: props.lui }
   const ungVien = useMemo(() => (tranh ? ungVienTranh(dl, pv.mo) : ungVienNhiemVu(dl, pv.mo)), [dl, pv.mo, tranh])
   const chonDich = (tru?: string): Tieng | undefined => {
     // Ưu tiên tiếng có âm, vần của mấy bài gần đây.
@@ -151,7 +154,7 @@ function NhiemVu(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep; tranh: boolean 
 
   if (!dich || so >= SO_NHIEM_VU) {
     return (
-      <KhungMan di={props.di} tieuDe={tieuDe} ben={<NutVeGhepVan di={props.di} />}>
+      <KhungMan di={props.di} tieuDe={tieuDe} huongDan={huongDan} lui={lui} ben={<NutVeGhepVan di={props.di} />}>
         <section className="hoan-thanh">
           <p className="sao-lon">{dich ? '⭐'.repeat(SO_NHIEM_VU) : '📖'}</p>
           {dich && <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={() => { setSo(0); setDich(chonDich()) }}><BieuTuong ten="choi-lai" /></button>}
@@ -188,7 +191,7 @@ function NhiemVu(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep; tranh: boolean 
   }
 
   return (
-    <KhungMan di={props.di} tieuDe={tieuDe} ben={<NutVeGhepVan di={props.di} />}>
+    <KhungMan di={props.di} tieuDe={tieuDe} huongDan={huongDan} lui={lui} ben={<NutVeGhepVan di={props.di} />}>
       <p className="tien-do">{'⭐'.repeat(so)}<span className="mo">{'☆'.repeat(SO_NHIEM_VU - so)}</span></p>
       <BaLan dl={dl} pv={pv} chon={chon} nhayLan={nhayLan} goiY={goiY} batBuoc={dich}
         doi={{

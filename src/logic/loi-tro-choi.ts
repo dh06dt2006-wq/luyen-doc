@@ -14,6 +14,7 @@ import { LOI_DAU_THANH } from './dau-thanh.ts'
 import { docSo } from './doc-so.ts'
 import { VIEC_VAN_DONG } from './gio-hoc.ts'
 import { CAC_LOAI, GIOI_THIEU, TEN_HINH, TRANH_HINH } from './hinh-hoc.ts'
+import { loiMayGhep } from './level-ghep.ts'
 import { LOI_NHAC_BE } from './may-ghep.ts'
 import { TRANH_NOI } from './noi-diem.ts'
 import { BANG_MAU, cacBuoc, loiBuoc, tenMau, TRANH_TO } from './to-mau.ts'
@@ -42,6 +43,7 @@ export function loiTroChoi(dl: DuLieuApp): string[] {
   return [
     ...CAU_LE, ...LOI_DAU_THANH,
     ...Object.values(LOI_NHAC_BE),
+    ...loiMayGhep(),
     ...CAC_TOC_DO.map((t) => TOC_DO[t].ten),
     ...VIEC_VAN_DONG.map((v) => v.loi),
     // Tô màu, hình học, nối điểm

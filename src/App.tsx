@@ -24,7 +24,7 @@ import { NhinHinh } from './man-hinh/NhinHinh.tsx'
 import { XepCau } from './man-hinh/XepCau.tsx'
 import { BangTieng } from './man-hinh/BangTieng.tsx'
 import { CongPhuHuynh } from './man-hinh/CongPhuHuynh.tsx'
-import { GhepVan } from './man-hinh/GhepVan.tsx'
+import { MayGhepMan } from './man-hinh/MayGhepMan.tsx'
 import { DocTu, LuyenVan, TachTieng, ThangChu, TimVan } from './man-hinh/LuyenVan.tsx'
 import { NgheTim } from './man-hinh/NgheTim.tsx'
 import { BangChuDiDong } from './man-hinh/BangChuDiDong.tsx'
@@ -258,9 +258,9 @@ export function App() {
     case 'phan-biet': manHinh = <NgheTim dl={dl} di={di} phanBiet />; break
     case 'thanh-dieu': manHinh = <ThanhDieu dl={dl} di={di} />; break
     case 'ghep-van': manHinh = <LuyenVan di={di} />; break
-    case 'may-ghep': manHinh = <GhepVan dl={dl} di={di} cheDo="tu-do" />; break
-    case 'nghe-ghep': manHinh = <GhepVan dl={dl} di={di} cheDo="nghe" />; break
-    case 'tranh-ghep': manHinh = <GhepVan dl={dl} di={di} cheDo="tranh" />; break
+    case 'may-ghep': manHinh = <MayGhepMan key="may" dl={dl} di={di} tro="may-ghep" />; break
+    case 'nghe-ghep': manHinh = <MayGhepMan key="nghe" dl={dl} di={di} tro="nghe-ghep" />; break
+    case 'tranh-ghep': manHinh = <MayGhepMan key="tranh" dl={dl} di={di} tro="tranh-ghep" />; break
     case 'tach-tieng': manHinh = <TachTieng dl={dl} di={di} />; break
     case 'thang-chu': manHinh = <ThangChu dl={dl} di={di} />; break
     case 'tim-van': manHinh = <TimVan dl={dl} di={di} />; break

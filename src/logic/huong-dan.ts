@@ -44,9 +44,10 @@ export const HUONG_DAN: Record<string, HuongDan> = {
   'Nối điểm': { hinh: '✏️', loi: ['Con chọn một bức tranh', 'rồi nối các chấm theo số nhé'] },
   // Ghép vần
   'Bảng chữ di động': { hinh: '🔠', loi: ['Con chạm các chữ để ghép thành tiếng', 'rồi chạm loa để nghe nhé'] },
-  'Máy ghép vần': { hinh: '🧩', loi: ['Con chọn âm đầu, vần và dấu để ghép thành tiếng nhé'] },
-  'Nghe rồi ghép': { hinh: '👂', loi: ['Con nghe tiếng', 'rồi ghép lại tiếng đó nhé'] },
-  'Nhìn tranh ghép': { hinh: '🖼️', loi: ['Con nhìn tranh', 'rồi ghép tiếng gọi tên tranh nhé'] },
+  'Máy ghép vần': { hinh: '🧩', loi: ['Con chọn một màn để cho máy chạy nhé'] },
+  'Ghép tự do': { hinh: '🧩', loi: ['Con chọn âm đầu, vần và dấu để ghép thành tiếng nhé'] },
+  'Nghe rồi ghép': { hinh: '👂', loi: ['Con chọn một màn', 'nghe tiếng rồi ghép lại tiếng đó nhé'] },
+  'Nhìn tranh ghép': { hinh: '🖼️', loi: ['Con chọn một màn', 'nhìn tranh rồi ghép tiếng gọi tên tranh nhé'] },
   'Tách tiếng': { hinh: '✂️', loi: ['Con nghe tiếng', 'rồi tìm âm đầu và vần của tiếng đó nhé'] },
   'Thang chữ': { hinh: '🪜', loi: ['Con đổi một chữ để leo lên bậc thang mới nhé'] },
   'Tìm vần': { hinh: '🔎', loi: ['Con chạm vào tranh có vần được đọc nhé'] },
