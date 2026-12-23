@@ -41,6 +41,8 @@ export interface TienDo {
   hinhDaBiet: Record<string, number>
   /** Dấu thanh bé đã làm quen (nghe hết ví dụ), theo id thanh. */
   dauDaQuen: Record<string, number>
+  /** Các trò Ghép vần theo màn: số sao cao nhất (1–3) của từng màn đã xong, theo khoá "trò:số màn". */
+  saoMan: Record<string, number>
 }
 
 export type LyDoNghi = 'phien' | 'ngay' | 'khung'
@@ -48,7 +50,7 @@ export type LyDoNghi = 'phien' | 'ngay' | 'khung'
 const KHOA_TIEN_DO_CU = 'luyen-doc:tien-do'
 const TIEN_TO_MOI = 'luyen-doc:tien-do:'
 const ID_MAC_DINH = 'hs-mac-dinh'
-const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, phutMoiNgay: PHUT_MOI_NGAY_MAC_DINH, phutNghi: PHUT_NGHI_MAC_DINH, gioHocLai: GIO_HOC_LAI, gioTu: 0, gioDen: 24, nghiDen: 0, sao: 0, tapViet: {}, hinhDaBiet: {}, dauDaQuen: {} }
+const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, phutMoiNgay: PHUT_MOI_NGAY_MAC_DINH, phutNghi: PHUT_NGHI_MAC_DINH, gioHocLai: GIO_HOC_LAI, gioTu: 0, gioDen: 24, nghiDen: 0, sao: 0, tapViet: {}, hinhDaBiet: {}, dauDaQuen: {}, saoMan: {} }
 
 /** Nghỉ bao lâu sau khi hết phiên (mặc định; ba mẹ chỉnh được, xem `phutNghi`). */
 export const PHUT_NGHI = PHUT_NGHI_MAC_DINH
@@ -95,7 +97,7 @@ function docKhoa(s: string | null): TienDo | undefined {
     for (const [k, t] of Object.entries(d.the ?? {})) if (t && typeof t === 'object') the[k] = chuanHoaThe(t)
     // Lộ trình tạm cũ đã bỏ: chuyển sang lộ trình mặc định, học lại từ bài 1 (thẻ ôn tập giữ nguyên).
     if (d.loTrinh === 'tam-thoi') return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, loTrinh: MAC_DINH.loTrinh, baiDaXong: 0 }
-    return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, phutTheoNgay: d.phutTheoNgay ?? {}, tapViet: d.tapViet ?? {}, hinhDaBiet: d.hinhDaBiet ?? {}, dauDaQuen: d.dauDaQuen ?? {} }
+    return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, phutTheoNgay: d.phutTheoNgay ?? {}, tapViet: d.tapViet ?? {}, hinhDaBiet: d.hinhDaBiet ?? {}, dauDaQuen: d.dauDaQuen ?? {}, saoMan: d.saoMan ?? {} }
   } catch {
     return undefined
   }
@@ -170,6 +172,12 @@ export function ghiHinh(id: string): void {
 /** Dấu thanh: bé đã làm quen xong một dấu. */
 export function ghiDauDaQuen(thanh: string): void {
   if (!hienTai.dauDaQuen[thanh]) ghi({ ...hienTai, dauDaQuen: { ...hienTai.dauDaQuen, [thanh]: 1 } })
+}
+
+/** Trò Ghép vần theo màn: ghi sao của một màn (giữ lần cao nhất). Lần đầu xong màn được 1 sao Kho báu. */
+export function ghiSaoMan(khoaMan: string, sao: number): void {
+  const cu = hienTai.saoMan[khoaMan] ?? 0
+  ghi({ ...hienTai, saoMan: { ...hienTai.saoMan, [khoaMan]: Math.max(cu, sao) }, sao: hienTai.sao + (cu ? 0 : 1) })
 }
 
 /** Tập viết: ghi sao của một nét/chữ (giữ lần cao nhất). Lần đầu viết xong được 1 sao Kho báu. */

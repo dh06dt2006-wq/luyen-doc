@@ -82,15 +82,18 @@ export function DauThanh(props: { thanh: string }) {
   )
 }
 
+/** Prop `lui` của KhungMan khi trò mở từ trang chọn màn. */
+export const nutLui = (ve: (() => void) | undefined) => ve && { nhan: 'Chọn màn', ve }
+
 /** Nút quay về danh sách trò ghép vần. */
 export function NutVeGhepVan(props: { di: Di }) {
   return <button type="button" className="nut-tron" aria-label="Các trò ghép vần" onClick={() => { dungDoc(); props.di('ghep-van') }}>🧩</button>
 }
 
 /** Màn xong lượt: sao và nút chơi lại. */
-export function HoanThanh(props: { di: Di; tieuDe: string; sao: number; choiLai: () => void; ben?: ReactNode }) {
+export function HoanThanh(props: { di: Di; tieuDe: string; sao: number; choiLai: () => void; ben?: ReactNode; lui?: { nhan: string; ve: () => void } }) {
   return (
-    <KhungMan di={props.di} tieuDe={props.tieuDe} ben={props.ben}>
+    <KhungMan di={props.di} tieuDe={props.tieuDe} ben={props.ben} lui={props.lui}>
       <section className="hoan-thanh">
         <p className="sao-lon">{props.sao > 0 ? '⭐'.repeat(Math.min(props.sao, 10)) : '📖'}</p>
         <button type="button" className="nut-chinh" aria-label="Chơi lại" onClick={props.choiLai}><BieuTuong ten="choi-lai" /></button>

@@ -10,7 +10,7 @@ import {
 import { chayMayGhep } from '../logic/may-ghep.ts'
 import { ghiTraLoi } from '../logic/tien-do.ts'
 import { tron } from '../logic/tro-choi.ts'
-import { HoanThanh, KhungMan, NutLoa, NutVeGhepVan, type Di } from './chung.tsx'
+import { HoanThanh, KhungMan, NutLoa, nutLui, NutVeGhepVan, type Di } from './chung.tsx'
 import { usePhamViGhep } from './GhepVan.tsx'
 
 const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
@@ -62,9 +62,9 @@ function TienDoSao(props: { so: number; tong: number }) {
   return <p className="tien-do">{'⭐'.repeat(props.so)}<span className="mo">{'☆'.repeat(Math.max(0, props.tong - props.so))}</span></p>
 }
 
-function ChuaDuNoiDung(props: { di: Di; tieuDe: string }) {
+function ChuaDuNoiDung(props: { di: Di; tieuDe: string; lui?: () => void }) {
   return (
-    <KhungMan di={props.di} tieuDe={props.tieuDe} ben={<NutVeGhepVan di={props.di} />}>
+    <KhungMan di={props.di} tieuDe={props.tieuDe} lui={nutLui(props.lui)} ben={<NutVeGhepVan di={props.di} />}>
       <section className="hoan-thanh"><p className="sao-lon" aria-label="Con học thêm bài rồi chơi nhé">📖</p></section>
     </KhungMan>
   )
@@ -75,7 +75,7 @@ function ChuaDuNoiDung(props: { di: Di; tieuDe: string }) {
 const SO_CAU_TACH = 5
 
 /** Nghe một tiếng (kèm tranh, ví dụ), chọn âm đầu rồi chọn vần, như mô hình hai ô trong sách. */
-export function TachTieng(props: { dl: DuLieuApp; di: Di }) {
+export function TachTieng(props: { dl: DuLieuApp; di: Di; lui?: () => void }) {
   const { dl } = props
   const { ds } = useLuyen(dl)
   const [cau, setCau] = useState<CauTach | undefined>(() => taoCauTach(ds))
@@ -89,9 +89,9 @@ export function TachTieng(props: { dl: DuLieuApp; di: Di }) {
   useEffect(() => { if (dich) doc(['Tiếng', ...loiDe, 'Con tìm âm đầu']) }, [dich]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const tieuDe = 'Tách tiếng'
-  if (!cau || !dich) return <ChuaDuNoiDung di={props.di} tieuDe={tieuDe} />
+  if (!cau || !dich) return <ChuaDuNoiDung di={props.di} tieuDe={tieuDe} lui={props.lui} />
   if (so >= SO_CAU_TACH) {
-    return <HoanThanh di={props.di} tieuDe={tieuDe} sao={so} ben={<NutVeGhepVan di={props.di} />}
+    return <HoanThanh di={props.di} tieuDe={tieuDe} lui={nutLui(props.lui)} sao={so} ben={<NutVeGhepVan di={props.di} />}
       choiLai={() => { setSo(0); setDa({}); setCau(taoCauTach(ds)) }} />
   }
 
@@ -117,7 +117,7 @@ export function TachTieng(props: { dl: DuLieuApp; di: Di }) {
   const luaChon = buoc === 'amDau' ? cau.amDau : cau.van
 
   return (
-    <KhungMan di={props.di} tieuDe={tieuDe} ben={<NutVeGhepVan di={props.di} />}>
+    <KhungMan di={props.di} tieuDe={tieuDe} lui={nutLui(props.lui)} ben={<NutVeGhepVan di={props.di} />}>
       <TienDoSao so={so} tong={SO_CAU_TACH} />
       <section className="de-tach">
         {dich.hinh && <span className="hinh-ket-qua" aria-hidden>{dich.hinh}</span>}
@@ -144,7 +144,7 @@ const DO_DAI_THANG = 6
 const LOI_DOI: Record<Phan, string> = { amDau: 'Đổi âm đầu', van: 'Đổi vần', thanh: 'Đổi dấu' }
 
 /** Leo thang: mỗi bậc đổi một phần (âm đầu, vần hoặc dấu) để ra tiếng mới. ba → bà → cà → cá. */
-export function ThangChu(props: { dl: DuLieuApp; di: Di }) {
+export function ThangChu(props: { dl: DuLieuApp; di: Di; lui?: () => void }) {
   const { ds } = useLuyen(props.dl)
   const taoMoi = () => taoThang(ds, DO_DAI_THANG)
   const [thang, setThang] = useState<Tieng[]>(taoMoi)
@@ -160,9 +160,9 @@ export function ThangChu(props: { dl: DuLieuApp; di: Di }) {
   useEffect(() => { if (loiDe.length) doc(loiDe) }, [bac, thang]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const tieuDe = 'Thang chữ'
-  if (thang.length < 3) return <ChuaDuNoiDung di={props.di} tieuDe={tieuDe} />
+  if (thang.length < 3) return <ChuaDuNoiDung di={props.di} tieuDe={tieuDe} lui={props.lui} />
   if (!dich) {
-    return <HoanThanh di={props.di} tieuDe={tieuDe} sao={thang.length - 1} ben={<NutVeGhepVan di={props.di} />}
+    return <HoanThanh di={props.di} tieuDe={tieuDe} lui={nutLui(props.lui)} sao={thang.length - 1} ben={<NutVeGhepVan di={props.di} />}
       choiLai={() => { setThang(taoMoi()); setBac(1) }} />
   }
 
@@ -179,7 +179,7 @@ export function ThangChu(props: { dl: DuLieuApp; di: Di }) {
   }
 
   return (
-    <KhungMan di={props.di} tieuDe={tieuDe} ben={<NutVeGhepVan di={props.di} />}>
+    <KhungMan di={props.di} tieuDe={tieuDe} lui={nutLui(props.lui)} ben={<NutVeGhepVan di={props.di} />}>
       <ol className="bac-thang" aria-label="Các bậc đã leo">
         {thang.slice(0, bac).map((t, i) => (
           <li key={t.tieng} className={i === bac - 1 ? 'dang' : ''}>{t.tieng}</li>
@@ -202,7 +202,7 @@ export function ThangChu(props: { dl: DuLieuApp; di: Di }) {
 const SO_CAU_TIM = 4
 
 /** Nghe một vần, chạm mọi tranh có tiếng chứa vần đó. */
-export function TimVan(props: { dl: DuLieuApp; di: Di }) {
+export function TimVan(props: { dl: DuLieuApp; di: Di; lui?: () => void }) {
   const { dl } = props
   const { pv, traCuu } = useLuyen(dl)
   const vanDuoc = useMemo(() => {
@@ -224,9 +224,9 @@ export function TimVan(props: { dl: DuLieuApp; di: Di }) {
   useEffect(() => { setDaCham(new Set()); if (cau) doc(['Con tìm tranh có vần', cau.van]) }, [cau])
 
   const tieuDe = 'Tìm vần'
-  if (!cau) return <ChuaDuNoiDung di={props.di} tieuDe={tieuDe} />
+  if (!cau) return <ChuaDuNoiDung di={props.di} tieuDe={tieuDe} lui={props.lui} />
   if (so >= SO_CAU_TIM) {
-    return <HoanThanh di={props.di} tieuDe={tieuDe} sao={so} ben={<NutVeGhepVan di={props.di} />}
+    return <HoanThanh di={props.di} tieuDe={tieuDe} lui={nutLui(props.lui)} sao={so} ben={<NutVeGhepVan di={props.di} />}
       choiLai={() => { setSo(0); setDaChon(new Set()); setCau(taoCau()) }} />
   }
   const canTim = cau.o.filter((o) => o.dung).length
@@ -248,7 +248,7 @@ export function TimVan(props: { dl: DuLieuApp; di: Di }) {
   }
 
   return (
-    <KhungMan di={props.di} tieuDe={tieuDe} ben={<NutVeGhepVan di={props.di} />}>
+    <KhungMan di={props.di} tieuDe={tieuDe} lui={nutLui(props.lui)} ben={<NutVeGhepVan di={props.di} />}>
       <TienDoSao so={so} tong={SO_CAU_TIM} />
       <p className="dong-hoi"><span className="van-lon">{cau.van}</span><NutLoa noiDung={['Con tìm tranh có vần', cau.van]} /></p>
       <section className="luoi-hinh">
@@ -278,7 +278,7 @@ const SO_TU = 4
 const SO_CAU_DOC = 2
 
 /** Bé tự đọc từ rồi chọn tranh đúng; sau đó đọc câu ngắn, chạm từng tiếng để nghe. */
-export function DocTu(props: { dl: DuLieuApp; di: Di }) {
+export function DocTu(props: { dl: DuLieuApp; di: Di; lui?: () => void }) {
   const { dl } = props
   const { pv, traCuu } = useLuyen(dl)
   const tuDoc = useMemo(() => {
@@ -302,9 +302,9 @@ export function DocTu(props: { dl: DuLieuApp; di: Di }) {
     else if (buoc < tong) doc('Con đọc câu này nhé')
   }, [buoc]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!cauTu) return <ChuaDuNoiDung di={props.di} tieuDe={tieuDe} />
+  if (!cauTu) return <ChuaDuNoiDung di={props.di} tieuDe={tieuDe} lui={props.lui} />
   if (buoc >= tong) {
-    return <HoanThanh di={props.di} tieuDe={tieuDe} sao={tong} ben={<NutVeGhepVan di={props.di} />}
+    return <HoanThanh di={props.di} tieuDe={tieuDe} lui={nutLui(props.lui)} sao={tong} ben={<NutVeGhepVan di={props.di} />}
       choiLai={() => { setBuoc(0); setCauTu(taoCauDocTu(tuDoc, dl.tuCoHinh)); setCauDoc(chonCau()) }} />
   }
 
@@ -323,7 +323,7 @@ export function DocTu(props: { dl: DuLieuApp; di: Di }) {
       }
     }
     return (
-      <KhungMan di={props.di} tieuDe={tieuDe} ben={<NutVeGhepVan di={props.di} />}>
+      <KhungMan di={props.di} tieuDe={tieuDe} lui={nutLui(props.lui)} ben={<NutVeGhepVan di={props.di} />}>
         <TienDoSao so={buoc} tong={tong} />
         <section className="the-tieng">
           <span className="tieng-lon tu-doc">{cauTu.dich.tu}</span>
@@ -344,7 +344,7 @@ export function DocTu(props: { dl: DuLieuApp; di: Di }) {
   const cau = cauDoc[buoc - SO_TU]
   const tieng = tachTieng(cau)
   return (
-    <KhungMan di={props.di} tieuDe={tieuDe} ben={<NutVeGhepVan di={props.di} />}>
+    <KhungMan di={props.di} tieuDe={tieuDe} lui={nutLui(props.lui)} ben={<NutVeGhepVan di={props.di} />}>
       <TienDoSao so={buoc} tong={tong} />
       <p className="cau-lon">
         {cau.split(/\s+/).map((tu, i) => (
