@@ -37,6 +37,8 @@ import { TapViet } from './man-hinh/TapViet.tsx'
 import { HanhTrinh } from './man-hinh/HanhTrinh.tsx'
 import { ChuyenCan } from './man-hinh/ChuyenCan.tsx'
 import { DocTruyen } from './man-hinh/DocTruyen.tsx'
+import { KyNangSong } from './man-hinh/KyNangSong.tsx'
+import { dangLamThat } from './logic/lam-that.ts'
 import { layCaiDat } from './logic/cai-dat.ts'
 import { ngayKhoa, nhanCuaNgay, vuaDat } from './logic/chuyen-can.ts'
 import { BieuTuong } from './man-hinh/BieuTuong.tsx'
@@ -46,10 +48,10 @@ import { baiDaMo } from './logic/lo-trinh.ts'
 import { choPhep, datKhoa, khoaDuoc, layKhoa, nhomCua, useKhoa } from './logic/khoa-man.ts'
 
 export type ManHinh = 'trang-chu' | 'bai-hoc' | 'tro-choi' | 'lat-the' | 'nho-chuoi' | 'xep-cau' | 'sao-bang' | 'chu-cai' | 'nghe-tim' | 'phan-biet' | 'thanh-dieu' | 'ghep-van' | 'bang-tieng' | 'cong' | 'nguoi-lon' | 'quan-tri' | 'xep-lop'
-  | 'may-ghep' | 'nghe-ghep' | 'tranh-ghep' | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'so-dem' | 'tap-viet' | 'on-tap' | 'chuyen-can' | 'hanh-trinh' | 'to-mau' | 'hinh-hoc' | 'noi-diem' | 'tro-am' | 'bang-chu' | 'doc-truyen' | 'bong-bong' | 'nhin-hinh'
+  | 'may-ghep' | 'nghe-ghep' | 'tranh-ghep' | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'so-dem' | 'tap-viet' | 'on-tap' | 'chuyen-can' | 'hanh-trinh' | 'to-mau' | 'hinh-hoc' | 'noi-diem' | 'tro-am' | 'bang-chu' | 'doc-truyen' | 'bong-bong' | 'nhin-hinh' | 'ky-nang'
 
 const CAC_MAN: ManHinh[] = ['trang-chu', 'bai-hoc', 'tro-choi', 'lat-the', 'nho-chuoi', 'xep-cau', 'sao-bang', 'chu-cai', 'nghe-tim', 'phan-biet', 'thanh-dieu', 'ghep-van', 'bang-tieng', 'cong', 'nguoi-lon', 'xep-lop',
-  'may-ghep', 'nghe-ghep', 'tranh-ghep', 'tach-tieng', 'thang-chu', 'tim-van', 'doc-tu', 'so-dem', 'tap-viet', 'on-tap', 'chuyen-can', 'hanh-trinh', 'to-mau', 'hinh-hoc', 'noi-diem', 'tro-am', 'bang-chu', 'doc-truyen', 'bong-bong', 'nhin-hinh']
+  'may-ghep', 'nghe-ghep', 'tranh-ghep', 'tach-tieng', 'thang-chu', 'tim-van', 'doc-tu', 'so-dem', 'tap-viet', 'on-tap', 'chuyen-can', 'hanh-trinh', 'to-mau', 'hinh-hoc', 'noi-diem', 'tro-am', 'bang-chu', 'doc-truyen', 'bong-bong', 'nhin-hinh', 'ky-nang']
 
 function manTuHash(): ManHinh {
   const h = location.hash.replace(/^#\/?/, '') as ManHinh
@@ -98,6 +100,7 @@ export function App() {
     let phutPhien = 0
     // Ngoài khung giờ học / đã đủ giờ cả ngày → khoá tới lúc được học lại.
     const kiemTraKhoa = (): boolean => {
+      if (dangLamThat()) return false // đang rửa tay, cất đồ chơi…: không khoá giữa chừng
       const t = layTienDo()
       const khoa = canKhoa(t, t.phutTheoNgay[ngayKhoa()] ?? 0)
       if (khoa) { phutPhien = 0; nghiToi(khoa.den, khoa.lyDo) }
@@ -108,7 +111,7 @@ export function App() {
     document.addEventListener('visibilitychange', khiHien)
     const id = setInterval(() => {
       if (document.visibilityState !== 'visible' || layTienDo().nghiDen > Date.now()) return
-      if (kiemTraKhoa()) return
+      if (dangLamThat() || kiemTraKhoa()) return
       const k = ngayKhoa()
       const truoc = layTienDo().phutTheoNgay[k] ?? 0
       congPhut(1)
@@ -238,6 +241,7 @@ export function App() {
     case 'bong-bong': manHinh = <BongBong dl={dl} di={di} />; break
     case 'nhin-hinh': manHinh = <NhinHinh di={di} />; break
     case 'chu-cai': manHinh = <BangChuCai dl={dl} di={di} />; break
+    case 'ky-nang': manHinh = <KyNangSong di={di} />; break
     case 'so-dem': manHinh = <SoDem di={di} />; break
     case 'hanh-trinh': manHinh = hanhTrinh; break
     case 'chuyen-can': manHinh = <ChuyenCan di={di} />; break

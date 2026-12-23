@@ -23,6 +23,7 @@ const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
   { man: 'nghe-tim', bieuTuong: '👂', ten: 'Nghe và tìm', mau: 'var(--o-la)' },
   { man: 'phan-biet', bieuTuong: '🔍', ten: 'Phân biệt chữ', mau: 'var(--o-troi)' },
   { man: 'thanh-dieu', bieuTuong: '🎵', ten: 'Dấu thanh', mau: 'var(--o-tim)' },
+  { man: 'ky-nang', bieuTuong: '🧼', ten: 'Kỹ năng sống', mau: 'var(--o-troi)' },
   { man: 'tap-viet', bieuTuong: '✏️', ten: 'Tập viết', mau: 'var(--o-hong)' },
   { man: 'ghep-van', bieuTuong: '🧩', ten: 'Ghép vần', mau: 'var(--o-vang)' },
   { man: 'bang-tieng', bieuTuong: '📋', ten: 'Bảng tiếng', mau: 'var(--o-cham)' },
@@ -85,6 +86,10 @@ export function TrangChu(props: { di: Di; dl: DuLieuApp }) {
               </button>
             ))}
           </nav>
+          <button type="button" className="o-ke-ngang" onClick={() => { doc('Kỹ năng sống'); props.di('ky-nang') }}>
+            <span className="bieu-tuong" aria-hidden>🧼</span>
+            <span><span className="ten-o">Kỹ năng sống</span><span className="phu-o">Làm thật cùng ba mẹ</span></span>
+          </button>
           <button type="button" className="nut-xem-het" onClick={() => { doc('Tất cả'); setXemHet(true) }}>Xem tất cả ▾</button>
         </>
       ) : (

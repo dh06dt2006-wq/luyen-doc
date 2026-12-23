@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from 'react'
 import { ngayKhoa } from './chuyen-can.ts'
 import { GIO_HOC_LAI, PHUT_MOI_NGAY_MAC_DINH, PHUT_NGHI_MAC_DINH } from './gio-hoc.ts'
+import { chuanHoaKyNang, ghiLuot, KY_NANG, type MucGiup, type TienDoKyNang } from './ky-nang.ts'
 import { capNhatThe, chuanHoaThe, type KhoaThe, type MucNhac, type The } from './leitner.ts'
 
 export interface TienDo {
@@ -43,6 +44,8 @@ export interface TienDo {
   dauDaQuen: Record<string, number>
   /** Các trò Ghép vần theo màn: số sao cao nhất (1–3) của từng màn đã xong, theo khoá "trò:số màn". */
   saoMan: Record<string, number>
+  /** Kỹ năng sống: bé đang tập tới bước nào, theo id kỹ năng. */
+  kyNang: Record<string, TienDoKyNang>
 }
 
 export type LyDoNghi = 'phien' | 'ngay' | 'khung'
@@ -50,7 +53,7 @@ export type LyDoNghi = 'phien' | 'ngay' | 'khung'
 const KHOA_TIEN_DO_CU = 'luyen-doc:tien-do'
 const TIEN_TO_MOI = 'luyen-doc:tien-do:'
 const ID_MAC_DINH = 'hs-mac-dinh'
-const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, phutMoiNgay: PHUT_MOI_NGAY_MAC_DINH, phutNghi: PHUT_NGHI_MAC_DINH, gioHocLai: GIO_HOC_LAI, gioTu: 0, gioDen: 24, nghiDen: 0, sao: 0, tapViet: {}, hinhDaBiet: {}, dauDaQuen: {}, saoMan: {} }
+const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, phutMoiNgay: PHUT_MOI_NGAY_MAC_DINH, phutNghi: PHUT_NGHI_MAC_DINH, gioHocLai: GIO_HOC_LAI, gioTu: 0, gioDen: 24, nghiDen: 0, sao: 0, tapViet: {}, hinhDaBiet: {}, dauDaQuen: {}, saoMan: {}, kyNang: {} }
 
 /** Nghỉ bao lâu sau khi hết phiên (mặc định; ba mẹ chỉnh được, xem `phutNghi`). */
 export const PHUT_NGHI = PHUT_NGHI_MAC_DINH
@@ -96,8 +99,8 @@ function docKhoa(s: string | null): TienDo | undefined {
     const the: Record<string, The> = {}
     for (const [k, t] of Object.entries(d.the ?? {})) if (t && typeof t === 'object') the[k] = chuanHoaThe(t)
     // Lộ trình tạm cũ đã bỏ: chuyển sang lộ trình mặc định, học lại từ bài 1 (thẻ ôn tập giữ nguyên).
-    if (d.loTrinh === 'tam-thoi') return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, loTrinh: MAC_DINH.loTrinh, baiDaXong: 0 }
-    return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, phutTheoNgay: d.phutTheoNgay ?? {}, tapViet: d.tapViet ?? {}, hinhDaBiet: d.hinhDaBiet ?? {}, dauDaQuen: d.dauDaQuen ?? {}, saoMan: d.saoMan ?? {} }
+    if (d.loTrinh === 'tam-thoi') return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, kyNang: chuanHoaKyNang(d.kyNang), loTrinh: MAC_DINH.loTrinh, baiDaXong: 0 }
+    return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, phutTheoNgay: d.phutTheoNgay ?? {}, tapViet: d.tapViet ?? {}, hinhDaBiet: d.hinhDaBiet ?? {}, dauDaQuen: d.dauDaQuen ?? {}, saoMan: d.saoMan ?? {}, kyNang: chuanHoaKyNang(d.kyNang) }
   } catch {
     return undefined
   }
@@ -172,6 +175,18 @@ export function ghiHinh(id: string): void {
 /** Dấu thanh: bé đã làm quen xong một dấu. */
 export function ghiDauDaQuen(thanh: string): void {
   if (!hienTai.dauDaQuen[thanh]) ghi({ ...hienTai, dauDaQuen: { ...hienTai.dauDaQuen, [thanh]: 1 } })
+}
+
+/** Kỹ năng sống: ba mẹ ghi một lượt làm thật. Trả về cách hoàn lại nếu bấm nhầm. */
+export function ghiKyNang(id: string, muc: MucGiup, bayGio = Date.now()): () => void {
+  const kn = KY_NANG.find((k) => k.id === id)
+  if (!kn) return () => {}
+  const cu = hienTai.kyNang[id]
+  ghi({ ...hienTai, kyNang: { ...hienTai.kyNang, [id]: ghiLuot(kn, cu, muc, bayGio) } })
+  return () => {
+    const { [id]: _bo, ...con } = hienTai.kyNang
+    ghi({ ...hienTai, kyNang: cu ? { ...con, [id]: cu } : con })
+  }
 }
 
 /** Trò Ghép vần theo màn: ghi sao của một màn (giữ lần cao nhất). Lần đầu xong màn được 1 sao Kho báu. */
