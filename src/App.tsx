@@ -9,7 +9,6 @@ import { khoiDongHoSo } from './logic/ho-so.ts'
 import { batDauNghi, congPhut, layTienDo, nghiToi, themSao, useTienDo } from './logic/tien-do.ts'
 import { canKhoa } from './logic/gio-hoc.ts'
 import { BangChuCai } from './man-hinh/BangChuCai.tsx'
-import { DanhSachBai } from './man-hinh/DanhSachBai.tsx'
 import { HocBai } from './man-hinh/HocBai.tsx'
 import { LatThe } from './man-hinh/LatThe.tsx'
 import { Nghi } from './man-hinh/Nghi.tsx'
@@ -79,8 +78,6 @@ export function App() {
   const [loi, setLoi] = useState<string>()
   const [man, setMan] = useState<ManHinh>(manBanDau)
   const [baiDangHoc, setBaiDangHoc] = useState<number>()
-  // Vào bài từ bản đồ Hành trình thì học xong quay lại bản đồ.
-  const tuBanDo = useRef(false)
   const cd = useCaiDat()
   const khoa = useKhoa()
   const manRef = useRef(man)
@@ -221,13 +218,16 @@ export function App() {
     </div>
   ) : null
 
+  // Bản đồ Hành trình là lối duy nhất vào bài; học xong bài thì về lại bản đồ.
+  const hanhTrinh = <HanhTrinh dl={dl} di={di} moBai={(b) => { di('bai-hoc'); setBaiDangHoc(b) }} />
+
   let manHinh: ReactElement
   switch (man) {
     case 'bai-hoc':
-      // Học theo lộ trình: bài chưa mở thì về danh sách bài (chặn mọi lối vào tắt).
+      // Chưa chọn bài (tải lại trang, địa chỉ cũ) hoặc bài chưa mở theo lộ trình thì hiện bản đồ.
       manHinh = baiDangHoc && baiDaMo(baiDangHoc, td.baiDaXong, cd.hocTheoLoTrinh)
-        ? <HocBai key={baiDangHoc} dl={dl} di={(m) => { setBaiDangHoc(undefined); di(m) }} bai={baiDangHoc} veDanhSach={() => { setBaiDangHoc(undefined); if (tuBanDo.current) di('hanh-trinh') }} />
-        : <DanhSachBai dl={dl} di={di} moBai={(b) => { tuBanDo.current = false; setBaiDangHoc(b) }} />
+        ? <HocBai key={baiDangHoc} dl={dl} di={(m) => { setBaiDangHoc(undefined); di(m) }} bai={baiDangHoc} veBanDo={() => { setBaiDangHoc(undefined); di('hanh-trinh') }} />
+        : hanhTrinh
       break
     case 'tro-choi': manHinh = <TroChoi di={di} />; break
     case 'lat-the': manHinh = <LatThe dl={dl} di={di} />; break
@@ -241,13 +241,7 @@ export function App() {
     case 'nhin-hinh': manHinh = <NhinHinh di={di} />; break
     case 'chu-cai': manHinh = <BangChuCai dl={dl} di={di} />; break
     case 'so-dem': manHinh = <SoDem di={di} />; break
-    case 'hanh-trinh': manHinh = <HanhTrinh dl={dl} di={di} moBai={(b) => {
-      const k = layKhoa()
-      // Đang khoá màn ở Hành trình thì không sang Bài học được.
-      if (k && !choPhep(k, 'bai-hoc')) { doc(['Con gọi ba mẹ mở khoá nhé']); return }
-      tuBanDo.current = true
-      di('bai-hoc'); setBaiDangHoc(b)
-    }} />; break
+    case 'hanh-trinh': manHinh = hanhTrinh; break
     case 'chuyen-can': manHinh = <ChuyenCan di={di} />; break
     case 'tap-viet': manHinh = <TapViet di={di} dl={dl} />; break
     case 'on-tap': manHinh = <OnTap dl={dl} di={di} />; break

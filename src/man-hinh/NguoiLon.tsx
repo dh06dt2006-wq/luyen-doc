@@ -236,7 +236,7 @@ function BaoCao(props: { dl: DuLieuApp; di: Di }) {
 function HuongDanKhoa() {
   return (
     <div className="huong-dan-khoa">
-      <p><strong>Trong app:</strong> mở chức năng muốn cho bé học (Bài học, Ghép vần, Trò chơi…), rồi <strong>giữ nút <BieuTuong ten="mo-khoa" /> ở góc dưới bên phải 2 giây</strong>.
+      <p><strong>Trong app:</strong> mở chức năng muốn cho bé học (Hành trình, Ghép vần, Trò chơi…), rồi <strong>giữ nút <BieuTuong ten="mo-khoa" /> ở góc dưới bên phải 2 giây</strong>.
         Khi khoá, nút <BieuTuong ten="nha" /> biến mất, nút Back không ra được, bé chỉ đi lại trong chức năng đó. Muốn mở: chạm <BieuTuong ten="khoa" /> và trả lời phép nhân.</p>
       <p>Web không chặn được nút Home hay thao tác vuốt của máy. Để bé <strong>không thoát ra khỏi app</strong>, bật thêm khoá của máy:</p>
       <p><strong>iPad / iPhone – Truy cập được hướng dẫn (Guided Access):</strong></p>
@@ -460,7 +460,7 @@ function CaiDatBai() {
         </select>
       </div>
     </div>
-    <h2>Bài học</h2>
+    <h2>Bài học trong Hành trình</h2>
     <div className="nhom-cai-dat">
       <p className="ghi-chu-nmo">Mỗi bài học đi theo chặng: 🔁 Ôn bài cũ → 🌱 Học chữ mới → 📖 Đọc → ✏️ Viết → 🎮 Trò chơi → 📚 Kể chuyện → ⭐ Tổng kết. Ba mẹ tắt được từng chặng thêm bên dưới.</p>
       <div className="hang-cai-dat">
@@ -505,7 +505,7 @@ function CaiDatBai() {
         <label htmlFor="cd-lo-trinh">Học theo lộ trình: chưa xong bài trước thì chưa vào được bài sau</label>
         <input id="cd-lo-trinh" type="checkbox" checked={cd.hocTheoLoTrinh} onChange={(e) => dat({ hocTheoLoTrinh: e.target.checked })} />
       </div>
-      <p className="ghi-chu-nmo">Áp dụng cho Bài học, Hành trình, Tập viết, Chữ nhám, Bảng tiếng, Nối điểm và Hình học. Tắt thì bé vào được mọi bài; tiến độ của bé vẫn giữ nguyên. Muốn mở tới một bài nhất định thì dùng ô "Mở tới bài" ở mục Tiến độ và báo cáo.</p>
+      <p className="ghi-chu-nmo">Áp dụng cho Hành trình, Tập viết, Chữ nhám, Bảng tiếng, Nối điểm và Hình học. Tắt thì bé vào được mọi bài; tiến độ của bé vẫn giữ nguyên. Muốn mở tới một bài nhất định thì dùng ô "Mở tới bài" ở mục Tiến độ và báo cáo.</p>
       <div className="hang-cai-dat">
         <label htmlFor="cd-ke-viec">Trang chủ kiểu "kệ việc" (Montessori): chỉ bày 3–4 việc vừa sức để bé tự chọn</label>
         <input id="cd-ke-viec" type="checkbox" checked={cd.keViec} onChange={(e) => dat({ keViec: e.target.checked })} />

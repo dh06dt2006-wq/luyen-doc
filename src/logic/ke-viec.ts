@@ -2,7 +2,7 @@
  * Kệ việc của con (Montessori PR 7): trong lớp Montessori, bé tự chọn việc trên kệ
  * mà cô đã chuẩn bị sẵn, vừa sức. Ở đây trang chủ chỉ bày 3–4 "việc" app chọn theo
  * tiến độ của bé; bé tự chọn làm việc nào, làm bao lâu tuỳ bé (trong giờ học).
- * 11 ô đầy đủ vẫn còn sau nút "Xem tất cả".
+ * Các ô đầy đủ vẫn còn sau nút "Xem tất cả".
  */
 import type { ManHinh } from '../App.tsx'
 import type { BaiHoc } from '../engine/noi-dung.ts'
@@ -34,8 +34,8 @@ export function keViec(opts: { dsBai: BaiHoc[]; baiDaXong: number; soCanOn: numb
   const baiKe = dsBai.find((b) => b.bai === baiDaXong + 1)
   const moi = baiKe ? [...new Set([...baiKe.chuMoi, ...baiKe.amDauMoi, ...baiKe.vanMoi])].slice(0, 3).join(' ') : ''
   ke.push(baiKe
-    ? { man: 'bai-hoc', bieuTuong: '📖', ten: 'Bài mới', phu: `Bài ${baiKe.bai}${moi ? `: ${moi}` : ''}`, mau: 'var(--o-do)' }
-    : { man: 'bai-hoc', bieuTuong: '📖', ten: 'Bài học', phu: 'Học lại bài con thích', mau: 'var(--o-do)' })
+    ? { man: 'hanh-trinh', bieuTuong: '🗺️', ten: 'Hành trình', phu: `Bài ${baiKe.bai}${moi ? `: ${moi}` : ''}`, mau: 'var(--o-do)' }
+    : { man: 'hanh-trinh', bieuTuong: '🗺️', ten: 'Hành trình', phu: 'Học lại bài con thích', mau: 'var(--o-do)' })
   if (soCanOn > 0) ke.push({ man: 'on-tap', bieuTuong: '🔁', ten: 'Ôn tập', phu: `${Math.min(soCanOn, 8)} chữ`, mau: 'var(--o-vang)' })
   ke.push({ man: 'tap-viet', bieuTuong: '✏️', ten: 'Tập viết', mau: 'var(--o-hong)' })
   const ngayThu = Math.floor(new Date(ngay.getFullYear(), ngay.getMonth(), ngay.getDate()).getTime() / 86_400_000)

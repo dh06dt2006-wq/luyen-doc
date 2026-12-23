@@ -15,8 +15,7 @@ import { BieuTuong } from './BieuTuong.tsx'
 import { HopThoai } from './HopThoai.tsx'
 
 const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
-  { man: 'bai-hoc', bieuTuong: '📖', ten: 'Bài học', mau: 'var(--o-do)' },
-  { man: 'hanh-trinh', bieuTuong: '🗺️', ten: 'Hành trình', mau: 'var(--o-tim)' },
+  { man: 'hanh-trinh', bieuTuong: '🗺️', ten: 'Hành trình', mau: 'var(--o-do)' },
   { man: 'doc-truyen', bieuTuong: '📚', ten: 'Đọc truyện', mau: 'var(--o-bac-ha)' },
   { man: 'chu-cai', bieuTuong: '🔤', ten: 'Chữ cái', mau: 'var(--o-cam)' },
   { man: 'so-dem', bieuTuong: '🔢', ten: 'Số đếm', mau: 'var(--o-la)' },
@@ -67,7 +66,7 @@ export function TrangChu(props: { di: Di; dl: DuLieuApp }) {
         <button type="button" className="nut-tron nho" aria-label="Dành cho người lớn" onClick={() => props.di('cong')}><BieuTuong ten="cai-dat" /></button>
       </header>
       {nhacHoc && (
-        <button type="button" className="nhac-den-gio" onClick={() => { doc('Đến giờ học rồi'); props.di('bai-hoc') }}>
+        <button type="button" className="nhac-den-gio" onClick={() => { doc('Đến giờ học rồi'); props.di('hanh-trinh') }}>
           ⏰ Đến giờ học rồi!
         </button>
       )}
@@ -91,8 +90,8 @@ export function TrangChu(props: { di: Di; dl: DuLieuApp }) {
       ) : (
         <>
         <div className="first-then">
-          <button type="button" className="o dau-tien" onClick={() => { doc('Bài học'); props.di('bai-hoc') }}>
-            📖 Bài học
+          <button type="button" className="o dau-tien" onClick={() => { doc('Hành trình'); props.di('hanh-trinh') }}>
+            🗺️ Hành trình
           </button>
           <span className="mui-ten" aria-hidden>→</span>
           {cd.khoBauBat
