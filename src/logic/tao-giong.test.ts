@@ -27,6 +27,8 @@ describe('tìm từ, câu chưa có giọng', () => {
 })
 
 it('viết chữ gửi FPT sao cho đọc đúng', () => {
+  expect(['Chữ g, r, k', 'Vần có ng, nh', 'Vần ac', 'Chữ nhám h', 'Chữ này không mang dấu'].map(vanBanDoc))
+    .toEqual(['Chữ gờ, rờ, cờ.', 'Vần có ngờ, nhờ.', 'Vần ác.', 'Chữ nhám hờ.', 'Chữ này không mang dấu.'])
   expect(['bé có bò', 'Đây là', 'ac', 'ich', 'i', 'bà', 'Con giỏi lắm!', 'Chữ h', 'Chữ k', 'Chữ ê'].map(vanBanDoc))
     .toEqual(['Bé có bò.', 'Đây là,', 'ác.', 'ích', 'y..', 'bà.', 'Con giỏi lắm!', 'Chữ hờ.', 'Chữ cờ.', 'Chữ ê.'])
 })

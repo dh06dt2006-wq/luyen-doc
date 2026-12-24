@@ -26,6 +26,8 @@ const { values: o } = parseArgs({
     /** Các nhóm bỏ qua, cách nhau dấu phẩy (vd tu-ngu,cau). */
     bo: { type: 'string', default: '' },
     model: { type: 'string', default: MODEL_FPT },
+    /** Số lần gọi cùng lúc. FPT báo bận (503) khi tài khoản có quá 16 lần gọi đang chạy. */
+    luong: { type: 'string', default: '10' },
     mau: { type: 'boolean', default: false },
     dem: { type: 'boolean', default: false },
   },
@@ -69,6 +71,6 @@ async function tho(): Promise<void> {
     }
   }
 }
-await Promise.all(Array.from({ length: 10 }, tho))
+await Promise.all(Array.from({ length: Number(o.luong) }, tho))
 console.log(`Tạo mới ${xong} file, lỗi ${loi}${loi ? ' (chạy lại để làm tiếp)' : ''}`)
 if (loi) process.exitCode = 1
