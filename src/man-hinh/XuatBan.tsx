@@ -145,7 +145,7 @@ export function XuatBan(props: { dl: DuLieuApp }) {
 
       <h2>Cách khác: mở pull request</h2>
       <p className="ghi-chu-nmo">Dùng khi muốn đăng bản thu giọng, hoặc muốn xem lại trên GitHub rồi mới cho lên web.</p>
-      <h3>Chọn bản thu giọng</h3>
+      <p><strong>Chọn bản thu giọng</strong></p>
       <ChonBanThu ds={banThu} chon={chon} dat={setChon} />
 
       <label>Ghi chú cho lần này (không bắt buộc)<br />
@@ -173,7 +173,7 @@ function DongBo(props: { dl: DuLieuApp; ketNoi: boolean }) {
         {dang ? '⏳ Đang đồng bộ…' : con.length ? <>Chưa đồng bộ: <strong>{tenCacFile(con)}</strong>.</> : loi.length ? 'Phần không có lỗi đã đồng bộ hết.' : '✓ Mọi chỗ sửa đã có trên GitHub.'}
         {loi.length > 0 && <> Còn lỗi nên chưa gửi: {tenCacFile(loi)}.</>}
       </p>
-      <button type="button" className="nut-chinh" disabled={!props.ketNoi || dang || !con.length} onClick={() => dongBo(props.dl)}>Đồng bộ ngay</button>
+      <p><button type="button" className="nut-chinh" disabled={!props.ketNoi || dang || !con.length} onClick={() => dongBo(props.dl)}>Đồng bộ ngay</button></p>
       {!props.ketNoi && <p className="ghi-chu-nmo">Kết nối GitHub ở mục 1 trước đã.</p>}
       {cuoi.loi && !dang && <p className="bao" role="alert">Lần đồng bộ vừa rồi chưa được: {cuoi.loi}</p>}
       {cuoi.luc && <p className="ghi-chu-nmo">Lần gần nhất: {new Date(cuoi.luc).toLocaleString('vi-VN')}{cuoi.url && <> (<a href={cuoi.url} target="_blank" rel="noreferrer">xem trên GitHub</a>)</>}. Web và máy khác nhận sau vài phút, khi mở lại app.</p>}
