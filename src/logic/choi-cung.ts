@@ -8,6 +8,7 @@
  * vận động); Noble và cộng sự 2019 (đọc sách cùng trẻ: hiệu quả nhỏ nhưng có).
  */
 import type { BaiHoc } from '../engine/noi-dung.ts'
+import { apLop, theoLop } from './lop-de.ts'
 
 export interface TheChoi {
   id: 'hop-do-vat' | 'doc-sach' | 'tu-chu'
@@ -16,13 +17,21 @@ export interface TheChoi {
   cach: string[]
 }
 
-export const TRO_TU_CHU: readonly { ten: string; cach: string }[] = [
-  { ten: 'Đèn xanh đèn đỏ', cach: 'Ba mẹ nói "đèn xanh" thì bé đi, "đèn đỏ" thì bé đứng im. Khi bé quen, đổi luật: "đèn đỏ" là đi, "đèn xanh" là đứng.' },
-  { ten: 'Làm ngược lời', cach: 'Ba mẹ nói "chạm đầu" thì bé chạm chân, nói "chạm chân" thì bé chạm đầu. Thêm "chạm vai", "chạm gối" khi bé giỏi hơn.' },
-  { ten: 'Tượng đá', cach: 'Mở nhạc, bé nhảy tự do. Tắt nhạc, bé đứng im như tượng cho tới khi nhạc mở lại.' },
-  { ten: 'Đi trên dây', cach: 'Dán một đường băng keo dài trên sàn. Bé đi chậm, đặt gót chân sát mũi chân, tay cầm một cái muỗng có quả bóng nhỏ.' },
-  { ten: 'Rót nước', cach: 'Cho bé tự rót nước từ một bình nhỏ sang cốc, rồi lau chỗ đổ. Việc thật, chậm và cẩn thận giúp bé tập trung.' },
+export interface TroTuChu { id: string; ten: string; cach: string }
+
+export const TRO_TU_CHU: readonly TroTuChu[] = [
+  { id: 'den-xanh-den-do', ten: 'Đèn xanh đèn đỏ', cach: 'Ba mẹ nói "đèn xanh" thì bé đi, "đèn đỏ" thì bé đứng im. Khi bé quen, đổi luật: "đèn đỏ" là đi, "đèn xanh" là đứng.' },
+  { id: 'lam-nguoc-loi', ten: 'Làm ngược lời', cach: 'Ba mẹ nói "chạm đầu" thì bé chạm chân, nói "chạm chân" thì bé chạm đầu. Thêm "chạm vai", "chạm gối" khi bé giỏi hơn.' },
+  { id: 'tuong-da', ten: 'Tượng đá', cach: 'Mở nhạc, bé nhảy tự do. Tắt nhạc, bé đứng im như tượng cho tới khi nhạc mở lại.' },
+  { id: 'di-tren-day', ten: 'Đi trên dây', cach: 'Dán một đường băng keo dài trên sàn. Bé đi chậm, đặt gót chân sát mũi chân, tay cầm một cái muỗng có quả bóng nhỏ.' },
+  { id: 'rot-nuoc', ten: 'Rót nước', cach: 'Cho bé tự rót nước từ một bình nhỏ sang cốc, rồi lau chỗ đổ. Việc thật, chậm và cẩn thận giúp bé tập trung.' },
 ]
+
+/** Các trò đang dùng, tính cả phần ba mẹ thêm, sửa, ẩn. Ẩn hết thì dùng lại bộ gốc. */
+export const cacTroTuChu = theoLop(['choi-cung'], (lop): readonly TroTuChu[] => {
+  const ds = apLop(TRO_TU_CHU, (t) => t.id, lop('choi-cung'), (o, id) => ({ id, ten: String(o.ten), cach: String(o.cach) }))
+  return ds.length ? ds : TRO_TU_CHU
+})
 
 const AM_GHEP = ['ngh', 'ch', 'gh', 'gi', 'kh', 'ng', 'nh', 'ph', 'qu', 'th', 'tr']
 /** Âm đầu theo cách viết của một từ ("chó" → "ch", "nghé" → "ngh", "ăn" → "ă"). */
@@ -60,7 +69,8 @@ export function theChoiCung(b: BaiHoc, tenAm: (x: string) => string): TheChoi[] 
       ...(chu ? [`Cuối buổi, cùng bé tìm chữ "${chu}" trong sách.`] : []),
     ],
   })
-  const tro = TRO_TU_CHU[(b.bai - 1 + TRO_TU_CHU.length) % TRO_TU_CHU.length]
+  const cacTro = cacTroTuChu()
+  const tro = cacTro[(b.bai - 1 + cacTro.length) % cacTro.length]
   ds.push({ id: 'tu-chu', bieuTuong: '🚦', ten: tro.ten, cach: [tro.cach, 'Chơi 3–5 phút, dừng khi bé còn đang vui.'] })
   return ds
 }

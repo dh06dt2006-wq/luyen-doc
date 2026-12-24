@@ -1,5 +1,6 @@
 /** Logic trò Nhìn hình đoán chữ (thuần, có test). */
 import type { KhoHinh, TuHinh } from '../engine/nhin-hinh.ts'
+import { apLop, laIdRieng, theoLop, type LopDe } from './lop-de.ts'
 import { tron, type Rng } from './tro-choi.ts'
 
 export const SO_CAU_HINH = 8
@@ -32,11 +33,30 @@ export function soDaBiet(ds: TuHinh[], daBiet: Record<string, number>): number {
   return ds.filter((t) => (daBiet[t.id] ?? 0) > 0).length
 }
 
-export const duongAnh = (t: Pick<TuHinh, 'chuDe' | 'id'>) => `${import.meta.env.BASE_URL}anh/${t.chuDe}/${t.id}.webp`
+export const duongAnh = (t: Pick<TuHinh, 'chuDe' | 'id' | 'thuMuc'>) => `${import.meta.env.BASE_URL}anh/${t.thuMuc ?? t.chuDe}/${t.id}.webp`
+
+/** Tải trước ảnh có sẵn để xem được khi mất mạng. Từ ba mẹ tự thêm thì không có file nào để tải. */
+export function taiTruocAnh(t: TuHinh): void {
+  if (!laIdRieng(t.id)) new Image().src = duongAnh(t)
+}
+
+/** Kho hình sau khi đè phần ba mẹ thêm, sửa, ẩn. */
+export function apKhoHinh(goc: KhoHinh, chuDe: LopDe | undefined, tu: LopDe | undefined): KhoHinh {
+  const cd = apLop(goc.chuDe, (c) => c.id, chuDe, (o, id) => ({ id, ten: String(o.ten), bieuTuong: String(o.bieuTuong) }))
+  const co = new Set(cd.map((c) => c.id))
+  return {
+    chuDe: cd,
+    tu: apLop(goc.tu, (t) => t.id, tu, (o, id, g) => ({ ...(o as unknown as TuHinh), id, thuMuc: g?.chuDe })).filter((t) => co.has(t.chuDe)),
+  }
+}
+const lopHinh = theoLop(['hinh-chu-de', 'nhin-hinh'], (lop) => [lop('hinh-chu-de'), lop('nhin-hinh')] as const)
+
+/** Kho hình bé đang dùng. */
+export const taiKhoHinh = (): Promise<KhoHinh> => taiKhoHinhGoc().then((k) => apKhoHinh(k, ...lopHinh()))
 
 let kho: Promise<KhoHinh> | undefined
-/** Tải kho một lần, chỉ khi bé mở trò này. */
-export function taiKhoHinh(): Promise<KhoHinh> {
+/** Kho có sẵn của app. Tải một lần, chỉ khi cần. */
+export function taiKhoHinhGoc(): Promise<KhoHinh> {
   kho ??= fetch(`${import.meta.env.BASE_URL}data/nhin-hinh.json`).then((r) => {
     if (!r.ok) throw new Error(`Không tải được kho hình (${r.status})`)
     return r.json() as Promise<KhoHinh>

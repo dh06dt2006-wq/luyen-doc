@@ -1,6 +1,6 @@
 import '../ky-nang.css'
 import { datCaiDat, useCaiDat } from '../logic/cai-dat.ts'
-import { CAC_MUC_GIUP, CAC_NHOM, KY_NANG, kyNangMoi, NGAY_TU_LAM, type KyNang, type TienDoKyNang } from '../logic/ky-nang.ts'
+import { cacKyNang, CAC_MUC_GIUP, CAC_NHOM, NGAY_TU_LAM, tienDoCua, type KyNang, type TienDoKyNang } from '../logic/ky-nang.ts'
 import { datBuocKyNang, useTienDo } from '../logic/tien-do.ts'
 
 /** Khu người lớn: chọn kỹ năng cho bé, bước đang tập, và xem các lượt gần nhất. */
@@ -17,7 +17,7 @@ export function CaiDatKyNang() {
           <h2>{n.ten}</h2>
           {n.id === 'an-toan' && <p className="ghi-chu-nmo"><b>App chỉ giúp bé làm quen.</b> Bé cần tập ngoài đời nhiều lần với ba mẹ. Làm được trong app không có nghĩa là bé đã an toàn khi ở một mình.</p>}
           <div className="nhom-cai-dat">
-            {KY_NANG.filter((k) => k.nhom === n.id).map((k) => (
+            {cacKyNang().filter((k) => k.nhom === n.id).map((k) => (
               <MotViec key={k.id} kn={k} t={td.kyNang[k.id]} bat={kyNangBat.includes(k.id)} cuoiCung={kyNangBat.length === 1} doi={(b) => doi(k.id, b)} />
             ))}
           </div>
@@ -29,7 +29,7 @@ export function CaiDatKyNang() {
 
 function MotViec(props: { kn: KyNang; t?: TienDoKyNang; bat: boolean; cuoiCung: boolean; doi: (bat: boolean) => void }) {
   const { kn, bat } = props
-  const t = props.t ?? kyNangMoi(kn)
+  const t = tienDoCua(kn, props.t)
   const id = `kn-${kn.id}`
   return (
     <>

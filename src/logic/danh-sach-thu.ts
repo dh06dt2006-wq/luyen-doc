@@ -10,9 +10,9 @@ import { khoaAm } from './kho-thu-am.ts'
 import { docSo } from './doc-so.ts'
 import { BUOC_BAI, HUONG_DAN, MUC_VIET } from './huong-dan.ts'
 import { CHANG_BAI } from './khung-bai.ts'
-import { LOI_DAN, LOI_KHEN } from './loi-noi.ts'
+import { cacLoiKhen, LOI_DAN } from './loi-noi.ts'
 import { loiTroChoi } from './loi-tro-choi.ts'
-import { cauDeDoc, KE_TRUYEN, nhipTungChu, TRUYEN } from './truyen.ts'
+import { cacKe, cacTruyen, cauDeDoc, nhipTungChu } from './truyen.ts'
 
 export interface MucThu {
   chu: string
@@ -74,7 +74,7 @@ export function lapDanhSachThu(dl: DuLieuApp, loTrinh: string): NhomThu[] {
 
   them({ id: 'tu-hinh', ten: 'Tên các tranh trong bài', dot: 2, toiDaGiay: 2.5 }, dl.tuCoHinh.map((t) => ({ chu: t.tu })))
   // Chặng Kể chuyện: từng câu trong truyện, từng chữ khi đọc chậm, ý nghĩa và câu hỏi cuối truyện.
-  them({ id: 'truyen', ten: 'Truyện kể', dot: 3, toiDaGiay: 8 }, [...KE_TRUYEN.map((k) => k.ten), 'Con chọn một truyện để đọc nhé', ...TRUYEN.flatMap((t) => [
+  them({ id: 'truyen', ten: 'Truyện kể', dot: 3, toiDaGiay: 8 }, [...cacKe().map((k) => k.ten), 'Con chọn một truyện để đọc nhé', ...cacTruyen().flatMap((t) => [
     t.ten, ...t.trang.flatMap((p) => p.cau.flatMap((c) => [cauDeDoc(c), ...nhipTungChu(c)])), ...t.yNghia, t.hoi,
   ])].map((chu) => ({ chu, goiY: 'Giọng kể chuyện, rõ từng tiếng' })))
 
@@ -82,7 +82,7 @@ export function lapDanhSachThu(dl: DuLieuApp, loTrinh: string): NhomThu[] {
   them({ id: 'cau', ten: 'Câu', dot: 3, toiDaGiay: 6 }, dl.cau.map((chu) => ({ chu, goiY: 'Đọc chậm, rõ từng tiếng' })))
   them({ id: 'loi-dan', ten: 'Lời khen, lời dẫn', dot: 4, toiDaGiay: 4 },
     [
-      ...LOI_KHEN, ...LOI_DAN,
+      ...cacLoiKhen(), ...LOI_DAN,
       ...[...CHANG_BAI, ...Object.values(BUOC_BAI), ...MUC_VIET].flatMap((b) => [b.ten, b.loi]),
       ...Object.entries(HUONG_DAN).flatMap(([ten, h]) => [ten, ...h.loi]),
       ...(dl.loTrinh[loTrinh] ?? []).map((b) => `Bài ${b.bai}`),

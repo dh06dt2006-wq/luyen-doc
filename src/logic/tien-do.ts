@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react'
 import { ngayKhoa } from './chuyen-can.ts'
 import { GIO_HOC_LAI, PHUT_MOI_NGAY_MAC_DINH, PHUT_NGHI_MAC_DINH } from './gio-hoc.ts'
-import { chuanHoaKyNang, datBuoc, ghiLuot, KY_NANG, type MucGiup, type TienDoKyNang } from './ky-nang.ts'
+import { chuanHoaKyNang, datBuoc, ghiLuot, cacKyNang, type MucGiup, type TienDoKyNang } from './ky-nang.ts'
 import { capNhatThe, chuanHoaThe, onBangHinh, type KhoaThe, type MucNhac, type The } from './leitner.ts'
 
 export interface TienDo {
@@ -191,7 +191,7 @@ export function ghiAmDaTap(chu: string): void {
 
 /** Kỹ năng sống: ba mẹ ghi một lượt làm thật. Trả về cách hoàn lại nếu bấm nhầm. */
 export function ghiKyNang(id: string, muc: MucGiup, bayGio = Date.now()): () => void {
-  const kn = KY_NANG.find((k) => k.id === id)
+  const kn = cacKyNang().find((k) => k.id === id)
   if (!kn) return () => {}
   const cu = hienTai.kyNang[id]
   ghi({ ...hienTai, kyNang: { ...hienTai.kyNang, [id]: ghiLuot(kn, cu, muc, bayGio) } })
@@ -203,7 +203,7 @@ export function ghiKyNang(id: string, muc: MucGiup, bayGio = Date.now()): () => 
 
 /** Kỹ năng sống: ba mẹ chọn bước bé đang tập. */
 export function datBuocKyNang(id: string, buoc: number): void {
-  const kn = KY_NANG.find((k) => k.id === id)
+  const kn = cacKyNang().find((k) => k.id === id)
   if (kn) ghi({ ...hienTai, kyNang: { ...hienTai.kyNang, [id]: datBuoc(kn, hienTai.kyNang[id], buoc) } })
 }
 

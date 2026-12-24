@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { DuLieuApp } from '../du-lieu.ts'
-import { ghepNhap } from '../logic/ghep-nhap.ts'
+import { choDongBo, datTuDongBo, dongBo, donVi, ghepVoiGitHub, henDongBo, tenCacFile, useDongBo } from '../logic/dong-bo.ts'
+import { tenFile } from '../logic/kho-noi-dung.ts'
 import { danhSachDaThu, layBanThu, thuAmNgay } from '../logic/kho-thu-am.ts'
-import { demThayDoi, giongNhau, kiemTraNhap, layGocNhap, layLuuY, taiGoc, tatCaNhap } from '../logic/noi-dung-nhap.ts'
-import { layCauHinh, luuCauHinh, thuToken, xoaToken, xuatBan, type TepXuatBan } from '../logic/xuat-ban.ts'
+import { demThayDoi, kiemTraNhap, layLuuY, taiGoc, tatCaNhap } from '../logic/noi-dung-nhap.ts'
+import { layCauHinh, luuCauHinh, thuToken, xoaToken, xuatBan } from '../logic/xuat-ban.ts'
 import { BieuTuong } from './BieuTuong.tsx'
 
 const KHOA_DA_XUAT_AM = 'luyen-doc:da-xuat-ban-am'
@@ -43,7 +44,7 @@ export function XuatBan(props: { dl: DuLieuApp }) {
   useEffect(() => {
     const files = tatCaNhap(props.dl)
     setLoi(kiemTraNhap(props.dl, files))
-    Promise.all(Object.entries(files).map(async ([file, n]) => ({ file, ...demThayDoi(await taiGoc(file).catch(() => ''), n) })))
+    Promise.all(Object.entries(files).map(async ([file, n]) => ({ file, ...demThayDoi(await taiGoc(file).catch(() => ''), n, file) })))
       .then(setThayDoi)
     banThuCanXuat(props.dl).then(setBanThu)
   }, [props.dl])
@@ -67,23 +68,10 @@ export function XuatBan(props: { dl: DuLieuApp }) {
       const xuatAm = banThu.filter((b) => chon.has(b.chu))
       const tieuDe = `Nội dung từ khu Quản trị (${new Date().toLocaleDateString('vi-VN')})`
       const url = await xuatBan(ch, async (docMoiNhat) => {
-        const tep: TepXuatBan[] = []
-        const dong: string[] = []
-        const luuY: string[] = []
-        const daGhep: Record<string, string> = {}
         // Ghép với bản mới nhất trên GitHub, để không ghi đè nội dung thêm sau khi bắt đầu nháp.
-        for (const [f, n] of Object.entries(tatCaNhap(props.dl))) {
-          const moi = await docMoiNhat(`content/${f}`)
-          const kq = ghepNhap(f, layGocNhap(f) ?? await taiGoc(f), n, moi)
-          if (giongNhau(kq.noiDung, moi)) continue
-          daGhep[f] = kq.noiDung
-          luuY.push(...layLuuY(f), ...kq.luuY)
-          tep.push({ duongDan: `content/${f}`, noiDung: kq.noiDung.endsWith('\n') ? kq.noiDung : kq.noiDung + '\n' })
-          const t = demThayDoi(moi, kq.noiDung)
-          dong.push(`- \`content/${f}\`: ${t.them} dòng mới/sửa, ${t.bo} dòng bỏ`)
-        }
-        const loiGhep = kiemTraNhap(props.dl, daGhep)
-        if (loiGhep.length) throw new Error(`Ghép với bản mới trên GitHub còn lỗi, chưa gửi gì: ${loiGhep.slice(0, 5).join('; ')}`)
+        const nhap = tatCaNhap(props.dl)
+        const { tep, dong, luuY: moiGap } = await ghepVoiGitHub(props.dl, nhap, docMoiNhat)
+        const luuY = [...Object.keys(nhap).flatMap(layLuuY), ...moiGap]
         let soAm = 0
         for (const b of xuatAm) {
           const ban = await layBanThu(b.chu)
@@ -124,7 +112,7 @@ export function XuatBan(props: { dl: DuLieuApp }) {
           <ol className="huong-dan">
             <li>Mở <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">GitHub → tạo fine-grained token</a>.</li>
             <li>Expiration: 90 ngày. Repository access: <strong>Only select repositories</strong> → chọn <strong>{ch.repo.split('/')[1]}</strong>.</li>
-            <li>Permissions → Repository permissions: <strong>Contents: Read and write</strong> và <strong>Pull requests: Read and write</strong>.</li>
+            <li>Permissions → Repository permissions: <strong>Contents: Read and write</strong>. Muốn dùng cả cách mở pull request thì thêm <strong>Pull requests: Read and write</strong>.</li>
             <li>Bấm Generate token, chép token rồi dán vào ô dưới.</li>
           </ol>
           <form className="hang-nut-nl" onSubmit={(e) => { e.preventDefault(); luuToken() }}>
@@ -136,34 +124,67 @@ export function XuatBan(props: { dl: DuLieuApp }) {
       )}
 
       <h2>2. Xem thay đổi</h2>
-      {!thayDoi ? <p>⏳</p> : thayDoi.length === 0 ? <p>Chưa sửa bảng nào.</p> : (
-        <ul>{thayDoi.map((t) => <li key={t.file}><code>{t.file}</code>: {t.them} dòng mới/sửa, {t.bo} dòng bỏ</li>)}</ul>
+      {!thayDoi ? <p>⏳</p> : thayDoi.length === 0 ? <p>Chưa sửa gì.</p> : (<>
+        <p className="ghi-chu-nmo">So với bản web máy này đang mở:</p>
+        <ul>{thayDoi.map((t) => <li key={t.file}>{tenFile(t.file)}: {t.them} {donVi(t.file)} mới/sửa, {t.bo} {donVi(t.file)} bỏ</li>)}</ul></>
       )}
+      {(thayDoi?.length ?? 0) > 0 && <p className="ghi-chu-nmo">⚠️ Nội dung đưa lên web thì ai cũng xem được. Có tên thật hay chuyện riêng của bé thì đừng đăng, chỉ dùng trên máy hoặc chép bằng gói nội dung.</p>}
       {luuY.length > 0 && (
-        <div className="bao" role="status"><strong>Chỗ ba mẹ và bản web cùng sửa, nên xem lại trong Sửa nội dung:</strong>
+        <div className="bao" role="status"><strong>Chỗ ba mẹ và bản web cùng sửa, nên xem lại trong Thêm, sửa bài học:</strong>
           <ul>{luuY.slice(0, 15).map((l) => <li key={l}>{l}</li>)}</ul>
         </div>
       )}
       {loi.length > 0 && (
-        <div className="bao" role="alert"><strong>Còn {loi.length} lỗi, sửa xong mới xuất bản được:</strong>
+        <div className="bao" role="alert"><strong>Còn {loi.length} lỗi, sửa xong mới gửi được:</strong>
           <ul>{loi.slice(0, 15).map((l) => <li key={l}>{l}</li>)}</ul>
         </div>
       )}
 
-      <h2>3. Chọn bản thu giọng</h2>
+      <h2>3. Đồng bộ</h2>
+      <DongBo dl={props.dl} ketNoi={!!tokenOk} />
+
+      <h2>Cách khác: mở pull request</h2>
+      <p className="ghi-chu-nmo">Dùng khi muốn đăng bản thu giọng, hoặc muốn xem lại trên GitHub rồi mới cho lên web.</p>
+      <p><strong>Chọn bản thu giọng</strong></p>
       <ChonBanThu ds={banThu} chon={chon} dat={setChon} />
 
-      <h2>4. Xuất bản</h2>
       <label>Ghi chú cho lần này (không bắt buộc)<br />
         <textarea value={moTa} onChange={(e) => setMoTa(e.target.value)} rows={2} cols={40} />
       </label>
       <p>
-        <button type="button" className="nut-chinh" disabled={!tokenOk || !coGiDeXuat || loi.length > 0 || dang} onClick={xuat}>
-          {dang ? '⏳ Đang gửi…' : '🚀 Xuất bản (mở pull request)'}
+        <button type="button" disabled={!tokenOk || !coGiDeXuat || loi.length > 0 || dang} onClick={xuat}>
+          {dang ? '⏳ Đang gửi…' : 'Mở pull request'}
         </button>
       </p>
       {bao && <p className="bao" role="status">{bao}</p>}
       {prCuoi && <p>Lần xuất bản gần nhất: <a href={prCuoi} target="_blank" rel="noreferrer">{prCuoi}</a></p>}
+    </>
+  )
+}
+
+/** Đồng bộ một chạm và công tắc tự đồng bộ. */
+function DongBo(props: { dl: DuLieuApp; ketNoi: boolean }) {
+  const { cuoi, dang, tuDong } = useDongBo()
+  const { cho, loi } = choDongBo(props.dl)
+  const con = Object.keys(cho)
+  return (
+    <>
+      <p role="status">
+        {dang ? '⏳ Đang đồng bộ…' : con.length ? <>Chưa đồng bộ: <strong>{tenCacFile(con)}</strong>.</> : loi.length ? 'Phần không có lỗi đã đồng bộ hết.' : '✓ Mọi chỗ sửa đã có trên GitHub.'}
+        {loi.length > 0 && <> Còn lỗi nên chưa gửi: {tenCacFile(loi)}.</>}
+      </p>
+      <p><button type="button" className="nut-chinh" disabled={!props.ketNoi || dang || !con.length} onClick={() => dongBo(props.dl)}>Đồng bộ ngay</button></p>
+      {!props.ketNoi && <p className="ghi-chu-nmo">Kết nối GitHub ở mục 1 trước đã.</p>}
+      {cuoi.loi && !dang && <p className="bao" role="alert">Lần đồng bộ vừa rồi chưa được: {cuoi.loi}</p>}
+      {cuoi.luc && <p className="ghi-chu-nmo">Lần gần nhất: {new Date(cuoi.luc).toLocaleString('vi-VN')}{cuoi.url && <> (<a href={cuoi.url} target="_blank" rel="noreferrer">xem trên GitHub</a>)</>}. Web và máy khác nhận sau vài phút, khi mở lại app.</p>}
+      {!!cuoi.luuY?.length && <div className="bao"><strong>Chỗ được sửa ở cả hai nơi, ba mẹ nên xem lại:</strong><ul>{cuoi.luuY.slice(0, 15).map((l) => <li key={l}>{l}</li>)}</ul></div>}
+      <div className="nhom-cai-dat">
+        <div className="hang-cai-dat">
+          <label htmlFor="tu-dong-bo">Tự đồng bộ sau khi sửa</label>
+          <input id="tu-dong-bo" type="checkbox" checked={tuDong} onChange={(e) => { datTuDongBo(e.target.checked); henDongBo(props.dl) }} />
+        </div>
+        <p className="ghi-chu-nmo">Bật thì mỗi chỗ ba mẹ lưu sẽ tự lên web công khai, không hỏi lại. Tiến độ của bé, cài đặt, ảnh gia đình và bản thu giọng không gửi.</p>
+      </div>
     </>
   )
 }

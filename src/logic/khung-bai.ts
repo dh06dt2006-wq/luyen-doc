@@ -11,7 +11,7 @@ import { tachTieng } from '../engine/noi-dung.ts'
 import { mucDaHoc, type MucHoc } from './ba-giai-doan.ts'
 import type { The } from './leitner.ts'
 import { chuaDonVi, daMoToiBai, docDuoc } from './mo-khoa.ts'
-import { baiCanHoc, tachCau, TRUYEN, type Truyen } from './truyen.ts'
+import { baiCanHoc, tachCau, cacTruyen, type Truyen } from './truyen.ts'
 
 export type BuocBai =
   | 'on-bai-cu'
@@ -136,7 +136,7 @@ export function chonTruyenChoBai(
   b: BaiHoc, loTrinh: BaiHoc[], traCuu: Map<string, Tieng>, daDoc: Set<string> = new Set(),
 ): TruyenCuaBai | undefined {
   const donVi = { amDau: b.amDauMoi, van: b.vanMoi, chu: b.chuMoi }
-  const ung = TRUYEN.filter((t) => t.trang.length <= TRANG_TOI_DA).map((truyen) => {
+  const ung = cacTruyen().filter((t) => t.trang.length <= TRANG_TOI_DA).map((truyen) => {
     const tiengMoi = moiTieng(truyen).filter((x) => { const t = traCuu.get(x); return !!t && chuaDonVi(t, x, donVi) })
     const can = baiCanHoc(truyen, loTrinh, traCuu) ?? Infinity
     return { truyen, tiengMoi, tuDocDuoc: can <= b.bai, can }

@@ -5,13 +5,15 @@
  * - Kiểm tra bảng âm, vần, ví dụ và các lộ trình bài học; có lỗi thì dừng.
  * - Ghi public/data/noi-dung.json cho app đọc.
  */
+import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  docCau, docLoTrinh, docNoiDung, docTiengItGap, docTuCoHinh, docTuNgu, dungBangTieng, ganNghia, kiemTraNoiDung, type BaiHoc,
+  docCau, docLoTrinh, docNoiDung, docTiengItGap, docTuCoHinh, docTuNgu, dungBangTieng, ganNghia, kiemTraNoiDung, taoTraCuu, type BaiHoc,
 } from '../src/engine/noi-dung.ts'
 import { docKhoHinh, docNguonAnh, giayPhepDuoc, kiemTraKhoHinh } from '../src/engine/nhin-hinh.ts'
+import { CAC_BO, CAC_FILE_BA_ME, docLop, fileBaMe, kiemTraLop } from '../src/logic/kho-noi-dung.ts'
 import type { KieuDatDau } from '../src/engine/thanh.ts'
 
 const goc = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -66,6 +68,10 @@ const tuCoAnh = khoHinh.tu.filter((t) => {
   return co
 })
 
+// Nội dung ba mẹ thêm, sửa, ẩn từ khu Quản trị (xem src/logic/kho-noi-dung.ts).
+const baMe = Object.fromEntries(CAC_BO.map((b) => [b.id, docLop(fileBaMe(b.id), doc(fileBaMe(b.id)))]))
+for (const b of CAC_BO) loi.push(...kiemTraLop(b, baMe[b.id], { tra: taoTraCuu(tieng), lop: baMe, goc: {} }).map((l) => `${fileBaMe(b.id)}: ${l}`))
+
 if (loi.length) {
   console.error(`Dữ liệu có ${loi.length} lỗi:\n- ${loi.join('\n- ')}`)
   process.exit(1)
@@ -77,9 +83,9 @@ const fileAm = existsSync(thuMucAm)
   ? readdirSync(thuMucAm).filter((f) => /\.(mp3|m4a|ogg|wav)$/.test(f)).map((f) => f.normalize('NFC'))
   : []
 
-// Bản gốc các bảng khu Quản trị sửa được: app tải về để so với bản nháp và xuất bản.
-const CSV_SUA_DUOC = ['tu-ngu.csv', 'cau.csv', 'tu-khoa.csv', ...Object.keys(loTrinh).map((id) => `lo-trinh/${id}.csv`)]
-for (const f of CSV_SUA_DUOC) {
+// Bản gốc các file khu Quản trị sửa được: app tải về để so với bản nháp và xuất bản.
+const FILE_SUA_DUOC = ['tu-ngu.csv', 'cau.csv', 'tu-khoa.csv', ...Object.keys(loTrinh).map((id) => `lo-trinh/${id}.csv`), ...CAC_FILE_BA_ME]
+for (const f of FILE_SUA_DUOC) {
   const dich = join(goc, 'public/data/csv', f)
   mkdirSync(dirname(dich), { recursive: true })
   writeFileSync(dich, doc(f))
@@ -89,7 +95,10 @@ const ra = join(goc, 'public/data/noi-dung.json')
 mkdirSync(dirname(ra), { recursive: true })
 // Bỏ các trường rỗng cho nhẹ file.
 const tiengGon = tieng.map((t) => Object.fromEntries(Object.entries(t).filter(([, v]) => v !== undefined)))
-writeFileSync(ra, JSON.stringify({ kieuDatDau: KIEU_DAT_DAU, ...nd, loTrinh, tuCoHinh, tuNgu, cau, fileAm, tieng: tiengGon }))
+// Giờ commit của bản này: app so để biết web đã có lần đồng bộ của ba mẹ chưa (src/logic/dong-bo.ts).
+let luc = Date.now()
+try { luc = Number(execFileSync('git', ['log', '-1', '--format=%ct'], { cwd: goc, encoding: 'utf8' })) * 1000 } catch { /* không có git */ }
+writeFileSync(ra, JSON.stringify({ luc, kieuDatDau: KIEU_DAT_DAU, ...nd, loTrinh, tuCoHinh, tuNgu, cau, fileAm, baMe, tieng: tiengGon }))
 writeFileSync(join(goc, 'public/data/nhin-hinh.json'), JSON.stringify({ chuDe: khoHinh.chuDe, tu: tuCoAnh }))
 // Trang ghi công tác giả ảnh (giấy phép CC BY, CC BY-SA yêu cầu), mở từ khu người lớn.
 const h = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
