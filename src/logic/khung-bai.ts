@@ -124,6 +124,9 @@ function moiTieng(t: Truyen): string[] {
   return [...ra]
 }
 
+/** Trong bài học chỉ kể truyện ngắn, để cả buổi không quá dài. */
+const TRANG_TOI_DA = 6
+
 /**
  * Chọn truyện hợp với bài: truyện có nhiều tiếng chứa âm/vần mới của bài nhất.
  * Rồi tới truyện bé tự đọc được, truyện chưa đọc, truyện nhiều tiếng có âm mới, truyện dễ hơn.
@@ -133,7 +136,7 @@ export function chonTruyenChoBai(
   b: BaiHoc, loTrinh: BaiHoc[], traCuu: Map<string, Tieng>, daDoc: Set<string> = new Set(),
 ): TruyenCuaBai | undefined {
   const donVi = { amDau: b.amDauMoi, van: b.vanMoi, chu: b.chuMoi }
-  const ung = TRUYEN.map((truyen) => {
+  const ung = TRUYEN.filter((t) => t.trang.length <= TRANG_TOI_DA).map((truyen) => {
     const tiengMoi = moiTieng(truyen).filter((x) => { const t = traCuu.get(x); return !!t && chuaDonVi(t, x, donVi) })
     const can = baiCanHoc(truyen, loTrinh, traCuu) ?? Infinity
     return { truyen, tiengMoi, tuDocDuoc: can <= b.bai, can }
