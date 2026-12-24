@@ -10,6 +10,10 @@
 .dt-bia-ten { font-size: 20px; font-weight: 700; text-align: center; }
 .dt-bia.xong { border-color: var(--xanh); }
 .dt-bia:active, .dt-tu-doc:active { background: var(--cam-nhat); }
+/* Kệ truyện theo loại */
+.dt-cac-ke { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.dt-ke { min-height: 170px; }
+.dt-ke-dem { font-size: 17px; font-weight: 700; color: var(--chu-phu); }
 .dt-dau { position: absolute; top: 8px; right: 10px; font-size: 24px; }
 
 .man-doc-truyen .thanh-tren .tieu-de { font-size: 24px; }

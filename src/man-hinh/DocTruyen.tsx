@@ -5,7 +5,7 @@ import { datCaiDat, layCaiDat, useCaiDat } from '../logic/cai-dat.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { taoTraCuu } from '../engine/noi-dung.ts'
 import { themSao, useTienDo } from '../logic/tien-do.ts'
-import { cauDeDoc, dsTruyen, ghiDaDoc, gomCum, nhipTungChu, tachCau, truyenDaDoc, type Truyen } from '../logic/truyen.ts'
+import { cauDeDoc, dsTruyen, ghiDaDoc, gomCum, KE_TRUYEN, nhipTungChu, tachCau, truyenDaDoc, type KeTruyen, type Truyen } from '../logic/truyen.ts'
 import { CanhTruyen } from './CanhTruyen.tsx'
 import { KhungMan, type Di } from './chung.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
@@ -32,11 +32,15 @@ function useNghe() {
 }
 type BoNghe = ReturnType<typeof useNghe>
 
-/** Đọc truyện cùng bé: danh sách truyện (mở dần theo lộ trình) và màn đọc từng trang. */
+/** Đọc truyện cùng bé: các kệ truyện theo loại, truyện trong kệ (xếp dễ tới khó) và màn đọc từng trang. */
 export function DocTruyen(props: { dl: DuLieuApp; di: Di }) {
   const td = useTienDo()
   const loTrinh = props.dl.loTrinh[td.loTrinh] ?? Object.values(props.dl.loTrinh)[0] ?? []
-  const ds = useMemo(() => dsTruyen(loTrinh, taoTraCuu(props.dl.tieng)), [loTrinh, props.dl.tieng])
+  const [ke, setKe] = useState<KeTruyen>()
+  const traCuu = useMemo(() => taoTraCuu(props.dl.tieng), [props.dl.tieng])
+  const ds = useMemo(() => (ke ? dsTruyen(loTrinh, traCuu, ke.ds) : []), [loTrinh, traCuu, ke])
+  /** Truyện vừa đọc: quay lại kệ thì cuộn tới đúng chỗ đó. */
+  const [vuaDoc, setVuaDoc] = useState<string>()
   const [dangDoc, setDangDoc] = useState<Truyen>()
   const [daDoc, setDaDoc] = useState(truyenDaDoc)
   const boNghe = useNghe()
@@ -45,6 +49,7 @@ export function DocTruyen(props: { dl: DuLieuApp; di: Di }) {
     const trangDau = layCaiDat().tuDocTrang ? t.trang[0].cau.map(cauDeDoc) : []
     boNghe.docTo([t.ten, ...trangDau], (i) => (i > 0 ? { cau: i - 1 } : undefined))
     setDangDoc(t)
+    setVuaDoc(t.id)
   }
 
   if (dangDoc) {
@@ -52,11 +57,35 @@ export function DocTruyen(props: { dl: DuLieuApp; di: Di }) {
       veDanhSach={() => { boNghe.dung(); setDangDoc(undefined); setDaDoc(truyenDaDoc()) }} />
   }
 
+  if (!ke) {
+    return (
+      <KhungMan di={props.di} tieuDe="Đọc truyện">
+        <nav className="dt-luoi dt-cac-ke" aria-label="Các loại truyện">
+          {KE_TRUYEN.map((k) => {
+            const xong = k.ds.filter((t) => daDoc.has(t.id)).length
+            return (
+              <button key={k.id} type="button" className={`dt-bia dt-ke ${xong === k.ds.length ? 'xong' : ''}`}
+                aria-label={`${k.ten}, đã đọc ${xong} trên ${k.ds.length} truyện`}
+                onClick={() => { doc(k.ten); setVuaDoc(undefined); setKe(k) }}>
+                <span className="dt-bia-hinh" aria-hidden>{k.hinh}</span>
+                <span className="dt-bia-ten">{k.ten}</span>
+                <span className="dt-ke-dem" aria-hidden>⭐ {xong}/{k.ds.length}</span>
+              </button>
+            )
+          })}
+        </nav>
+      </KhungMan>
+    )
+  }
+
   return (
-    <KhungMan di={props.di} tieuDe="Đọc truyện">
-      <nav className="dt-luoi" aria-label="Các truyện">
+    <KhungMan key={ke.id} di={props.di} tieuDe={ke.ten}
+      lui={{ nhan: 'Các loại truyện', ve: () => { dungDoc(); setKe(undefined) } }}
+      huongDan={{ hinh: ke.hinh.match(/\p{Extended_Pictographic}\uFE0F?/u)?.[0], loi: ['Con chọn một truyện để đọc nhé'] }}>
+      <nav className="dt-luoi" aria-label={ke.ten}>
         {ds.map(({ truyen }) => (
           <button key={truyen.id} type="button" className={`dt-bia ${daDoc.has(truyen.id) ? 'xong' : ''}`}
+            ref={truyen.id === vuaDoc ? (el) => el?.scrollIntoView({ block: 'center' }) : undefined}
             onClick={() => mo(truyen)}>
             <span className="dt-bia-hinh" aria-hidden>{truyen.bia}</span>
             <span className="dt-bia-ten">{truyen.ten}</span>

@@ -12,7 +12,7 @@ import { BUOC_BAI, HUONG_DAN, MUC_VIET } from './huong-dan.ts'
 import { CHANG_BAI } from './khung-bai.ts'
 import { LOI_DAN, LOI_KHEN } from './loi-noi.ts'
 import { loiTroChoi } from './loi-tro-choi.ts'
-import { cauDeDoc, nhipTungChu, TRUYEN } from './truyen.ts'
+import { cauDeDoc, KE_TRUYEN, nhipTungChu, TRUYEN } from './truyen.ts'
 
 export interface MucThu {
   chu: string
@@ -74,9 +74,9 @@ export function lapDanhSachThu(dl: DuLieuApp, loTrinh: string): NhomThu[] {
 
   them({ id: 'tu-hinh', ten: 'Tên các tranh trong bài', dot: 2, toiDaGiay: 2.5 }, dl.tuCoHinh.map((t) => ({ chu: t.tu })))
   // Chặng Kể chuyện: từng câu trong truyện, từng chữ khi đọc chậm, ý nghĩa và câu hỏi cuối truyện.
-  them({ id: 'truyen', ten: 'Truyện kể', dot: 3, toiDaGiay: 8 }, TRUYEN.flatMap((t) => [
+  them({ id: 'truyen', ten: 'Truyện kể', dot: 3, toiDaGiay: 8 }, [...KE_TRUYEN.map((k) => k.ten), 'Con chọn một truyện để đọc nhé', ...TRUYEN.flatMap((t) => [
     t.ten, ...t.trang.flatMap((p) => p.cau.flatMap((c) => [cauDeDoc(c), ...nhipTungChu(c)])), ...t.yNghia, t.hoi,
-  ]).map((chu) => ({ chu, goiY: 'Giọng kể chuyện, rõ từng tiếng' })))
+  ])].map((chu) => ({ chu, goiY: 'Giọng kể chuyện, rõ từng tiếng' })))
 
   them({ id: 'tu-ngu', ten: 'Từ ngữ', dot: 3, toiDaGiay: 2.5 }, dl.tuNgu.map((chu) => ({ chu })))
   them({ id: 'cau', ten: 'Câu', dot: 3, toiDaGiay: 6 }, dl.cau.map((chu) => ({ chu, goiY: 'Đọc chậm, rõ từng tiếng' })))

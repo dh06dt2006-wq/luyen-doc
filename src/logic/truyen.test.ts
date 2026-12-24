@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import d from '../../public/data/noi-dung.json'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { taoTraCuu } from '../engine/noi-dung.ts'
-import { baiCanHoc, cauDeDoc, dsTruyen, HINH, hinhTrongCanh, nhipTungChu, tachCau, tiengCuaTruyen, TRUYEN } from './truyen.ts'
+import { baiCanHoc, cauDeDoc, dsTruyen, HINH, KE_TRUYEN, hinhTrongCanh, nhipTungChu, tachCau, tiengCuaTruyen, TRUYEN } from './truyen.ts'
 
 const dl = d as unknown as DuLieuApp
 const loTrinh = Object.values(dl.loTrinh)[0]
@@ -28,7 +28,7 @@ describe('Đọc truyện cùng bé', () => {
 
   it('mọi tranh đều có hình, mọi chữ đều là tiếng viết đúng chính tả', () => {
     for (const t of TRUYEN) {
-      for (const tr of t.trang) for (const c of tr.cau) for (const m of tachCau(c)) if (m.loai === 'hinh') expect(HINH[m.tu], m.tu).toBeTruthy()
+      for (const tr of t.trang) for (const c of tr.cau) for (const m of tachCau(c)) if (m.loai === 'hinh') expect(HINH[m.tu.toLowerCase()], `${t.id}: ${m.tu}`).toBeTruthy()
       for (const x of tiengCuaTruyen(t)) expect(traCuu.get(x), `${t.id}: ${x}`).toBeTruthy()
       expect(baiCanHoc(t, loTrinh, traCuu), t.id).toBeGreaterThan(0)
     }
@@ -85,5 +85,28 @@ describe('tranh lớn đầu trang', () => {
     expect(ten('hai-de-qua-cau', 0)).toEqual(['dê đen', 'cầu', 'dê trắng'])
     expect(ten('hai-de-qua-cau', 2)).toEqual(['dê đen', 'húc nhau', 'dê trắng'])
     expect(ten('bo-dua', 0)).toEqual(['ba', 'con trai', 'con gái'])
+  })
+})
+
+describe('kệ truyện', () => {
+  it('mỗi loại người dùng cần có ít nhất 20 truyện, truyện nào cũng nằm đúng một kệ', () => {
+    for (const k of KE_TRUYEN.slice(1)) expect(k.ds.length, k.ten).toBeGreaterThanOrEqual(20)
+    expect(KE_TRUYEN.flatMap((k) => k.ds)).toEqual(TRUYEN)
+    expect(new Set(TRUYEN.map((t) => t.ten)).size).toBe(TRUYEN.length)
+    expect(TRUYEN).toHaveLength(165)
+  })
+
+  it('tên riêng giữ chữ hoa dưới tranh, đọc chậm vẫn theo chữ thường', () => {
+    expect(tachCau('[Rùa Vàng]')).toEqual([{ loai: 'hinh', tu: 'Rùa Vàng', hinh: '🐢' }])
+    expect(nhipTungChu('[Rùa Vàng]')).toEqual(['rùa vàng'])
+  })
+
+  it('trang nào cũng vừa một màn: có tranh, từ 1 tới 3 câu, câu không quá dài', () => {
+    for (const t of TRUYEN) for (const tr of t.trang) {
+      expect(tr.canh, t.id).not.toBe('')
+      expect(tr.cau.length, t.id).toBeGreaterThan(0)
+      expect(tr.cau.length, `${t.id}: ${tr.cau[0]}`).toBeLessThanOrEqual(3)
+      for (const c of tr.cau) expect(cauDeDoc(c).length, `${t.id}: ${c}`).toBeLessThanOrEqual(95)
+    }
   })
 })

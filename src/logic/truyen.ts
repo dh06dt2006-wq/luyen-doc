@@ -11,6 +11,13 @@
  */
 import type { BaiHoc, Tieng } from '../engine/noi-dung.ts'
 import { daMoToiBai, docDuoc } from './mo-khoa.ts'
+import { CO_TICH } from './kho-truyen/co-tich.ts'
+import { HINH_KHO, TEN_CANH_KHO } from './kho-truyen/hinh.ts'
+import { NGHIN_LE_MOT_DEM } from './kho-truyen/nghin-le.ts'
+import { NGU_NGON } from './kho-truyen/ngu-ngon.ts'
+import { SU_TICH } from './kho-truyen/su-tich.ts'
+import { THAN_THOAI } from './kho-truyen/than-thoai.ts'
+import { TRUYEN_VUI } from './kho-truyen/vui.ts'
 
 export interface TrangTruyen {
   /** Tranh lớn đầu trang (emoji ghép thành cảnh). */
@@ -34,6 +41,7 @@ export interface Truyen {
 
 /** Tranh nhỏ thay chữ. */
 export const HINH: Record<string, string> = {
+  ...HINH_KHO,
   'bê': '🐮', 'dê': '🐐', 'cờ': '🚩', 'cà': '🍆', 'cá': '🐟', 'bò': '🐄', 'bé': '👧',
   'gà': '🐔', 'gà con': '🐥', 'hồ': '🏞️', 'mồi': '🪱', 'nhà': '🏡',
   'thỏ': '🐇', 'rùa': '🐢', 'con đường': '🛣️', 'đường': '🛣️', 'trời': '🌤️', 'mây': '☁️', 'cỏ': '🌿',
@@ -53,15 +61,17 @@ export const HINH: Record<string, string> = {
 
 /** Tên các hình trong tranh lớn đầu trang, dùng khi truyện không có sẵn từ `[...]` cho hình đó. */
 export const TEN_CANH: Record<string, string> = {
+  ...TEN_CANH_KHO,
   '👵': 'bà', '👧': 'bé', '👦': 'cậu bé', '👨': 'ba', '👴': 'ông lão', '👩': 'mẹ',
   '🌳': 'cây', '🌿': 'cỏ', '☀️': 'mặt trời', '🌙': 'mặt trăng', '🖍️': 'bút màu', '🍲': 'nồi canh', '🌉': 'cầu',
   '🏆': 'cúp vàng', '❤️': 'yêu thương', '💬': 'nói chuyện', '💨': 'chạy nhanh', '⬆️': 'nhảy lên cao',
   '🎶': 'ca hát', '😴': 'ngủ', '🙏': 'cầu xin', '📢': 'la to', '😆': 'cười khúc khích', '👀': 'nhìn',
-  '💭': 'suy nghĩ', '😢': 'buồn', '❌': 'không còn', '😠': 'tức giận', '💥': 'húc nhau', '✋': 'bàn tay',
+  '💭': 'suy nghĩ', '😢': 'buồn', '❌': 'không còn', '😠': 'tức giận', '💥': 'ầm ầm', '✋': 'bàn tay',
   '🤗': 'ôm nhau', '🦵': 'cái chân', '💡': 'nghĩ ra cách', '👏': 'vỗ tay', '❓': 'câu hỏi', '😊': 'vui vẻ',
 }
 
-export const TRUYEN: Truyen[] = [
+/** Truyện đầu tiên của app: 4 truyện tự soạn rồi tới ngụ ngôn. */
+const TRUYEN_DAU: Truyen[] = [
   {
     id: 'di-bo',
     ten: 'Bé đi bộ',
@@ -228,6 +238,7 @@ export const TRUYEN: Truyen[] = [
     bia: '🐐🌉🐐',
     yNghia: ["Hai bạn dê không ai chịu nhường ai, nên cả hai cùng ngã.", "Biết nhường nhịn bạn bè thì ai cũng vui và an toàn."],
     hoi: "Khi con và bạn cùng muốn một món đồ chơi, con sẽ làm gì?",
+    tenCanh: { '💥': 'húc nhau' },
     trang: [
       { canh: '🐐🌉🐐', cau: ['[dê đen] và [dê trắng] cùng qua một [cầu] nhỏ.'] },
       { canh: '🐐😠🐐', cau: ['[dê đen] nói: “Bạn lùi lại cho tôi qua trước!”', '[dê trắng] nói: “Không, tôi qua trước!”'] },
@@ -304,6 +315,24 @@ export const TRUYEN: Truyen[] = [
   },
 ]
 
+export interface KeTruyen { id: string; ten: string; hinh: string; ds: Truyen[] }
+
+/** Số truyện tự soạn đứng đầu TRUYEN_DAU, phần còn lại là ngụ ngôn. */
+const SO_TU_SOAN = 4
+
+/** Các kệ truyện theo loại, đúng thứ tự hiện trong màn Đọc truyện. */
+export const KE_TRUYEN: KeTruyen[] = [
+  { id: 'cua-be', ten: 'Truyện của bé', hinh: '👧📖', ds: TRUYEN_DAU.slice(0, SO_TU_SOAN) },
+  { id: 'ngu-ngon', ten: 'Truyện ngụ ngôn', hinh: '🐇🐢', ds: [...TRUYEN_DAU.slice(SO_TU_SOAN), ...NGU_NGON] },
+  { id: 'vui', ten: 'Truyện vui', hinh: '🥕😆', ds: TRUYEN_VUI },
+  { id: 'co-tich', ten: 'Truyện cổ tích', hinh: '👸🏰', ds: CO_TICH },
+  { id: 'nghin-le', ten: 'Nghìn lẻ một đêm', hinh: '🧞🌙', ds: NGHIN_LE_MOT_DEM },
+  { id: 'than-thoai', ten: 'Thần thoại', hinh: '☀️⚡', ds: THAN_THOAI },
+  { id: 'su-tich', ten: 'Truyền thuyết, sự tích', hinh: '🐉🎋', ds: SU_TICH },
+]
+
+export const TRUYEN: Truyen[] = KE_TRUYEN.flatMap((k) => k.ds)
+
 /** Một mẩu trong câu: chữ bé tự đọc, tranh, hoặc dấu câu (không chạm được). */
 export type Manh =
   | { loai: 'chu'; chu: string }
@@ -316,8 +345,8 @@ export function tachCau(cau: string): Manh[] {
   const re = /\[([^\]]+)\]|([\p{L}]+)|([^\s\p{L}[\]]+)/gu
   for (const m of cau.normalize('NFC').matchAll(re)) {
     if (m[1]) {
-      const tu = m[1].toLowerCase()
-      ra.push({ loai: 'hinh', tu, hinh: HINH[tu] ?? '❓' })
+      // Tên riêng ([Rùa Vàng]) giữ chữ hoa để hiện dưới tranh; tra tranh thì không phân biệt.
+      ra.push({ loai: 'hinh', tu: m[1], hinh: HINH[m[1].toLowerCase()] ?? '❓' })
     } else if (m[2]) ra.push({ loai: 'chu', chu: m[2] })
     else if (m[3]) ra.push({ loai: 'dau', chu: m[3] })
   }
@@ -375,7 +404,7 @@ export function cauDeDoc(cau: string): string {
 
 /** Các nhịp đọc chậm từng chữ (tranh đọc nguyên cụm). */
 export function nhipTungChu(cau: string): string[] {
-  return tachCau(cau).flatMap((m) => (m.loai === 'chu' ? [m.chu.toLowerCase()] : m.loai === 'hinh' ? [m.tu] : []))
+  return tachCau(cau).flatMap((m) => (m.loai === 'chu' ? [m.chu.toLowerCase()] : m.loai === 'hinh' ? [m.tu.toLowerCase()] : []))
 }
 
 /** Mọi tiếng bé phải tự đọc trong truyện (không tính tranh). */
@@ -385,13 +414,16 @@ export function tiengCuaTruyen(t: Truyen): string[] {
   return [...ra]
 }
 
+const moTheoBai = new WeakMap<BaiHoc[], ReturnType<typeof daMoToiBai>[]>()
+
 /**
  * Bài nhỏ nhất mà học xong thì đọc được mọi chữ trong truyện.
  * undefined: có tiếng không có trong bảng tiếng (viết sai) hoặc lộ trình chưa dạy.
  */
 export function baiCanHoc(t: Truyen, loTrinh: BaiHoc[], traCuu: Map<string, Tieng>): number | undefined {
-  // Tính phần đã mở của mỗi bài một lần cho cả truyện, không tính lại theo từng tiếng.
-  const mo: ReturnType<typeof daMoToiBai>[] = []
+  // Phần đã mở của mỗi bài chỉ tính một lần cho mỗi lộ trình, dùng chung cho mọi truyện.
+  let mo = moTheoBai.get(loTrinh)
+  if (!mo) moTheoBai.set(loTrinh, (mo = []))
   let lon = 1
   for (const x of tiengCuaTruyen(t)) {
     const tg = traCuu.get(x)
@@ -404,8 +436,8 @@ export function baiCanHoc(t: Truyen, loTrinh: BaiHoc[], traCuu: Map<string, Tien
 }
 
 /** Truyện xếp từ dễ tới khó, kèm bài cần học. */
-export function dsTruyen(loTrinh: BaiHoc[], traCuu: Map<string, Tieng>): { truyen: Truyen; bai: number }[] {
-  return TRUYEN.map((truyen) => ({ truyen, bai: baiCanHoc(truyen, loTrinh, traCuu) ?? loTrinh.length }))
+export function dsTruyen(loTrinh: BaiHoc[], traCuu: Map<string, Tieng>, ds: Truyen[] = TRUYEN): { truyen: Truyen; bai: number }[] {
+  return ds.map((truyen) => ({ truyen, bai: baiCanHoc(truyen, loTrinh, traCuu) ?? loTrinh.length }))
     .sort((a, b) => a.bai - b.bai)
 }
 
