@@ -11,7 +11,7 @@ describe('Kệ việc của con', () => {
     expect(k.map((v) => v.man).slice(0, 3)).toEqual(['hanh-trinh', 'on-tap', 'tap-viet'])
     expect(k).toHaveLength(4)
     expect(k[0].phu).toBe('Bài 3: ch kh')
-    expect(k[1].phu).toBe('8 chữ')
+    expect(k[1].phu).toBe('4 chữ')
   })
 
   it('không có gì cần ôn thì không bày ô Ôn tập', () => {

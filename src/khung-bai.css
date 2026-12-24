@@ -30,8 +30,6 @@
   .ten-chang-duoi { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 2px 0 8px; font-size: 20px; color: var(--chu-phu); }
 }
 
-.kb-loi-nho { text-align: center; font-size: 20px; margin: 4px 0 8px; color: var(--chu-phu); }
-.kb-loi-nho b { font-size: 26px; letter-spacing: 2px; }
 
 .lat-the-bai { display: flex; flex-direction: column; flex: 1; }
 .lat-the-bai .sao-lon { text-align: center; margin: 4px 0; }

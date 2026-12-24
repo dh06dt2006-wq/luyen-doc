@@ -57,7 +57,7 @@ export interface CaiDat {
   tapToTrongBai: boolean
   /** Bài học 3 giai đoạn của Montessori: sau Làm quen có bước Nhận ra (chạm) và Gọi tên (nói). */
   baGiaiDoan: boolean
-  /** Bài học mở đầu bằng chặng Ôn bài cũ (chạm chữ đã học ở bài trước). */
+  /** Bài học mở đầu bằng chặng Ôn bài cũ (nghe, chỉ hình, nói theo với chữ đã học). */
   onBaiCu: boolean
   /** Bài học có chặng Trò chơi (lật thẻ với từ có chữ mới của bài). */
   troChoiTrongBai: boolean

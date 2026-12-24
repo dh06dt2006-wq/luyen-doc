@@ -6,6 +6,7 @@
  */
 import type { ManHinh } from '../App.tsx'
 import type { BaiHoc } from '../engine/noi-dung.ts'
+import { TOI_DA_ON } from './on-tap.ts'
 
 export interface Viec {
   man: ManHinh
@@ -36,7 +37,7 @@ export function keViec(opts: { dsBai: BaiHoc[]; baiDaXong: number; soCanOn: numb
   ke.push(baiKe
     ? { man: 'hanh-trinh', bieuTuong: '🗺️', ten: 'Hành trình', phu: `Bài ${baiKe.bai}${moi ? `: ${moi}` : ''}`, mau: 'var(--o-do)' }
     : { man: 'hanh-trinh', bieuTuong: '🗺️', ten: 'Hành trình', phu: 'Học lại bài con thích', mau: 'var(--o-do)' })
-  if (soCanOn > 0) ke.push({ man: 'on-tap', bieuTuong: '🔁', ten: 'Ôn tập', phu: `${Math.min(soCanOn, 8)} chữ`, mau: 'var(--o-vang)' })
+  if (soCanOn > 0) ke.push({ man: 'on-tap', bieuTuong: '🔁', ten: 'Ôn tập', phu: `${Math.min(soCanOn, TOI_DA_ON)} chữ`, mau: 'var(--o-vang)' })
   ke.push({ man: 'tap-viet', bieuTuong: '✏️', ten: 'Tập viết', mau: 'var(--o-hong)' })
   const ngayThu = Math.floor(new Date(ngay.getFullYear(), ngay.getMonth(), ngay.getDate()).getTime() / 86_400_000)
   ke.push(VIEC_XOAY[ngayThu % VIEC_XOAY.length])

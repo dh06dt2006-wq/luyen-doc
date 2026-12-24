@@ -28,7 +28,7 @@ export const HUONG_DAN: Record<string, HuongDan> = {
   'Ghép vần': { hinh: '🧩', loi: ['Con chọn một trò ghép vần nhé'] },
   'Bảng tiếng': { hinh: '📋', loi: ['Con chạm vào một tiếng để nghe đánh vần nhé'] },
   'Trò chơi': { hinh: '🎮', loi: ['Con chọn một trò chơi nhé'] },
-  'Ôn tập': { hinh: '🔁', loi: ['Con nghe rồi chạm vào chữ đúng nhé'] },
+  'Ôn tập': { hinh: '🔁', loi: ['Con nghe rồi chỉ vào tranh đúng nhé'] },
   'Lịch của con': { hinh: '📅', loi: ['Đây là những ngày con đã học', 'Học đủ một ngày, con được một nhãn dán'] },
   'Chữ nhám': { hinh: '✋', loi: ['Con chọn một chữ', 'rồi lấy hai ngón tay tô theo chữ nhé'] },
   'Xong rồi!': { hinh: '⭐', loi: ['Con giỏi lắm'] },
@@ -57,7 +57,7 @@ export const HUONG_DAN: Record<string, HuongDan> = {
 
 /** Các bước trong một bài học: hình ở thanh bước và lời đọc khi bé chạm. */
 export const BUOC_BAI: Record<string, { ten: string; loi: string }> = {
-  'on-bai-cu': { ten: 'Ôn bài cũ', loi: 'Con nghe rồi chạm vào chữ đã học nhé' },
+  'on-bai-cu': { ten: 'Ôn bài cũ', loi: 'Con nghe rồi chỉ vào tranh đúng nhé' },
   'tro-choi': { ten: 'Trò chơi', loi: 'Con lật thẻ, tìm hai thẻ giống nhau nhé' },
   'ke-chuyen': { ten: 'Kể chuyện', loi: 'Con nghe kể chuyện, chạm vào tiếng có chữ mới nhé' },
   'lam-quen': { ten: 'Làm quen', loi: 'Con nghe và nhìn chữ mới nhé' },

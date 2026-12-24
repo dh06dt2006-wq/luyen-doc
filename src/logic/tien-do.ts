@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react'
 import { ngayKhoa } from './chuyen-can.ts'
 import { GIO_HOC_LAI, PHUT_MOI_NGAY_MAC_DINH, PHUT_NGHI_MAC_DINH } from './gio-hoc.ts'
 import { chuanHoaKyNang, datBuoc, ghiLuot, KY_NANG, type MucGiup, type TienDoKyNang } from './ky-nang.ts'
-import { capNhatThe, chuanHoaThe, type KhoaThe, type MucNhac, type The } from './leitner.ts'
+import { capNhatThe, chuanHoaThe, onBangHinh, type KhoaThe, type MucNhac, type The } from './leitner.ts'
 
 export interface TienDo {
   phienBan: 1
@@ -148,6 +148,11 @@ export function setHoSoTienDo(id: string): void {
 export function ghiTraLoi(khoaThe: KhoaThe, dung: boolean, bayGio = Date.now(), mucNhac: MucNhac = 'doc-lap'): void {
   const the = { ...hienTai.the, [khoaThe]: capNhatThe(hienTai.the[khoaThe], dung, bayGio, mucNhac) }
   ghi({ ...hienTai, the })
+}
+
+/** Ôn tập bằng hình: dời hạn ôn của thẻ, không tính là bé đã tự đọc (xem leitner.ts). */
+export function ghiOnHinh(khoaThe: KhoaThe, tuLam: boolean, bayGio = Date.now()): void {
+  ghi({ ...hienTai, the: { ...hienTai.the, [khoaThe]: onBangHinh(hienTai.the[khoaThe], bayGio, tuLam) } })
 }
 
 /** Xong bài: mở bài kế + 1 sao (GĐ4.1). */

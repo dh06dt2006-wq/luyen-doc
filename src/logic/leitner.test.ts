@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { capNhatThe, theDenHan, type The } from './leitner.ts'
+import { capNhatThe, onBangHinh, theDenHan, theMoi, type The } from './leitner.ts'
 
 const NGAY = 24 * 60 * 60 * 1000
 
@@ -42,5 +42,19 @@ describe('Leitner', () => {
     }
     expect(theDenHan(bo, 10)).toEqual(['tieng:bà', 'chu:c', 'chu:b'])
     expect(theDenHan(bo, 10, 'chu')).toEqual(['chu:c', 'chu:b'])
+  })
+})
+
+describe('onBangHinh', () => {
+  const NGAY = 24 * 60 * 60 * 1000
+  it('dời hạn, lên tối đa hộp 2, không đụng chuỗi đọc độc lập và báo cáo', () => {
+    const cu = { ...theMoi(0), lienTiep: 5, ngayDocLap: ['2026-01-01'], ganNhat: ['doc-lap' as const], dung: 5 }
+    const moi = onBangHinh(cu, NGAY, true)
+    expect(moi).toEqual({ ...cu, hop: 2, han: 3 * NGAY, lanCuoi: NGAY })
+    expect(onBangHinh(moi, 3 * NGAY, true).hop).toBe(2)
+    expect(onBangHinh({ ...cu, hop: 4 }, NGAY, true)).toMatchObject({ hop: 4, han: 8 * NGAY })
+  })
+  it('cần chỉ giúp thì giữ hộp, mai ôn lại', () => {
+    expect(onBangHinh(theMoi(0), NGAY, false)).toMatchObject({ hop: 1, han: 2 * NGAY })
   })
 })

@@ -6,14 +6,16 @@ import { useEffect, useMemo, useState } from 'react'
 import '../doc-truyen.css'
 import '../khung-bai.css'
 import { doc, dungDoc, loiKhen, rung } from '../am-thanh.ts'
+import type { DuLieuApp } from '../du-lieu.ts'
 import { layCaiDat } from '../logic/cai-dat.ts'
 import type { MucHoc } from '../logic/ba-giai-doan.ts'
 import { nhomTheoChang, laTiengMoi, type BuocBai, type TruyenCuaBai, type TuTroChoi } from '../logic/khung-bai.ts'
-import { ghiTraLoi } from '../logic/tien-do.ts'
+import { taoCacCau } from '../logic/on-tap.ts'
+import { ghiTraLoi, layTienDo } from '../logic/tien-do.ts'
 import { taoBoThe, type TheLat } from '../logic/tro-choi.ts'
 import { CanhTruyen } from './CanhTruyen.tsx'
 import { cauDeDoc, ghiDaDoc, gomCum, tachCau } from '../logic/truyen.ts'
-import { NhanRa } from './BaGiaiDoan.tsx'
+import { khoOnTu, OnHinh } from './OnHinh.tsx'
 import { AnhTu, NutLoa } from './chung.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
 
@@ -59,14 +61,10 @@ export function ThanhChang(props: { cacBuoc: BuocBai[]; iBuoc: number }) {
   )
 }
 
-/** 🔁 Ôn bài cũ: nghe rồi chạm chữ đã học ở bài trước (như giai đoạn 2, với chữ cũ). */
-export function OnBaiCu(props: { on: MucHoc[]; nhieu: MucHoc[]; ten: (chu: string) => string; xong: () => void }) {
-  return (
-    <section className="on-bai-cu">
-      <p className="kb-loi-nho">Hôm trước con đã học: <b>{[...props.on, ...props.nhieu].slice(0, 6).map((m) => m.chu).join(', ')}</b></p>
-      <NhanRa moi={props.on} daHoc={props.nhieu} ten={props.ten} xong={props.xong} />
-    </section>
-  )
+/** 🔁 Ôn bài cũ: chữ của bài trước, ôn bằng hình như màn Ôn tập (nghe – chỉ hình – nói theo). */
+export function OnBaiCu(props: { dl: DuLieuApp; on: MucHoc[]; xong: () => void }) {
+  const [cau] = useState(() => taoCacCau(props.on.map((m) => m.khoa), layTienDo().the, khoOnTu(props.dl)))
+  return <OnHinh cau={cau} trongBai xong={props.xong} />
 }
 
 /** 🎮 Trò chơi trong bài: lật thẻ tìm cặp chữ – hình với từ có chữ mới của bài. */
