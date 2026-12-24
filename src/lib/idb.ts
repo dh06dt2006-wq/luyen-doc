@@ -80,3 +80,46 @@ export async function idbKeys(tienTo: string): Promise<string[]> {
   const all = await voiStore<IDBValidKey[]>('readonly', s => s.getAllKeys());
   return all.filter(k => typeof k === 'string' && k.startsWith(tienTo)).map(String);
 }
+
+/** Ghi và xoá nhiều mục trong MỘT giao dịch: nhanh hơn hẳn từng mục một, và hoặc xong hết hoặc không đổi gì. */
+export async function idbGhiNhieu(ghi: readonly (readonly [string, unknown])[], xoa: readonly string[] = []): Promise<void> {
+  if (!coIDB()) {
+    for (const [k, v] of ghi) lsSet(k, v);
+    for (const k of xoa) lsDel(k);
+    return;
+  }
+  const db = await moDB();
+  await new Promise<void>((moi, loi) => {
+    const tx = db.transaction(TEN_STORE, 'readwrite');
+    const s = tx.objectStore(TEN_STORE);
+    for (const [k, v] of ghi) s.put(v, k);
+    for (const k of xoa) s.delete(k);
+    tx.oncomplete = () => moi();
+    tx.onabort = () => loi(tx.error ?? new Error('Không ghi được vào bộ nhớ máy'));
+  });
+}
+
+/** Đọc mọi mục có khoá bắt đầu bằng `tienTo`, theo từng trang để máy không phải nạp hết một lúc. */
+export async function idbDocHet<T>(tienTo: string, viec: (ds: [string, T][]) => void, moiTrang = 500): Promise<void> {
+  if (!coIDB()) {
+    viec((await idbKeys(tienTo)).map((k) => [k, lsGet<T>(k) as T]));
+    return;
+  }
+  const db = await moDB();
+  const het = tienTo + '\uffff';
+  let tu: string | undefined;
+  for (;;) {
+    const khoang = tu === undefined ? IDBKeyRange.bound(tienTo, het) : IDBKeyRange.bound(tu, het, true);
+    const [khoa, gia] = await new Promise<[IDBValidKey[], T[]]>((moi, loi) => {
+      const tx = db.transaction(TEN_STORE, 'readonly');
+      const s = tx.objectStore(TEN_STORE);
+      const k = s.getAllKeys(khoang, moiTrang);
+      const v = s.getAll(khoang, moiTrang) as IDBRequest<T[]>;
+      tx.oncomplete = () => moi([k.result, v.result]);
+      tx.onabort = () => loi(tx.error ?? new Error('Lỗi IndexedDB'));
+    });
+    if (khoa.length) viec(khoa.map((k, i) => [String(k), gia[i]]));
+    if (khoa.length < moiTrang) return;
+    tu = String(khoa[khoa.length - 1]);
+  }
+}

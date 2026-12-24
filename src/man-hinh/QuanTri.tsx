@@ -133,7 +133,7 @@ function MenuQuanTri(props: { dl: DuLieuApp; dlGoc: DuLieuApp; di: (t: 'phong-th
   }
   const nhap = async (f: File) => {
     setBao('Đang nhập, ba mẹ chờ một chút nhé…')
-    try { setBao(`Đã nhập ${await nhapGoiSaoLuu(new Uint8Array(await f.arrayBuffer()))} bản thu.`) }
+    try { setBao(`Đã nhập ${await nhapGoiSaoLuu(new Uint8Array(await f.arrayBuffer()), (xong, tong) => setBao(`Đang nhập ${xong}/${tong} bản thu, ba mẹ giữ màn hình này nhé…`))} bản thu.`) }
     catch (e) { setBao((e as Error).message) }
   }
 
