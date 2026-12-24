@@ -5,6 +5,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import { CAC_PHONG_CACH, type PhongCachDoc } from './giong-doc.ts'
+import { KY_NANG_BAT_SAN, locKyNangBat } from './ky-nang.ts'
 import { hopNhatBongBong, MAC_DINH_BONG_BONG, type CauHinhBongBong } from './bong-bong.ts'
 
 export interface CaiDat {
@@ -82,6 +83,8 @@ export interface CaiDat {
   khoBau: string[]
   /** Trò Bắn bong bóng chữ: điểm thắng/thua, trừ điểm, chế độ tốc độ, nguồn chữ. */
   bongBong: CauHinhBongBong
+  /** Kỹ năng sống ba mẹ đang bật cho bé (id trong ky-nang.ts). Nên ít việc để dễ chọn. */
+  kyNangBat: string[]
 }
 
 export const MAC_DINH: CaiDat = {
@@ -115,6 +118,7 @@ export const MAC_DINH: CaiDat = {
   khoBauBat: false,
   khoBau: ['🎈', '🍪', '🚗', '🧸', '🎨', '⚽', '🍦', '🐶', '🎁', '🌟'],
   bongBong: MAC_DINH_BONG_BONG,
+  kyNangBat: [...KY_NANG_BAT_SAN],
 }
 
 const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu' | 'khoaBangTieng' | 'choBeDocLai' | 'doKhoViet' | 'mucTieuPhut', readonly number[]> = {
@@ -131,7 +135,7 @@ const CHO_PHEP: Record<'soLuaChon' | 'choGiay' | 'phutBuoiHoc' | 'thachThucChu' 
 /** Trộn dữ liệu máy với mặc định, chặn giá trị kiểu sai / ngoài vùng. */
 export function hopNhat(goc: unknown): CaiDat {
   const d = (goc ?? {}) as Record<string, unknown>
-  const kq: CaiDat = { ...MAC_DINH, khoBau: [...MAC_DINH.khoBau], bongBong: hopNhatBongBong(d.bongBong) }
+  const kq: CaiDat = { ...MAC_DINH, khoBau: [...MAC_DINH.khoBau], bongBong: hopNhatBongBong(d.bongBong), kyNangBat: locKyNangBat(d.kyNangBat) }
   for (const tenKhoa of Object.keys(CHO_PHEP) as (keyof typeof CHO_PHEP)[]) {
     const v = d[tenKhoa]
     if (v !== undefined && CHO_PHEP[tenKhoa].includes(Number(v))) {
