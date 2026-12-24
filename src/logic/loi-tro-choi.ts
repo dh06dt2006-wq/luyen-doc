@@ -19,6 +19,7 @@ import { loiMayGhep } from './level-ghep.ts'
 import { loiLevelTro } from './level-tro.ts'
 import { LOI_NHAC_BE } from './may-ghep.ts'
 import { TRANH_NOI } from './noi-diem.ts'
+import { loiPhatAm } from './phat-am.ts'
 import { BANG_MAU, cacBuoc, loiBuoc, tenMau, TRANH_TO } from './to-mau.ts'
 
 /** Phạm vi mặc định của Đếm hình, Cộng trừ. Phạm vi 10 có quá nhiều câu, khi nào chơi tới thì tạo. */
@@ -43,7 +44,7 @@ export function loiTroChoi(dl: DuLieuApp): string[] {
     .filter((p) => p.kq >= 1 && p.kq <= MAX)
   const cauSo = (['+', '-'] as Dau[]).flatMap((dau) => so1.slice(0, -1).map((b): PhepTinh => ({ a: MAX, b, dau, kq: 1 })))
   return [
-    ...CAU_LE, ...LOI_DAU_THANH, ...loiKyNang(),
+    ...CAU_LE, ...LOI_DAU_THANH, ...loiKyNang(), ...loiPhatAm(),
     ...Object.values(LOI_NHAC_BE),
     ...loiMayGhep(), ...loiLevelTro(),
     ...CAC_TOC_DO.map((t) => TOC_DO[t].ten),

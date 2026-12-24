@@ -9,6 +9,7 @@ import { cauDeDoc, dsTruyen, ghiDaDoc, gomCum, nhipTungChu, tachCau, truyenDaDoc
 import { CanhTruyen } from './CanhTruyen.tsx'
 import { KhungMan, type Di } from './chung.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
+import { MiengNoi } from './MiengNoi.tsx'
 
 type DangNghe = { cau: number; chu?: number } | undefined
 
@@ -178,7 +179,10 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; boNghe: BoNghe; veDanhSac
         style={dx ? { transform: `translateX(${dx * 0.35}px) rotateY(${Math.max(-25, Math.min(25, dx / 8))}deg)` } : undefined}
         onPointerDown={batDauKeo} onPointerMove={dangKeo} onPointerUp={thaKeo}
         onPointerCancel={() => { keo.current = undefined; setDx(0) }}>
-        <CanhTruyen truyen={truyen} trang={trang} khiCham={thoiTo} />
+        <div className="dt-dau-trang">
+          <CanhTruyen truyen={truyen} trang={trang} khiCham={thoiTo} />
+          <MiengNoi />
+        </div>
         <div className="dt-chu">
           {trang.cau.map((c, i) => {
             let k = -1

@@ -27,6 +27,8 @@ export interface CaiDat {
   coRung: boolean
   /** Chế độ yên tĩnh: tắt hoạt ảnh, bớt màu (gắn class `.yen-tinh` lên root). */
   giamHoatAnh: boolean
+  /** Các phần đọc có khuôn mặt nói theo để bé nhìn khẩu hình. */
+  matNoiTheo: boolean
   /** Không tự nhảy bước: bấm nút ▶️ mới sang bước kế (GĐ3.1). */
   khongTuNhayBuoc: boolean
   /** Thời lượng một buổi học (phút); 0 = không giới hạn (GĐ3.2). */
@@ -93,6 +95,7 @@ export const MAC_DINH: CaiDat = {
   nghiMs: 250,
   coRung: true,
   giamHoatAnh: false,
+  matNoiTheo: true,
   khongTuNhayBuoc: true,
   phutBuoiHoc: 0,
   thachThucChu: 0,
@@ -142,7 +145,7 @@ export function hopNhat(goc: unknown): CaiDat {
   if (pc) kq.phongCachDoc = pc
   const nghi = d.nghiMs
   if (typeof nghi === 'number' && Number.isFinite(nghi) && nghi >= 0 && nghi <= 1000) kq.nghiMs = nghi
-  for (const tenKhoa of ['dungGiongThu', 'coRung', 'giamHoatAnh', 'khongTuNhayBuoc', 'tapToTrongBai', 'baGiaiDoan', 'onBaiCu', 'troChoiTrongBai', 'keChuyenTrongBai', 'tuDocTrang', 'khoBauBat', 'keViec', 'hocTheoLoTrinh'] as const) {
+  for (const tenKhoa of ['dungGiongThu', 'coRung', 'giamHoatAnh', 'matNoiTheo', 'khongTuNhayBuoc', 'tapToTrongBai', 'baGiaiDoan', 'onBaiCu', 'troChoiTrongBai', 'keChuyenTrongBai', 'tuDocTrang', 'khoBauBat', 'keViec', 'hocTheoLoTrinh'] as const) {
     if (typeof d[tenKhoa] === 'boolean') kq[tenKhoa] = d[tenKhoa] as boolean
   }
   if (Array.isArray(d.khoBau)) {

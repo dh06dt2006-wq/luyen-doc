@@ -11,6 +11,7 @@ import { tron } from '../logic/tro-choi.ts'
 import { AnhTu, DauThanh, KhungMan, nutLui, NutVeGhepVan, type Di } from './chung.tsx'
 import { XongMan } from './XongMan.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
+import { MiengNoi } from './MiengNoi.tsx'
 
 const THANH: ThanhId[] = ['ngang', 'huyen', 'sac', 'hoi', 'nga', 'nang']
 const MOI = (): AmTiet[] => [{ chu: [], thanh: 'ngang' }]
@@ -158,6 +159,7 @@ export function BangChuDiDong(props: {
       </div>
 
       <div className="bc-ket-qua" aria-live="polite">
+        <MiengNoi />
         {kq.hinh && <span className="bc-hinh"><AnhTu tu={kq.viet} emoji={kq.hinh} /></span>}
         {kq.hopLe && <span className="bc-viet">{kq.viet}</span>}
       </div>

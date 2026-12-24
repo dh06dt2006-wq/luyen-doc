@@ -20,6 +20,7 @@ export interface TienDoGop {
   hinhDaBiet: Record<string, number>
   dauDaQuen: Record<string, number>
   saoMan: Record<string, number>
+  amDaTap: Record<string, number>
   kyNang: Record<string, TienDoKyNang>
   [khac: string]: unknown
 }
@@ -85,6 +86,7 @@ export function gopTienDo(nha: unknown, ngoai: unknown): KetQuaGop {
     hinhDaBiet: gopMax(bangSo(a.hinhDaBiet), bangSo(b.hinhDaBiet)),
     dauDaQuen: gopMax(bangSo(a.dauDaQuen), bangSo(b.dauDaQuen)),
     saoMan: gopMax(bangSo(a.saoMan), bangSo(b.saoMan)),
+    amDaTap: gopMax(bangSo(a.amDaTap), bangSo(b.amDaTap)),
     kyNang: gopKyNang(a.kyNang, b.kyNang),
   }
   return { tienDo, theMoi, baiTruoc: so(a.baiDaXong) }

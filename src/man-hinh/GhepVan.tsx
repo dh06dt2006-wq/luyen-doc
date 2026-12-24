@@ -8,6 +8,7 @@ import { docDuoc, phamViGhep, type DaMo, type PhamViGhep } from '../logic/mo-kho
 import { ghiTraLoi, useTienDo } from '../logic/tien-do.ts'
 import { DauThanh, KhungMan, NutLoa, NutVeGhepVan, type Di } from './chung.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
+import { MiengNoi } from './MiengNoi.tsx'
 
 type Lan = 'amDau' | 'van' | 'thanh'
 type Chon = { amDau?: string; van?: string; thanh?: ThanhId }
@@ -75,6 +76,7 @@ function TuDo(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep; lui?: () => void }
           thanh: (t) => { setChon((c) => ({ ...c, thanh: t })); doc(dl.thanh.find((x) => x.id === t)!.ten) },
         }} />
       <section className={`ket-qua-be ${ketQua ? (ketQua.hopLe && ketQua.muc !== 'khong' ? 'dung' : 'chua') : ''}`} aria-live="polite">
+        <MiengNoi />
         {!ketQua && <span className="goi-y-be" aria-hidden>{amDau !== undefined ? amDau || '◌' : '?'} + {van ?? '?'} + {thanh ? <DauThanh thanh={thanh} /> : '?'}</span>}
         {ketQua?.hopLe && ketQua.muc !== 'khong' && (
           <>
@@ -200,6 +202,7 @@ function NhiemVu(props: { dl: DuLieuApp; di: Di; pv: PhamViGhep; tranh: boolean;
           thanh: (t) => { doc(dl.thanh.find((x) => x.id === t)!.ten); chonMoi('thanh', t) },
         }} />
       <section className={`ket-qua-be ${dung ? 'dung' : ''}`} aria-live="polite">
+        <MiengNoi />
         {dich.hinh && <span className={`hinh-ket-qua ${tranh ? 'hinh-de' : ''}`} aria-hidden>{dich.hinh}</span>}
         {dung ? <span className="tieng-lon pop">{dich.tieng}</span> : <NutLoa noiDung={lanSai ? [...loiDe, ...nhipDanhVan] : loiDe} nhan="Nghe lại" />}
       </section>

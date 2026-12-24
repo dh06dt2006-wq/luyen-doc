@@ -401,6 +401,11 @@ function CaiDatBai() {
         </select>
       </div>
       <div className="hang-cai-dat">
+        <label htmlFor="cd-mat">Khuôn mặt đọc theo</label>
+        <input id="cd-mat" type="checkbox" checked={cd.matNoiTheo} onChange={(e) => dat({ matNoiTheo: e.target.checked })} />
+      </div>
+      <p className="ghi-chu-nmo">Khuôn mặt cử động môi theo lời đọc ở Chữ cái, Bảng tiếng, Bài học, Ghép vần và Đọc truyện.</p>
+      <div className="hang-cai-dat">
         <label htmlFor="cd-rung">Rung khi chạm</label>
         <input id="cd-rung" type="checkbox" checked={cd.coRung} onChange={(e) => dat({ coRung: e.target.checked })} />
       </div>

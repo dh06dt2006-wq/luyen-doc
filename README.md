@@ -8,6 +8,7 @@ Plan sản phẩm: [Plan chuẩn hóa: App bé tập đọc](https://claude.ai/a
 
 - **Giai đoạn 0 (phần nền)**: bảng dữ liệu, engine ghép vần, script kiểm tra dữ liệu, khung web app (PWA).
 - **Giai đoạn 1 (mặt chữ, ghép vần)**: màn hình chính cho bé; bảng chữ cái; Nghe và tìm; Phân biệt chữ; Dấu thanh (làm quen từng dấu, đổi dấu, tìm dấu, chọn dấu, đặt dấu đúng chỗ, viết dấu); Ghép vần (các trò chia màn từ dễ đến khó, máy ghép 12 màn, và ghép tự do có đánh vần); Bảng tiếng; cổng phụ huynh và khu người lớn. Âm thanh tạm dùng giọng đọc tiếng Việt của máy (cần máy có giọng vi-VN).
+- **Tập phát âm**: khuôn mặt 3D nói từng âm (nhìn thẳng thấy môi, nhìn nghiêng thấy lưỡi và đường hơi), 4 bài lấy hơi, soi gương bằng camera (không ghi, không gửi đi), đánh vần theo khẩu hình. Khuôn mặt cũng nói theo lời đọc ở Chữ cái, Bảng tiếng, Bài học, Ghép vần, Đọc truyện (ba mẹ tắt được). Khẩu hình theo giọng miền Nam, cần giáo viên hoặc chuyên viên âm ngữ duyệt.
 - **Giai đoạn 2 (bài học, ôn tập)**: bài học theo lộ trình (nay là 76 bài theo Tiếng Việt 1 Chân trời sáng tạo), mỗi bài 5 bước (làm quen, tìm hình có âm, nối chữ với hình, đọc câu có tô sáng và gạch chân, ghi âm rồi nghe lại); Ghép vần có chế độ "Nghe rồi ghép" và chỉ hiện âm, vần, dấu đã học; ôn tập Leitner 5 hộp; báo cáo phụ huynh. Tiến độ chỉ lưu trên máy. Âm thanh ưu tiên file thu âm thật trong `public/am-thanh/` ([cách đặt tên](public/am-thanh/README.md)).
 - **Giai đoạn 3 (trò chơi trí nhớ)**: Lật thẻ (3 lên 6 cặp, ưu tiên từ đến hạn ôn), Nhớ chuỗi (2 đến 5 âm), Xếp câu, Sao băng chữ (nhanh dần, không đếm giờ); giới hạn phiên học (mặc định 10 phút, phụ huynh chỉnh) rồi nghỉ 60 phút, chỉ người lớn mở được.
 
@@ -59,6 +60,7 @@ Lưu ý: project site có base path là `/luyen-doc/` — workflow tự đặt q
 | `content/nguon-anh.csv`, `public/anh/` | Ảnh chụp thật từ Wikimedia Commons, kèm tác giả và giấy phép (bắt buộc có). Thêm ảnh bằng `scripts/tai-anh.py` |
 | `content/lo-trinh/` | Thứ tự bài học, mỗi file một bộ sách ([hướng dẫn](content/lo-trinh/README.md)) |
 | `src/engine/` | Engine ghép vần, đặt dấu thanh, dựng và kiểm tra dữ liệu |
+| `public/mieng/` | Ảnh và lưới khuôn mặt nói, dựng từ mô hình MakeHuman (CC0), không phải người thật. Cách dựng lại: `scripts/mieng/README.md` |
 | `scripts/build-data.ts` | Sinh `public/data/noi-dung.json` từ `content/`, dừng nếu dữ liệu sai |
 | `src/App.tsx`, `src/man-hinh/` | Các màn hình |
 | `src/logic/` | Logic trò chơi, máy ghép |

@@ -16,6 +16,8 @@ import { DauThanh, KhungMan, NutVeGhepVan, type Di } from './chung.tsx'
 import { ChonMan } from './ChonMan.tsx'
 import { XongMan } from './XongMan.tsx'
 import { GhepVan } from './GhepVan.tsx'
+import { MiengNoi } from './MiengNoi.tsx'
+import { useCaiDat } from '../logic/cai-dat.ts'
 
 type TroMay = 'may-ghep' | 'nghe-ghep' | 'tranh-ghep'
 
@@ -78,6 +80,7 @@ function ChoiMan(props: { dl: DuLieuApp; di: Di; tro: TroMay; man: ManGhep; ve: 
   const [dsCau] = useState(() => taoManGhep(man, taoTraCuu(dl.tieng)))
   const [so, setSo] = useState(0)
   const [da, setDa] = useState<Phan[]>([])
+  const { matNoiTheo } = useCaiDat()
   const [pha, setPha] = useState<Pha>('lap')
   const [nhip, setNhip] = useState('')
   const [nham, setNham] = useState<string>()
@@ -170,7 +173,7 @@ function ChoiMan(props: { dl: DuLieuApp; di: Di; tro: TroMay; man: ManGhep; ve: 
         <section className={`mg-may ${props.tro} ${pha} ${nham ? 'nham' : ''}`} aria-label="Máy ghép vần">
           <span className="mg-ong-khoi" aria-hidden><i /><i /><i /></span>
           <span className="mg-mat" aria-hidden><i /><i /></span>
-          <BanhRang lop="trai" /><BanhRang lop="phai" />
+          <BanhRang lop="trai" />{matNoiTheo ? <MiengNoi lop="mg-mat-noi" /> : <BanhRang lop="phai" />}
           <button type="button" className="mg-man-hinh" aria-label="Nghe lại tiếng cần ghép" onClick={() => { if (pha === 'lap' || pha === 'san') doc(loiNghe) }}>
             {hienTranh
               ? <span className="mg-hinh" aria-hidden key={dich.tieng}>{dich.hinh}</span>
