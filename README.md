@@ -59,7 +59,7 @@ Lưu ý: project site có base path là `/luyen-doc/` — workflow tự đặt q
 | `content/hinh-tu.csv`, `hinh-chu-de.csv` | Kho Nhìn hình đoán chữ: từ, chủ đề, câu kiến thức, từ dễ nhầm (không đặt cạnh nhau trong một câu hỏi). Từ chưa có ảnh thì chưa hiện trong app |
 | `content/nguon-anh.csv`, `public/anh/` | Ảnh chụp thật từ Wikimedia Commons, kèm tác giả và giấy phép (bắt buộc có). Thêm ảnh bằng `scripts/tai-anh.py` |
 | `content/lo-trinh/` | Thứ tự bài học, mỗi file một bộ sách ([hướng dẫn](content/lo-trinh/README.md)) |
-| `content/ba-me/` | Nội dung ba mẹ thêm, sửa, ẩn từ khu Quản trị (truyện, kỹ năng, nhìn hình…), mỗi loại một file JSON đè lên nội dung có sẵn. Khi thêm chức năng mới có nội dung, khai báo loại mới ở `src/logic/kho-noi-dung.ts` (hướng dẫn ở đầu file) là có ngay màn thêm/sửa, nháp và xuất bản |
+| `content/ba-me/` | Nội dung ba mẹ thêm, sửa, ẩn từ khu Quản trị (truyện, kỹ năng, nhìn hình…), mỗi loại một file JSON đè lên nội dung có sẵn. Khi thêm chức năng mới có nội dung, khai báo loại mới ở `src/logic/kho-noi-dung.ts` (hướng dẫn ở đầu file) là có ngay màn thêm/sửa, nháp và đồng bộ. Khu Quản trị → Đồng bộ GitHub ghi thẳng vào `main` bằng token của ba mẹ (`src/logic/dong-bo.ts`), web tự cập nhật |
 | `src/engine/` | Engine ghép vần, đặt dấu thanh, dựng và kiểm tra dữ liệu |
 | `public/mieng/` | Ảnh và lưới khuôn mặt nói, dựng từ mô hình MakeHuman (CC0), không phải người thật. Cách dựng lại: `scripts/mieng/README.md` |
 | `scripts/build-data.ts` | Sinh `public/data/noi-dung.json` từ `content/`, dừng nếu dữ liệu sai |

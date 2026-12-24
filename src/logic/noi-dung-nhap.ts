@@ -8,6 +8,8 @@
  *
  * Kèm mỗi nháp là bản gốc lúc bắt đầu sửa, để biết ba mẹ đã sửa những chỗ nào và ghép
  * với nội dung mới hơn (ghep-nhap.ts) thay vì ghi đè.
+ *
+ * Nháp đã đồng bộ (dong-bo.ts) vẫn giữ tới khi web cập nhật, kèm dấu `luyen-doc:da-dong-bo:<file>`.
  */
 import type { DuLieuApp } from '../du-lieu.ts'
 import { docCsv, tachDong } from '../engine/csv.ts'
@@ -19,6 +21,7 @@ import { docCau, docLoTrinh, docTuCoHinh, docTuNgu, kiemTraNoiDung, tachTieng, t
 const TIEN_TO = 'luyen-doc:nhap:'
 const TIEN_TO_GOC = 'luyen-doc:nhap-goc:'
 const TIEN_TO_LUU_Y = 'luyen-doc:nhap-luu-y:'
+const TIEN_TO_DONG_BO = 'luyen-doc:da-dong-bo:'
 const KHOA_DUNG_NHAP = 'luyen-doc:dung-nhap'
 
 export const FILE_TU_NGU = 'tu-ngu.csv'
@@ -39,7 +42,30 @@ export function luuNhap(file: string, noiDung: string, goc?: string): void {
   localStorage.setItem(TIEN_TO + file, noiDung)
 }
 export function xoaNhap(file: string): void {
-  for (const t of [TIEN_TO, TIEN_TO_GOC, TIEN_TO_LUU_Y]) localStorage.removeItem(t + file)
+  for (const t of [TIEN_TO, TIEN_TO_GOC, TIEN_TO_LUU_Y, TIEN_TO_DONG_BO]) localStorage.removeItem(t + file)
+}
+/**
+ * Lưu chỗ ba mẹ vừa sửa; đúng như bản web thì không giữ nháp nữa. Riêng bảng đã đồng bộ mà
+ * web chưa cập nhật thì vẫn giữ, để lần đồng bộ sau biết ba mẹ đã bỏ chỗ sửa đó.
+ * Trả về còn nháp hay không.
+ */
+export function datNhap(file: string, moi: string, web: string): boolean {
+  if (giongNhau(moi, web) && !layDaDongBo(file)) { xoaNhap(file); return false }
+  luuNhap(file, moi, web)
+  return true
+}
+
+/** Bản nháp lúc đồng bộ lần cuối, và giờ commit trên GitHub đã chứa nó. */
+export interface DaDongBo { nhap: string; luc: number }
+export function layDaDongBo(file: string): DaDongBo | undefined {
+  try { return JSON.parse(localStorage.getItem(TIEN_TO_DONG_BO + file) ?? 'null') ?? undefined } catch { return undefined }
+}
+export function ghiDaDongBo(file: string, d: DaDongBo): void {
+  localStorage.setItem(TIEN_TO_DONG_BO + file, JSON.stringify(d))
+}
+/** Bản để so xem ba mẹ sửa gì kể từ lần gửi trước (hoặc từ lúc bắt đầu sửa). */
+export async function coSoNhap(file: string): Promise<string> {
+  return layDaDongBo(file)?.nhap ?? layGocNhap(file) ?? taiGoc(file)
 }
 /** Bản gốc lúc bắt đầu nháp. */
 export function layGocNhap(file: string): string | undefined {
@@ -83,17 +109,21 @@ export const giongNhau = (a: string, b: string) => a.replace(/\r\n/g, '\n').trim
  * Web có bản mới thì ghép nháp vào bản mới đó; nháp không còn gì khác thì xoá.
  * Trả về các file còn nháp.
  */
-export async function donNhap(dl: Pick<DuLieuApp, 'loTrinh'>): Promise<string[]> {
+export async function donNhap(dl: Pick<DuLieuApp, 'loTrinh' | 'luc'>): Promise<string[]> {
   const con: string[] = []
   for (const [f, n] of Object.entries(tatCaNhap(dl))) {
     try {
+      // Đã đồng bộ nhưng web chưa kịp cập nhật: giữ nguyên để bé vẫn thấy chỗ ba mẹ sửa.
+      const daGui = layDaDongBo(f)
+      if (daGui && (dl.luc ?? 0) < daGui.luc) { con.push(f); continue }
       const web = await taiGoc(f)
       // Nháp từ trước khi app biết lưu bản gốc: coi bản web hiện tại là bản gốc.
-      const goc = layGocNhap(f) ?? web
+      const goc = daGui?.nhap ?? layGocNhap(f) ?? web
       const kq = ghepNhap(f, goc, n, web)
       if (giongNhau(kq.noiDung, web)) { xoaNhap(f); continue }
       localStorage.setItem(TIEN_TO + f, kq.noiDung)
       localStorage.setItem(TIEN_TO_GOC + f, web)
+      localStorage.removeItem(TIEN_TO_DONG_BO + f)
       if (kq.luuY.length) localStorage.setItem(TIEN_TO_LUU_Y + f, [...new Set([...layLuuY(f), ...kq.luuY])].join('\n'))
     } catch { /* mất mạng: giữ nháp */ }
     con.push(f)
@@ -217,6 +247,6 @@ export async function nhanNoiDung(dl: DuLieuApp, chu: string): Promise<number> {
   }
   const loi = kiemTraNhap(dl, Object.fromEntries(moi.map((m) => [m.f, m.noiDung])))
   if (loi.length) throw new Error(`Gói còn lỗi, chưa nhận gì: ${loi.slice(0, 3).join('; ')}`)
-  for (const m of moi) if (giongNhau(m.noiDung, m.web)) xoaNhap(m.f); else luuNhap(m.f, m.noiDung, m.web)
+  for (const m of moi) datNhap(m.f, m.noiDung, m.web)
   return moi.length
 }

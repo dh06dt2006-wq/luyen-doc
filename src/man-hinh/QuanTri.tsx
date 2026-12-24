@@ -12,6 +12,7 @@ import { useTienDo } from '../logic/tien-do.ts'
 import { KhungMan, type Di } from './chung.tsx'
 import { SuaNoiDung, useFileCoNhap, type DauMan } from './SuaNoiDung.tsx'
 import { TaoGiong, useChuThieu } from './TaoGiong.tsx'
+import { useDongBo } from '../logic/dong-bo.ts'
 import { XuatBan } from './XuatBan.tsx'
 import { tenFile } from '../logic/kho-noi-dung.ts'
 import { XuongNet } from './XuongNet.tsx'
@@ -50,7 +51,7 @@ export function QuanTri(props: { dl: DuLieuApp; dlGoc: DuLieuApp; lamMoi: () => 
     : { nhan: 'Quản trị', ve: () => setTrang('menu') }
 
   return (
-    <KhungMan di={props.di} tieuDe={(trang === 'sua' && dau?.tieuDe) || { menu: 'Quản trị nội dung', 'phong-thu': 'Phòng thu', sua: 'Thêm, sửa bài học', 'xuat-ban': 'Xuất bản', 'xuong-net': 'Xưởng nét', 'tao-giong': 'Tạo giọng đọc' }[trang]} nguoiLon lui={lui}>
+    <KhungMan di={props.di} tieuDe={(trang === 'sua' && dau?.tieuDe) || { menu: 'Quản trị nội dung', 'phong-thu': 'Phòng thu', sua: 'Thêm, sửa bài học', 'xuat-ban': 'Đồng bộ GitHub', 'xuong-net': 'Xưởng nét', 'tao-giong': 'Tạo giọng đọc' }[trang]} nguoiLon lui={lui}>
       <section className="nguoi-lon quan-tri">
         {trang === 'menu' && <MenuQuanTri dl={props.dl} dlGoc={props.dlGoc} di={setTrang} khoa={() => { khoaLai(); setMo(false) }} />}
         {trang === 'phong-thu' && <PhongThu dl={props.dl} />}
@@ -114,6 +115,7 @@ function CongPin(props: { moKhoa: () => void }) {
 function MenuQuanTri(props: { dl: DuLieuApp; dlGoc: DuLieuApp; di: (t: 'phong-thu' | 'sua' | 'xuat-ban' | 'xuong-net' | 'tao-giong') => void; khoa: () => void }) {
   const so = useSoBanThu()
   const thieu = useChuThieu(props.dl).nhom.reduce((s, n) => s + n.chu.length, 0)
+  const { cuoi: dongBoCuoi } = useDongBo()
   const coNhap = useFileCoNhap(props.dlGoc, null)
   const [bao, setBao] = useState<string>()
   const [doiPin, setDoiPin] = useState(false)
@@ -140,9 +142,10 @@ function MenuQuanTri(props: { dl: DuLieuApp; dlGoc: DuLieuApp; di: (t: 'phong-th
       <h2>Thêm, sửa bài học</h2>
       <p>Thêm truyện, kỹ năng, từ, câu, bài học mới; sửa hoặc ẩn những gì đang có. Lưu xong bé dùng được ngay trên máy này.
         {coNhap.length > 0 && <> Đã sửa: {coNhap.map(tenFile).join(', ')}.</>}</p>
+      {dongBoCuoi.loi && <p className="bao" role="alert">Đồng bộ GitHub chưa được: {dongBoCuoi.loi}</p>}
       <div className="hang-nut-nl">
         <button type="button" className="nut-chinh" onClick={() => props.di('sua')}>✏️ Thêm, sửa bài học</button>
-        <button type="button" onClick={() => props.di('xuat-ban')}>🚀 Đưa lên bản web</button>
+        <button type="button" onClick={() => props.di('xuat-ban')}>☁️ Đồng bộ GitHub</button>
       </div>
 
       <h2>Phòng thu</h2>

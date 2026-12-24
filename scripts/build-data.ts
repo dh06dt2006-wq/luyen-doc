@@ -5,6 +5,7 @@
  * - Kiểm tra bảng âm, vần, ví dụ và các lộ trình bài học; có lỗi thì dừng.
  * - Ghi public/data/noi-dung.json cho app đọc.
  */
+import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -94,7 +95,10 @@ const ra = join(goc, 'public/data/noi-dung.json')
 mkdirSync(dirname(ra), { recursive: true })
 // Bỏ các trường rỗng cho nhẹ file.
 const tiengGon = tieng.map((t) => Object.fromEntries(Object.entries(t).filter(([, v]) => v !== undefined)))
-writeFileSync(ra, JSON.stringify({ kieuDatDau: KIEU_DAT_DAU, ...nd, loTrinh, tuCoHinh, tuNgu, cau, fileAm, baMe, tieng: tiengGon }))
+// Giờ commit của bản này: app so để biết web đã có lần đồng bộ của ba mẹ chưa (src/logic/dong-bo.ts).
+let luc = Date.now()
+try { luc = Number(execFileSync('git', ['log', '-1', '--format=%ct'], { cwd: goc, encoding: 'utf8' })) * 1000 } catch { /* không có git */ }
+writeFileSync(ra, JSON.stringify({ luc, kieuDatDau: KIEU_DAT_DAU, ...nd, loTrinh, tuCoHinh, tuNgu, cau, fileAm, baMe, tieng: tiengGon }))
 writeFileSync(join(goc, 'public/data/nhin-hinh.json'), JSON.stringify({ chuDe: khoHinh.chuDe, tu: tuCoAnh }))
 // Trang ghi công tác giả ảnh (giấy phép CC BY, CC BY-SA yêu cầu), mở từ khu người lớn.
 const h = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)

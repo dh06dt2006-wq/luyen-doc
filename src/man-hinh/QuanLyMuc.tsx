@@ -8,7 +8,7 @@ import {
   CAC_BO, chuanHoaMuc, docLop, fileBaMe, kiemTraMuc, luuYMuc, oTrong, vietLop, type BoNoiDung, type MucGoc, type NguCanh,
 } from '../logic/kho-noi-dung.ts'
 import { laIdRieng, taoIdRieng, type LopDe, type MucDe } from '../logic/lop-de.ts'
-import { layNhap, luuNhap, xoaNhap } from '../logic/noi-dung-nhap.ts'
+import { datNhap, layNhap } from '../logic/noi-dung-nhap.ts'
 import { BieuTuong } from './BieuTuong.tsx'
 import { CacO, type AnhMoi } from './ONhap.tsx'
 
@@ -22,9 +22,7 @@ export function lopDangCo(dl: DuLieuApp, bo: string): LopDe {
 function ghiLop(dl: DuLieuApp, bo: string, lop: LopDe): void {
   const f = fileBaMe(bo)
   const web = vietLop(dl.baMe?.[bo] ?? {})
-  const moi = vietLop(lop)
-  if (moi === web) xoaNhap(f)
-  else luuNhap(f, moi, web)
+  datNhap(f, vietLop(lop), web)
 }
 
 /** Đếm mục ba mẹ đã thêm, sửa, ẩn. */

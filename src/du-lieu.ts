@@ -19,6 +19,8 @@ export interface DuLieuApp {
   fileAm: string[]
   /** Nội dung ba mẹ thêm, sửa, ẩn đã xuất bản (content/ba-me/, xem kho-noi-dung.ts). */
   baMe?: CacLop
+  /** Giờ commit mà bản web này dựng từ đó, để biết web đã có lần đồng bộ nào. */
+  luc?: number
   tieng: Tieng[]
 }
 

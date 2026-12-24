@@ -3,7 +3,7 @@ import type { DuLieuApp } from '../du-lieu.ts'
 import { tachNhieu, vietCsv } from '../engine/csv.ts'
 import { tachTieng } from '../engine/noi-dung.ts'
 import {
-  cacFileSuaDuoc, dangDungNhap, datDungNhap, docBang, FILE_CAU, FILE_TRANH, FILE_TU_NGU, fileLoTrinh, giongNhau, goiNoiDung, kiemTraNhap, layNhap, luuNhap, nhanNoiDung, taiGoc, tatCaNhap, xoaNhap,
+  cacFileSuaDuoc, dangDungNhap, datDungNhap, datNhap, docBang, FILE_CAU, FILE_TRANH, FILE_TU_NGU, fileLoTrinh, goiNoiDung, kiemTraNhap, layNhap, luuNhap, nhanNoiDung, taiGoc, tatCaNhap,
 } from '../logic/noi-dung-nhap.ts'
 import { CAC_BO } from '../logic/kho-noi-dung.ts'
 import { BieuTuong } from './BieuTuong.tsx'
@@ -35,13 +35,13 @@ function useBang(file: string, cotMacDinh: string[]) {
     // Sửa về đúng như bản gốc thì không giữ nháp nữa. Bản gốc đã tải lúc mở bảng nên có ngay.
     let goc: string | undefined
     try { goc = await taiGoc(file) } catch { /* mất mạng */ }
-    if (goc !== undefined && giongNhau(goc, t)) { xoaNhap(file); setCoNhap(false) } else { luuNhap(file, t, goc); setCoNhap(true) }
+    if (goc !== undefined) setCoNhap(datNhap(file, t, goc)); else { luuNhap(file, t); setCoNhap(true) }
     setBang({ cot, dong })
   }
   const boNhap = async () => {
-    xoaNhap(file)
-    setCoNhap(false)
-    const b = docBang(await taiGoc(file))
+    const goc = await taiGoc(file)
+    setCoNhap(datNhap(file, goc, goc))
+    const b = docBang(goc)
     setBang({ cot: b.cot, dong: b.dong })
   }
   return { bang, loi, coNhap, dat, boNhap }

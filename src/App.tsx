@@ -2,6 +2,7 @@ import { khaiBaoFileAm, doc, moKhoaAmThanh } from './am-thanh.ts'
 import { napGiong } from './logic/giong-phu-huynh.ts'
 import { napThuAm } from './logic/kho-thu-am.ts'
 import { datLop } from './logic/lop-de.ts'
+import { henDongBo } from './logic/dong-bo.ts'
 import { donNhap, duLieuChoBe } from './logic/noi-dung-nhap.ts'
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { taiDuLieu, type DuLieuApp } from './du-lieu.ts'
@@ -84,6 +85,7 @@ export function App() {
     datLop(be.baMe ?? {})
     setDlGoc(goc)
     setDl(be)
+    henDongBo(goc)
   }
   const [loi, setLoi] = useState<string>()
   const [man, setMan] = useState<ManHinh>(manBanDau)
@@ -98,6 +100,15 @@ export function App() {
 
   // Mở khoá loa ở lần chạm đầu (iPhone/iPad) và nạp sẵn giọng phụ huynh để đọc không phải chờ.
   useEffect(() => { moKhoaAmThanh(); napGiong().catch(() => {}); napThuAm().catch(() => {}) }, [])
+
+  // Tự đồng bộ (nếu ba mẹ bật): thử lại khi có mạng hoặc khi quay lại app.
+  useEffect(() => {
+    if (!dlGoc) return
+    const thu = () => { if (document.visibilityState === 'visible') henDongBo(dlGoc) }
+    addEventListener('online', thu)
+    document.addEventListener('visibilitychange', thu)
+    return () => { removeEventListener('online', thu); document.removeEventListener('visibilitychange', thu) }
+  }, [dlGoc])
 
   const td = useTienDo()
 
