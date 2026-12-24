@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react'
 import { ngayKhoa } from './chuyen-can.ts'
 import { GIO_HOC_LAI, PHUT_MOI_NGAY_MAC_DINH, PHUT_NGHI_MAC_DINH } from './gio-hoc.ts'
-import { chuanHoaKyNang, ghiLuot, KY_NANG, type MucGiup, type TienDoKyNang } from './ky-nang.ts'
+import { chuanHoaKyNang, datBuoc, ghiLuot, KY_NANG, type MucGiup, type TienDoKyNang } from './ky-nang.ts'
 import { capNhatThe, chuanHoaThe, type KhoaThe, type MucNhac, type The } from './leitner.ts'
 
 export interface TienDo {
@@ -194,6 +194,12 @@ export function ghiKyNang(id: string, muc: MucGiup, bayGio = Date.now()): () => 
     const { [id]: _bo, ...con } = hienTai.kyNang
     ghi({ ...hienTai, kyNang: cu ? { ...con, [id]: cu } : con })
   }
+}
+
+/** Kỹ năng sống: ba mẹ chọn bước bé đang tập. */
+export function datBuocKyNang(id: string, buoc: number): void {
+  const kn = KY_NANG.find((k) => k.id === id)
+  if (kn) ghi({ ...hienTai, kyNang: { ...hienTai.kyNang, [id]: datBuoc(kn, hienTai.kyNang[id], buoc) } })
 }
 
 /** Trò Ghép vần theo màn: ghi sao của một màn (giữ lần cao nhất). Lần đầu xong màn được 1 sao Kho báu. */

@@ -1,10 +1,11 @@
 import '../ky-nang.css'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { doc, dungDoc, rung } from '../am-thanh.ts'
 import {
-  buocBaMe, buocLam, buocXem, CAC_MUC_GIUP, KY_NANG, kyNangMoi, loiSauLuot, NGAY_TU_LAM,
+  buocBaMe, buocBia, buocLam, buocXem, CAC_MUC_GIUP, KY_NANG, kyNangMoi, loiSauLuot, LOI_BANG, mauKyNang, NGAY_TU_LAM,
   type BuocKyNang, type KyNang, type MucGiup, type TienDoKyNang,
 } from '../logic/ky-nang.ts'
+import { useCaiDat } from '../logic/cai-dat.ts'
 import { datLamThat } from '../logic/lam-that.ts'
 import { ghiKyNang, useTienDo } from '../logic/tien-do.ts'
 import { BieuTuong } from './BieuTuong.tsx'
@@ -17,17 +18,18 @@ import { HinhKyNang } from './HinhKyNang.tsx'
  */
 export function KyNangSong(props: { di: Di }) {
   const td = useTienDo()
+  const { kyNangBat } = useCaiDat()
   const [chon, setChon] = useState<KyNang>()
   if (chon) return <MotKyNang key={chon.id} di={props.di} kn={chon} ve={() => { dungDoc(); setChon(undefined) }} />
   return (
     <KhungMan di={props.di} tieuDe="Kỹ năng sống">
       <nav className="kn-chon" aria-label="Chọn một việc">
-        {KY_NANG.map((k) => {
+        {KY_NANG.filter((k) => kyNangBat.includes(k.id)).map((k) => {
           const t = td.kyNang[k.id] ?? kyNangMoi(k)
           return (
-            <button key={k.id} type="button" className="kn-o" style={{ background: k.mau }}
-              onClick={() => { rung(); doc([k.ten, buocXem(k, t)[0].ten]); setChon(k) }}>
-              <HinhKyNang id={buocLam(k, t)[0].id} ten="" />
+            <button key={k.id} type="button" className="kn-o" style={{ background: mauKyNang(k) }}
+              onClick={() => { rung(); doc([k.ten, k.cach === 'bang' ? LOI_BANG : buocXem(k, t)[0].ten]); setChon(k) }}>
+              <HinhKyNang id={buocBia(k).id} ten="" />
               <span className="ten-o">{k.ten}</span>
               {t.xong && <span className="kn-xong">⭐ Con tự làm được</span>}
             </button>
@@ -45,8 +47,12 @@ function MotKyNang(props: { di: Di; kn: KyNang; ve: () => void }) {
   const td = useTienDo()
   // Giữ nguyên các bước của lượt này, kể cả khi ghi xong bé được thêm bước.
   const [t] = useState<TienDoKyNang>(() => td.kyNang[kn.id] ?? kyNangMoi(kn))
-  const [chang, setChang] = useState<Chang>({ ten: 'xem', i: 0 })
+  const [chang, setChang] = useState<Chang>({ ten: kn.cach === 'bang' ? 'lam' : 'xem', i: 0 })
+  const [cham, setCham] = useState<string>()
   const lamThat = chang.ten === 'lam' || chang.ten === 'ghi'
+
+  // Sang chặng mới (và khi mở việc ở cuối danh sách dài) thì về đầu màn.
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [chang])
 
   // Lúc làm thật: không tính phút học, không khoá, và giữ màn hình sáng để bé nhìn hình.
   useEffect(() => {
@@ -85,6 +91,25 @@ function MotKyNang(props: { di: Di; kn: KyNang; ve: () => void }) {
               ? <button type="button" className="nut-chinh" onClick={() => { doc(ke.ten); setChang({ ten: 'xem', i: chang.i + 1 }) }}>Tiếp <BieuTuong ten="toi" /></button>
               : <button type="button" className="nut-chinh" onClick={() => { doc(['Mình làm thật nhé', lam[0].ten]); setChang({ ten: 'lam', i: 0 }) }}>Làm thật <BieuTuong ten="toi" /></button>}
           </div>
+        </section>
+      </KhungMan>
+    )
+  }
+
+  if (chang.ten === 'lam' && kn.cach === 'bang') {
+    return (
+      <KhungMan {...khung} huongDan={{ hinh: '💬', loi: [LOI_BANG] }}>
+        <section className="kn-bang">
+          <div className="kn-bang-o">
+            {lam.map((b) => (
+              <button key={b.id} type="button" className="kn-o-bang" onClick={() => { rung(); doc(b.ten); setCham(b.id) }} aria-pressed={cham === b.id}>
+                <HinhKyNang id={b.id} ten="" />
+                <span>{b.ten}</span>
+              </button>
+            ))}
+          </div>
+          <button type="button" className="nut-chinh" onClick={() => { dungDoc(); setChang({ ten: 'ghi' }) }}>Xong <BieuTuong ten="xong" /></button>
+          <p className="kn-ba-me"><b>Mẹo:</b> {kn.meo}</p>
         </section>
       </KhungMan>
     )
@@ -141,10 +166,11 @@ function MotKyNang(props: { di: Di; kn: KyNang; ve: () => void }) {
   return (
     <KhungMan {...khung} huongDan={{ hinh: '⭐', loi: loiSauLuot(kn, muc) }}>
       <section className="kn-buoc">
-        <HinhKyNang id={lam[lam.length - 1].id} ten={kn.ten} />
+        <HinhKyNang id={(kn.cach === 'bang' && cham) || lam[lam.length - 1].id} ten={kn.ten} />
         <div className="kn-ben">
           <p className="kn-loi">{muc === 'chua-lam' ? 'Mình tập lúc khác nhé' : kn.khen}</p>
-          <p className="kn-ba-me">{loiChoBaMe(kn, t, moi)}</p>
+          {kn.nhom === 'an-toan' && <p className="kn-ba-me"><b>Bé vẫn cần người lớn ở bên</b>, kể cả khi đã làm được trong app.</p>}
+        <p className="kn-ba-me">{loiChoBaMe(kn, t, moi)}</p>
           <button type="button" className="nut-chinh" onClick={props.ve}>Xong <BieuTuong ten="xong" /></button>
           <button type="button" className="kn-sua" onClick={() => { hoan(); dungDoc(); setChang({ ten: 'ghi' }) }}>Ba mẹ bấm nhầm? Ghi lại</button>
         </div>
@@ -157,7 +183,7 @@ function MotKyNang(props: { di: Di; kn: KyNang; ve: () => void }) {
 function loiChoBaMe(kn: KyNang, cu: TienDoKyNang, moi: TienDoKyNang): string {
   if (moi.xong) return cu.xong ? 'Bé đã tự làm được việc này. Thỉnh thoảng tập lại cho nhớ.' : `Bé đã tự làm được cả việc “${kn.ten}”.`
   if (moi.buoc < cu.buoc) return `Bé vững bước này rồi. Lần sau tập thêm: ${kn.buoc[moi.buoc].ten.toLowerCase()}.`
-  return `Bé tự làm được ${moi.ngayTuLam.length} trên ${NGAY_TU_LAM} ngày. Lần sau tập lại bước này.`
+  return `Bé tự làm được ${moi.ngayTuLam.length} trên ${NGAY_TU_LAM} ngày. Lần sau tập lại ${kn.cach === 'tu-cuoi' ? 'bước' : 'việc'} này.`
 }
 
 /** Hình lớn, chạm để nghe lại. */
