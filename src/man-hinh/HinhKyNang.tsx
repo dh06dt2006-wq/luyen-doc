@@ -71,10 +71,10 @@ const HINH: Record<string, () => ReactNode> = {
   ),
 }
 
-/** Có hình cho bước này chưa (test kiểm đủ). */
+/** Tên các hình vẽ sẵn (test kiểm đủ; ba mẹ chọn trong Quản trị). Tên khác thì coi là emoji. */
 export const CO_HINH: ReadonlySet<string> = new Set(Object.keys(HINH))
 
 export function HinhKyNang(props: { id: string; ten: string }) {
   const Ve = HINH[props.id]
-  return <svg className="kn-hinh" viewBox="0 0 200 200" role="img" aria-label={props.ten}><DinhNghia />{Ve?.()}</svg>
+  return <svg className="kn-hinh" viewBox="0 0 200 200" role="img" aria-label={props.ten}><DinhNghia />{Ve ? Ve() : <text x="100" y="112" fontSize="130" textAnchor="middle" dominantBaseline="middle">{props.id}</text>}</svg>
 }

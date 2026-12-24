@@ -17,6 +17,12 @@ export interface TuHinh {
   /** Từ không được đưa ra làm đáp án sai vì nhìn ảnh dễ nhầm (cam/quýt, trâu/bò). */
   deNham: string[]
   kienThuc: string
+  /** Thư mục ảnh có sẵn, khi ba mẹ đã chuyển từ sang chủ đề khác. */
+  thuMuc?: string
+  /** Emoji cho từ ba mẹ tự thêm, hiện khi máy này không có ảnh. */
+  hinh?: string
+  /** Ba mẹ có chọn ảnh riêng (chỉ nằm trong máy của ba mẹ). */
+  coAnh?: boolean
 }
 export interface NguonAnh { chuDe: string; id: string; file: string; tacGia: string; giayPhep: string; trang: string }
 export interface KhoHinh { chuDe: ChuDeHinh[]; tu: TuHinh[] }

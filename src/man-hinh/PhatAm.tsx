@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import { doc, dungDoc, loiKhen, rung } from '../am-thanh.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import {
-  BAI_HOI, CAC_AM, dangCuaTieng, NGHI, NHOM_AM, SO_LUOT_HOI, tiengCoAm,
+  BAI_HOI, cacAm, dangCuaTieng, NGHI, nhomAm, SO_LUOT_HOI, tiengCoAm,
   type AmTap, type BaiHoi, type Dang, type TiengDanhVan,
 } from '../logic/phat-am.ts'
 import { ghiAmDaTap, useTienDo } from '../logic/tien-do.ts'
@@ -23,7 +23,7 @@ export function PhatAm(props: { dl: DuLieuApp; di: Di }) {
   useLayoutEffect(() => { scrollTo(0, 0) }, [man])
   const ve = () => { dungDoc(); setMan({ ten: 'chon' }) }
   if (man.ten === 'hoi') return <LayHoi key={man.bai.id} di={props.di} bai={man.bai} ve={ve} />
-  if (man.ten === 'am') return <MotAm key={CAC_AM[man.i].chu} {...props} am={CAC_AM[man.i]} ve={ve} ke={CAC_AM[man.i + 1] && (() => setMan({ ten: 'am', i: man.i + 1 }))} />
+  if (man.ten === 'am') return <MotAm key={cacAm()[man.i].chu} {...props} am={cacAm()[man.i]} ve={ve} ke={cacAm()[man.i + 1] && (() => setMan({ ten: 'am', i: man.i + 1 }))} />
   return (
     <KhungMan di={props.di} tieuDe="Tập phát âm">
       <section className="pa-nhom">
@@ -36,13 +36,13 @@ export function PhatAm(props: { dl: DuLieuApp; di: Di }) {
           ))}
         </div>
       </section>
-      {NHOM_AM.map((n) => (
+      {nhomAm().map((n) => (
         <section key={n.id} className="pa-nhom">
           <h2>{n.ten}</h2>
           <div className="pa-am">
             {n.am.map((a) => (
               <button key={a.chu} type="button" className="pa-o-am" aria-label={`Âm ${a.doc}${td.amDaTap[a.chu] ? ', đã tập' : ''}`}
-                onClick={() => { rung(); doc([a.doc, a.loi]); setMan({ ten: 'am', i: CAC_AM.indexOf(a) }) }}>
+                onClick={() => { rung(); doc([a.doc, a.loi]); setMan({ ten: 'am', i: cacAm().indexOf(a) }) }}>
                 {[a.chu, ...(a.cung ?? [])].join(' ')}
                 {td.amDaTap[a.chu] ? <span className="pa-sao" aria-hidden>⭐</span> : null}
               </button>

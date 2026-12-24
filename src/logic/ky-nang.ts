@@ -7,6 +7,7 @@
  * Hàm thuần, test được.
  */
 import { ngayKhoa } from './chuyen-can.ts'
+import { apLop, laIdRieng, theoLop, type MucDe } from './lop-de.ts'
 
 /** Ba mẹ đã giúp bé tới đâu trong một lượt làm thật. */
 export type MucGiup = 'tu-lam' | 'nhac' | 'cam-tay' | 'chua-lam'
@@ -30,7 +31,7 @@ export const CAC_NHOM: readonly { id: NhomKyNang; ten: string; mau: string }[] =
 ]
 
 export interface BuocKyNang {
-  /** Cũng là tên hình trong HinhKyNang.tsx. Hai kỹ năng dùng chung một hình được. */
+  /** Cũng là tên hình trong HinhKyNang.tsx, hoặc một emoji ở bước ba mẹ tự thêm. Hai kỹ năng dùng chung một hình được. */
   id: string
   /** Câu ngắn app đọc cho bé. */
   ten: string
@@ -201,9 +202,22 @@ export const KY_NANG: readonly KyNang[] = [
 /** Kỹ năng bật sẵn cho hồ sơ mới; ba mẹ đổi trong khu người lớn. */
 export const KY_NANG_BAT_SAN: readonly string[] = ['rua-tay', 'xin-giup', 'cat-do-choi']
 
-/** Lọc danh sách ba mẹ bật: bỏ id lạ, giữ đúng thứ tự; trống thì về mặc định. */
+/** Kỹ năng ba mẹ soạn hoặc sửa. Mỗi bước có thêm ô `lam`: bước đó có hiện lúc làm thật không. */
+export function kyNangTuO(o: MucDe, id: string): KyNang {
+  const k = o as unknown as Omit<KyNang, 'buoc'> & { buoc: (BuocKyNang & { lam: boolean })[] }
+  const lamThat = k.buoc.flatMap((b, i) => (b.lam ? [i] : []))
+  return {
+    id, ten: k.ten, nhom: k.nhom, cach: k.cach, buoc: k.buoc.map((b) => ({ id: b.id, ten: b.ten })), khen: k.khen, meo: k.meo,
+    ...(k.cach === 'ca-chuoi' && lamThat.length ? { lamThat } : {}),
+  }
+}
+
+/** Các kỹ năng đang dùng, tính cả phần ba mẹ thêm, sửa, ẩn. */
+export const cacKyNang = theoLop(['ky-nang'], (lop): readonly KyNang[] => apLop(KY_NANG, (k) => k.id, lop('ky-nang'), kyNangTuO))
+
+/** Lọc danh sách ba mẹ bật: bỏ id lạ, giữ đúng thứ tự, việc ba mẹ tự thêm xếp cuối; trống thì về mặc định. */
 export function locKyNangBat(x: unknown): string[] {
-  const ds = Array.isArray(x) ? KY_NANG.filter((k) => x.includes(k.id)).map((k) => k.id) : []
+  const ds = Array.isArray(x) ? [...KY_NANG.filter((k) => x.includes(k.id)).map((k) => k.id), ...new Set(x.filter((id) => typeof id === 'string' && laIdRieng(id)))] : []
   return ds.length ? ds : [...KY_NANG_BAT_SAN]
 }
 
@@ -212,6 +226,8 @@ export const mauKyNang = (kn: KyNang): string => CAC_NHOM.find((n) => n.id === k
 /** Bé tự làm ở bao nhiêu ngày khác nhau thì nhận thêm bước (hoặc coi như đã làm được). */
 export const NGAY_TU_LAM = 3
 const TOI_DA_LUU = 30
+/** Một kỹ năng có nhiều nhất bấy nhiêu bước. */
+export const BUOC_TOI_DA = 12
 
 export interface LuotTap { luc: number; buoc: number; muc: MucGiup }
 
@@ -230,19 +246,27 @@ export function kyNangMoi(kn: KyNang): TienDoKyNang {
   return { buoc: kn.cach === 'tu-cuoi' ? kn.buoc.length - 1 : 0, ngayTuLam: [], xong: false, luot: [] }
 }
 
+/** Tiến độ của một kỹ năng. Ba mẹ bớt bước hoặc đổi cách tập thì bước đang lưu có thể không còn: kéo về bước có thật. */
+export function tienDoCua(kn: KyNang, t: TienDoKyNang | undefined): TienDoKyNang {
+  if (!t) return kyNangMoi(kn)
+  const buoc = kn.cach === 'tu-cuoi' ? Math.min(t.buoc, kn.buoc.length - 1) : 0
+  return buoc === t.buoc ? t : { ...t, buoc }
+}
+
 const laMuc = (x: unknown): x is MucGiup => CAC_MUC_GIUP.some((m) => m.id === x)
 
 /** Sửa dữ liệu lưu bị thiếu/hỏng. */
 export function chuanHoaKyNang(goc: unknown): Record<string, TienDoKyNang> {
   const kq: Record<string, TienDoKyNang> = {}
   if (!goc || typeof goc !== 'object') return kq
-  for (const kn of KY_NANG) {
-    const d = (goc as Record<string, Partial<TienDoKyNang> | undefined>)[kn.id]
-    if (!d || typeof d !== 'object') continue
-    const moi = kyNangMoi(kn)
+  // Lúc nạp chưa chắc đã có nội dung của ba mẹ, nên giữ cả việc ba mẹ tự thêm và bước vượt số bước gốc
+  // (tienDoCua chỉnh lại khi dùng).
+  for (const [id, d] of Object.entries(goc as Record<string, Partial<TienDoKyNang> | undefined>)) {
+    const kn = KY_NANG.find((k) => k.id === id)
+    if ((!kn && !laIdRieng(id)) || !d || typeof d !== 'object') continue
     const b = d.buoc
-    kq[kn.id] = {
-      buoc: typeof b === 'number' && Number.isInteger(b) && b >= 0 && b < kn.buoc.length ? b : moi.buoc,
+    kq[id] = {
+      buoc: typeof b === 'number' && Number.isInteger(b) && b >= 0 && b < BUOC_TOI_DA ? b : kn ? kyNangMoi(kn).buoc : 0,
       ngayTuLam: Array.isArray(d.ngayTuLam) ? d.ngayTuLam.filter((n) => typeof n === 'string') : [],
       xong: d.xong === true,
       luot: Array.isArray(d.luot) ? d.luot.filter((l) => !!l && Number.isFinite(l.luc) && Number.isInteger(l.buoc) && laMuc(l.muc)).slice(-TOI_DA_LUU) : [],
@@ -253,7 +277,7 @@ export function chuanHoaKyNang(goc: unknown): Record<string, TienDoKyNang> {
 
 /** Ghi một lượt làm thật. Chưa làm hay cần giúp không bao giờ làm mất phần bé đã đạt. */
 export function ghiLuot(kn: KyNang, cu: TienDoKyNang | undefined, muc: MucGiup, bayGio: number): TienDoKyNang {
-  const t = cu ?? kyNangMoi(kn)
+  const t = tienDoCua(kn, cu)
   const luot = [...t.luot, { luc: bayGio, buoc: t.buoc, muc }].slice(-TOI_DA_LUU)
   if (muc !== 'tu-lam' || t.xong) return { ...t, luot }
   const ngayTuLam = [...new Set([...t.ngayTuLam, ngayKhoa(new Date(bayGio))])]
@@ -269,7 +293,7 @@ export function buocBia(kn: KyNang): BuocKyNang {
 
 /** Ba mẹ đổi bước bé đang tập (bé đã biết sẵn, hoặc cần lùi lại). Lịch sử các lượt giữ nguyên. */
 export function datBuoc(kn: KyNang, cu: TienDoKyNang | undefined, buoc: number): TienDoKyNang {
-  const t = cu ?? kyNangMoi(kn)
+  const t = tienDoCua(kn, cu)
   return kn.cach === 'tu-cuoi' && kn.buoc[buoc] ? { ...t, buoc, ngayTuLam: [], xong: false } : t
 }
 
@@ -300,5 +324,5 @@ export const LOI_BANG = 'Con chạm vào hình giống con nhé'
 
 /** Các câu cố định của khu này, cho Phòng thu và Tạo giọng đọc. */
 export function loiKyNang(): string[] {
-  return ['Mình làm thật nhé', LOI_BANG, 'Mình tập lúc khác nhé', ...KY_NANG.flatMap((k) => [k.ten, k.khen, ...k.buoc.map((b) => b.ten)])]
+  return ['Mình làm thật nhé', LOI_BANG, 'Mình tập lúc khác nhé', ...cacKyNang().flatMap((k) => [k.ten, k.khen, ...k.buoc.map((b) => b.ten)])]
 }

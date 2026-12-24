@@ -1,5 +1,6 @@
 import type { AmDau, BaiHoc, ChuCai, Thanh, Tieng, TuCoHinh, Van } from './engine/noi-dung.ts'
 import type { KieuDatDau } from './engine/thanh.ts'
+import type { CacLop } from './logic/lop-de.ts'
 
 /** Dữ liệu do `npm run data` sinh ra ở public/data/noi-dung.json. */
 export interface DuLieuApp {
@@ -16,6 +17,8 @@ export interface DuLieuApp {
   cau: string[]
   /** Tên các file trong public/am-thanh/ (thu âm thật). */
   fileAm: string[]
+  /** Nội dung ba mẹ thêm, sửa, ẩn đã xuất bản (content/ba-me/, xem kho-noi-dung.ts). */
+  baMe?: CacLop
   tieng: Tieng[]
 }
 

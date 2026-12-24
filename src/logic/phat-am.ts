@@ -6,6 +6,7 @@
  */
 import type { DuLieuApp } from '../du-lieu.ts'
 import type { Tieng } from '../engine/noi-dung.ts'
+import { apLop, theoLop } from './lop-de.ts'
 import { chayMayGhep } from './may-ghep.ts'
 
 /** Khẩu hình nhìn từ ngoài: tên ảnh trong public/mieng/. */
@@ -190,6 +191,14 @@ export const NHOM_AM: NhomAm[] = [
 
 export const CAC_AM: AmTap[] = NHOM_AM.flatMap((n) => n.am)
 
+/** Các ô ba mẹ sửa được của một âm: chỉ lời dặn. Khẩu hình và chỗ đặt lưỡi giữ theo app. */
+export const O_AM = ['loi', 'moi', 'luoi', 'hoi', 'meo'] as const
+/** Các âm đang dùng, tính cả phần ba mẹ sửa, ẩn. */
+export const nhomAm = theoLop(['phat-am'], (lop): NhomAm[] => NHOM_AM.map((n) => ({
+  ...n, am: apLop(n.am, (a) => a.chu, lop('phat-am'), (o, _id, goc) => ({ ...goc!, ...Object.fromEntries(O_AM.map((k) => [k, String(o[k])])) })),
+})).filter((n) => n.am.length))
+export const cacAm = theoLop(['phat-am'], (): AmTap[] => nhomAm().flatMap((n) => n.am))
+
 /** Ảnh khẩu hình đại diện của một âm (dùng ở ô chọn). */
 export const timAm = (chu: string): AmTap | undefined => CAC_AM.find((a) => a.chu === chu || a.cung?.includes(chu))
 
@@ -245,7 +254,7 @@ export const BAI_HOI: BaiHoi[] = [
 export function loiPhatAm(): string[] {
   return [
     'Lấy hơi', 'Con nhìn miệng rồi nói theo nhé', 'Con nhìn miệng mình trong gương nhé', 'Mình đánh vần nhé',
-    ...CAC_AM.flatMap((a) => [a.doc, a.loi]),
+    ...cacAm().flatMap((a) => [a.doc, a.loi]),
     ...BAI_HOI.flatMap((b) => [b.ten, ...b.pha.map((p) => p.loi)]),
   ]
 }

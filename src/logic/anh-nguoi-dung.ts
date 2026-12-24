@@ -34,9 +34,12 @@ export async function xoaAnh(tu: string): Promise<void> {
   xoaCache(tu)
 }
 
-/** Danh sách từ đã có ảnh người dùng. */
+/** Khoá ảnh ba mẹ chọn cho một từ trong Nhìn hình đoán chữ. */
+export const khoaAnhHinh = (id: string): string => `nhin-hinh:${id}`
+
+/** Danh sách từ khoá đã có ảnh người dùng (không tính ảnh của Nhìn hình đoán chữ). */
 export async function danhSachTuCoAnh(): Promise<string[]> {
   let khoa: string[] = []
   try { khoa = await idbKeys(TIEN_TO) } catch { return [] }
-  return khoa.map((k) => k.slice(TIEN_TO.length))
+  return khoa.map((k) => k.slice(TIEN_TO.length)).filter((k) => !k.startsWith(khoaAnhHinh('')))
 }

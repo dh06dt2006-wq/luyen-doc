@@ -1,7 +1,8 @@
 import { khaiBaoFileAm, doc, moKhoaAmThanh } from './am-thanh.ts'
 import { napGiong } from './logic/giong-phu-huynh.ts'
 import { napThuAm } from './logic/kho-thu-am.ts'
-import { apDungNhap, dangDungNhap, donNhap, tatCaNhap } from './logic/noi-dung-nhap.ts'
+import { datLop } from './logic/lop-de.ts'
+import { donNhap, duLieuChoBe } from './logic/noi-dung-nhap.ts'
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { taiDuLieu, type DuLieuApp } from './du-lieu.ts'
 import { useCaiDat } from './logic/cai-dat.ts'
@@ -76,6 +77,14 @@ function manBanDau(): ManHinh {
 
 export function App() {
   const [dl, setDl] = useState<DuLieuApp>()
+  /** Bản trên web, chưa đè chỗ ba mẹ sửa. */
+  const [dlGoc, setDlGoc] = useState<DuLieuApp>()
+  const dungDuLieu = (goc: DuLieuApp) => {
+    const be = duLieuChoBe(goc)
+    datLop(be.baMe ?? {})
+    setDlGoc(goc)
+    setDl(be)
+  }
   const [loi, setLoi] = useState<string>()
   const [man, setMan] = useState<ManHinh>(manBanDau)
   const [baiDangHoc, setBaiDangHoc] = useState<number>()
@@ -162,9 +171,9 @@ export function App() {
   useEffect(() => {
     taiDuLieu().then(async (d) => {
       khaiBaoFileAm(d.fileAm, import.meta.env.BASE_URL)
-      // Khu Quản trị: dọn nháp đã lên web; ba mẹ bật "dùng bản nháp" thì đè nháp lên dữ liệu.
-      const conNhap = await donNhap(d).catch(() => [])
-      setDl(dangDungNhap() && conNhap.length ? apDungNhap(d, tatCaNhap(d)) : d)
+      // Khu Quản trị: ghép chỗ ba mẹ sửa với bản web mới, dọn những gì đã lên web.
+      await donNhap(d).catch(() => [])
+      dungDuLieu(d)
     }, (e: Error) => setLoi(e.message))
     const nghe = () => setMan(manTuHash())
     // Nút Back (điện thoại, trình duyệt) khi đang khoá: không cho ra khỏi chức năng đang khoá.
@@ -210,7 +219,7 @@ export function App() {
   }
 
   if (loi) return <main className="man"><p>{loi}</p></main>
-  if (!dl) return <main className="man dang-tai" aria-busy="true">⏳</main>
+  if (!dl || !dlGoc) return <main className="man dang-tai" aria-busy="true">⏳</main>
 
   if (td.nghiDen > Date.now() && !laManNguoiLon(man)) return <Nghi di={di} dl={dl} nghiDen={td.nghiDen} />
 
@@ -266,7 +275,7 @@ export function App() {
     case 'bang-tieng': manHinh = <BangTieng dl={dl} di={di} />; break
     case 'cong': manHinh = <CongPhuHuynh di={di} />; break
     case 'nguoi-lon': manHinh = <NguoiLon dl={dl} di={di} />; break
-    case 'quan-tri': manHinh = <QuanTri dl={dl} di={di} />; break
+    case 'quan-tri': manHinh = <QuanTri dl={dl} dlGoc={dlGoc} lamMoi={() => dungDuLieu(dlGoc)} di={di} />; break
     case 'xep-lop': manHinh = <XepLop dl={dl} di={di} />; break
     default: manHinh = <TrangChu di={di} dl={dl} />
   }

@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { ghepNhap } from '../logic/ghep-nhap.ts'
+import { tenFile } from '../logic/kho-noi-dung.ts'
 import { danhSachDaThu, layBanThu, thuAmNgay } from '../logic/kho-thu-am.ts'
 import { demThayDoi, giongNhau, kiemTraNhap, layGocNhap, layLuuY, taiGoc, tatCaNhap } from '../logic/noi-dung-nhap.ts'
 import { layCauHinh, luuCauHinh, thuToken, xoaToken, xuatBan, type TepXuatBan } from '../logic/xuat-ban.ts'
 import { BieuTuong } from './BieuTuong.tsx'
+
+/** Bảng CSV đếm theo dòng, nội dung ba mẹ đếm theo mục. */
+const donVi = (file: string) => (file.endsWith('.json') ? 'mục' : 'dòng')
 
 const KHOA_DA_XUAT_AM = 'luyen-doc:da-xuat-ban-am'
 const KHOA_PR_CUOI = 'luyen-doc:pr-xuat-ban-cuoi'
@@ -43,7 +47,7 @@ export function XuatBan(props: { dl: DuLieuApp }) {
   useEffect(() => {
     const files = tatCaNhap(props.dl)
     setLoi(kiemTraNhap(props.dl, files))
-    Promise.all(Object.entries(files).map(async ([file, n]) => ({ file, ...demThayDoi(await taiGoc(file).catch(() => ''), n) })))
+    Promise.all(Object.entries(files).map(async ([file, n]) => ({ file, ...demThayDoi(await taiGoc(file).catch(() => ''), n, file) })))
       .then(setThayDoi)
     banThuCanXuat(props.dl).then(setBanThu)
   }, [props.dl])
@@ -79,8 +83,8 @@ export function XuatBan(props: { dl: DuLieuApp }) {
           daGhep[f] = kq.noiDung
           luuY.push(...layLuuY(f), ...kq.luuY)
           tep.push({ duongDan: `content/${f}`, noiDung: kq.noiDung.endsWith('\n') ? kq.noiDung : kq.noiDung + '\n' })
-          const t = demThayDoi(moi, kq.noiDung)
-          dong.push(`- \`content/${f}\`: ${t.them} dòng mới/sửa, ${t.bo} dòng bỏ`)
+          const t = demThayDoi(moi, kq.noiDung, f)
+          dong.push(`- \`content/${f}\`: ${t.them} ${donVi(f)} mới/sửa, ${t.bo} ${donVi(f)} bỏ`)
         }
         const loiGhep = kiemTraNhap(props.dl, daGhep)
         if (loiGhep.length) throw new Error(`Ghép với bản mới trên GitHub còn lỗi, chưa gửi gì: ${loiGhep.slice(0, 5).join('; ')}`)
@@ -136,11 +140,12 @@ export function XuatBan(props: { dl: DuLieuApp }) {
       )}
 
       <h2>2. Xem thay đổi</h2>
-      {!thayDoi ? <p>⏳</p> : thayDoi.length === 0 ? <p>Chưa sửa bảng nào.</p> : (
-        <ul>{thayDoi.map((t) => <li key={t.file}><code>{t.file}</code>: {t.them} dòng mới/sửa, {t.bo} dòng bỏ</li>)}</ul>
+      {!thayDoi ? <p>⏳</p> : thayDoi.length === 0 ? <p>Chưa sửa gì.</p> : (
+        <ul>{thayDoi.map((t) => <li key={t.file}>{tenFile(t.file)}: {t.them} {donVi(t.file)} mới/sửa, {t.bo} {donVi(t.file)} bỏ</li>)}</ul>
       )}
+      {(thayDoi?.length ?? 0) > 0 && <p className="ghi-chu-nmo">⚠️ Nội dung đưa lên web thì ai cũng xem được. Có tên thật hay chuyện riêng của bé thì đừng đăng, chỉ dùng trên máy hoặc chép bằng gói nội dung.</p>}
       {luuY.length > 0 && (
-        <div className="bao" role="status"><strong>Chỗ ba mẹ và bản web cùng sửa, nên xem lại trong Sửa nội dung:</strong>
+        <div className="bao" role="status"><strong>Chỗ ba mẹ và bản web cùng sửa, nên xem lại trong Thêm, sửa bài học:</strong>
           <ul>{luuY.slice(0, 15).map((l) => <li key={l}>{l}</li>)}</ul>
         </div>
       )}

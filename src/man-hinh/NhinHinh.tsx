@@ -2,8 +2,9 @@ import '../nhin-hinh.css'
 import { useEffect, useRef, useState } from 'react'
 import { doc, dungDoc, loiKhen, rung } from '../am-thanh.ts'
 import type { ChuDeHinh, KhoHinh, TuHinh } from '../engine/nhin-hinh.ts'
-import { duongAnh, soDaBiet, taiKhoHinh, taoLuotHinh, type CauHinh } from '../logic/nhin-hinh.ts'
+import { soDaBiet, taiKhoHinh, taiTruocAnh, taoLuotHinh, type CauHinh } from '../logic/nhin-hinh.ts'
 import { ghiHinh, layTienDo, themSao, useTienDo } from '../logic/tien-do.ts'
+import { AnhHinh } from './AnhHinh.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
 import { HoanThanh, KhungMan, type Di } from './chung.tsx'
 import { NutVeTroChoi } from './TroChoi.tsx'
@@ -55,7 +56,7 @@ function ChonChuDe(props: { di: Di; kho: KhoHinh; mo: (cd: ChuDeHinh) => void })
           if (!ds.length) return null
           return (
             <button key={cd.id} type="button" className="nh-chu-de" onClick={() => { doc(cd.ten); props.mo(cd) }}>
-              <img src={duongAnh(ds[0])} alt="" loading="lazy" />
+              <AnhHinh t={ds[0]} />
               <span className="nh-ten">{cd.bieuTuong} {cd.ten}</span>
               <span className="nh-dem">{soDaBiet(ds, hinhDaBiet)}/{ds.length}</span>
             </button>
@@ -72,7 +73,7 @@ function Album(props: { di: Di; cd: ChuDeHinh; ds: TuHinh[]; ve: () => void; cho
   const { hinhDaBiet } = useTienDo()
   const [i, setI] = useState<number>()
   // Tải sẵn cả chủ đề để lần sau xem, chơi được khi không có mạng.
-  useEffect(() => { ds.forEach((t) => { new Image().src = duongAnh(t) }) }, [cd.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { ds.forEach(taiTruocAnh) }, [cd.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const xem = (k: number) => {
     const t = ds[(k + ds.length) % ds.length]
     setI((k + ds.length) % ds.length)
@@ -102,7 +103,7 @@ function Album(props: { di: Di; cd: ChuDeHinh; ds: TuHinh[]; ve: () => void; cho
       <section className="nh-album">
         {ds.map((t, k) => (
           <button key={t.id} type="button" className="nh-o" onClick={() => xem(k)}>
-            <img src={duongAnh(t)} alt="" loading="lazy" />
+            <AnhHinh t={t} />
             <span>{t.tu}{(hinhDaBiet[t.id] ?? 0) > 0 && <em aria-label="Đã đoán đúng"> ⭐</em>}</span>
           </button>
         ))}
@@ -126,7 +127,7 @@ function Choi(props: { di: Di; cd: ChuDeHinh; ds: TuHinh[]; kho: KhoHinh; ve: ()
   useEffect(() => {
     if (cau) doc('Đây là gì nhỉ?')
     const sau = luot[so + 1]
-    if (sau) new Image().src = duongAnh(sau.dich)
+    if (sau) taiTruocAnh(sau.dich)
   }, [cau]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!cau) {
@@ -192,7 +193,7 @@ function Choi(props: { di: Di; cd: ChuDeHinh; ds: TuHinh[]; kho: KhoHinh; ve: ()
 function AnhTo(props: { t: TuHinh; an?: boolean; cham: () => void }) {
   return (
     <button type="button" className="nh-anh" onClick={props.cham} aria-label={props.an ? 'Hình cần đoán' : props.t.tu}>
-      <img src={duongAnh(props.t)} alt="" />
+      <AnhHinh t={props.t} />
     </button>
   )
 }

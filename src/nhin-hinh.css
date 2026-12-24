@@ -48,3 +48,7 @@
   .man.man-nhin-hinh .nh-kien-thuc { align-self: center; margin-top: 0; }
   .man.man-nhin-hinh .nut-tron { width: 52px; height: 52px; }
 }
+
+/* Từ ba mẹ tự thêm, chưa có ảnh: emoji to thay ảnh. */
+.nh-chu-de .nh-emoji, .nh-o .nh-emoji { width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; padding: 0; font-size: 84px; line-height: 1; background: var(--cam-nhat); }
+.nh-anh .nh-emoji { font-size: min(48vw, 34dvh); line-height: 1.1; }

@@ -95,10 +95,10 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
         {NHOM.map((nhom, i) => (
           <nav key={i} className="nhom-cai-dat" aria-label={['Việc học của bé', 'Cài đặt', 'Dữ liệu'][i]}>
             {nhom.map((m) => <HangMuc key={m.id} {...m} mo={() => mo(m.id)} />)}
-            {i === 2 && <HangMuc hinh="🎙️" mau="do" ten="Giọng ba mẹ và nội dung (Phòng thu)" mo={() => props.di('quan-tri')} />}
+            {i === 2 && <HangMuc hinh="✏️" mau="do" ten="Thêm, sửa bài học và thu giọng" mo={() => props.di('quan-tri')} />}
           </nav>
         ))}
-        <p className="ghi-chu-nmo">Phòng thu: thu giọng ba mẹ đọc âm, vần, tiếng, từ, câu và lời khen để thay giọng máy. Khu này có mã PIN riêng.</p>
+        <p className="ghi-chu-nmo">Thêm truyện, kỹ năng, từ, câu, bài học; thu giọng ba mẹ để thay giọng máy. Khu này có mã PIN riêng.</p>
       </section>
     </KhungMan>
   )

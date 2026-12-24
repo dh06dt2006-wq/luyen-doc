@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { tachNhieu, vietCsv } from '../engine/csv.ts'
 import { tachTieng } from '../engine/noi-dung.ts'
 import {
-  cacFileSuaDuoc, docBang, FILE_CAU, FILE_TRANH, FILE_TU_NGU, fileLoTrinh, giongNhau, kiemTraNhap, layNhap, luuNhap, taiGoc, tatCaNhap, xoaNhap,
+  cacFileSuaDuoc, dangDungNhap, datDungNhap, docBang, FILE_CAU, FILE_TRANH, FILE_TU_NGU, fileLoTrinh, giongNhau, goiNoiDung, kiemTraNhap, layNhap, luuNhap, nhanNoiDung, taiGoc, tatCaNhap, xoaNhap,
 } from '../logic/noi-dung-nhap.ts'
+import { CAC_BO } from '../logic/kho-noi-dung.ts'
 import { BieuTuong } from './BieuTuong.tsx'
+import { demLop, lopDangCo, QuanLyMuc } from './QuanLyMuc.tsx'
 
 type Dong = Record<string, string>
 
@@ -79,21 +81,108 @@ function DauBang(props: { ten: string; coNhap: boolean; boNhap: () => void; loi:
   )
 }
 
-export function SuaNoiDung(props: { dl: DuLieuApp }) {
-  const [tab, setTab] = useState<'tu' | 'cau' | 'tranh' | 'lo-trinh'>('tu')
-  const TEN = { tu: 'Từ ngữ', cau: 'Câu', tranh: 'Tranh', 'lo-trinh': 'Lộ trình' } as const
+/** Bốn bảng có màn sửa riêng; các loại khác khai báo trong kho-noi-dung.ts và dùng chung QuanLyMuc. */
+const BANG = [
+  { id: 'lo-trinh', hinh: '🗺️', mau: 'cam', ten: 'Lộ trình bài học', Man: SuaLoTrinh, file: (dl: DuLieuApp) => fileLoTrinh(Object.keys(dl.loTrinh)[0]) },
+  { id: 'tu', hinh: '🗃️', mau: 'la', ten: 'Từ ngữ', Man: SuaTuNgu, file: () => FILE_TU_NGU },
+  { id: 'cau', hinh: '💬', mau: 'troi', ten: 'Câu', Man: SuaCau, file: () => FILE_CAU },
+  { id: 'tranh', hinh: '🎨', mau: 'hong', ten: 'Tranh của từ (bài học, ôn tập, trò chơi)', Man: SuaTranh, file: () => FILE_TRANH },
+] as const
+
+/** Thanh tiêu đề do màn con đặt: tên màn và chỗ lùi về. */
+export type DauMan = { tieuDe: string; nhan: string; ve: () => void } | undefined
+
+/**
+ * Kho nội dung: danh sách mọi phần ba mẹ thêm, sửa được.
+ * `dl` là dữ liệu gốc trên web; `lamMoi` để app dùng ngay chỗ vừa sửa.
+ */
+export function SuaNoiDung(props: { dl: DuLieuApp; lamMoi: () => void; datDau: (d: DauMan) => void }) {
+  const { dl, lamMoi, datDau } = props
+  const [trang, setTrang] = useState<string>()
+  const [mo, setMo] = useState<string>()
+  const [chuaLuu, setChuaLuu] = useState(false)
+  const bang = BANG.find((b) => b.id === trang)
+  const bo = CAC_BO.find((b) => b.id === trang)
+  const tieuDe = mo === 'moi' && bo ? `Thêm ${bo.mot}` : mo !== undefined && bo ? `Sửa ${bo.mot}` : (bang ?? bo)?.ten
+
+  useEffect(() => {
+    if (!tieuDe) { datDau(undefined); return }
+    datDau({
+      tieuDe,
+      nhan: mo === undefined ? 'Thêm, sửa bài học' : 'Danh sách',
+      ve: () => {
+        if (mo === undefined) { lamMoi(); setTrang(undefined) }
+        else if (!chuaLuu || confirm('Chỗ vừa sửa chưa lưu. Bỏ luôn?')) setMo(undefined)
+      },
+    })
+  }, [tieuDe, mo, chuaLuu]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { datDau(undefined); lamMoi() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [trang, mo])
+
+  if (bang) return <bang.Man dl={dl} />
+  if (bo) return <QuanLyMuc key={bo.id} dl={dl} bo={bo} mo={mo} datMo={setMo} datDo={setChuaLuu} khiLuu={lamMoi} />
+  return <KhoNoiDung dl={dl} mo={setTrang} lamMoi={lamMoi} />
+}
+
+function KhoNoiDung(props: { dl: DuLieuApp; mo: (id: string) => void; lamMoi: () => void }) {
+  const { dl } = props
+  const [dungNhap, setDungNhap] = useState(dangDungNhap())
+  const [bao, setBao] = useState<string>()
+  const coNhap = useFileCoNhap(dl, bao)
+  const chep = async () => {
+    const url = URL.createObjectURL(new Blob([await goiNoiDung(dl)], { type: 'application/json' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `noi-dung-luyen-doc-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+    setBao('Đã lưu gói nội dung. Mở gói này trên máy kia bằng nút "Nhận gói".')
+  }
+  const nhan = async (f: File) => {
+    try { const n = await nhanNoiDung(dl, await f.text()); props.lamMoi(); setBao(n ? `Đã nhận nội dung của ${n} phần.` : 'Gói này không có gì để nhận.') }
+    catch (e) { setBao((e as Error).message) }
+  }
   return (
     <>
-      <div className="tab-sua" role="tablist">
-        {(Object.keys(TEN) as (keyof typeof TEN)[]).map((k) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'dang-chon' : ''} onClick={() => setTab(k)}>{TEN[k]}</button>
-        ))}
+      <p>Chọn phần muốn thêm bài hoặc sửa. Lưu xong là bé dùng được ngay trên máy này; nội dung có sẵn của app luôn lấy lại được.</p>
+      <nav className="nhom-cai-dat" aria-label="Bài học">
+        {BANG.map((b) => <HangKho key={b.id} {...b} the={coNhap.includes(b.file(dl)) ? 'Đã sửa' : undefined} mo={() => props.mo(b.id)} />)}
+      </nav>
+      <nav className="nhom-cai-dat" aria-label="Các phần khác">
+        {CAC_BO.map((b) => {
+          const d = demLop(lopDangCo(dl, b.id))
+          const the = [d.them && `${d.them} mới`, d.sua && `${d.sua} sửa`, d.an && `${d.an} ẩn`].filter(Boolean).join(', ')
+          return <HangKho key={b.id} {...b} the={the || undefined} mo={() => props.mo(b.id)} />
+        })}
+      </nav>
+      <div className="nhom-cai-dat">
+        <div className="hang-cai-dat">
+          <label htmlFor="kho-dung">Bé dùng nội dung ba mẹ sửa trên máy này</label>
+          <input id="kho-dung" type="checkbox" checked={dungNhap} onChange={(e) => { datDungNhap(e.target.checked); setDungNhap(e.target.checked); props.lamMoi() }} />
+        </div>
+        <p className="ghi-chu-nmo">Tắt thì bé thấy bản trên web, chỗ ba mẹ sửa vẫn còn. Bảng đang có lỗi thì bé chưa thấy cho tới khi sửa xong.</p>
       </div>
-      {tab === 'tu' && <SuaTuNgu dl={props.dl} />}
-      {tab === 'cau' && <SuaCau dl={props.dl} />}
-      {tab === 'tranh' && <SuaTranh dl={props.dl} />}
-      {tab === 'lo-trinh' && <SuaLoTrinh dl={props.dl} />}
+      <h2>Chép sang máy khác</h2>
+      <p>Để iPad và iPhone cùng có nội dung ba mẹ thêm, hoặc để giữ một bản phòng khi mất máy. Ảnh ba mẹ chọn không nằm trong gói.</p>
+      <div className="hang-nut-nl">
+        <button type="button" disabled={!coNhap.length} onClick={() => { chep().catch((e: Error) => setBao(e.message)) }}>⬇️ Lưu gói nội dung</button>
+        <label className="nut-file">⬆️ Nhận gói
+          <input type="file" accept=".json,application/json" onChange={(e) => { const f = e.target.files?.[0]; if (f) void nhan(f); e.target.value = '' }} />
+        </label>
+      </div>
+      {bao && <p className="bao" role="status">{bao}</p>}
     </>
+  )
+}
+
+function HangKho(props: { hinh: string; mau: string; ten: string; the?: string; mo: () => void }) {
+  return (
+    <button type="button" className="hang-muc" onClick={props.mo}>
+      <span className="hinh-muc" style={{ background: `var(--o-${props.mau})` }} aria-hidden>{props.hinh}</span>
+      <span className="ten-muc">{props.ten}</span>
+      {props.the && <span className="ql-the sua">{props.the}</span>}
+      <span className="mui-muc" aria-hidden><BieuTuong ten="lui" /></span>
+    </button>
   )
 }
 
@@ -286,7 +375,7 @@ function SuaLoTrinh(props: { dl: DuLieuApp }) {
   )
 }
 
-/** Tóm tắt các bảng đang có nháp (dùng ở menu Quản trị). */
+/** Các file đang có nháp trên máy này. */
 export function useFileCoNhap(dl: DuLieuApp, phienBan: unknown): string[] {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => cacFileSuaDuoc(dl).filter((f) => layNhap(f) !== undefined), [dl, phienBan])

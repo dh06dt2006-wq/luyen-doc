@@ -2,7 +2,7 @@ import '../ky-nang.css'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { doc, dungDoc, rung } from '../am-thanh.ts'
 import {
-  buocBaMe, buocBia, buocLam, buocXem, CAC_MUC_GIUP, KY_NANG, kyNangMoi, loiSauLuot, LOI_BANG, mauKyNang, NGAY_TU_LAM,
+  buocBaMe, buocBia, buocLam, buocXem, cacKyNang, CAC_MUC_GIUP, loiSauLuot, LOI_BANG, mauKyNang, NGAY_TU_LAM, tienDoCua,
   type BuocKyNang, type KyNang, type MucGiup, type TienDoKyNang,
 } from '../logic/ky-nang.ts'
 import { useCaiDat } from '../logic/cai-dat.ts'
@@ -21,11 +21,13 @@ export function KyNangSong(props: { di: Di }) {
   const { kyNangBat } = useCaiDat()
   const [chon, setChon] = useState<KyNang>()
   if (chon) return <MotKyNang key={chon.id} di={props.di} kn={chon} ve={() => { dungDoc(); setChon(undefined) }} />
+  const ds = cacKyNang().filter((k) => kyNangBat.includes(k.id))
   return (
     <KhungMan di={props.di} tieuDe="Kỹ năng sống">
+      {!ds.length && <p className="kn-ba-me">Các việc đang bật đã bị ẩn. Ba mẹ vào khu người lớn, mục Kỹ năng sống để chọn việc cho bé.</p>}
       <nav className="kn-chon" aria-label="Chọn một việc">
-        {KY_NANG.filter((k) => kyNangBat.includes(k.id)).map((k) => {
-          const t = td.kyNang[k.id] ?? kyNangMoi(k)
+        {ds.map((k) => {
+          const t = tienDoCua(k, td.kyNang[k.id])
           return (
             <button key={k.id} type="button" className="kn-o" style={{ background: mauKyNang(k) }}
               onClick={() => { rung(); doc([k.ten, k.cach === 'bang' ? LOI_BANG : buocXem(k, t)[0].ten]); setChon(k) }}>
@@ -46,7 +48,7 @@ function MotKyNang(props: { di: Di; kn: KyNang; ve: () => void }) {
   const { kn } = props
   const td = useTienDo()
   // Giữ nguyên các bước của lượt này, kể cả khi ghi xong bé được thêm bước.
-  const [t] = useState<TienDoKyNang>(() => td.kyNang[kn.id] ?? kyNangMoi(kn))
+  const [t] = useState<TienDoKyNang>(() => tienDoCua(kn, td.kyNang[kn.id]))
   const [chang, setChang] = useState<Chang>({ ten: kn.cach === 'bang' ? 'lam' : 'xem', i: 0 })
   const [cham, setCham] = useState<string>()
   const lamThat = chang.ten === 'lam' || chang.ten === 'ghi'
@@ -162,7 +164,7 @@ function MotKyNang(props: { di: Di; kn: KyNang; ve: () => void }) {
   }
 
   const { muc, hoan } = chang
-  const moi = td.kyNang[kn.id] ?? t
+  const moi = tienDoCua(kn, td.kyNang[kn.id])
   return (
     <KhungMan {...khung} huongDan={{ hinh: '⭐', loi: loiSauLuot(kn, muc) }}>
       <section className="kn-buoc">
