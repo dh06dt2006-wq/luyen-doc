@@ -3,10 +3,12 @@
  * Không cộng dồn để nhập lại cùng một file nhiều lần vẫn ra đúng:
  *  - thẻ ôn tập: giữ bản được trả lời gần nhất (lanCuoi lớn hơn);
  *  - bài đã xong, sao, sao tập viết: lấy số lớn hơn;
+ *  - kỹ năng sống: giữ bản của máy tập gần nhất;
  *  - phút học mỗi ngày: lấy số lớn hơn của ngày đó;
  *  - cài đặt riêng của máy (giới hạn phiên, đang nghỉ, lộ trình): giữ của máy này.
  * Hàm thuần, test được.
  */
+import { chuanHoaKyNang, type TienDoKyNang } from './ky-nang.ts'
 import { chuanHoaThe, type The } from './leitner.ts'
 
 export interface TienDoGop {
@@ -18,6 +20,7 @@ export interface TienDoGop {
   hinhDaBiet: Record<string, number>
   dauDaQuen: Record<string, number>
   saoMan: Record<string, number>
+  kyNang: Record<string, TienDoKyNang>
   [khac: string]: unknown
 }
 
@@ -38,6 +41,14 @@ function bangSo(x: unknown): Record<string, number> {
 function gopMax(a: Record<string, number>, b: Record<string, number>): Record<string, number> {
   const kq = { ...a }
   for (const [k, v] of Object.entries(b)) kq[k] = Math.max(kq[k] ?? 0, v)
+  return kq
+}
+
+function gopKyNang(x: unknown, y: unknown): Record<string, TienDoKyNang> {
+  const kq = chuanHoaKyNang(x)
+  for (const [id, t] of Object.entries(chuanHoaKyNang(y))) {
+    if (!kq[id] || (t.luot.at(-1)?.luc ?? 0) > (kq[id].luot.at(-1)?.luc ?? 0)) kq[id] = t
+  }
   return kq
 }
 
@@ -74,6 +85,7 @@ export function gopTienDo(nha: unknown, ngoai: unknown): KetQuaGop {
     hinhDaBiet: gopMax(bangSo(a.hinhDaBiet), bangSo(b.hinhDaBiet)),
     dauDaQuen: gopMax(bangSo(a.dauDaQuen), bangSo(b.dauDaQuen)),
     saoMan: gopMax(bangSo(a.saoMan), bangSo(b.saoMan)),
+    kyNang: gopKyNang(a.kyNang, b.kyNang),
   }
   return { tienDo, theMoi, baiTruoc: so(a.baiDaXong) }
 }

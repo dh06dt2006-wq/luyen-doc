@@ -1,0 +1,63 @@
+/* Kỹ năng sống: một hình lớn, một nút, không hiệu ứng. */
+.kn-hinh { display: block; width: 100%; height: 100%; }
+.kn-chon { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.kn-o {
+  border: 0; border-radius: 28px; box-shadow: var(--bong); padding: 16px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 10px; min-height: 300px;
+}
+.kn-o .kn-hinh { height: auto; max-width: 220px; aspect-ratio: 1; }
+.kn-o .ten-o { font-size: 26px; }
+.kn-xong { font-size: 16px; }
+.kn-buoc { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.kn-ben { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.kn-xem {
+  border: var(--net) solid var(--vien); background: var(--the); border-radius: 32px; box-shadow: var(--bong);
+  padding: 16px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%;
+}
+.kn-xem .kn-hinh, .kn-buoc > .kn-hinh { width: min(78vw, 46dvh, 440px); height: auto; aspect-ratio: 1; }
+.kn-loi { font-size: 32px; font-weight: 700; line-height: 1.25; margin: 0; text-align: center; }
+.kn-loi .bieu-tuong-nut { font-size: 0.75em; color: var(--chu-phu); }
+.kn-ba-me { max-width: 560px; margin: 0; font-size: 17px; line-height: 1.45; color: var(--chu-phu); text-align: center; }
+.kn-ba-me p { margin: 0 0 6px; }
+.kn-cham { display: flex; gap: 10px; margin: 0; }
+.kn-cham span { width: 14px; height: 14px; border-radius: 50%; background: var(--vien); }
+.kn-cham span.dang { background: var(--cam); }
+.kn-sua { min-height: 44px; border: 0; background: none; font-size: 16px; color: var(--nhan); text-decoration: underline; }
+.kn-ghi { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.kn-ghi h2 { margin: 0; text-align: center; font-size: 24px; text-wrap: balance; }
+.kn-muc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.kn-o-muc {
+  min-height: 130px; border: var(--net) solid var(--vien); background: var(--the); border-radius: 24px; box-shadow: var(--bong);
+  font-size: 20px; font-weight: 700; padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+}
+.kn-o-muc > span { font-size: 40px; line-height: 1; }
+@media (max-width: 600px) {
+  .kn-chon { grid-template-columns: 1fr; gap: 12px; }
+  .kn-o { flex-direction: row; justify-content: flex-start; min-height: 0; padding: 10px 18px; flex-wrap: wrap; }
+  .kn-o .kn-hinh { width: 130px; }
+  .kn-o .ten-o { flex: 1; text-align: left; }
+  .kn-loi { font-size: 28px; }
+  .kn-xem .kn-hinh, .kn-buoc > .kn-hinh { width: min(74vw, 36dvh); }
+}
+/* Điện thoại nằm ngang: hình bên trái, chữ và nút bên phải. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .kn-chon { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kn-o { flex-direction: column; min-height: 0; padding: 10px; }
+  .kn-o .kn-hinh { width: auto; height: 44dvh; }
+  .kn-o .ten-o { flex: none; }
+  .kn-buoc { flex-direction: row; gap: 24px; }
+  .kn-buoc > .kn-xem, .kn-buoc > .kn-hinh { flex: none; }
+  .kn-ben { flex: 0 1 420px; }
+  .kn-ba-me { font-size: 15px; }
+  .kn-ghi { justify-content: flex-start; }
+  .kn-muc { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* Trang chủ kiểu kệ việc: lối vào riêng vì việc này tập mỗi ngày. */
+.o-ke-ngang {
+  width: 100%; margin-top: 14px; min-height: 92px; border: 0; border-radius: 28px; background: var(--o-troi); box-shadow: var(--bong);
+  display: flex; align-items: center; justify-content: center; gap: 18px; font-family: inherit;
+}
+.o-ke-ngang .bieu-tuong { font-size: 52px; }
+.o-ke-ngang .ten-o, .o-ke-ngang .phu-o { display: block; text-align: left; }
+.o-ke-ngang .ten-o { font-size: 24px; }
+.o-ke-ngang .phu-o { font-size: 18px; color: var(--chu-phu); }

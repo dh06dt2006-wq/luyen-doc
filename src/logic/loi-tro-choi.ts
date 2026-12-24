@@ -14,6 +14,7 @@ import { LOI_DAU_THANH } from './dau-thanh.ts'
 import { docSo } from './doc-so.ts'
 import { VIEC_VAN_DONG } from './gio-hoc.ts'
 import { CAC_LOAI, GIOI_THIEU, TEN_HINH, TRANH_HINH } from './hinh-hoc.ts'
+import { loiKyNang } from './ky-nang.ts'
 import { loiMayGhep } from './level-ghep.ts'
 import { loiLevelTro } from './level-tro.ts'
 import { LOI_NHAC_BE } from './may-ghep.ts'
@@ -42,7 +43,7 @@ export function loiTroChoi(dl: DuLieuApp): string[] {
     .filter((p) => p.kq >= 1 && p.kq <= MAX)
   const cauSo = (['+', '-'] as Dau[]).flatMap((dau) => so1.slice(0, -1).map((b): PhepTinh => ({ a: MAX, b, dau, kq: 1 })))
   return [
-    ...CAU_LE, ...LOI_DAU_THANH,
+    ...CAU_LE, ...LOI_DAU_THANH, ...loiKyNang(),
     ...Object.values(LOI_NHAC_BE),
     ...loiMayGhep(), ...loiLevelTro(),
     ...CAC_TOC_DO.map((t) => TOC_DO[t].ten),
