@@ -129,7 +129,7 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veBanDo: () 
     <KhungMan di={props.di} tieuDe={`Bài ${b.bai}`}
       huongDan={{ hinh: ICON_BUOC[buoc], loi: [BUOC_BAI[buoc].ten, BUOC_BAI[buoc].loi] }} ben={buoc !== 'xong' && buoc !== 'tap-to' ? nutTiep : undefined}>
       {thanhBuoc}
-      {buoc === 'on-bai-cu' && <OnBaiCu on={onCu.on} nhieu={onCu.nhieu} ten={tenMuc} xong={ketThuc} />}
+      {buoc === 'on-bai-cu' && <OnBaiCu dl={dl} on={onCu.on} xong={tiep} />}
       {buoc === 'lam-quen' && <LamQuen dl={dl} b={b} traCuu={traCuu} />}
       {buoc === 'nhan-ra' && <NhanRa moi={moi3} daHoc={daHoc3} ten={tenMuc} xong={ketThuc} />}
       {buoc === 'goi-ten' && <GoiTen moi={moi3} ten={tenMuc} dungMic={cd.choBeDocLai > 0} xong={ketThuc} />}

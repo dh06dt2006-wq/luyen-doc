@@ -5,7 +5,7 @@ import { useCaiDat } from '../logic/cai-dat.ts'
 import { denGioHoc, docNhacGio } from '../logic/nhac-gio.ts'
 import { ngayKhoa, tuanNay } from '../logic/chuyen-can.ts'
 import { HangTuan } from './ChuyenCan.tsx'
-import { soCanOn } from '../logic/on-tap.ts'
+import { soCanOn, TOI_DA_ON } from '../logic/on-tap.ts'
 import { muaQua, GIA_QUA, useTienDo } from '../logic/tien-do.ts'
 import { NutTieuDe, type Di } from './chung.tsx'
 import type { DuLieuApp } from '../du-lieu.ts'
@@ -113,7 +113,7 @@ export function TrangChu(props: { di: Di; dl: DuLieuApp }) {
         {canOn > 0 && (
           <button type="button" className="nut-on-tap" aria-label={`Ôn tập hôm nay, ${canOn} chữ`}
             onClick={() => { doc('Ôn tập hôm nay'); props.di('on-tap') }}>
-            <BieuTuong ten="choi-lai" /> Ôn tập hôm nay <span className="so-on">{Math.min(canOn, 8)}</span>
+            <BieuTuong ten="choi-lai" /> Ôn tập hôm nay <span className="so-on">{Math.min(canOn, TOI_DA_ON)}</span>
           </button>
         )}
         <nav className="luoi-o">

@@ -1,0 +1,84 @@
+/* Ôn tập bằng hình: mỗi màn một việc, hình và nút to, vừa một màn hình không phải cuộn. */
+.on-hinh { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 0; }
+.on-hinh .nut-buoc { margin: 0; gap: 14px; }
+.on-hinh .nut-buoc button { width: 56px; height: 56px; font-size: 28px; opacity: 0.55; }
+.on-hinh .nut-buoc .dang { opacity: 1; transform: scale(1.12); border-width: 4px; }
+.on-hinh .nut-buoc .xong { opacity: 1; }
+
+.on-hang-xong { display: flex; gap: 10px; justify-content: center; }
+.on-hang-xong > span {
+  width: 44px; height: 44px; border-radius: 14px; border: 2px dashed var(--vien); display: grid; place-items: center;
+  font-size: 28px; line-height: 1; overflow: hidden;
+}
+.on-hang-xong > .dang { border: 3px solid var(--cam); }
+.on-hang-xong > .xong { border: 2px solid var(--xanh); background: var(--xanh-nhat); }
+.on-hang-xong img { width: 100%; height: 100%; object-fit: cover; }
+.on-hang-xong .on-chu-thay-hinh { font-size: 20px; font-weight: 700; }
+
+.on-giua { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; width: 100%; }
+.on-the {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  width: min(100%, 420px); padding: 16px; border-radius: 32px; border: var(--net) solid var(--vien); background: var(--the); box-shadow: var(--bong);
+}
+.on-the:active { transform: scale(0.97); }
+.on-hinh-to { font-size: clamp(96px, 20vh, 200px); line-height: 1.1; display: grid; place-items: center; }
+.on-hinh-to img { width: 1.3em; height: 1.1em; object-fit: contain; border-radius: 16px; }
+.on-hinh-to .on-chu-thay-hinh { font-size: 0.6em; font-weight: 700; }
+.on-chu { display: flex; align-items: baseline; justify-content: center; gap: 20px; font-size: 44px; line-height: 1.2; }
+.on-chu b { color: #d6246e; font-size: 56px; }
+.on-loa { position: absolute; top: 12px; right: 14px; font-size: 28px; color: var(--chu-phu); }
+
+.on-hai-hinh { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: min(100%, 900px); min-height: 0; }
+.on-hai-hinh .o-hinh { min-height: 0; height: 100%; font-size: clamp(110px, 24vw, 220px); line-height: 1.1; overflow: hidden; }
+.on-hai-hinh .o-hinh img { width: 90%; height: 90%; object-fit: contain; }
+.on-hai-hinh .mo-di { opacity: 0.25; }
+/* Điện thoại dọc: xếp hai hình trên dưới để mỗi hình rộng hết màn. */
+@media (max-width: 600px) and (orientation: portrait) { .on-hai-hinh { grid-template-columns: 1fr; } }
+
+.on-tiep { width: min(100%, 420px); min-height: 84px; font-size: 40px; flex: none; position: sticky; bottom: 8px; z-index: 1; }
+.on-tiep.on-nghe-lai { background: var(--the); border: var(--net) solid var(--vien); min-height: 72px; }
+.on-tiep.moi-bam { animation: on-moi 1.4s ease-in-out infinite; }
+@keyframes on-moi { 50% { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .on-tiep.moi-bam { animation: none; } }
+
+.on-da-on { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.on-da-on .o-hinh { width: 120px; min-height: 120px; height: 120px; overflow: hidden; }
+.on-da-on .o-hinh img { width: 100%; height: 100%; object-fit: contain; }
+.on-da-on .on-chu-thay-hinh { font-size: 36px; font-weight: 700; }
+.on-nut-cuoi { display: flex; align-items: center; gap: 20px; }
+
+/* iPad và máy nằm ngang: hình bên trái, khuôn mặt bên phải. */
+@media (orientation: landscape) { .on-giua { flex-direction: row; gap: 28px; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .on-hinh { gap: 6px; padding-left: 60px; position: relative; }
+  .on-the { padding: 4px 16px; gap: 0; }
+  .on-hinh-to { font-size: 60px; }
+  .on-chu { font-size: 28px; } .on-chu b { font-size: 34px; }
+  .on-giua .mieng-noi.to { --mat: 100px; }
+  .on-hai-hinh .o-hinh { font-size: 84px; }
+  .on-hinh .nut-buoc button { width: 44px; height: 44px; font-size: 22px; }
+  .on-hang-xong { position: absolute; left: 0; top: 0; flex-direction: column; gap: 6px; }
+  .on-tiep, .on-tiep.on-nghe-lai { min-height: 52px; }
+  .hoan-thanh:has(.on-da-on) { gap: 4px; }
+  .hoan-thanh:has(.on-da-on) .sao-lon { font-size: 30px; line-height: 1; }
+  .on-nut-cuoi .nut-chinh { min-height: 52px; }
+  .on-da-on .on-chu-thay-hinh { font-size: 26px; }
+  .hoan-thanh:has(.on-da-on) .sao-box { margin: 0; }
+  .on-da-on .o-hinh { width: 84px; min-height: 84px; height: 84px; font-size: 48px; }
+}
+
+/* Điện thoại dọc: thu gọn cho vừa một màn, nút đi tiếp luôn nhìn thấy. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .on-hinh { gap: 8px; }
+  .on-giua { gap: 10px; }
+  .on-the { padding: 8px 12px; gap: 2px; border-radius: 26px; }
+  .on-hinh-to { font-size: clamp(80px, 17vh, 150px); }
+  .on-chu { font-size: 36px; } .on-chu b { font-size: 44px; }
+  .on-giua .mieng-noi.to { --mat: clamp(96px, 18vh, 170px); }
+  .on-hinh .nut-buoc button { width: 48px; height: 48px; font-size: 24px; }
+  .on-tiep, .on-tiep.on-nghe-lai { min-height: 72px; }
+  .hoan-thanh:has(.on-da-on) { gap: 14px; }
+  .on-hinh.trong-bai .on-hang-xong { display: none; }
+  .on-hinh.trong-bai .mieng-noi.to { --mat: 88px; }
+  .on-hinh.trong-bai .on-hinh-to { font-size: 88px; }
+}

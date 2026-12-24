@@ -1,14 +1,18 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { taoTraCuu, tachTieng } from '../engine/noi-dung.ts'
+import type { DuLieuApp } from '../du-lieu.ts'
 import { theMoi, type The } from './leitner.ts'
-import { loiHoi, soCanOn, taoBuoiOn, type KhoOn } from './on-tap.ts'
+import { cacBuocOn, loiMau, soCanOn, taoBuoiOn, taoCacCau, type KhoOn } from './on-tap.ts'
 
 const NGAY = 24 * 60 * 60 * 1000
 const BAY_GIO = 100 * NGAY
 
+const dl = JSON.parse(readFileSync(new URL('../../public/data/noi-dung.json', import.meta.url), 'utf8')) as DuLieuApp
 const kho: KhoOn = {
-  tenAm: new Map([['a', 'a'], ['b', 'bờ'], ['c', 'cờ'], ['k', 'cờ'], ['d', 'dờ'], ['đ', 'đờ'], ['p', 'pờ'], ['m', 'mờ'], ['n', 'nờ']]),
-  tieng: ['ba', 'bà', 'bé', 'cá', 'cò', 'mẹ', 'bố', 'na'],
-  van: ['an', 'am', 'ăn', 'ôm', 'inh'],
+  tenAm: new Map([...dl.chuCai.map((c) => [c.chu, c.tenAm] as const), ...dl.amDau.map((a) => [a.am, a.tenDoc] as const)]),
+  tuCoHinh: dl.tuCoHinh,
+  traCuu: taoTraCuu(dl.tieng),
 }
 
 function rngCoDinh(seed: number) {
@@ -30,32 +34,53 @@ describe('Ôn tập hôm nay', () => {
   }
 
   it('chỉ lấy thẻ đến hạn, hộp thấp trước', () => {
-    const buoi = taoBuoiOn(bo, BAY_GIO, kho, 3, rngCoDinh(1))
-    expect(buoi.map((c) => c.dich.khoa)).toEqual(['van:an', 'chu:c', 'chu:b', 'tieng:bà'])
+    expect(taoBuoiOn(bo, BAY_GIO, kho, rngCoDinh(1)).map((c) => c.dich.khoa)).toEqual(['van:an', 'chu:c', 'chu:b', 'tieng:bà'])
     expect(soCanOn(bo, BAY_GIO)).toBe(4)
   })
 
-  it('không quá số câu tối đa', () => {
+  it('không quá số mục tối đa; mục không có hình chỉ một, để cuối', () => {
     const nhieu: Record<string, The> = {}
-    for (const t of kho.tieng) nhieu[`tieng:${t}`] = the(1, 0)
-    expect(taoBuoiOn(nhieu, BAY_GIO, kho, 3, rngCoDinh(2), 5)).toHaveLength(5)
+    for (const v of ['oăng', 'oam', 'uych']) nhieu[`van:${v}`] = the(1, 0)
+    for (const t of ['bà', 'bé', 'cá', 'mẹ', 'gà']) nhieu[`tieng:${t}`] = the(1, 0)
+    const buoi = taoBuoiOn(nhieu, BAY_GIO, kho, rngCoDinh(2))
+    expect(buoi).toHaveLength(4)
+    expect(buoi.map((c) => !!c.tu)).toEqual([true, true, true, false])
   })
 
-  it('đủ lựa chọn cùng loại, có đáp án, không hai lựa chọn đọc giống nhau', () => {
-    for (let seed = 1; seed < 100; seed++) {
-      for (const c of taoBuoiOn(bo, BAY_GIO, kho, 4, rngCoDinh(seed))) {
-        expect(c.luaChon).toHaveLength(4)
-        expect(c.luaChon).toContainEqual(c.dich)
-        expect(new Set(c.luaChon.map((m) => m.doc)).size).toBe(4)
-        expect(c.luaChon.every((m) => m.loai === c.dich.loai)).toBe(true)
+  it('luôn hai hình khác hẳn nhau, chỉ một hình có chữ/vần/tiếng đang ôn', () => {
+    const khoa = ['chu:b', 'chu:ch', 'chu:a', 'van:an', 'van:uôt', 'tieng:bà', 'tieng:lợn']
+    for (let seed = 1; seed < 60; seed++) {
+      for (const c of taoCacCau(khoa, {}, kho, rngCoDinh(seed))) {
+        expect(c.luaChon).toHaveLength(2)
+        expect(c.luaChon).toContain(c.tu)
+        const kia = c.luaChon.find((t) => t !== c.tu)!
+        expect(kia.hinh).not.toBe(c.tu!.hinh)
+        expect(tachTieng(kia.tu).some((x) => tachTieng(c.tu!.tu).includes(x))).toBe(false)
+        if (c.dich.hien === 'b') expect(tachTieng(kia.tu).some((x) => x.startsWith('b'))).toBe(false)
+        if (c.dich.hien === 'lợn') expect(kia.tu).not.toBe('heo')
       }
     }
   })
 
-  it('chữ đọc bằng tên âm, tiếng đọc chính nó', () => {
-    const buoi = taoBuoiOn(bo, BAY_GIO, kho, 3, rngCoDinh(3))
-    expect(loiHoi(buoi.find((c) => c.dich.khoa === 'chu:b')!.dich)).toEqual(['Con tìm chữ', 'bờ'])
-    expect(loiHoi(buoi.find((c) => c.dich.khoa === 'tieng:bà')!.dich)).toEqual(['Con tìm tiếng', 'bà'])
+  it('hình đại diện: đúng từ đó, không thì ưu tiên từ bé đã học', () => {
+    expect(taoCacCau(['tieng:bà'], {}, kho)[0].tu?.tu).toBe('bà')
+    expect(taoCacCau(['chu:b'], { 'tieng:bò': the(1, 0) }, kho)[0].tu?.tu).toBe('bò')
+  })
+
+  it('trong một buổi không lặp lại hình khi còn hình khác', () => {
+    for (let seed = 1; seed < 40; seed++) {
+      const hinh = taoCacCau(['chu:b', 'van:an', 'chu:c'], {}, kho, rngCoDinh(seed)).map((c) => c.tu!.hinh)
+      expect(new Set(hinh).size).toBe(3)
+    }
+  })
+
+  it('lời đọc mẫu và các bước', () => {
+    const [chu, tieng, khongHinh] = taoCacCau(['chu:b', 'tieng:bà', 'van:oăng'], { 'tieng:bò': the(1, 0) }, kho)
+    expect(loiMau(chu)).toEqual(['bờ', 'bò'])
+    expect(loiMau(tieng)).toEqual(['bà'])
+    expect(cacBuocOn(chu, false)).toEqual(['nghe', 'chi', 'noi'])
+    expect(cacBuocOn(chu, true)).toEqual(['nghe', 'chi'])
+    expect(cacBuocOn(khongHinh, false)).toEqual(['nghe', 'noi'])
   })
 
   it('chưa có gì đến hạn thì buổi ôn rỗng', () => {

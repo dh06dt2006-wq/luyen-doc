@@ -84,6 +84,20 @@ export function capNhatThe(the: The | undefined, dung: boolean, bayGio: number, 
   }
 }
 
+/** Ôn bằng hình chỉ đưa thẻ lên tới hộp này: dưới mức "đã nhớ" (hộp 3), vì bé chưa phải tự đọc chữ. */
+export const HOP_ON_HINH = 2
+
+/**
+ * Sau một lượt ôn bằng hình (nghe – chỉ hình – nói theo): dời hạn ôn.
+ * Bé đã nghe mẫu ngay trước đó nên lượt này không tính vào chuỗi đọc độc lập hay báo cáo,
+ * cũng không xoá chuỗi đang có. `tuLam`: bé chỉ đúng hình ngay lần đầu.
+ */
+export function onBangHinh(the: The | undefined, bayGio: number, tuLam: boolean): The {
+  const cu = chuanHoaThe(the, bayGio)
+  const hop = tuLam && the && cu.hop < HOP_ON_HINH ? cu.hop + 1 : cu.hop
+  return { ...cu, hop, han: bayGio + KHOANG_ON_NGAY[hop - 1] * MOT_NGAY, lanCuoi: bayGio }
+}
+
 /** Thẻ đã đạt tiêu chí thành thạo chưa (đủ chuỗi đúng độc lập, đủ số buổi). */
 export function daThanhThao(the: The | undefined): boolean {
   if (!the) return false
