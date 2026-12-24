@@ -1,9 +1,11 @@
 /**
- * Ghép ba bên cho bảng CSV: bản gốc lúc bắt đầu nháp + bản nháp của ba mẹ + bản mới
+ * Ghép ba bên cho bảng CSV và lớp nội dung ba mẹ: bản gốc lúc bắt đầu nháp + bản nháp của ba mẹ + bản mới
  * nhất trên GitHub. Nhờ vậy xuất bản chỉ mang đi những chỗ ba mẹ thật sự sửa, không ghi
  * đè lên nội dung được thêm sau khi bắt đầu nháp.
  */
 import { docCsv, tachDong, tachNhieu, vietCsv } from '../engine/csv.ts'
+import { docLop, tenFile, vietLop } from './kho-noi-dung.ts'
+import type { LopDe } from './lop-de.ts'
 
 type Dong = Record<string, string>
 
@@ -37,10 +39,27 @@ export interface KetQuaGhep {
   luuY: string[]
 }
 
+/** Lớp nội dung ba mẹ (content/ba-me/*.json): ghép từng mục, một mục hai bên cùng sửa thì giữ bản ba mẹ. */
+function ghepLop(file: string, goc: string, nhap: string, moi: string): KetQuaGhep {
+  const [g, n, m] = [goc, nhap, moi].map((t) => docLop(file, t))
+  const ma = (l: LopDe, id: string) => (id in l ? JSON.stringify(l[id]) : undefined)
+  const kq: LopDe = {}
+  const luuY: string[] = []
+  for (const id of new Set([...Object.keys(m), ...Object.keys(n)])) {
+    const [a, b, x] = [ma(g, id), ma(n, id), ma(m, id)]
+    const lay = b === a ? m : n
+    if (b !== a && x !== a && b !== x) luuY.push(`${tenFile(file)}: một mục được sửa ở cả hai nơi, app giữ bản của ba mẹ (${id})`)
+    if (id in lay) kq[id] = lay[id]
+  }
+  return { noiDung: vietLop(kq), luuY }
+}
+
 export function ghepNhap(file: string, goc: string, nhap: string, moi: string): KetQuaGhep {
   // Một bên không đổi gì thì lấy nguyên bên kia.
   if (chuan(goc) === chuan(moi) || chuan(nhap) === chuan(moi)) return { noiDung: nhap, luuY: [] }
   if (chuan(goc) === chuan(nhap)) return { noiDung: moi, luuY: [] }
+
+  if (file.endsWith('.json')) return ghepLop(file, goc, nhap, moi)
 
   const kieu = kieuBang(file)
   const cot = [...new Set([...tenCot(moi), ...tenCot(nhap)])]

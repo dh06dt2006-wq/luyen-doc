@@ -10,10 +10,11 @@ import { chayMayGhep } from '../logic/may-ghep.ts'
 import { nhapGoiSaoLuu, taoGoiSaoLuu } from '../logic/sao-luu-thu-am.ts'
 import { useTienDo } from '../logic/tien-do.ts'
 import { KhungMan, type Di } from './chung.tsx'
-import { SuaNoiDung, useFileCoNhap } from './SuaNoiDung.tsx'
+import { SuaNoiDung, useFileCoNhap, type DauMan } from './SuaNoiDung.tsx'
 import { TaoGiong, useChuThieu, useKhoHinh } from './TaoGiong.tsx'
+import { useDongBo } from '../logic/dong-bo.ts'
 import { XuatBan } from './XuatBan.tsx'
-import { dangDungNhap, datDungNhap } from '../logic/noi-dung-nhap.ts'
+import { tenFile } from '../logic/kho-noi-dung.ts'
 import { XuongNet } from './XuongNet.tsx'
 import '../tap-viet.css'
 import { BieuTuong } from './BieuTuong.tsx'
@@ -24,9 +25,15 @@ function useSoBanThu(): number {
 }
 
 /** Khu Quản trị nội dung: khoá bằng mã PIN, gồm Phòng thu và sao lưu bản thu. */
-export function QuanTri(props: { dl: DuLieuApp; di: Di }) {
+/**
+ * `dl`: dữ liệu bé đang dùng. `dlGoc`: bản trên web, chưa đè chỗ ba mẹ sửa.
+ * `lamMoi`: tính lại dữ liệu cho bé sau khi ba mẹ sửa.
+ */
+export function QuanTri(props: { dl: DuLieuApp; dlGoc: DuLieuApp; lamMoi: () => void; di: Di }) {
   const [mo, setMo] = useState(dangMo())
   const [trang, setTrang] = useState<'menu' | 'phong-thu' | 'sua' | 'xuat-ban' | 'xuong-net' | 'tao-giong'>('menu')
+
+  const [dau, setDau] = useState<DauMan>()
 
   // Tự khoá khi để yên quá 10 phút; mọi lần chạm trong khu này gia hạn thêm.
   useEffect(() => {
@@ -39,17 +46,17 @@ export function QuanTri(props: { dl: DuLieuApp; di: Di }) {
 
   if (!mo) return <KhungMan di={props.di} tieuDe="Quản trị nội dung" nguoiLon lui={{ nhan: 'Khu người lớn', ve: () => props.di('nguoi-lon') }}><CongPin moKhoa={() => setMo(true)} /></KhungMan>
 
-  const lui = trang === 'menu'
+  const lui = trang === 'sua' && dau ? { nhan: dau.nhan, ve: dau.ve } : trang === 'menu'
     ? { nhan: 'Khu người lớn', ve: () => props.di('nguoi-lon') }
     : { nhan: 'Quản trị', ve: () => setTrang('menu') }
 
   return (
-    <KhungMan di={props.di} tieuDe={{ menu: 'Quản trị nội dung', 'phong-thu': 'Phòng thu', sua: 'Sửa nội dung', 'xuat-ban': 'Xuất bản', 'xuong-net': 'Xưởng nét', 'tao-giong': 'Tạo giọng đọc' }[trang]} nguoiLon lui={lui}>
+    <KhungMan di={props.di} tieuDe={(trang === 'sua' && dau?.tieuDe) || { menu: 'Quản trị nội dung', 'phong-thu': 'Phòng thu', sua: 'Thêm, sửa bài học', 'xuat-ban': 'Đồng bộ GitHub', 'xuong-net': 'Xưởng nét', 'tao-giong': 'Tạo giọng đọc' }[trang]} nguoiLon lui={lui}>
       <section className="nguoi-lon quan-tri">
-        {trang === 'menu' && <MenuQuanTri dl={props.dl} di={setTrang} khoa={() => { khoaLai(); setMo(false) }} />}
+        {trang === 'menu' && <MenuQuanTri dl={props.dl} dlGoc={props.dlGoc} di={setTrang} khoa={() => { khoaLai(); setMo(false) }} />}
         {trang === 'phong-thu' && <PhongThu dl={props.dl} />}
-        {trang === 'sua' && <SuaNoiDung dl={props.dl} />}
-        {trang === 'xuat-ban' && <XuatBan dl={props.dl} />}
+        {trang === 'sua' && <SuaNoiDung dl={props.dlGoc} lamMoi={props.lamMoi} datDau={setDau} />}
+        {trang === 'xuat-ban' && <XuatBan dl={props.dlGoc} />}
         {trang === 'tao-giong' && <TaoGiong dl={props.dl} />}
         {trang === 'xuong-net' && <XuongNet />}
       </section>
@@ -105,11 +112,11 @@ function CongPin(props: { moKhoa: () => void }) {
   )
 }
 
-function MenuQuanTri(props: { dl: DuLieuApp; di: (t: 'phong-thu' | 'sua' | 'xuat-ban' | 'xuong-net' | 'tao-giong') => void; khoa: () => void }) {
+function MenuQuanTri(props: { dl: DuLieuApp; dlGoc: DuLieuApp; di: (t: 'phong-thu' | 'sua' | 'xuat-ban' | 'xuong-net' | 'tao-giong') => void; khoa: () => void }) {
   const so = useSoBanThu()
   const thieu = useChuThieu(props.dl).nhom.reduce((s, n) => s + n.chu.length, 0)
-  const coNhap = useFileCoNhap(props.dl, null)
-  const [dungNhap, setDungNhap] = useState(dangDungNhap())
+  const { cuoi: dongBoCuoi } = useDongBo()
+  const coNhap = useFileCoNhap(props.dlGoc, null)
   const [bao, setBao] = useState<string>()
   const [doiPin, setDoiPin] = useState(false)
   const [pinMoi, setPinMoi] = useState('')
@@ -132,6 +139,15 @@ function MenuQuanTri(props: { dl: DuLieuApp; di: (t: 'phong-thu' | 'sua' | 'xuat
 
   return (
     <>
+      <h2>Thêm, sửa bài học</h2>
+      <p>Thêm truyện, kỹ năng, từ, câu, bài học mới; sửa hoặc ẩn những gì đang có. Lưu xong bé dùng được ngay trên máy này.
+        {coNhap.length > 0 && <> Đã sửa: {coNhap.map(tenFile).join(', ')}.</>}</p>
+      {dongBoCuoi.loi && <p className="bao" role="alert">Đồng bộ GitHub chưa được: {dongBoCuoi.loi}</p>}
+      <div className="hang-nut-nl">
+        <button type="button" className="nut-chinh" onClick={() => props.di('sua')}>✏️ Thêm, sửa bài học</button>
+        <button type="button" onClick={() => props.di('xuat-ban')}>☁️ Đồng bộ GitHub</button>
+      </div>
+
       <h2>Phòng thu</h2>
       <p>Thu giọng ba mẹ đọc âm, vần, tiếng, từ và câu để thay giọng máy. Đã thu: <strong>{so}</strong> bản.</p>
       <button type="button" className="nut-chinh" onClick={() => props.di('phong-thu')}><BieuTuong ten="mic" /> Vào Phòng thu</button>
@@ -140,21 +156,6 @@ function MenuQuanTri(props: { dl: DuLieuApp; di: (t: 'phong-thu' | 'sua' | 'xuat
       <p>Thêm bài học, câu chuyện hay phần mới thì tạo giọng Kim Ngân cho từ, câu chưa có bản thu.{' '}
         {thieu ? <>Còn thiếu: <strong>{thieu}</strong> mục.</> : 'Hiện không thiếu mục nào.'}</p>
       <button type="button" className="nut-chinh" onClick={() => props.di('tao-giong')}><BieuTuong ten="loa" /> Tạo giọng đọc</button>
-
-      <h2>Nội dung bài học</h2>
-      <p>Sửa từ ngữ, câu, tranh và lộ trình; duyệt nội dung Claude soạn sẵn. Chỗ sửa lưu thành bản nháp trên máy này.
-        {coNhap.length > 0 && <> Đang có nháp: {coNhap.join(', ')}.</>}</p>
-      <div className="hang-nut-nl">
-        <button type="button" className="nut-chinh" onClick={() => props.di('sua')}>✏️ Sửa nội dung</button>
-        <button type="button" onClick={() => props.di('xuat-ban')}>🚀 Xuất bản lên GitHub</button>
-      </div>
-      <div className="nhom-cai-dat">
-        <div className="hang-cai-dat">
-          <label htmlFor="qt-nhap">Cho bé dùng bản nháp trên máy này</label>
-          <input id="qt-nhap" type="checkbox" checked={dungNhap} onChange={(e) => { datDungNhap(e.target.checked); setDungNhap(e.target.checked) }} />
-        </div>
-        <p className="ghi-chu-nmo">Để thử trước khi xuất bản; mở lại app để áp dụng.</p>
-      </div>
 
       <h2>Xưởng nét</h2>
       <p>Xem và sửa hình nét mẫu cho phần Tập viết: nét cơ bản, chữ cái, chữ số, dấu thanh.</p>

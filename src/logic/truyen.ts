@@ -10,6 +10,7 @@
  * (không tính tranh) tính tự động, chỉ dùng để xếp truyện từ dễ tới khó.
  */
 import type { BaiHoc, Tieng } from '../engine/noi-dung.ts'
+import { apLop, theoLop, type MucDe } from './lop-de.ts'
 import { daMoToiBai, docDuoc } from './mo-khoa.ts'
 import { CO_TICH } from './kho-truyen/co-tich.ts'
 import { HINH_KHO, TEN_CANH_KHO } from './kho-truyen/hinh.ts'
@@ -333,6 +334,29 @@ export const KE_TRUYEN: KeTruyen[] = [
 
 export const TRUYEN: Truyen[] = KE_TRUYEN.flatMap((k) => k.ds)
 
+/** Truyện ba mẹ soạn hoặc sửa: các ô trong khu Quản trị thành một truyện. */
+export function truyenTuO(o: MucDe, id: string): Truyen {
+  const t = o as unknown as Truyen
+  const hoi = t.hoi.trim()
+  return { id, ten: t.ten, bia: t.bia, yNghia: t.yNghia, hoi: hoi.endsWith('?') ? hoi : `${hoi}?`, tenCanh: t.tenCanh, trang: t.trang }
+}
+
+/** Các kệ và truyện đang dùng, đã tính cả phần ba mẹ thêm, sửa, ẩn. Kệ trống thì bỏ. */
+export const cacKe = theoLop(['truyen', 'ke-truyen'], (lop): KeTruyen[] => {
+  if (!lop('truyen') && !lop('ke-truyen')) return KE_TRUYEN
+  const ke = apLop(KE_TRUYEN, (k) => k.id, lop('ke-truyen'), (o, id, goc): KeTruyen => ({ id, ten: String(o.ten), hinh: String(o.hinh), ds: goc?.ds ?? [] }))
+  const truyen = apLop(
+    KE_TRUYEN.flatMap((k) => k.ds.map((t) => ({ ke: k.id, t }))), (x) => x.t.id, lop('truyen'),
+    (o, id) => ({ ke: String(o.ke), t: truyenTuO(o, id) }),
+  )
+  return ke.map((k) => ({ ...k, ds: truyen.filter((x) => x.ke === k.id).map((x) => x.t) })).filter((k) => k.ds.length)
+})
+export const cacTruyen = theoLop(['truyen', 'ke-truyen'], (): Truyen[] => cacKe().flatMap((k) => k.ds))
+
+/** Tranh ba mẹ chọn cho từ chưa có trong HINH, dùng chung cho mọi truyện. */
+const hinhBaMe = theoLop(['truyen'], (lop): Record<string, string> =>
+  Object.assign({}, ...Object.values(lop('truyen') ?? {}).map((o) => o?.tranh)))
+
 /** Một mẩu trong câu: chữ bé tự đọc, tranh, hoặc dấu câu (không chạm được). */
 export type Manh =
   | { loai: 'chu'; chu: string }
@@ -340,13 +364,13 @@ export type Manh =
   | { loai: 'dau'; chu: string }
 
 /** Tách một câu thành chữ, tranh, dấu câu. Chữ viết hoa đầu câu giữ nguyên để hiện. */
-export function tachCau(cau: string): Manh[] {
+export function tachCau(cau: string, them: Record<string, string> = hinhBaMe()): Manh[] {
   const ra: Manh[] = []
   const re = /\[([^\]]+)\]|([\p{L}]+)|([^\s\p{L}[\]]+)/gu
   for (const m of cau.normalize('NFC').matchAll(re)) {
     if (m[1]) {
       // Tên riêng ([Rùa Vàng]) giữ chữ hoa để hiện dưới tranh; tra tranh thì không phân biệt.
-      ra.push({ loai: 'hinh', tu: m[1], hinh: HINH[m[1].toLowerCase()] ?? '❓' })
+      ra.push({ loai: 'hinh', tu: m[1], hinh: HINH[m[1].toLowerCase()] ?? them[m[1].toLowerCase()] ?? '❓' })
     } else if (m[2]) ra.push({ loai: 'chu', chu: m[2] })
     else if (m[3]) ra.push({ loai: 'dau', chu: m[3] })
   }
@@ -373,10 +397,17 @@ export function gomCum(ds: Manh[]): Cum[] {
 const RE_EMOJI = /\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu
 
 /** Các từ `[...]` có hình này, theo thứ tự xuất hiện, không lặp. */
-function tuCoHinh(cacTrang: TrangTruyen[], hinh: string): string[] {
+function tuCoHinh(cacTrang: TrangTruyen[], hinh: string, them?: Record<string, string>): string[] {
   const ra = new Set<string>()
-  for (const tr of cacTrang) for (const c of tr.cau) for (const m of tachCau(c)) if (m.loai === 'hinh' && m.hinh === hinh) ra.add(m.tu)
+  for (const tr of cacTrang) for (const c of tr.cau) for (const m of tachCau(c, them)) if (m.loai === 'hinh' && m.hinh === hinh) ra.add(m.tu)
   return [...ra]
+}
+
+let nguoc: Map<string, string> | undefined
+/** Tên lấy ngược từ kho tranh nhỏ (🐱 là "mèo con"), cho truyện ba mẹ soạn dùng hình chưa có trong TEN_CANH. */
+function tenTheoTranh(hinh: string): string | undefined {
+  nguoc ??= new Map(Object.entries(HINH).reverse().map(([ten, h]) => [h, ten]))
+  return nguoc.get(hinh)
 }
 
 /**
@@ -384,14 +415,14 @@ function tuCoHinh(cacTrang: TrangTruyen[], hinh: string): string[] {
  * truyện đang dùng (trong trang, rồi cả truyện), sau đó mới tới tên thường gọi.
  * Hình lặp lại thì lấy lần lượt các tên: 🐐🌉🐐 là dê đen, cầu, dê trắng.
  */
-export function hinhTrongCanh(t: Truyen, trang: TrangTruyen): { hinh: string; ten: string }[] {
+export function hinhTrongCanh(t: Truyen, trang: TrangTruyen, them?: Record<string, string>): { hinh: string; ten: string }[] {
   const lan = new Map<string, number>()
   return (trang.canh.match(RE_EMOJI) ?? []).map((hinh) => {
     const n = lan.get(hinh) ?? 0
     lan.set(hinh, n + 1)
-    const trongTrang = tuCoHinh([trang], hinh)
-    const tu = trongTrang.length ? trongTrang : tuCoHinh(t.trang, hinh)
-    const ten = t.tenCanh?.[hinh] ?? tu[Math.min(n, tu.length - 1)] ?? TEN_CANH[hinh] ?? ''
+    const trongTrang = tuCoHinh([trang], hinh, them)
+    const tu = trongTrang.length ? trongTrang : tuCoHinh(t.trang, hinh, them)
+    const ten = t.tenCanh?.[hinh] ?? tu[Math.min(n, tu.length - 1)] ?? TEN_CANH[hinh] ?? tenTheoTranh(hinh) ?? ''
     return { hinh, ten }
   })
 }
@@ -436,7 +467,7 @@ export function baiCanHoc(t: Truyen, loTrinh: BaiHoc[], traCuu: Map<string, Tien
 }
 
 /** Truyện xếp từ dễ tới khó, kèm bài cần học. */
-export function dsTruyen(loTrinh: BaiHoc[], traCuu: Map<string, Tieng>, ds: Truyen[] = TRUYEN): { truyen: Truyen; bai: number }[] {
+export function dsTruyen(loTrinh: BaiHoc[], traCuu: Map<string, Tieng>, ds: Truyen[] = cacTruyen()): { truyen: Truyen; bai: number }[] {
   return ds.map((truyen) => ({ truyen, bai: baiCanHoc(truyen, loTrinh, traCuu) ?? loTrinh.length }))
     .sort((a, b) => a.bai - b.bai)
 }

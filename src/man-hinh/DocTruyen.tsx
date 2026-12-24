@@ -5,7 +5,7 @@ import { datCaiDat, layCaiDat, useCaiDat } from '../logic/cai-dat.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { taoTraCuu } from '../engine/noi-dung.ts'
 import { themSao, useTienDo } from '../logic/tien-do.ts'
-import { cauDeDoc, dsTruyen, ghiDaDoc, gomCum, KE_TRUYEN, nhipTungChu, tachCau, truyenDaDoc, type KeTruyen, type Truyen } from '../logic/truyen.ts'
+import { cauDeDoc, dsTruyen, ghiDaDoc, gomCum, cacKe, nhipTungChu, tachCau, truyenDaDoc, type KeTruyen, type Truyen } from '../logic/truyen.ts'
 import { CanhTruyen } from './CanhTruyen.tsx'
 import { KhungMan, type Di } from './chung.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
@@ -61,7 +61,7 @@ export function DocTruyen(props: { dl: DuLieuApp; di: Di }) {
     return (
       <KhungMan di={props.di} tieuDe="Đọc truyện">
         <nav className="dt-luoi dt-cac-ke" aria-label="Các loại truyện">
-          {KE_TRUYEN.map((k) => {
+          {cacKe().map((k) => {
             const xong = k.ds.filter((t) => daDoc.has(t.id)).length
             return (
               <button key={k.id} type="button" className={`dt-bia dt-ke ${xong === k.ds.length ? 'xong' : ''}`}

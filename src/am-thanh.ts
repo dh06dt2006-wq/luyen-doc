@@ -7,7 +7,7 @@
  */
 import { layCaiDat } from './logic/cai-dat.ts'
 import { chonGiong, locGiongViet, PHONG_CACH } from './logic/giong-doc.ts'
-import { LOI_KHEN, LOI_NOI_TIEP } from './logic/loi-noi.ts'
+import { cacLoiKhen, LOI_NOI_TIEP } from './logic/loi-noi.ts'
 import { thuAmNgay } from './logic/kho-thu-am.ts'
 import { ghiThieu } from './logic/thieu-giong.ts'
 import { giongNgay } from './logic/giong-phu-huynh.ts'
@@ -226,10 +226,11 @@ let khenTruoc = -1
 
 /** Lời khen ngẫu nhiên, không lặp lại câu vừa nói. */
 export function loiKhen(): string {
-  let i = Math.floor(Math.random() * LOI_KHEN.length)
-  if (i === khenTruoc) i = (i + 1) % LOI_KHEN.length
+  const ds = cacLoiKhen()
+  let i = Math.floor(Math.random() * ds.length)
+  if (i === khenTruoc) i = (i + 1) % ds.length
   khenTruoc = i
-  return LOI_KHEN[i]
+  return ds[i]
 }
 
 /** Rung nhẹ nếu thiết bị hỗ trợ VÀ bé không nhạy cảm xúc giác (tắt trong cài đặt). */
