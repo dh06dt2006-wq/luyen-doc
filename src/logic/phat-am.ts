@@ -245,7 +245,7 @@ export const BAI_HOI: BaiHoi[] = [
 export function loiPhatAm(): string[] {
   return [
     'Lấy hơi', 'Con nhìn miệng rồi nói theo nhé', 'Con nhìn miệng mình trong gương nhé', 'Mình đánh vần nhé',
-    ...CAC_AM.flatMap((a) => [a.doc, a.loi]),
+    ...CAC_AM.flatMap((a) => [a.doc, a.loi, `Âm ${a.doc}`]),
     ...BAI_HOI.flatMap((b) => [b.ten, ...b.pha.map((p) => p.loi)]),
   ]
 }

@@ -30,7 +30,7 @@ export function vanBanDoc(chu: string): string {
   const c = chu.normalize('NFC').trim()
   if (LOI_NOI_TIEP.has(c)) return `${c},` // còn đọc tiếp, không hạ giọng
   // "Chữ h": đọc tên âm như trong bài (hờ), không đọc kiểu "hát".
-  const am = /^(chữ) ([\p{L}])$/iu.exec(c)
+  const am = /^(chữ(?: nhám)?) ([\p{L}])$/iu.exec(c)
   if (am) return `${am[1]} ${TEN_CHU[am[2]] ?? (/[aeiouyêôơư]/.test(am[2]) ? am[2] : `${am[2]}ờ`)}.`
   if (c.includes(' ')) return c[0].toUpperCase() + c.slice(1) + (/[.!?]$/.test(c) ? '' : '.')
   // Nguyên âm đứng một mình hay bị đọc cụt hoặc lặp: nghe lại, bản nào hỏng thì tạo "Chữ a."

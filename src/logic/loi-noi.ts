@@ -31,5 +31,5 @@ export const LOI_DAN = [
 export const LOI_NOI_TIEP: ReadonlySet<string> = new Set([
   'Hôm nay mình học', 'Hôm nay con học', 'Đây là', 'Đây không phải là', 'Tranh này là', 'Chữ này là', 'Con bắt chữ', 'Con tìm chữ', 'Con tìm',
   'Con chạm vào tiếng có', 'Con chạm vào hình có', 'Con tìm tranh có vần', 'Xong bài', 'Mình tập tô',
-  'Con ghép tiếng', 'Con ghép chữ', 'Con ghép được',
+  'Con ghép tiếng', 'Con ghép chữ', 'Con ghép được', 'đổi thành', 'Tiếng nào cùng vần với', 'Như là', 'Bé bắt đầu từ bài',
 ])

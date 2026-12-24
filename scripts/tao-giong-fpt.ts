@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import type { DuLieuApp } from '../src/du-lieu.ts'
+import type { KhoHinh } from '../src/engine/nhin-hinh.ts'
 import { lapDanhSachThu } from '../src/logic/danh-sach-thu.ts'
 import { goiFpt, MODEL_FPT, vanBanDoc } from '../src/logic/tao-giong.ts'
 
@@ -32,9 +33,10 @@ const { values: o } = parseArgs({
 if (!o.dem && !o.giong) throw new Error('Thiếu --giong (tên giọng của FPT)')
 
 const dl = JSON.parse(readFileSync(join(goc, 'public/data/noi-dung.json'), 'utf8')) as DuLieuApp
+const khoHinh = JSON.parse(readFileSync(join(goc, 'public/data/nhin-hinh.json'), 'utf8')) as KhoHinh
 const loTrinh = Object.keys(dl.loTrinh)[0]
 const MAU = ['bờ', 'huyền', 'bà', 'ngã', 'anh', 'bà bế bé', 'Chào con! Hôm nay mình cùng tập đọc nhé.']
-const nhom = lapDanhSachThu(dl, loTrinh).filter((n) => n.dot <= Number(o.dot) && !o.bo.split(',').includes(n.id))
+const nhom = lapDanhSachThu(dl, loTrinh, khoHinh).filter((n) => n.dot <= Number(o.dot) && !o.bo.split(',').includes(n.id))
 const ds = o.mau ? MAU : nhom.flatMap((n) => n.muc.map((m) => m.chu))
 
 if (o.dem) {

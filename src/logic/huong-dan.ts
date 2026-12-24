@@ -1,3 +1,5 @@
+import { docSo } from './doc-so.ts'
+
 /**
  * Hướng dẫn đọc to khi bé chạm vào hình/tiêu đề ở đầu màn (bé chưa đọc được chữ):
  * app đọc tên màn rồi việc bé cần làm, để bé tự hiểu và làm tiếp.
@@ -82,5 +84,6 @@ export const MUC_VIET: { ten: string; loi: string }[] = [
 
 /** Lời đọc khi bé chạm tiêu đề màn. */
 export function loiTieuDe(tieuDe: string, hd: HuongDan | undefined): string[] {
-  return [tieuDe, ...(hd?.loi ?? [])]
+  // "Màn 5" đọc "Màn năm" để dùng chung bản thu với lời mở màn.
+  return [tieuDe.replace(/^Màn (\d+)$/, (_, n) => `Màn ${docSo(Number(n))}`), ...(hd?.loi ?? [])]
 }

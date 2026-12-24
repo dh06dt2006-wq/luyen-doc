@@ -4,26 +4,31 @@
  * ghi lại khi app phải đọc bằng giọng máy.
  */
 import type { DuLieuApp } from '../du-lieu.ts'
-import { CHU_CAI, CHU_SO, DAU_THANH, loiGioiThieu, NHOM_NET } from '../tap-viet/mau.ts'
+import { CHU_CAI, CHU_SO, DAU_RIENG, DAU_THANH, loiGioiThieu, NHOM_NET, tiengTheoBai, vanTheoBai } from '../tap-viet/mau.ts'
 import { CAC_TOC_DO, TOC_DO } from './bong-bong.ts'
 import {
   DO_VAT, LOI_HAI_CHIEU, LOI_HANG_TREN, LOI_PHAN_KE, LOI_PHAN_NAY, LOI_TRAI_PHAI, LOI_TREN_DUOI,
-  loiCo, loiHoiDem, loiPhepTinh, loiThemBot, type Dau, type PhepTinh,
+  loiBangMay, loiCo, loiDaBot, loiHoiDem, loiPhepNgan, loiPhepTinh, loiThemBot, type Dau, type PhepTinh,
 } from './dem-hinh.ts'
+import { HUY_HIEU } from './chuyen-can.ts'
 import { LOI_DAU_THANH } from './dau-thanh.ts'
 import { docSo } from './doc-so.ts'
 import { VIEC_VAN_DONG } from './gio-hoc.ts'
 import { CAC_LOAI, GIOI_THIEU, TEN_HINH, TRANH_HINH } from './hinh-hoc.ts'
+import { chiaChang } from './hanh-trinh.ts'
 import { loiKyNang } from './ky-nang.ts'
 import { loiMayGhep } from './level-ghep.ts'
 import { loiLevelTro } from './level-tro.ts'
+import { loiChuaMo } from './lo-trinh.ts'
 import { LOI_NHAC_BE } from './may-ghep.ts'
 import { TRANH_NOI } from './noi-diem.ts'
 import { loiPhatAm } from './phat-am.ts'
+import { GIA_QUA } from './tien-do.ts'
 import { BANG_MAU, cacBuoc, loiBuoc, tenMau, TRANH_TO } from './to-mau.ts'
+import { khoHinhAm } from './tro-am.ts'
 
-/** Phạm vi mặc định của Đếm hình, Cộng trừ. Phạm vi 10 có quá nhiều câu, khi nào chơi tới thì tạo. */
-const MAX = 5
+/** Phạm vi lớn nhất của Đếm hình, Cộng trừ. */
+const MAX = 10
 const so1 = Array.from({ length: MAX }, (_, i) => i + 1)
 
 const CAU_LE = [
@@ -37,12 +42,25 @@ const CAU_LE = [
   'Con chọn số đúng nhé', 'Có', 'Thêm', 'Bớt', 'Đếm', 'Bằng', 'Con được một sao', 'Con được hai sao', 'Con được ba sao',
   'Bây giờ con làm việc này nhé', 'Mình nghỉ mắt một chút nhé.', 'Hôm nay con học đủ rồi. Mai mình học tiếp nha.',
   'Bây giờ chưa phải giờ học. Lát nữa mình học nha.',
+  // Trong bài học, ôn tập, xếp lớp
+  'Con chạm vào', 'Còn đây là', 'Con nghe rồi chỉ', 'Con nghe rồi chỉ vào tranh đúng nhé', 'Mình cùng nghe chuyện', 'Con tìm tiếng có',
+  'Xếp lớp', 'biết rồi', 'Bé bắt đầu từ bài', 'Chơi lại',
+  // Các trò và màn khác
+  'Con nhìn tranh', 'rồi ghép tiếng gọi tên tranh nhé', 'rồi ghép lại tiếng đó nhé', 'đổi thành', 'Tiếng nào cùng vần với', 'Như là',
+  'Con chạm vào hình để nghe tên nhé', 'Con nhìn hình', 'rồi chạm vào tên đúng nhé', 'Con tô màu tùy thích',
+  'Xong rồi, con nghỉ một chút nhé', 'Con được một phần thưởng', `Chưa đủ ${GIA_QUA} sao`,
 ]
 
-export function loiTroChoi(dl: DuLieuApp): string[] {
+/** Nhiều phút hơn thì hiếm gặp: để sổ câu thiếu ghi lại. */
+const PHUT_TOI_DA = 60
+
+export function loiTroChoi(dl: DuLieuApp, loTrinh: string): string[] {
+  const dsBai = dl.loTrinh[loTrinh] ?? []
   const phepTinh = so1.flatMap((a) => so1.flatMap((b) => (['+', '-'] as Dau[]).map((dau): PhepTinh => ({ a, b, dau, kq: dau === '+' ? a + b : a - b }))))
     .filter((p) => p.kq >= 1 && p.kq <= MAX)
   const cauSo = (['+', '-'] as Dau[]).flatMap((dau) => so1.slice(0, -1).map((b): PhepTinh => ({ a: MAX, b, dau, kq: 1 })))
+  const amDau = dl.amDau.filter((a) => a.tenDoc)
+  const soNoi = Math.max(...TRANH_NOI.map((t) => t.diem.length))
   return [
     ...CAU_LE, ...LOI_DAU_THANH, ...loiKyNang(), ...loiPhatAm(),
     ...Object.values(LOI_NHAC_BE),
@@ -57,14 +75,25 @@ export function loiTroChoi(dl: DuLieuApp): string[] {
     ...TRANH_NOI.flatMap((t) => [`Đó là ${t.ten}`, `từ một đến ${docSo(t.diem.length)}`]),
     // Đếm hình, cộng trừ
     LOI_TRAI_PHAI, LOI_TREN_DUOI, ...LOI_HAI_CHIEU, LOI_HANG_TREN, LOI_PHAN_NAY, LOI_PHAN_KE,
-    ...phepTinh.map(loiPhepTinh),
+    ...phepTinh.flatMap((p) => [loiPhepTinh(p), loiBangMay(p), loiPhepNgan(p)]),
     ...DO_VAT.flatMap((v) => [
-      v.ten, `Có mấy ${v.ten}?`, `Con đếm hết các ${v.ten} trước nhé`, `Con nhìn số ở ${v.ten} cuối cùng nhé`,
+      v.ten, loiDaBot(v), `Có mấy ${v.ten}?`, `Con đếm hết các ${v.ten} trước nhé`, `Con nhìn số ở ${v.ten} cuối cùng nhé`,
       ...so1.map((n) => loiCo(n, v)), ...cauSo.flatMap((p) => [loiThemBot(p, v), ...loiHoiDem(p, v)]),
     ]),
-    ...Array.from({ length: 10 }, (_, i) => `Đây là số ${docSo(i + 1)}`),
+    ...Array.from({ length: Math.max(MAX, soNoi) }, (_, i) => `Đây là số ${docSo(i + 1)}`),
+    ...Array.from({ length: soNoi }, (_, i) => `Con tìm số ${docSo(i + 1)}`),
     // Tập viết, trò chơi âm
     ...[...NHOM_NET.flatMap((n) => n.bai), ...CHU_CAI, ...CHU_SO, ...DAU_THANH].flatMap(loiGioiThieu),
-    ...dl.amDau.filter((a) => a.tenDoc).map((a) => `Hình nào bắt đầu bằng âm ${a.tenDoc}?`),
+    ...[1, 2, 3].map((n) => `Con được ${n} sao`),
+    ...[...vanTheoBai(dsBai), ...tiengTheoBai(dsBai)].flatMap((x) => loiGioiThieu(x.viet)), ...DAU_RIENG.flatMap(loiGioiThieu),
+    ...CHU_CAI.map((b) => `Chữ nhám ${b.nhan}`),
+    ...amDau.flatMap((a) => [`Hình nào bắt đầu bằng âm ${a.tenDoc}?`, `âm ${a.tenDoc}`, `Con đi tìm 3 đồ vật có âm ${a.tenDoc}`]),
+    ...[...new Set(khoHinhAm(dl).map((h) => h.van))].map((v) => `vần ${v}`),
+    // Mở khoá theo lộ trình, hành trình, lịch của con
+    ...dsBai.flatMap((b) => loiChuaMo(b.bai)), ...dsBai.map((b) => `Xếp lớp — bài ${b.bai}`),
+    ...chiaChang(dsBai, 0).flatMap((c) => [`Con đã học xong ${c.ten}`, `Con học xong ${c.ten} thì được một nhãn dán nhé`]),
+    ...HUY_HIEU.map((h) => h.ten), ...Array.from({ length: HUY_HIEU[HUY_HIEU.length - 1].soNgay }, (_, i) => `Còn ${i + 1} ngày nữa`),
+    ...Array.from({ length: CAC_LOAI.length - 1 }, (_, i) => `Còn ${i + 1} hình nữa`),
+    ...Array.from({ length: PHUT_TOI_DA }, (_, i) => `Hôm nay con đã học ${i + 1} phút`),
   ]
 }

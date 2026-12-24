@@ -34,7 +34,7 @@ describe('Giờ học lành mạnh', () => {
   it('nhiệm vụ có việc tìm đồ vật theo âm và một việc vận động', () => {
     const nv = nhiemVuNgoai(amDeTim(dl, dsBai, 3), 0)
     expect(nv.loi[0]).toBe('Con đi tìm 3 đồ vật có âm mờ')
-    expect(nv.loi[1]).toBe('Như là mèo, mũ len')
+    expect(nv.loi.slice(1, 4)).toEqual(['Như là', 'mèo', 'mũ len'])
     expect(nv.dong).toHaveLength(2)
     expect(nv.dong[1].chu).toBe(VIEC_VAN_DONG[0].loi)
   })

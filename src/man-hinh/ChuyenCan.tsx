@@ -34,7 +34,7 @@ export function ChuyenCan(props: { di: Di }) {
   const homNay = td.phutTheoNgay[ngayKhoa()] ?? 0
   const soNgay = cacNgayDat(td.phutTheoNgay, cd.mucTieuPhut).length
   const keTiep = huyHieuKeTiep(soNgay)
-  const loiHomNay = homNay >= cd.mucTieuPhut ? 'Hôm nay con học đủ rồi' : `Hôm nay con học ${homNay} phút`
+  const loiHomNay = homNay >= cd.mucTieuPhut ? 'Hôm nay con học đủ rồi' : homNay > 0 ? `Hôm nay con đã học ${homNay} phút` : 'Hôm nay mình bắt đầu nhé'
 
   return (
     <KhungMan di={props.di} tieuDe="Lịch của con">

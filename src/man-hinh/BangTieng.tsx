@@ -162,7 +162,7 @@ export function BangTieng(props: { dl: DuLieuApp; di: Di }) {
               aria-label={chipMo(x) ? x : `${x} (chưa mở)`}
               onClick={() => {
                 if (!chipMo(x)) { doc(loiChuaMo(cach === 'van' ? baiCuaVan(x) : baiCuaAm(x))); return }
-                doiBang(() => (cach === 'van' ? setVan(x) : setAm(x)), x)
+                doiBang(() => (cach === 'van' ? setVan(x) : setAm(x)), cach === 'van' ? x : dl.amDau.find((a) => a.am === x)?.tenDoc || 'không có âm đầu')
               }}>{x}</button>
           ))}
         </nav>

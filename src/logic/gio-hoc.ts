@@ -154,7 +154,7 @@ export function nhiemVuNgoai(am: AmDeTim | undefined, chon = Math.floor(Date.now
   if (am) {
     const goiY = am.viDu.map((v) => v.tu)
     loi.push(`Con đi tìm 3 đồ vật có âm ${am.tenDoc}`)
-    if (goiY.length) loi.push(`Như là ${goiY.join(', ')}`)
+    if (goiY.length) loi.push('Như là', ...goiY)
     dong.push({ hinh: am.viDu.map((v) => v.hinh).join('') || '🔎', chu: `Tìm 3 đồ vật có âm “${am.tenDoc}” (${am.am})` })
   }
   loi.push(vd.loi)

@@ -51,7 +51,7 @@ export function TrangChu(props: { di: Di; dl: DuLieuApp }) {
   const mua = (qua: string) => {
     if (muaQua()) {
       setQuaVuaMua(qua)
-      doc([loiKhen(), 'Con được', qua])
+      doc([loiKhen(), ...(/\p{L}/u.test(qua) ? ['Con được', qua] : ['Con được một phần thưởng'])])
       setTimeout(() => setQuaVuaMua(undefined), 3000)
     } else {
       doc([`Chưa đủ ${GIA_QUA} sao`, 'Mình học thêm nhé'])
