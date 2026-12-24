@@ -57,6 +57,7 @@
   width: 100%; margin-top: 14px; min-height: 92px; border: 0; border-radius: 28px; background: var(--o-troi); box-shadow: var(--bong);
   display: flex; align-items: center; justify-content: center; gap: 18px; font-family: inherit;
 }
+.o-ke-ngang.phat-am { background: var(--o-hong); }
 .o-ke-ngang .bieu-tuong { font-size: 52px; }
 .o-ke-ngang .ten-o, .o-ke-ngang .phu-o { display: block; text-align: left; }
 .o-ke-ngang .ten-o { font-size: 24px; }

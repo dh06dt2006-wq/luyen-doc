@@ -27,7 +27,7 @@ export default defineConfig({
       },
       workbox: {
         // Học offline: cache toàn bộ dữ liệu, hình, âm thanh.
-        globPatterns: ['**/*.{js,css,html,svg,png,webp,json,mp3,m4a,ogg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,json,mp3,m4a,ogg,woff2,bin}'],
         // Kho ảnh Nhìn hình đoán chữ nặng: không tải hết lúc cài, mở chủ đề nào thì giữ lại chủ đề đó.
         globIgnores: ['**/node_modules/**/*', 'anh/**'],
         navigateFallbackDenylist: [/\/data\//],

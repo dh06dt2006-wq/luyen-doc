@@ -12,6 +12,7 @@ import { ghiTraLoi } from '../logic/tien-do.ts'
 import { tron } from '../logic/tro-choi.ts'
 import { HoanThanh, KhungMan, NutLoa, nutLui, NutVeGhepVan, type Di } from './chung.tsx'
 import { usePhamViGhep } from './GhepVan.tsx'
+import { MiengNoi } from './MiengNoi.tsx'
 
 const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
   { man: 'bang-chu', bieuTuong: '🔠', ten: 'Bảng chữ di động', mau: 'var(--o-duong)' },
@@ -325,7 +326,8 @@ export function DocTu(props: { dl: DuLieuApp; di: Di; lui?: () => void }) {
     return (
       <KhungMan di={props.di} tieuDe={tieuDe} lui={nutLui(props.lui)} ben={<NutVeGhepVan di={props.di} />}>
         <TienDoSao so={buoc} tong={tong} />
-        <section className="the-tieng">
+        <section className="the-tieng co-mat">
+          <MiengNoi />
           <span className="tieng-lon tu-doc">{cauTu.dich.tu}</span>
           <NutLoa noiDung={tachTieng(cauTu.dich.tu).length > 1 ? [...tachTieng(cauTu.dich.tu), cauTu.dich.tu] : cauTu.dich.tu} nhan="Nghe gợi ý" />
         </section>
@@ -346,6 +348,7 @@ export function DocTu(props: { dl: DuLieuApp; di: Di; lui?: () => void }) {
   return (
     <KhungMan di={props.di} tieuDe={tieuDe} lui={nutLui(props.lui)} ben={<NutVeGhepVan di={props.di} />}>
       <TienDoSao so={buoc} tong={tong} />
+      <MiengNoi lop="to" />
       <p className="cau-lon">
         {cau.split(/\s+/).map((tu, i) => (
           <button key={i} type="button" className={`tieng-cau ${dangDoc === i ? 'dang-doc' : ''}`} onClick={() => doc(tieng[i])}>{tu}</button>

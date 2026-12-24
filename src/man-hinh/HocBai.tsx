@@ -19,6 +19,7 @@ import { chonOnBaiCu, chonTruyenChoBai, docDuocToiBai, tuChoTroChoi, xepBuoc, ty
 import { truyenDaDoc } from '../logic/truyen.ts'
 import { KeChuyenBai, LatTheBai, OnBaiCu, ThanhChang, TongKet } from './BaiHocThem.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
+import { MiengNoi } from './MiengNoi.tsx'
 
 type Buoc = BuocBai
 
@@ -174,6 +175,7 @@ function LamQuen(props: { dl: DuLieuApp; b: BaiHoc; traCuu: Map<string, Tieng> }
   const lop = (the: Parameters<typeof lopTongQuat>[0]) => lopTongQuat(the, cd.thachThucChu)
   return (
     <section className="lam-quen">
+      <MiengNoi lop="to" />
       <div className="hang-chu-moi">
         {moi.map((x) => {
           const khoaThe = b.vanMoi.includes(x) ? `van:${x}` : `chu:${x}`
@@ -326,6 +328,7 @@ function DocCau(props: { cau: string[]; dung: (tu: string) => boolean; tenDonVi:
 
   return (
     <section className="doc-cau">
+      <MiengNoi lop="to" />
       <div className="dong-hoi">
         <NutLoa noiDung={[tieng]} />
         {canGach.length > 0 && <button type="button" className="nut-tron" aria-label="Tìm tiếng có âm mới" onClick={() => doc(['Con chạm vào tiếng có', props.tenDonVi])}>✏️</button>}
@@ -426,6 +429,7 @@ function GhiAm(props: { cau: string }) {
 
   return (
     <section className="ghi-am">
+      <MiengNoi lop="to" />
       <p className="cau-lon tinh">{props.cau[0].toUpperCase() + props.cau.slice(1)}.</p>
       <div className="hang-nut">
         {trangThai !== 'dang-ghi'

@@ -23,6 +23,7 @@ export const HUONG_DAN: Record<string, HuongDan> = {
   'Đặt dấu': { hinh: '📍', loi: ['Con chạm vào ô trống', 'để đặt dấu đúng chỗ nhé'] },
   'Viết dấu': { hinh: '✏️', loi: ['Con chọn một dấu để tập viết nhé'] },
   'Kỹ năng sống': { hinh: '🧼', loi: ['Con chọn một việc', 'rồi mình làm thật cùng ba mẹ nhé'] },
+  'Tập phát âm': { hinh: '👄', loi: ['Con chọn một chữ', 'nhìn miệng rồi nói theo nhé'] },
   'Tập viết': { hinh: '✏️', loi: ['Con chọn một nét hay một chữ để tập viết nhé'] },
   'Ghép vần': { hinh: '🧩', loi: ['Con chọn một trò ghép vần nhé'] },
   'Bảng tiếng': { hinh: '📋', loi: ['Con chạm vào một tiếng để nghe đánh vần nhé'] },

@@ -5,6 +5,7 @@ import { viTriChu } from '../engine/vi-tri-chu.ts'
 import { useCaiDat } from '../logic/cai-dat.ts'
 import { ChoDocLai } from './ChoDocLai.tsx'
 import { KhungMan, type Di } from './chung.tsx'
+import { MiengNoi } from './MiengNoi.tsx'
 
 interface MucChu { khoa: string; chu: string; hoa: string; tenAm: string; tenChu?: string; viDu: string; hinh: string }
 
@@ -81,8 +82,11 @@ export function BangChuCai(props: { dl: DuLieuApp; di: Di }) {
           <span className="chu-to">{hoa ? m.hoa : m.chu}</span>
           {chon && m.viDu && (
             <span className="the-vi-du">
-              <span className="hinh-vi-du" aria-hidden>{m.hinh}</span>
-              <TuViDu tu={m.viDu} chu={m.chu} />
+              <MiengNoi />
+              <span className="vi-du-tu">
+                <span className="hinh-vi-du" aria-hidden>{m.hinh}</span>
+                <TuViDu tu={m.viDu} chu={m.chu} />
+              </span>
             </span>
           )}
         </button>

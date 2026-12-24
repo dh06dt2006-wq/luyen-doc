@@ -52,6 +52,30 @@ function timFile(cau: string): string | undefined {
   return undefined
 }
 
+/** Câu đang phát ra loa: đọc gì, bắt đầu lúc nào (performance.now), dự kiến dài bao lâu (ms). */
+export interface DangNoi { cau: string; luc: number; ms: number }
+let dangNoi: DangNoi | undefined
+const ngheNoi = new Set<(n?: DangNoi) => void>()
+
+/** Theo dõi lời đang đọc (để khuôn mặt nói theo); báo ngay câu đang đọc dở. Trả về hàm huỷ. */
+export function theoDoiNoi(f: (n?: DangNoi) => void): () => void {
+  ngheNoi.add(f)
+  if (dangNoi) f(dangNoi)
+  return () => { ngheNoi.delete(f) }
+}
+
+function baoNoi(cau?: string, ms = 0): void {
+  if (!cau && !dangNoi) return
+  dangNoi = cau ? { cau, luc: performance.now(), ms } : undefined
+  ngheNoi.forEach((f) => f(dangNoi))
+}
+
+/** Giọng máy không cho biết thời lượng: ước theo số tiếng, tiếng đọc rời thì ngân dài hơn. */
+function uocMs(cau: string, tocDo: number): number {
+  const so = cau.split(/\s+/).filter(Boolean).length
+  return (so * 260 + 200) / tocDo
+}
+
 let luot = 0
 let audioDangPhat: HTMLAudioElement | undefined
 
@@ -66,7 +90,7 @@ export function tiengDangDoc(tieng: readonly string[], phan: number): number {
   return tieng.length - 1
 }
 
-function phatFile(url: string, laLuotHienTai: () => boolean, tienTrinh?: (phan: number) => void): Promise<void> {
+function phatFile(url: string, cau: string, laLuotHienTai: () => boolean, tienTrinh?: (phan: number) => void): Promise<void> {
   return new Promise((xong) => {
     if (!laLuotHienTai()) return xong()
     const a = new Audio(url)
@@ -75,7 +99,8 @@ function phatFile(url: string, laLuotHienTai: () => boolean, tienTrinh?: (phan: 
       if (!laLuotHienTai()) clearInterval(dem)
       else if (a.duration > 0) tienTrinh(a.currentTime / a.duration)
     }, 60)
-    const ket = () => { clearInterval(dem); xong() }
+    const ket = () => { clearInterval(dem); if (laLuotHienTai()) baoNoi(); xong() }
+    a.onplaying = () => { if (laLuotHienTai()) baoNoi(cau, a.duration > 0 ? a.duration * 1000 : uocMs(cau, 1)) }
     a.onended = ket
     a.onerror = ket
     a.play().catch(ket)
@@ -93,14 +118,20 @@ function noiMay(cau: string, tocDo: number, caoDo: number, laLuotHienTai: () => 
     if (typeof speechSynthesis === 'undefined' || !laLuotHienTai()) return xong()
     let daXong = false
     let hen: ReturnType<typeof setTimeout> | undefined
-    const ket = () => { if (daXong) return; daXong = true; clearTimeout(hen); if (cauDangDoc === u) cauDangDoc = undefined; xong() }
+    const ket = () => { if (daXong) return; daXong = true; clearTimeout(hen); if (cauDangDoc === u) cauDangDoc = undefined; if (laLuotHienTai()) baoNoi(); xong() }
     const u = new SpeechSynthesisUtterance(cau)
     u.lang = 'vi-VN'
     const giong = timGiong()
     if (giong) u.voice = giong
     u.rate = tocDo
     u.pitch = caoDo
-    if (toiKyTu) u.onboundary = (e) => { if (laLuotHienTai()) toiKyTu(e.charIndex) }
+    u.onstart = () => { if (laLuotHienTai()) baoNoi(cau, uocMs(cau, tocDo)) }
+    u.onboundary = (e) => {
+      if (!laLuotHienTai()) return
+      toiKyTu?.(e.charIndex)
+      // Máy báo tới chữ nào thì khuôn mặt nói tiếp đúng từ chữ đó.
+      if (e.charIndex > 0) baoNoi(cau.slice(e.charIndex), uocMs(cau.slice(e.charIndex), tocDo))
+    }
     u.onend = ket
     u.onerror = ket
     // Lưới an toàn: máy không báo đọc xong thì sau một lúc vẫn coi như xong.
@@ -172,7 +203,7 @@ export async function doc(nhip: string | Nhip[], tuyChon: TuyChonDoc | number = 
     // Không được có `await` nào trước lệnh đọc nhịp đầu: iPhone/iPad/Safari chỉ cho
     // phát tiếng khi lệnh đọc chạy ngay trong lần bé chạm.
     const file = cd.dungGiongThu ? thuAmNgay(cau) ?? timFile(cau) ?? giongNgay(cau) : undefined
-    if (file) await phatFile(file, laLuotHienTai, tieng && ((p) => toi(tiengDangDoc(tieng, p))))
+    if (file) await phatFile(file, cau, laLuotHienTai, tieng && ((p) => toi(tiengDangDoc(tieng, p))))
     else {
       if (cd.dungGiongThu) ghiThieu(cau)
       await noiMay(cau, tocDo, pc.caoDo, laLuotHienTai, tieng && ((vt) => toi(cau.slice(0, vt).split(' ').length - 1)))
@@ -186,6 +217,7 @@ export async function doc(nhip: string | Nhip[], tuyChon: TuyChonDoc | number = 
 export function dungDoc(): void {
   luot++
   cauDangDoc = undefined
+  baoNoi()
   if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel()
   if (audioDangPhat) { audioDangPhat.pause(); audioDangPhat = undefined }
 }

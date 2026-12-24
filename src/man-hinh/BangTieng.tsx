@@ -11,6 +11,7 @@ import { tuUngDung } from '../logic/tu-ung-dung.ts'
 import { ChoDocLai } from './ChoDocLai.tsx'
 import { DauThanh, KhungMan, type Di } from './chung.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
+import { MiengNoi } from './MiengNoi.tsx'
 
 /**
  * Module 2: bảng lưới tiếng như trong sách (ba bà bá bả bã bạ), chạm ô nào đọc ô đó.
@@ -169,6 +170,7 @@ export function BangTieng(props: { dl: DuLieuApp; di: Di }) {
       <div className="bt-than">
         <aside className="bt-ben">
           <div className="o-danh-van" aria-live="polite">
+            <MiengNoi />
             {chon && dv ? (
               <button type="button" className="nut-danh-van" aria-label={`Nghe lại đánh vần ${chon.tieng}`} onClick={() => docDanhVan(chon, dv)}>
                 {khoa !== undefined && khoaBangTieng > 0 && (
