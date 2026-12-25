@@ -387,8 +387,23 @@ button:disabled { cursor: default; }
 .luoi-hinh { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .o-hinh { min-height: 130px; border-radius: 22px; border: var(--net) solid var(--vien); background: var(--the); font-size: 72px; }
 .o-hinh.lac, .the-tu.lac, .tieng-cau.lac { animation: lac 0.4s; border-color: var(--vang-cam); }
-.hai-cot { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.hai-cot .cot { display: flex; flex-direction: column; gap: 14px; }
+/* Nối chữ với hình: hai cột cùng số hàng, cùng chiều cao hàng nên chữ và hình luôn ngang nhau.
+   Hàng tự thấp lại theo số từ (--so-hang) để cả màn vừa một trang, bé không phải cuộn. */
+.hai-cot {
+  --cao-hang: clamp(60px, calc((100dvh - 400px) / var(--so-hang, 4) - 12px), 150px);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 720px; margin: 0 auto 16px;
+}
+.hai-cot .cot { display: grid; grid-auto-rows: var(--cao-hang); gap: 12px; min-width: 0; }
+.hai-cot .the-tu, .hai-cot .o-hinh { min-width: 0; min-height: 0; padding: 4px 8px; overflow: hidden; }
+.hai-cot .chu-tu { font-size: clamp(32px, calc(var(--cao-hang) * 0.45), 56px); line-height: 1.2; }
+.hai-cot .o-hinh { font-size: calc(var(--cao-hang) * 0.6); line-height: 1.1; }
+.hai-cot .o-hinh img { width: 100%; height: 100%; object-fit: contain; }
+/* Điện thoại nằm ngang: chữ một hàng trên, hình một hàng dưới. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .hai-cot { --cao-hang: clamp(60px, calc((100dvh - 266px) / 2), 110px); grid-template-columns: 1fr; gap: 12px; max-width: none; padding-right: 64px; }
+  .hai-cot .cot { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: var(--cao-hang); }
+  .hai-cot .chu-tu { font-size: 32px; }
+}
 .doc-cau, .ghi-am { display: flex; flex-direction: column; align-items: center; gap: 20px; }
 .cau-lon { font-size: 64px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: baseline; margin: 12px 0; }
 .cau-lon.tinh { display: block; text-align: center; }
