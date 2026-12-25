@@ -16,6 +16,7 @@ import { TRO_TU_CHU } from './choi-cung.ts'
 import { BUOC_TOI_DA, CAC_NHOM, KY_NANG } from './ky-nang.ts'
 import { LOI_KHEN } from './loi-noi.ts'
 import { apLop, laIdRieng, type CacLop, type LopDe, type MucDe } from './lop-de.ts'
+import { SACH_NHO, sachTuO } from './sach-nho.ts'
 import { taiKhoHinhGoc } from './nhin-hinh.ts'
 import { NHOM_AM, O_AM } from './phat-am.ts'
 import { cauDeDoc, HINH, hinhTrongCanh, KE_TRUYEN, tachCau, type Truyen } from './truyen.ts'
@@ -136,6 +137,31 @@ export const CAC_BO: readonly BoNoiDung[] = [
     goc: () => KE_TRUYEN.map((k) => ({ id: k.id, o: { ten: k.ten, hinh: k.hinh } })),
     ten1: (o) => chu(o, 'ten'), hinh1: (o) => chu(o, 'hinh'),
     o: [{ khoa: 'ten', nhan: 'Tên kệ', loai: 'chu', nghe: true }, { khoa: 'hinh', nhan: 'Hình', loai: 'emoji', nhieu: true }],
+  },
+  {
+    id: 'sach-nho', ten: 'Sách của con', hinh: '📗', mau: 'la', mot: 'cuốn', them: true, an: true,
+    moTa: 'Sách ngắn để bé tự đọc. App tự tính bé học tới bài nào thì đọc được, nên cuốn càng dùng chữ đơn giản càng mở sớm.',
+    goc: () => SACH_NHO.map((s) => ({ id: s.id, o: { ten: s.ten, bia: s.bia, trang: s.trang.map((t) => ({ canh: t.canh, cau: t.cau[0] })), tenCanh: s.tenCanh ?? {} } })),
+    ten1: (o) => chu(o, 'ten'), hinh1: (o) => chu(o, 'bia'),
+    o: [
+      { khoa: 'ten', nhan: 'Tên sách', loai: 'chu', nghe: true },
+      { khoa: 'bia', nhan: 'Hình bìa', loai: 'emoji', nhieu: true },
+      {
+        khoa: 'trang', nhan: 'Các trang', loai: 'nhom', mot: 'Trang', toiDa: 8, o: [
+          { khoa: 'canh', nhan: 'Tranh', loai: 'emoji', nhieu: true },
+          { khoa: 'cau', nhan: 'Câu bé tự đọc', loai: 'chu', nghe: true, goiY: 'Một câu 2 đến 5 tiếng, dùng chữ bé đã học.' },
+        ],
+      },
+      { khoa: 'tenCanh', nhan: 'Hình này gọi là gì? (app đọc khi bé chạm)', loai: 'thieu', cua: 'chu', can: (o) => {
+        const s = { ...sachTuO(o, ''), tenCanh: undefined }
+        return [...new Set(s.trang.flatMap((t) => hinhTrongCanh(s, t).filter((h) => !h.ten).map((h) => h.hinh)))]
+      } },
+    ],
+    kiem: (o) => lay<{ canh: string; cau: string }>(o, 'trang').flatMap((t, i) => [
+      ...(t.cau.split(/\s+/).length > 8 ? [`Trang ${i + 1}: câu dài quá 8 tiếng, tách ra hai trang nhé.`] : []),
+      ...(/[[\]]/.test(t.cau) ? [`Trang ${i + 1}: sách tự đọc không dùng ngoặc vuông.`] : []),
+      ...(t.canh && !coHinh(t.canh) ? [`Trang ${i + 1}: tranh phải là hình (emoji), không phải chữ.`] : []),
+    ]),
   },
   {
     id: 'ky-nang', ten: 'Kỹ năng sống', hinh: '🧼', mau: 'troi', mot: 'việc', them: true, an: true, loc: 'nhom',

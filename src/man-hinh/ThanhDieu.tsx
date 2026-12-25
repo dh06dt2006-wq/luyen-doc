@@ -195,7 +195,7 @@ function DoiDau(props: { dl: DuLieuApp; di: Di; ve: () => void; dau: ThanhId[] }
       <button type="button" className={`dt-ket-qua ${t?.muc === 'khong' ? 'khong-dung' : ''}`} aria-label={`Nghe ${tieng}`} onClick={() => doc([tieng, ...nghia(tieng)])}>
         <span className="dt-nghia" aria-hidden>{coHinh ?? (t?.muc === 'khong' ? '' : t?.viDu ? t.hinh : '')}</span>
         <span className="dt-tieng-lon">{tieng}</span>
-        <span className="dt-tu">{t?.muc === 'khong' ? 'không dùng' : coHinh ? '' : t?.viDu}</span>
+        <span className="dth-tu">{t?.muc === 'khong' ? 'không dùng' : coHinh ? '' : t?.viDu}</span>
       </button>
       <div className="dt-hang-dau">
         {(['ngang', ...props.dau] as ThanhId[]).map((x) => (
@@ -349,7 +349,7 @@ function DatDau(props: PropsTro) {
           {chu.map((c, i) => (
             <div key={i} className="dt-cot-chu">
               {o(i, 'tren')}
-              <span className="dt-chu">{c}</span>
+              <span className="dth-chu">{c}</span>
               {o(i, 'duoi')}
             </div>
           ))}

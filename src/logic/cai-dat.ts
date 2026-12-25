@@ -12,6 +12,8 @@ export interface CaiDat {
   phienBan: 1
   /** Số lựa chọn trong bài tìm hình / nối từ: bắt đầu 2, tăng dần khi bé thuần. */
   soLuaChon: 2 | 4 | 6
+  /** Trò nghe rồi chọn chữ: app tự tăng giảm số ô theo bé (do-kho.ts), thay cho `soLuaChon`. */
+  tuChinhDoKho: boolean
   /** Số giây chờ bé phản ứng trước khi app tự gợi ý; 0 = gợi ý ngay. */
   choGiay: 0 | 3 | 5 | 10
   /** Tốc độ đọc của giọng máy: 0.5 chậm … 1.2 nhanh. */
@@ -92,6 +94,7 @@ export interface CaiDat {
 export const MAC_DINH: CaiDat = {
   phienBan: 1,
   soLuaChon: 6,
+  tuChinhDoKho: true,
   choGiay: 5,
   tocDoDoc: 0.8,
   giongMay: '',
@@ -145,6 +148,9 @@ export function hopNhat(goc: unknown): CaiDat {
       (kq as unknown as Record<string, unknown>)[tenKhoa] = Number(v)
     }
   }
+  // Bản lưu cũ chưa có mục này: ba mẹ đã tự chọn 2 hoặc 4 ô thì giữ đúng ý đó, không tự chỉnh.
+  if (typeof d.tuChinhDoKho === 'boolean') kq.tuChinhDoKho = d.tuChinhDoKho
+  else if (kq.soLuaChon !== MAC_DINH.soLuaChon) kq.tuChinhDoKho = false
   const td = d.tocDoDoc
   if (typeof td === 'number' && Number.isFinite(td) && td >= 0.5 && td <= 1.2) kq.tocDoDoc = td
   if (typeof d.giongMay === 'string') kq.giongMay = d.giongMay.slice(0, 300)

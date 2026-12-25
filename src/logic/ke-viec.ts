@@ -29,7 +29,7 @@ const VIEC_XOAY: Viec[] = [
   { man: 'doc-truyen', bieuTuong: '📚', ten: 'Đọc truyện', mau: 'var(--o-bac-ha)' },
 ]
 
-export function keViec(opts: { dsBai: BaiHoc[]; baiDaXong: number; soCanOn: number; ngay: Date }): Viec[] {
+export function keViec(opts: { dsBai: BaiHoc[]; baiDaXong: number; soCanOn: number; ngay: Date; sachMoi?: string }): Viec[] {
   const { dsBai, baiDaXong, soCanOn, ngay } = opts
   const ke: Viec[] = []
   const baiKe = dsBai.find((b) => b.bai === baiDaXong + 1)
@@ -40,6 +40,8 @@ export function keViec(opts: { dsBai: BaiHoc[]; baiDaXong: number; soCanOn: numb
   if (soCanOn > 0) ke.push({ man: 'on-tap', bieuTuong: '🔁', ten: 'Ôn tập', phu: `${Math.min(soCanOn, TOI_DA_ON)} chữ`, mau: 'var(--o-vang)' })
   ke.push({ man: 'tap-viet', bieuTuong: '✏️', ten: 'Tập viết', mau: 'var(--o-hong)' })
   const ngayThu = Math.floor(new Date(ngay.getFullYear(), ngay.getMonth(), ngay.getDate()).getTime() / 86_400_000)
-  ke.push(VIEC_XOAY[ngayThu % VIEC_XOAY.length])
+  // Có sách vừa sức chưa đọc thì mời bé đọc, thay cho việc vui của ngày.
+  if (opts.sachMoi) ke.push({ man: 'sach-nho', bieuTuong: '📗', ten: 'Sách của con', phu: opts.sachMoi, mau: 'var(--o-la)' })
+  else ke.push(VIEC_XOAY[ngayThu % VIEC_XOAY.length])
   return ke.slice(0, 4)
 }

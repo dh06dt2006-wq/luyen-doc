@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { doc, loiKhen, rung } from '../am-thanh.ts'
 import { useCaiDat } from '../logic/cai-dat.ts'
 import { luaChonGiaiDoan2, luotHoi, type MucHoc } from '../logic/ba-giai-doan.ts'
-import { ghiTraLoi } from '../logic/tien-do.ts'
+import { ghiChonChu, ghiNham, ghiTraLoi, layTienDo } from '../logic/tien-do.ts'
 import { ChoDocLai } from './ChoDocLai.tsx'
 import { mucNhac, NutLoa, useGoiY } from './chung.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
@@ -14,7 +14,7 @@ import { BieuTuong } from './BieuTuong.tsx'
  */
 export function NhanRa(props: { moi: MucHoc[]; daHoc: MucHoc[]; ten: (chu: string) => string; xong: () => void }) {
   const cd = useCaiDat()
-  const luaChon = useMemo(() => luaChonGiaiDoan2(props.moi, props.daHoc), [props.moi, props.daHoc])
+  const luaChon = useMemo(() => luaChonGiaiDoan2(props.moi, props.daHoc, undefined, cd.tuChinhDoKho ? layTienDo().doKho.so : cd.soLuaChon), [props.moi, props.daHoc])
   const luot = useMemo(() => luotHoi(props.moi), [props.moi])
   const [i, setI] = useState(0)
   const [dung, setDung] = useState<string>()
@@ -32,6 +32,7 @@ export function NhanRa(props: { moi: MucHoc[]; daHoc: MucHoc[]; ten: (chu: strin
     if (dung) return
     if (m.chu === dich.chu) {
       ghiTraLoi(dich.khoa, true, Date.now(), mucNhac(goiY, daGoiY))
+      ghiChonChu(dich.chu, luaChon.filter((x) => x.chu !== dich.chu).map((x) => x.chu), !goiY && !daGoiY)
       reset()
       setDung(m.chu)
       rung([20, 40, 20])
@@ -43,6 +44,7 @@ export function NhanRa(props: { moi: MucHoc[]; daHoc: MucHoc[]; ten: (chu: strin
       return
     }
     setLac(m.chu)
+    ghiNham(dich.chu, m.chu)
     setTimeout(() => setLac(undefined), 500)
     // Quay lại giai đoạn 1 cho âm cần tìm.
     if (!daGoiY) goi(dich.chu, ['Đây là', props.ten(m.chu), 'Còn đây là', props.ten(dich.chu), ...hoi])
