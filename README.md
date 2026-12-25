@@ -15,6 +15,7 @@ Plan sản phẩm: [Plan chuẩn hóa: App bé tập đọc](https://claude.ai/a
 - **Giai đoạn 3 (trò chơi trí nhớ)**: Lật thẻ (3 lên 6 cặp, ưu tiên từ đến hạn ôn), Nhớ chuỗi (2 đến 5 âm), Xếp câu, Sao băng chữ (nhanh dần, không đếm giờ); giới hạn phiên học (mặc định 10 phút, phụ huynh chỉnh) rồi nghỉ 60 phút, chỉ người lớn mở được.
 
 - **Sách của con**: 22 cuốn sách nhỏ bé tự đọc, mỗi trang một câu chỉ dùng chữ đã học, mở dần từ bài 4 tới bài 45 (`src/logic/sach-nho.ts`; bài cần học tính tự động, test kiểm).
+- **Sách nói của con** (`src/logic/sach-noi.ts`): bé đọc từng trang sách nhỏ, app thu lại thành một cuốn có giọng bé, nghe lại và thu lại từng trang được. Giọng chỉ nằm trên máy; ba mẹ nghe, gửi, xoá từng cuốn trong khu người lớn.
 
 ## Chạy thử
 

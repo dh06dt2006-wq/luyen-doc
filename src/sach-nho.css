@@ -17,3 +17,17 @@
 .sn-moi small { display: block; font-size: 15px; font-weight: 400; color: var(--chu-phu); }
 .man .dt-het { text-align: center; }
 .sn-trang .dt-canh { font-size: clamp(76px, 20vw, 170px); }
+
+/* Sách nói: thu giọng bé từng trang rồi nghe lại */
+.sn-ke { margin: 6px 0 10px; font-size: 24px; }
+.dt-luoi + .sn-ke { margin-top: 24px; }
+.sn-noi { border-color: var(--xanh); }
+.dt-so-trang i.xong { background: var(--xanh); }
+.nut-thu-sach {
+  width: 88px; height: 88px; border-radius: 50%; border: 0; background: var(--do); color: #fff; font-size: 44px;
+  display: grid; place-items: center; box-shadow: var(--bong); flex: none;
+}
+.nut-thu-sach:disabled { opacity: 0.5; }
+.nut-thu-sach.dang-thu { background: var(--xanh); animation: nhay 1s infinite; }
+.sno-ten { margin: 12px 0 0; }
+.sno-ten small { color: var(--chu-phu); }
