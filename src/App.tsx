@@ -3,6 +3,7 @@ import { napGiong } from './logic/giong-phu-huynh.ts'
 import { napThuAm } from './logic/kho-thu-am.ts'
 import { datLop } from './logic/lop-de.ts'
 import { henDongBo } from './logic/dong-bo.ts'
+import { theoDoiBanMoi, thuLenBanMoi } from './logic/cap-nhat.ts'
 import { donNhap, duLieuChoBe } from './logic/noi-dung-nhap.ts'
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { taiDuLieu, type DuLieuApp } from './du-lieu.ts'
@@ -100,6 +101,10 @@ export function App() {
 
   // Mở khoá loa ở lần chạm đầu (iPhone/iPad) và nạp sẵn giọng phụ huynh để đọc không phải chờ.
   useEffect(() => { moKhoaAmThanh(); napGiong().catch(() => {}); napThuAm().catch(() => {}) }, [])
+
+  // Có bản web mới: chỉ nạp lại khi đang ở trang chủ, không cắt ngang việc bé hay ba mẹ đang làm.
+  useEffect(() => theoDoiBanMoi(() => manRef.current === 'trang-chu'), [])
+  useEffect(() => { if (man === 'trang-chu') thuLenBanMoi() }, [man])
 
   // Tự đồng bộ (nếu ba mẹ bật): thử lại khi có mạng hoặc khi quay lại app.
   useEffect(() => {
