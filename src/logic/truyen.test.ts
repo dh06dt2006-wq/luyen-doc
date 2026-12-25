@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import d from '../../public/data/noi-dung.json'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { taoTraCuu } from '../engine/noi-dung.ts'
-import { baiCanHoc, cauDeDoc, dsTruyen, HINH, KE_TRUYEN, hinhTrongCanh, nhipTungChu, tachCau, tiengCuaTruyen, TRUYEN } from './truyen.ts'
+import { luotHoiTruyen, baiCanHoc, cauDeDoc, dsTruyen, HINH, KE_TRUYEN, hinhTrongCanh, nhipTungChu, tachCau, tiengCuaTruyen, TRUYEN } from './truyen.ts'
 
 const dl = d as unknown as DuLieuApp
 const loTrinh = Object.values(dl.loTrinh)[0]
@@ -85,6 +85,22 @@ describe('tranh lớn đầu trang', () => {
     expect(ten('hai-de-qua-cau', 0)).toEqual(['dê đen', 'cầu', 'dê trắng'])
     expect(ten('hai-de-qua-cau', 2)).toEqual(['dê đen', 'húc nhau', 'dê trắng'])
     expect(ten('bo-dua', 0)).toEqual(['ba', 'con trai', 'con gái'])
+  })
+})
+
+describe('hỏi chuyện khi đọc', () => {
+  it('10 truyện đầu có câu hỏi: nhân vật hỏi trước, ba mẹ hỏi ở cuối', () => {
+    for (const t of TRUYEN.slice(0, 10)) {
+      const ai = t.trang.flatMap((_, i) => luotHoiTruyen(t, i)?.ai ?? [])
+      expect(ai.filter((x) => x === 'nhan-vat'), t.id).toHaveLength(2)
+      expect(ai.at(-1), t.id).toBe('ba-me')
+      for (const tr of t.trang) if (tr.hoi) expect(tr.hoi, t.id).toMatch(/\?$/)
+    }
+  })
+  it('trang không có câu hỏi, hoặc ba mẹ xoá trống, thì không hỏi', () => {
+    const t = TRUYEN[0]
+    expect(luotHoiTruyen(t, 1)).toBeUndefined()
+    expect(luotHoiTruyen({ ...t, trang: [{ ...t.trang[0], hoi: ' ' }] }, 0)).toBeUndefined()
   })
 })
 
