@@ -8,7 +8,7 @@ vi.mock('../lib/idb.ts', () => ({
   idbDel: async (k: string) => { kho.delete(k) },
   idbKeys: async (t: string) => [...kho.keys()].filter((k) => k.startsWith(t)),
 }))
-const { cacDoan, khoaCuaAm, khoaCuaTieng, layDoan, luuDoan, TOI_DA_DOAN, xoaDoan } = await import('./nguoi-than.ts')
+const { cacDoan, khoaCuaAm, khoaCuaBuoc, khoaCuaTieng, layDoan, luuDoan, TOI_DA_BUOC, TOI_DA_DOAN, xoaDoan } = await import('./nguoi-than.ts')
 
 const video = (n = 3) => new Blob([new Uint8Array(n)], { type: 'video/mp4' })
 beforeEach(() => kho.clear())
@@ -28,5 +28,10 @@ describe('người thân nói mẫu', () => {
     expect(await luuDoan('am:moi', video())).toBe(false)
     expect(await luuDoan('am:0', video(9))).toBe(true)
     expect((await cacDoan()).size).toBe(TOI_DA_DOAN)
+  })
+  it('video làm mẫu kỹ năng đếm riêng, không lấn chỗ của Tập phát âm', async () => {
+    for (let i = 0; i < TOI_DA_BUOC; i++) expect(await luuDoan(khoaCuaBuoc('rua-tay', `b${i}`), video())).toBe(true)
+    expect(await luuDoan(khoaCuaBuoc('danh-rang', 'chai-rang'), video())).toBe(false)
+    expect(await luuDoan('am:a', video())).toBe(true)
   })
 })

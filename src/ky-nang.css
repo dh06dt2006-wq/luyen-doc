@@ -37,8 +37,37 @@
   .kn-o .kn-hinh { width: 130px; }
   .kn-o .ten-o { flex: 1; text-align: left; }
   .kn-loi { font-size: 28px; }
-  .kn-xem .kn-hinh, .kn-buoc > .kn-hinh { width: min(74vw, 36dvh); }
+  .kn-xem .kn-hinh, .kn-buoc > .kn-hinh, .kn-phim .kn-khung, .kn-video .pa-mat { width: min(74vw, 36dvh); }
+  .kn-phim > .pa-phat { top: calc(min(74vw, 36dvh) / 2 - 20px); }
 }
+/* Hình cử động làm mẫu: chỉ chạy trong .kn-song, hình tĩnh là tư thế cuối. Một vòng 3,2 giây. */
+.kn-chay { opacity: 0; stroke-dasharray: 12 22; }
+.kn-song .kn-di { animation: kn-di 3.2s ease-in-out infinite backwards; }
+.kn-song .kn-lac { animation: kn-lac 1s ease-in-out infinite backwards; }
+.kn-song .kn-buoc-di { animation: kn-buoc-di 3.2s ease-in-out infinite; }
+.kn-song .kn-roi { animation: kn-roi 3.2s ease-in infinite backwards; }
+.kn-song .kn-hien { animation: kn-hien 3.2s ease-out infinite backwards; }
+.kn-song .kn-quay { animation: kn-quay 6s linear infinite; }
+.kn-song .kn-chay { opacity: 0.75; animation: kn-chay 0.6s linear infinite; }
+.kn-dung .kn-dong { animation-play-state: paused !important; }
+@keyframes kn-di {
+  0% { transform: translate(var(--x), var(--y)) rotate(var(--g)); opacity: 0; }
+  10%, 16% { transform: translate(var(--x), var(--y)) rotate(var(--g)); opacity: 1; }
+  56%, 94% { transform: none; opacity: 1; }
+  100% { transform: none; opacity: 0; }
+}
+@keyframes kn-lac { 0%, 100% { transform: none; } 50% { transform: translate(var(--x), var(--y)) rotate(var(--g)); } }
+@keyframes kn-buoc-di { 0%, 16%, 36%, 56%, 100% { transform: none; } 26% { transform: rotate(var(--g)); } 46% { transform: rotate(calc(var(--g) * -1)); } }
+@keyframes kn-roi {
+  0%, 25% { transform: none; opacity: 1; }
+  65% { transform: translate(var(--x), var(--y)) rotate(var(--g)); opacity: 1; }
+  72%, 92% { transform: translate(var(--x), var(--y)) rotate(var(--g)); opacity: 0; }
+  93% { transform: none; opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes kn-hien { 0%, 6% { opacity: 0; } 20%, 94% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes kn-quay { to { transform: rotate(360deg); } }
+@keyframes kn-chay { to { stroke-dashoffset: -34; } }
 /* Bảng hình chạm để nói */
 .kn-bang { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
 .kn-bang-o { width: 100%; max-width: 820px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -50,6 +79,14 @@
   align-self: center; min-height: 48px; margin: 20px auto 72px; padding: 10px 20px; border: 1px solid var(--vien); border-radius: 24px;
   background: var(--the); color: var(--chu); font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px;
 }
+/* Phim mẫu: cả việc chạy từng bước, có lời đọc */
+.kn-phim { position: relative; }
+.kn-phim .kn-khung { width: min(78vw, 46dvh, 440px); aspect-ratio: 1; border-radius: 20px; overflow: hidden; display: grid; }
+.kn-phim video, .kn-video video { width: 100%; height: 100%; object-fit: cover; display: block; background: #2b2b2b; }
+.kn-phim > .pa-phat { inset: 0 0 auto; margin: auto; top: calc(min(78vw, 46dvh, 440px) / 2 - 20px); }
+.kn-video .pa-mat { width: min(78vw, 46dvh, 440px); }
+.kn-video { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.kn-nut-phim { min-height: 48px; border: 1px solid var(--vien); border-radius: 24px; background: var(--the); color: var(--chu); padding: 8px 20px; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
 /* Khu người lớn */
 .kn-nl-tien { font-size: 1.1em; letter-spacing: 2px; }
 
@@ -62,6 +99,9 @@
   .kn-buoc { flex-direction: row; gap: 24px; }
   .kn-buoc > .kn-xem, .kn-buoc > .kn-hinh { flex: none; }
   .kn-ben { flex: 0 1 420px; }
+  .kn-phim { padding: 10px 16px; }
+  .kn-phim .kn-khung { width: 44dvh; }
+  .kn-phim > .pa-phat { top: calc(22dvh - 26px); }
   .kn-bang-o { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .kn-o-bang { font-size: 18px; }
   .kn-ba-me { font-size: 15px; }

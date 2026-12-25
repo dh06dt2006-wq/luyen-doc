@@ -137,5 +137,6 @@
 .nt-khung { position: relative; width: min(100%, 340px); margin: 0 auto; border-radius: 32px; overflow: hidden; }
 .nt-khung .pa-nguoi-than { width: 100%; }
 .nt-guong { transform: scaleX(-1); background: #2b2b2b; }
+.nt-guong.nt-thuong { transform: none; }
 .nt-dem { position: absolute; top: 12px; right: 16px; padding: 4px 12px; border-radius: 16px; background: rgba(0, 0, 0, 0.6); color: #fff; font-weight: 700; }
 .nt-may .hang-nut-nl { justify-content: center; }

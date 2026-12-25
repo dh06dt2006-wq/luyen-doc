@@ -444,7 +444,7 @@ section.hom-nay { background: var(--the); border-radius: 20px; padding: 12px 16p
 /* Cài đặt "Giảm chuyển động" của máy: bỏ nhún, nhấp nháy, phóng to; giữ chuyển động cần để chơi và để học
    (bóng bay, sao bay, viết mẫu, vòng giữ để khoá, vạch đếm giờ). */
 @media (prefers-reduced-motion: reduce) {
-  *:not(.sao, .bb-bong, .dang-ve, .nut-khoa, .thanh-cho, .net-be),
+  *:not(.sao, .bb-bong, .dang-ve, .nut-khoa, .thanh-cho, .net-be, .kn-dong),
   *::before, *::after {
     animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
     transition-duration: 1ms !important; scroll-behavior: auto !important;
