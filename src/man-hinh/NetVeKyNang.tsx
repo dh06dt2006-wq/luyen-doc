@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 /**
  * Các mảnh ghép dùng chung cho hình Kỹ năng sống: tay, người, khuôn mặt, đồ vật.
@@ -16,6 +16,28 @@ export const GO = '#e0a868'
 
 export type Vt = { x: number; y: number; goc?: number; co?: number; lat?: boolean }
 export const dat = ({ x, y, goc = 0, co = 1, lat }: Vt) => `translate(${x} ${y}) rotate(${goc}) scale(${lat ? -co : co} ${co})`
+
+/**
+ * Chuyển động làm mẫu. Chỉ chạy khi hình ở chế độ `song` (ky-nang.css); lúc đứng yên, hình vẽ là
+ * tư thế CUỐI của động tác, nên hình tĩnh vẫn đúng nghĩa. x, y, goc là độ lệch; cx, cy là tâm xoay.
+ */
+type Lech = { x?: number; y?: number; goc?: number; cx?: number; cy?: number; giay?: number; tre?: number; children: ReactNode }
+const kieu = ({ x = 0, y = 0, goc = 0, cx = 100, cy = 100, giay, tre }: Lech): CSSProperties => ({
+  '--x': `${x}px`, '--y': `${y}px`, '--g': `${goc}deg`, transformOrigin: `${cx}px ${cy}px`,
+  ...(giay && { animationDuration: `${giay}s` }), ...(tre && { animationDelay: `${tre}s` }),
+}) as CSSProperties
+/** Đi từ chỗ lệch tới đúng chỗ rồi dừng lại cho bé nhìn. */
+export const Di = (p: Lech) => <g className="kn-dong kn-di" style={kieu(p)}>{p.children}</g>
+/** Đưa qua đưa lại (chải, xoa, lau, vẫy). */
+export const Lac = (p: Lech) => <g className="kn-dong kn-lac" style={kieu(p)}>{p.children}</g>
+/** Đang ở chỗ vẽ thì rơi, trôi đi (bỏ vào thùng, nhổ ra). */
+export const Roi = (p: Lech) => <g className="kn-dong kn-roi" style={kieu(p)}>{p.children}</g>
+/** Chân bước trong lúc người đang đi tới (cùng nhịp với Di), tới nơi thì đứng yên. */
+export const Buoc = (p: Lech) => <g className="kn-dong kn-buoc-di" style={kieu(p)}>{p.children}</g>
+/** Hiện ra sau `tre` giây. */
+export const Hien = (p: { tre?: number; children: ReactNode }) => <g className="kn-dong kn-hien" style={kieu(p)}>{p.children}</g>
+/** Quay tròn đều (kim đồng hồ). */
+export const Quay = (p: Lech) => <g className="kn-dong kn-quay" style={kieu(p)}>{p.children}</g>
 
 /** Các nét tròn đầu vẽ hai lần (viền rồi màu) để liền thành một khối có viền. */
 export function Khoi(props: { net: [string, number][]; mau: string; vien?: string }) {
@@ -60,6 +82,7 @@ export function Voi(props: { chay?: boolean }) {
   return (
     <g strokeLinejoin="round">
       {props.chay && <path d="M116 66C112 92 120 116 116 150" stroke={NUOC} strokeWidth="16" fill="none" strokeLinecap="round" />}
+      {props.chay && <path className="kn-dong kn-chay" d="M116 66C112 92 120 116 116 150" stroke="#fff" strokeWidth="5" fill="none" strokeLinecap="round" />}
       <path d="M44 74V52Q44 34 62 34H98Q124 34 124 62H108Q108 50 96 50H66Q62 50 62 56V74Z" fill={KIM} stroke={KIM_DAM} strokeWidth="3" />
       <path d="M70 34V20M52 16H92" stroke={KIM_DAM} strokeWidth="9" strokeLinecap="round" />
     </g>
@@ -86,14 +109,18 @@ export const DinhNghia = () => (
   </defs>
 )
 
-/** Người đứng, cao khoảng 100 (đầu ở trên, chân ở y = 0). `tay`: đường của hai cánh tay. */
-export function Nguoi(props: Vt & { ao: string; tay: string[]; lon?: boolean; mieng?: 'vui' | 'thuong'; nhin?: number }) {
+/** Người đứng, cao khoảng 100 (đầu ở trên, chân ở y = 0). `tay`: đường của hai cánh tay; `vung`: góc vung của từng tay; `di`: chân bước. */
+export function Nguoi(props: Vt & { ao: string; tay: string[]; lon?: boolean; mieng?: 'vui' | 'thuong'; nhin?: number; vung?: [number, number]; di?: boolean }) {
   const n = props.nhin ?? 0
   return (
     <g transform={dat(props)}>
-      <Khoi mau="#5b6f8f" vien={TOC} net={[['M-8 -34V-4', 11], ['M8 -34V-4', 11]]} />
+      {props.di
+        ? [-8, 8].map((x) => <Buoc key={x} goc={x * 2.5} cx={x} cy={-34}><Khoi mau="#5b6f8f" vien={TOC} net={[[`M${x} -34V-4`, 11]]} /></Buoc>)
+        : <Khoi mau="#5b6f8f" vien={TOC} net={[['M-8 -34V-4', 11], ['M8 -34V-4', 11]]} />}
       <path d="M-17 -68Q0 -76 17 -68L20 -30H-20Z" fill={props.ao} stroke={NET} strokeWidth="2.5" strokeLinejoin="round" />
-      <Khoi mau={DA} net={props.tay.map((d): [string, number] => [d, 8])} />
+      {props.vung
+        ? props.tay.map((d, i) => <Lac key={i} goc={props.vung![i]} cx={i ? 16 : -16} cy={-62}><Khoi mau={DA} net={[[d, 8]]} /></Lac>)
+        : <Khoi mau={DA} net={props.tay.map((d): [string, number] => [d, 8])} />}
       {props.lon && <path d="M-21 -98V-70M21 -98V-70" stroke={TOC} strokeWidth="13" strokeLinecap="round" />}
       <circle cx="0" cy="-94" r="23" fill={DA} stroke={NET} strokeWidth="2.5" />
       <path d="M-24 -96Q-24 -121 0 -121T24 -96Q14 -108 0 -108T-24 -96Z" fill={TOC} />

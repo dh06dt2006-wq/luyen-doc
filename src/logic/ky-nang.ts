@@ -324,5 +324,5 @@ export const LOI_BANG = 'Con chạm vào hình giống con nhé'
 
 /** Các câu cố định của khu này, cho Phòng thu và Tạo giọng đọc. */
 export function loiKyNang(): string[] {
-  return ['Mình làm thật nhé', LOI_BANG, 'Mình tập lúc khác nhé', ...cacKyNang().flatMap((k) => [k.ten, k.khen, ...k.buoc.map((b) => b.ten)])]
+  return ['Con xem mẫu nhé', 'Mình làm thật nhé', LOI_BANG, 'Mình tập lúc khác nhé', ...cacKyNang().flatMap((k) => [k.ten, k.khen, ...k.buoc.map((b) => b.ten)])]
 }
