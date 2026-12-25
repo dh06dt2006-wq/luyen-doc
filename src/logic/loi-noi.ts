@@ -21,7 +21,7 @@ export const LOI_DAN = [
   // Trong bài học
   'Xong bài', 'Hôm nay con học', 'Con chạm vào hình có', 'Con nối chữ với hình nhé', 'Nghe rồi chỉ', 'Đây là gì?',
   'Con lật thẻ, tìm hai thẻ giống nhau nhé', 'Con tìm được hết các cặp rồi', 'Câu chuyện muốn nói với con rằng',
-  'Con kể lại chuyện cho ba mẹ nghe nhé', 'Con đọc hết truyện rồi', 'Con đọc lại nhé', 'Con đọc to hơn nhé',
+  'Con kể lại chuyện cho ba mẹ nghe nhé', 'Con đọc hết truyện rồi', 'Tới lượt ba mẹ hỏi con nhé', 'Con đọc lại nhé', 'Con đọc to hơn nhé',
   'Ba mẹ nghe con đọc nhé', 'Con nghe lại nhé', 'Gần được rồi', 'Mình làm lại nhé', 'Con viết thêm lần nữa nhé',
   'Con đọc to chữ vừa viết nhé', 'Mình tập tô', 'Con xem mẫu nhé', 'Con xem lại nhé', 'Con đặt bút vào chấm màu cam nhé',
   'Con đi theo từng chấm màu cam nhé', 'Con giỏi lắm', 'Giỏi quá', 'Đúng rồi', 'Chưa đúng',

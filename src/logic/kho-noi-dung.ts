@@ -115,6 +115,7 @@ export const CAC_BO: readonly BoNoiDung[] = [
         khoa: 'trang', nhan: 'Các trang', loai: 'nhom', mot: 'Trang', toiDa: 20, o: [
           { khoa: 'canh', nhan: 'Tranh lớn đầu trang', loai: 'emoji', nhieu: true },
           { khoa: 'cau', nhan: 'Các câu', loai: 'cac-dong', nghe: true, tranh: true, goiY: 'Mỗi dòng một câu, một trang 1 đến 3 câu. Từ nào muốn thay bằng tranh thì đặt trong ngoặc vuông: Bé cho [mèo] ăn.' },
+          { khoa: 'hoi', nhan: 'Câu hỏi sau trang này', loai: 'chu', nghe: true, tuyY: true, goiY: 'Chỉ hỏi khi bật "Hỏi chuyện" trong Đọc truyện. Mỗi truyện 2 đến 3 câu là vừa; câu ở trang cuối là gợi ý để ba mẹ hỏi.' },
         ],
       },
       { khoa: 'tranh', nhan: 'Chọn tranh cho các từ mới', loai: 'thieu', cua: 'emoji', can: tuThieuTranh },
