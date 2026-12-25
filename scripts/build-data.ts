@@ -6,7 +6,7 @@
  * - Ghi public/data/noi-dung.json cho app đọc.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -100,6 +100,11 @@ let luc = Date.now()
 try { luc = Number(execFileSync('git', ['log', '-1', '--format=%ct'], { cwd: goc, encoding: 'utf8' })) * 1000 } catch { /* không có git */ }
 writeFileSync(ra, JSON.stringify({ luc, kieuDatDau: KIEU_DAT_DAU, ...nd, loTrinh, tuCoHinh, tuNgu, cau, fileAm, baMe, tieng: tiengGon }))
 writeFileSync(join(goc, 'public/data/nhin-hinh.json'), JSON.stringify({ chuDe: khoHinh.chuDe, tu: tuCoAnh }))
+// Ảnh và cỡ từng ảnh, cho nút tải sẵn trong khu người lớn (src/logic/tai-san.ts).
+writeFileSync(join(goc, 'public/data/anh.json'), JSON.stringify(tuCoAnh.map((t) => {
+  const duong = `${t.chuDe}/${t.id}.webp`
+  return [duong, statSync(join(goc, 'public/anh', duong)).size]
+})))
 // Trang ghi công tác giả ảnh (giấy phép CC BY, CC BY-SA yêu cầu), mở từ khu người lớn.
 const h = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 const tenTu = new Map(khoHinh.tu.map((t) => [`${t.chuDe}/${t.id}`, t.tu]))

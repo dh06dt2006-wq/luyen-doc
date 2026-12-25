@@ -179,3 +179,9 @@
 .ql-anh { max-width: 240px; max-height: 180px; border-radius: 16px; object-fit: cover; }
 .quan-tri .ql-luu-y { margin: 0; padding: 10px 14px 10px 32px; border-radius: 12px; background: rgba(255, 209, 102, 0.3); }
 .ql-nut-luu .nut-chinh { width: 100%; }
+
+/* Tải sẵn ảnh để học không cần mạng */
+.ts-vach { display: block; width: calc(100% - 32px); height: 14px; margin: 16px; appearance: none; border: 0; border-radius: 7px; overflow: hidden; background: var(--vien); }
+.ts-vach::-webkit-progress-bar { background: var(--vien); }
+.ts-vach::-webkit-progress-value { background: var(--xanh); }
+.ts-vach::-moz-progress-bar { background: var(--xanh); }
