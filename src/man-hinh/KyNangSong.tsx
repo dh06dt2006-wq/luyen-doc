@@ -9,6 +9,8 @@ import { useCaiDat } from '../logic/cai-dat.ts'
 import { datLamThat } from '../logic/lam-that.ts'
 import { ghiKyNang, useTienDo } from '../logic/tien-do.ts'
 import { BieuTuong } from './BieuTuong.tsx'
+import { CaiDatKyNang } from './CaiDatKyNang.tsx'
+import { HoiPhuHuynh } from './CongPhuHuynh.tsx'
 import { KhungMan, type Di } from './chung.tsx'
 import { HinhKyNang } from './HinhKyNang.tsx'
 
@@ -20,11 +22,25 @@ export function KyNangSong(props: { di: Di }) {
   const td = useTienDo()
   const { kyNangBat } = useCaiDat()
   const [chon, setChon] = useState<KyNang>()
+  /** Ba mẹ chọn việc ngay tại đây: qua câu hỏi người lớn rồi mới tới danh sách. */
+  const [baMe, setBaMe] = useState<'hoi' | 'chon'>()
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [baMe])
   if (chon) return <MotKyNang key={chon.id} di={props.di} kn={chon} ve={() => { dungDoc(); setChon(undefined) }} />
-  const ds = cacKyNang().filter((k) => kyNangBat.includes(k.id))
+  if (baMe) {
+    return (
+      <KhungMan di={props.di} tieuDe="Chọn việc cho bé" nguoiLon lui={{ nhan: 'Kỹ năng sống', ve: () => setBaMe(undefined) }}>
+        {baMe === 'hoi'
+          ? <HoiPhuHuynh loiHoi="Ba mẹ trả lời để chọn việc cho bé" khiDung={() => setBaMe('chon')} />
+          : <section className="nguoi-lon"><CaiDatKyNang /></section>}
+      </KhungMan>
+    )
+  }
+  const tatCa = cacKyNang()
+  const ds = tatCa.filter((k) => kyNangBat.includes(k.id))
+  const conLai = tatCa.length - ds.length
   return (
     <KhungMan di={props.di} tieuDe="Kỹ năng sống">
-      {!ds.length && <p className="kn-ba-me">Các việc đang bật đã bị ẩn. Ba mẹ vào khu người lớn, mục Kỹ năng sống để chọn việc cho bé.</p>}
+      {!ds.length && <p className="kn-ba-me">Các việc đang bật đã bị ẩn. Ba mẹ chọn việc khác cho bé nhé.</p>}
       <nav className="kn-chon" aria-label="Chọn một việc">
         {ds.map((k) => {
           const t = tienDoCua(k, td.kyNang[k.id])
@@ -38,6 +54,9 @@ export function KyNangSong(props: { di: Di }) {
           )
         })}
       </nav>
+      <button type="button" className="kn-them" onClick={() => { dungDoc(); setBaMe('hoi') }}>
+        {conLai > 0 ? `Ba mẹ thêm việc (còn ${conLai})` : 'Ba mẹ chọn việc cho bé'} <BieuTuong ten="toi" />
+      </button>
     </KhungMan>
   )
 }

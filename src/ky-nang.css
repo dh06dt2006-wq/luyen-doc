@@ -46,6 +46,10 @@
 .kn-o-bang[aria-pressed='true'] { border-color: var(--cam); background: var(--cam-nhat); }
 .kn-o-bang .kn-hinh { height: auto; aspect-ratio: 1; }
 @media (max-width: 600px) { .kn-bang-o { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .kn-o-bang .kn-hinh { max-width: 130px; margin: 0 auto; } }
+.kn-them {
+  align-self: center; min-height: 48px; margin: 20px auto 72px; padding: 10px 20px; border: 1px solid var(--vien); border-radius: 24px;
+  background: var(--the); color: var(--chu); font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+}
 /* Khu người lớn */
 .kn-nl-tien { font-size: 1.1em; letter-spacing: 2px; }
 

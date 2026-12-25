@@ -1,6 +1,6 @@
 import '../ky-nang.css'
 import { datCaiDat, useCaiDat } from '../logic/cai-dat.ts'
-import { cacKyNang, CAC_MUC_GIUP, CAC_NHOM, NGAY_TU_LAM, tienDoCua, type KyNang, type TienDoKyNang } from '../logic/ky-nang.ts'
+import { cacKyNang, CAC_MUC_GIUP, CAC_NHOM, KY_NANG_BAT_SAN, NGAY_TU_LAM, tienDoCua, type KyNang, type TienDoKyNang } from '../logic/ky-nang.ts'
 import { datBuocKyNang, useTienDo } from '../logic/tien-do.ts'
 
 /** Khu người lớn: chọn kỹ năng cho bé, bước đang tập, và xem các lượt gần nhất. */
@@ -8,9 +8,12 @@ export function CaiDatKyNang() {
   const { kyNangBat } = useCaiDat()
   const td = useTienDo()
   const doi = (id: string, bat: boolean) => datCaiDat({ kyNangBat: bat ? [...kyNangBat, id] : kyNangBat.filter((x) => x !== id) })
+  const tatCa = cacKyNang().map((k) => k.id)
+  const daHet = tatCa.every((id) => kyNangBat.includes(id))
   return (
     <>
-      <p>Bé chỉ thấy các việc đang bật. Nên bật 1 đến 3 việc một lúc, bé vững rồi hãy thêm. Đang bật: <b>{kyNangBat.length}</b>.</p>
+      <p>Bé chỉ thấy các việc đang bật. Nên bật 1 đến 3 việc một lúc, bé vững rồi hãy thêm. Đang bật: <b>{kyNangBat.length}</b> trên {tatCa.length} việc.</p>
+      <button type="button" className="nut-phu" onClick={() => datCaiDat({ kyNangBat: daHet ? [...KY_NANG_BAT_SAN] : tatCa })}>{daHet ? 'Chỉ bật 3 việc đầu' : 'Bật tất cả'}</button>
       <p className="ghi-chu-nmo">Mỗi lượt ba mẹ ghi: {CAC_MUC_GIUP.map((m) => `${m.hinh} ${m.ten.toLowerCase()}`).join(' · ')}.</p>
       {CAC_NHOM.map((n) => (
         <section key={n.id}>
