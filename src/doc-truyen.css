@@ -95,6 +95,15 @@
 .dt-tu-doc[aria-checked='true'] { border-color: var(--xanh); }
 .dt-tu-doc[aria-checked='true'] i { background: var(--xanh); }
 .dt-tu-doc[aria-checked='true'] i::after { transform: translateX(18px); }
+/* Hỏi chuyện: công tắc ở danh sách truyện và hộp câu hỏi sau một trang */
+.dt-hoi-chuyen { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.dt-hoi-chuyen p { margin: 0; flex: 1 1 220px; }
+.dt-co-hoi { position: absolute; top: 8px; left: 10px; font-size: 22px; }
+.dt-hop-hoi { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.dt-hoi-ai { font-size: 88px; line-height: 1.1; }
+.dt-hoi-cau { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.4; }
+.dt-hoi-cau .dt-nghe-cau { vertical-align: middle; }
+.dt-hoi-goi-y { margin: 0; font-size: 20px; color: var(--chu-phu); }
 @media (max-width: 600px) {
   /* bốn hình vẫn nằm chung một hàng trên iPhone thường */
   .dt-bia-hinh { font-size: 42px; }

@@ -67,6 +67,8 @@ export interface CaiDat {
   keChuyenTrongBai: boolean
   /** Đọc truyện: mỗi lần lật trang (và khi mở truyện) app tự đọc hết trang đó. */
   tuDocTrang: boolean
+  /** Đọc truyện: đọc xong vài trang thì nhân vật hỏi bé, cuối truyện nhường ba mẹ hỏi. */
+  hoiTruyen: boolean
   /** Mục tiêu mỗi ngày (phút): học đủ thì bé được nhãn dán ở Lịch chuyên cần. */
   mucTieuPhut: 5 | 10 | 15 | 20
   /** Trang chủ kiểu "kệ việc" Montessori: chỉ bày 3–4 việc vừa sức, bé tự chọn. */
@@ -115,6 +117,7 @@ export const MAC_DINH: CaiDat = {
   troChoiTrongBai: true,
   keChuyenTrongBai: true,
   tuDocTrang: false,
+  hoiTruyen: false,
   mucTieuPhut: 10,
   keViec: true,
   hocTheoLoTrinh: true,
@@ -155,7 +158,7 @@ export function hopNhat(goc: unknown): CaiDat {
   if (pc) kq.phongCachDoc = pc
   const nghi = d.nghiMs
   if (typeof nghi === 'number' && Number.isFinite(nghi) && nghi >= 0 && nghi <= 1000) kq.nghiMs = nghi
-  for (const tenKhoa of ['dungGiongThu', 'coRung', 'giamHoatAnh', 'matNoiTheo', 'khongTuNhayBuoc', 'tapToTrongBai', 'baGiaiDoan', 'onBaiCu', 'troChoiTrongBai', 'keChuyenTrongBai', 'tuDocTrang', 'khoBauBat', 'keViec', 'hocTheoLoTrinh'] as const) {
+  for (const tenKhoa of ['dungGiongThu', 'coRung', 'giamHoatAnh', 'matNoiTheo', 'khongTuNhayBuoc', 'tapToTrongBai', 'baGiaiDoan', 'onBaiCu', 'troChoiTrongBai', 'keChuyenTrongBai', 'tuDocTrang', 'hoiTruyen', 'khoBauBat', 'keViec', 'hocTheoLoTrinh'] as const) {
     if (typeof d[tenKhoa] === 'boolean') kq[tenKhoa] = d[tenKhoa] as boolean
   }
   if (Array.isArray(d.khoBau)) {
