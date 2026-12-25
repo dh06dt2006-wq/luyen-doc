@@ -7,7 +7,7 @@
   margin: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; row-gap: 8px;
   font-size: clamp(38px, 8.5vw, 84px); line-height: 1.4; text-align: center;
 }
-.sn-bia-to { margin: 0; font-size: clamp(64px, 18vw, 130px); line-height: 1.2; }
+.sn-bia-to { margin: 0; text-align: center; font-size: clamp(64px, 18vw, 130px); line-height: 1.2; }
 /* Lời mời ở cuối bài học */
 .sn-moi {
   display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-radius: 22px; text-align: left;
@@ -31,3 +31,10 @@
 .nut-thu-sach.dang-thu { background: var(--xanh); animation: nhay 1s infinite; }
 .sno-ten { margin: 12px 0 0; }
 .sno-ten small { color: var(--chu-phu); }
+
+/* Đọc rồi làm */
+.drl-da-lam { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 26px; }
+.drl-da-lam span { font-size: 34px; }
+.drl-hien { animation: drl-hien 0.35s ease-out; }
+@keyframes drl-hien { from { transform: scale(0.4); } }
+@media (prefers-reduced-motion: reduce) { .drl-hien { animation: none; } }

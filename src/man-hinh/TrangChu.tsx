@@ -20,6 +20,7 @@ const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
   { man: 'hanh-trinh', bieuTuong: '🗺️', ten: 'Hành trình', mau: 'var(--o-do)' },
   { man: 'doc-truyen', bieuTuong: '📚', ten: 'Đọc truyện', mau: 'var(--o-bac-ha)' },
   { man: 'sach-nho', bieuTuong: '📗', ten: 'Sách của con', mau: 'var(--o-la)' },
+  { man: 'doc-roi-lam', bieuTuong: '🤸', ten: 'Đọc rồi làm', mau: 'var(--o-vang)' },
   { man: 'chu-cai', bieuTuong: '🔤', ten: 'Chữ cái', mau: 'var(--o-cam)' },
   { man: 'phat-am', bieuTuong: '👄', ten: 'Tập phát âm', mau: 'var(--o-hong)' },
   { man: 'so-dem', bieuTuong: '🔢', ten: 'Số đếm', mau: 'var(--o-la)' },

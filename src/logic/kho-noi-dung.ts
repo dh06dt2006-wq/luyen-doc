@@ -16,6 +16,7 @@ import { TRO_TU_CHU } from './choi-cung.ts'
 import { BUOC_TOI_DA, CAC_NHOM, KY_NANG } from './ky-nang.ts'
 import { LOI_KHEN } from './loi-noi.ts'
 import { apLop, laIdRieng, type CacLop, type LopDe, type MucDe } from './lop-de.ts'
+import { CAU_LAM } from './doc-roi-lam.ts'
 import { SACH_NHO, sachTuO } from './sach-nho.ts'
 import { taiKhoHinhGoc } from './nhin-hinh.ts'
 import { NHOM_AM, O_AM } from './phat-am.ts'
@@ -115,6 +116,7 @@ export const CAC_BO: readonly BoNoiDung[] = [
         khoa: 'trang', nhan: 'Các trang', loai: 'nhom', mot: 'Trang', toiDa: 20, o: [
           { khoa: 'canh', nhan: 'Tranh lớn đầu trang', loai: 'emoji', nhieu: true },
           { khoa: 'cau', nhan: 'Các câu', loai: 'cac-dong', nghe: true, tranh: true, goiY: 'Mỗi dòng một câu, một trang 1 đến 3 câu. Từ nào muốn thay bằng tranh thì đặt trong ngoặc vuông: Bé cho [mèo] ăn.' },
+          { khoa: 'lam', nhan: 'Lời mời làm theo nhân vật', loai: 'chu', nghe: true, tuyY: true, goiY: 'Hiện thành nút dưới các câu, bé chạm để nghe: Con vẫy tay bay như quạ nào! Vài trang mỗi truyện là đủ.' },
           { khoa: 'hoi', nhan: 'Câu hỏi sau trang này', loai: 'chu', nghe: true, tuyY: true, goiY: 'Chỉ hỏi khi bật "Hỏi chuyện" trong Đọc truyện. Mỗi truyện 2 đến 3 câu là vừa; câu ở trang cuối là gợi ý để ba mẹ hỏi.' },
         ],
       },
@@ -162,6 +164,17 @@ export const CAC_BO: readonly BoNoiDung[] = [
       ...(/[[\]]/.test(t.cau) ? [`Trang ${i + 1}: sách tự đọc không dùng ngoặc vuông.`] : []),
       ...(t.canh && !coHinh(t.canh) ? [`Trang ${i + 1}: tranh phải là hình (emoji), không phải chữ.`] : []),
     ]),
+  },
+  {
+    id: 'doc-roi-lam', ten: 'Đọc rồi làm', hinh: '🤸', mau: 'vang', mot: 'câu', them: true, an: true,
+    moTa: 'Câu lệnh ngắn bé tự đọc rồi làm theo. App tự tính bé học tới bài nào thì đọc được. Chọn việc làm ngay tại chỗ và an toàn.',
+    goc: () => CAU_LAM.map((c) => ({ id: c.id, o: { cau: c.cau, hinh: c.hinh } })),
+    ten1: (o) => chu(o, 'cau'), hinh1: (o) => chu(o, 'hinh'),
+    o: [
+      { khoa: 'cau', nhan: 'Câu lệnh', loai: 'chu', nghe: true, goiY: 'Một câu 2 đến 6 tiếng, dùng chữ bé đã học: Bé vỗ tay.' },
+      { khoa: 'hinh', nhan: 'Hình hiện khi bé làm xong', loai: 'emoji' },
+    ],
+    kiem: (o) => (/[[\]]/.test(chu(o, 'cau')) ? ['Câu bé tự đọc không dùng ngoặc vuông.'] : chu(o, 'cau').split(/\s+/).length > 8 ? ['Câu dài quá 8 tiếng, viết ngắn lại nhé.'] : []),
   },
   {
     id: 'ky-nang', ten: 'Kỹ năng sống', hinh: '🧼', mau: 'troi', mot: 'việc', them: true, an: true, loc: 'nhom',
