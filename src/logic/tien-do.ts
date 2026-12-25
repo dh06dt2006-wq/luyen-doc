@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from 'react'
 import { ngayKhoa } from './chuyen-can.ts'
 import { GIO_HOC_LAI, PHUT_MOI_NGAY_MAC_DINH, PHUT_NGHI_MAC_DINH } from './gio-hoc.ts'
+import { botNham, chuanHoaDoKho, DO_KHO_DAU, themLuot, themNham, type DoKho, type SoNham } from './do-kho.ts'
 import { chuanHoaKyNang, datBuoc, ghiLuot, cacKyNang, type MucGiup, type TienDoKyNang } from './ky-nang.ts'
 import { capNhatThe, chuanHoaThe, onBangHinh, type KhoaThe, type MucNhac, type The } from './leitner.ts'
 
@@ -48,6 +49,10 @@ export interface TienDo {
   amDaTap: Record<string, number>
   /** Sách nhỏ bé đã tự đọc hết: số lần đọc, theo id sách. */
   sachDaDoc: Record<string, number>
+  /** Số ô app đang cho bé chọn khi tự chỉnh độ khó. */
+  doKho: DoKho
+  /** Bé nhầm chữ nào với chữ nào ("b>d"), xem do-kho.ts. */
+  nham: SoNham
   /** Kỹ năng sống: bé đang tập tới bước nào, theo id kỹ năng. */
   kyNang: Record<string, TienDoKyNang>
 }
@@ -57,7 +62,7 @@ export type LyDoNghi = 'phien' | 'ngay' | 'khung'
 const KHOA_TIEN_DO_CU = 'luyen-doc:tien-do'
 const TIEN_TO_MOI = 'luyen-doc:tien-do:'
 const ID_MAC_DINH = 'hs-mac-dinh'
-const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, phutMoiNgay: PHUT_MOI_NGAY_MAC_DINH, phutNghi: PHUT_NGHI_MAC_DINH, gioHocLai: GIO_HOC_LAI, gioTu: 0, gioDen: 24, nghiDen: 0, sao: 0, tapViet: {}, hinhDaBiet: {}, dauDaQuen: {}, saoMan: {}, amDaTap: {}, sachDaDoc: {}, kyNang: {} }
+const MAC_DINH: TienDo = { phienBan: 1, loTrinh: 'chan-troi-sang-tao', baiDaXong: 0, the: {}, phutTheoNgay: {}, phutMoiPhien: 10, phutMoiNgay: PHUT_MOI_NGAY_MAC_DINH, phutNghi: PHUT_NGHI_MAC_DINH, gioHocLai: GIO_HOC_LAI, gioTu: 0, gioDen: 24, nghiDen: 0, sao: 0, tapViet: {}, hinhDaBiet: {}, dauDaQuen: {}, saoMan: {}, amDaTap: {}, sachDaDoc: {}, doKho: DO_KHO_DAU, nham: {}, kyNang: {} }
 
 /** Nghỉ bao lâu sau khi hết phiên (mặc định; ba mẹ chỉnh được, xem `phutNghi`). */
 export const PHUT_NGHI = PHUT_NGHI_MAC_DINH
@@ -103,8 +108,8 @@ function docKhoa(s: string | null): TienDo | undefined {
     const the: Record<string, The> = {}
     for (const [k, t] of Object.entries(d.the ?? {})) if (t && typeof t === 'object') the[k] = chuanHoaThe(t)
     // Lộ trình tạm cũ đã bỏ: chuyển sang lộ trình mặc định, học lại từ bài 1 (thẻ ôn tập giữ nguyên).
-    if (d.loTrinh === 'tam-thoi') return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, amDaTap: d.amDaTap ?? {}, sachDaDoc: d.sachDaDoc ?? {}, kyNang: chuanHoaKyNang(d.kyNang), loTrinh: MAC_DINH.loTrinh, baiDaXong: 0 }
-    return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, phutTheoNgay: d.phutTheoNgay ?? {}, tapViet: d.tapViet ?? {}, hinhDaBiet: d.hinhDaBiet ?? {}, dauDaQuen: d.dauDaQuen ?? {}, saoMan: d.saoMan ?? {}, amDaTap: d.amDaTap ?? {}, sachDaDoc: d.sachDaDoc ?? {}, kyNang: chuanHoaKyNang(d.kyNang) }
+    if (d.loTrinh === 'tam-thoi') return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, amDaTap: d.amDaTap ?? {}, sachDaDoc: d.sachDaDoc ?? {}, doKho: chuanHoaDoKho(d.doKho), nham: d.nham ?? {}, kyNang: chuanHoaKyNang(d.kyNang), loTrinh: MAC_DINH.loTrinh, baiDaXong: 0 }
+    return { ...MAC_DINH, ...d, ...chuanHoaGio(d), the, phutTheoNgay: d.phutTheoNgay ?? {}, tapViet: d.tapViet ?? {}, hinhDaBiet: d.hinhDaBiet ?? {}, dauDaQuen: d.dauDaQuen ?? {}, saoMan: d.saoMan ?? {}, amDaTap: d.amDaTap ?? {}, sachDaDoc: d.sachDaDoc ?? {}, doKho: chuanHoaDoKho(d.doKho), nham: d.nham ?? {}, kyNang: chuanHoaKyNang(d.kyNang) }
   } catch {
     return undefined
   }
@@ -196,6 +201,16 @@ export function ghiSachDaDoc(id: string): boolean {
   const cu = hienTai.sachDaDoc[id] ?? 0
   ghi({ ...hienTai, sachDaDoc: { ...hienTai.sachDaDoc, [id]: cu + 1 }, sao: hienTai.sao + (cu ? 0 : 1) })
   return !cu
+}
+
+/** Bé chạm nhầm chữ `chon` khi tìm chữ `dich`. */
+export function ghiNham(dich: string, chon: string): void {
+  ghi({ ...hienTai, nham: themNham(hienTai.nham, dich, chon) })
+}
+
+/** Xong một câu nghe rồi chọn chữ: `tuLam` là đúng ngay lần đầu, `canh` là các chữ sai đứng cạnh. */
+export function ghiChonChu(dich: string, canh: string[], tuLam: boolean): void {
+  ghi({ ...hienTai, doKho: themLuot(hienTai.doKho, tuLam), nham: tuLam ? botNham(hienTai.nham, dich, canh) : hienTai.nham })
 }
 
 /** Kỹ năng sống: ba mẹ ghi một lượt làm thật. Trả về cách hoàn lại nếu bấm nhầm. */

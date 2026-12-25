@@ -3,8 +3,9 @@ import { doc, loiKhen, rung } from '../am-thanh.ts'
 import { useCaiDat } from '../logic/cai-dat.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { theDenHan } from '../logic/leitner.ts'
+import { taoCauTuChinh } from '../logic/do-kho.ts'
 import { taoCauHoi, type CauHoi, type MucChu } from '../logic/nghe-tim.ts'
-import { ghiTraLoi, layTienDo } from '../logic/tien-do.ts'
+import { ghiChonChu, ghiNham, ghiTraLoi, layTienDo } from '../logic/tien-do.ts'
 import { KhungMan, mucNhac, NutLoa, nutLui, useGoiY, type Di } from './chung.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
 
@@ -24,11 +25,17 @@ export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean; lui?:
     return [...ds.values()]
   }, [props.dl])
 
-  const soLuaChon = cd.soLuaChon
   const denHan = () => theDenHan(layTienDo().the, Date.now(), 'chu').map((k) => k.slice(4))
+  // Đọc tiến độ lúc tạo câu: số ô và cặp hay nhầm đổi thì áp dụng từ câu kế, không đổi giữa câu.
+  const tao = (tranh?: string): CauHoi => {
+    if (!cd.tuChinhDoKho) return taoCauHoi(kho, cd.soLuaChon, props.phanBiet, Math.random, tranh, denHan())
+    const t = layTienDo()
+    const vung = new Set(Object.entries(t.the).filter(([k, x]) => k.startsWith('chu:') && x.hop >= 3).map(([k]) => k.slice(4)))
+    return taoCauTuChinh(kho, t.doKho.so, props.phanBiet, { nham: t.nham, vung, tranh, denHan: denHan() })
+  }
   const [cau, setCau] = useState(0)
   const [sao, setSao] = useState(0)
-  const [q, setQ] = useState<CauHoi>(() => taoCauHoi(kho, soLuaChon, props.phanBiet, Math.random, undefined, denHan()))
+  const [q, setQ] = useState<CauHoi>(() => tao())
   const [lac, setLac] = useState<string>()
   const [dung, setDung] = useState<string>()
   const { goiY, daGoiY, goi, giu, reset } = useGoiY(cd.choGiay)
@@ -40,16 +47,18 @@ export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean; lui?:
     if (dung) return
     if (m.chu === q.dich.chu) {
       ghiTraLoi(`chu:${q.dich.chu}`, true, Date.now(), mucNhac(goiY, daGoiY))
+      ghiChonChu(q.dich.chu, q.luaChon.filter((x) => x.chu !== q.dich.chu).map((x) => x.chu), !goiY && !daGoiY)
       reset()
       setDung(m.chu)
       setSao((s) => s + 1)
       doc([loiKhen(), m.tenAm]).then(() => {
         setDung(undefined)
         setCau((c) => c + 1)
-        setQ((cu) => taoCauHoi(kho, soLuaChon, props.phanBiet, Math.random, cu.dich.chu, denHan()))
+        setQ((cu) => tao(cu.dich.chu))
       })
     } else {
       setLac(m.chu)
+      ghiNham(q.dich.chu, m.chu)
       rung([30, 40, 30])
       if (!daGoiY) goi(q.dich.chu, ['Chữ này là', q.dich.tenAm, 'Con tìm chữ', q.dich.tenAm])
       else {
@@ -66,7 +75,7 @@ export function NgheTim(props: { dl: DuLieuApp; di: Di; phanBiet: boolean; lui?:
       <KhungMan di={props.di} lui={nutLui(props.lui)} tieuDe="Xong rồi!">
         <section className="hoan-thanh">
           <p className="sao-lon">{'⭐'.repeat(Math.min(sao, 10))}</p>
-          <button type="button" className="nut-chinh" onClick={() => { setCau(0); setSao(0); setQ(taoCauHoi(kho, soLuaChon, props.phanBiet, Math.random, undefined, denHan())) }}><BieuTuong ten="choi-lai" /></button>
+          <button type="button" className="nut-chinh" onClick={() => { setCau(0); setSao(0); setQ(tao()) }}><BieuTuong ten="choi-lai" /></button>
         </section>
       </KhungMan>
     )

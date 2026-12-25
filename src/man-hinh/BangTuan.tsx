@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CacTheChoi } from './ChoiCung.tsx'
 import type { DuLieuApp } from '../du-lieu.ts'
+import { useCaiDat } from '../logic/cai-dat.ts'
 import { tomTatTuan, vanBanTomTat, type NgayHoc } from '../logic/bang-tuan.ts'
 import { layHoSoHienTai } from '../logic/ho-so.ts'
 import { useTienDo } from '../logic/tien-do.ts'
@@ -41,8 +42,9 @@ function CotPhut(props: { ngay: NgayHoc[] }) {
 /** Khu người lớn: tuần này của bé bằng lời dễ hiểu + gợi ý chơi cùng bé. */
 export function BangTuan(props: { dl: DuLieuApp }) {
   const td = useTienDo()
+  const cd = useCaiDat()
   const dsBai = props.dl.loTrinh[td.loTrinh] ?? []
-  const tt = useMemo(() => tomTatTuan(td.phutTheoNgay, td.the, dsBai, td.baiDaXong), [td, dsBai])
+  const tt = useMemo(() => tomTatTuan(td.phutTheoNgay, td.the, dsBai, td.baiDaXong, undefined, undefined, td.nham), [td, dsBai])
   const [daChep, setDaChep] = useState(false)
   const ten = layHoSoHienTai().ten
   const baiGanNhat = dsBai.find((b) => b.bai === Math.max(1, td.baiDaXong))
@@ -66,10 +68,17 @@ export function BangTuan(props: { dl: DuLieuApp }) {
       </div>
       <CotPhut ngay={tt.ngay} />
       {Object.keys(td.sachDaDoc).length > 0 && <p className="ghi-chu-nmo">Từ trước tới nay bé đã tự đọc hết {Object.keys(td.sachDaDoc).length} cuốn trong Sách của con.</p>}
-      <h3>Bé còn hay nhầm</h3>
+      {(tt.nham.length > 0 || tt.cap.length === 0) && <h3>Bé còn hay nhầm</h3>}
       {tt.nham.length
         ? <p className="chu-nham">{tt.nham.map((n) => <span key={n.loai + n.muc} title={`Sai ${n.saiGanDay}/${n.luot} lần gần đây`}>{n.muc}</span>)}</p>
-        : <p className="ghi-chu-nmo">Chưa thấy chữ nào bé nhầm nhiều lần gần đây.</p>}
+        : tt.cap.length === 0 && <p className="ghi-chu-nmo">Chưa thấy chữ nào bé nhầm nhiều lần gần đây.</p>}
+      {tt.cap.length > 0 && (
+        <>
+          <h3>Cặp chữ hay lẫn</h3>
+          <p className="chu-nham">{tt.cap.map((c) => <span key={c.a + c.b}>{c.a} và {c.b}</span>)}</p>
+          {cd.tuChinhDoKho && <p className="ghi-chu-nmo">App đang hay hỏi lại các cặp này khi bé chơi trộn trong Nghe và tìm, Phân biệt chữ.</p>}
+        </>
+      )}
       <h3>Gợi ý chơi cùng bé tuần này</h3>
       <ol className="goi-y-choi">{tt.goiY.map((g) => <li key={g}>{g}</li>)}</ol>
       {baiGanNhat && (
