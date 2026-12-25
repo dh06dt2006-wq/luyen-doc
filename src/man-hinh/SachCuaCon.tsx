@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import '../doc-truyen.css'
 import '../sach-nho.css'
 import { doc, dungDoc, loiKhen, rung } from '../am-thanh.ts'
@@ -8,10 +8,11 @@ import { useCaiDat } from '../logic/cai-dat.ts'
 import { loiChuaMo } from '../logic/lo-trinh.ts'
 import { keSach, type SachNho } from '../logic/sach-nho.ts'
 import { ghiSachDaDoc, useTienDo } from '../logic/tien-do.ts'
-import { gomCum, tachCau } from '../logic/truyen.ts'
+import { cacSachNoi, type SachNoi } from '../logic/sach-noi.ts'
 import { BieuTuong } from './BieuTuong.tsx'
-import { CanhTruyen } from './CanhTruyen.tsx'
 import { KhungMan, type Di } from './chung.tsx'
+import { NgheSach, ThuSach } from './SachNoi.tsx'
+import { TrangSach } from './TrangSach.tsx'
 
 /** Sách của con: kệ sách nhỏ chỉ dùng chữ đã học, bé tự đọc (logic/sach-nho.ts). */
 export function SachCuaCon(props: { dl: DuLieuApp; di: Di }) {
@@ -21,12 +22,37 @@ export function SachCuaCon(props: { dl: DuLieuApp; di: Di }) {
   const traCuu = useMemo(() => taoTraCuu(props.dl.tieng), [props.dl.tieng])
   const ke = useMemo(() => keSach(loTrinh, traCuu, td.baiDaXong, cd.hocTheoLoTrinh), [loTrinh, traCuu, td.baiDaXong, cd.hocTheoLoTrinh])
   const [dangDoc, setDangDoc] = useState<SachNho>()
+  const [dangThu, setDangThu] = useState<SachNho>()
+  const [dangNghe, setDangNghe] = useState<{ noi: SachNoi; choTruoc?: boolean }>()
+  const [sachNoi, setSachNoi] = useState<SachNoi[]>([])
   useEffect(() => () => dungDoc(), [])
+  const oKe = !dangDoc && !dangThu && !dangNghe
+  useEffect(() => { if (oKe) cacSachNoi().then(setSachNoi) }, [oKe])
+  const veKe = () => { dungDoc(); setDangDoc(undefined); setDangThu(undefined); setDangNghe(undefined) }
 
-  if (dangDoc) return <DocSach key={dangDoc.id} sach={dangDoc} di={props.di} ve={() => { dungDoc(); setDangDoc(undefined) }} />
+  if (dangNghe) {
+    const { noi, choTruoc } = dangNghe
+    return <NgheSach noi={noi} choTruoc={choTruoc} di={props.di} ve={veKe} thuLai={() => { setDangNghe(undefined); setDangThu(noi.sach) }} />
+  }
+  if (dangThu) return <ThuSach key={dangThu.id} sach={dangThu} di={props.di} ve={veKe} nghe={(noi) => { setDangThu(undefined); setDangNghe({ noi, choTruoc: true }) }} />
+  if (dangDoc) return <DocSach key={dangDoc.id} sach={dangDoc} di={props.di} ve={veKe} thu={() => { setDangThu(dangDoc); setDangDoc(undefined) }} />
 
   return (
     <KhungMan di={props.di} tieuDe="Sách của con">
+      {sachNoi.length > 0 && (
+        <>
+          <h2 className="sn-ke">🎧 Sách nói của con</h2>
+          <nav className="dt-luoi" aria-label="Sách nói của con">
+            {sachNoi.map((noi) => (
+              <button key={noi.sach.id} type="button" className="dt-bia sn-noi" aria-label={`Nghe con đọc ${noi.sach.ten}`} onClick={() => { rung(); setDangNghe({ noi }) }}>
+                <span className="dt-bia-hinh" aria-hidden>{noi.sach.bia}</span>
+                <span className="dt-bia-ten">{noi.sach.ten}</span>
+              </button>
+            ))}
+          </nav>
+          <h2 className="sn-ke">📗 Sách để đọc</h2>
+        </>
+      )}
       <nav className="dt-luoi" aria-label="Sách của con">
         {ke.map(({ sach, bai, mo }) => mo ? (
           <button key={sach.id} type="button" className={`dt-bia ${td.sachDaDoc[sach.id] ? 'xong' : ''}`}
@@ -48,24 +74,11 @@ export function SachCuaCon(props: { dl: DuLieuApp; di: Di }) {
 }
 
 /** Đọc một cuốn: bé đọc trước, chạm chữ nào nghe chữ đó. App không tự đọc câu. */
-function DocSach(props: { sach: SachNho; di: Di; ve: () => void }) {
+function DocSach(props: { sach: SachNho; di: Di; ve: () => void; thu: () => void }) {
   const { sach } = props
-  const cd = useCaiDat()
   const [so, setSo] = useState(0)
-  const [sang, setSang] = useState<number>()
   const [xong, setXong] = useState<{ lanDau: boolean }>()
-  const lan = useRef(0)
-  const trang = sach.trang[so]
-  const tocDo = Math.min(cd.tocDoDoc, 0.65)
-
-  const docChu = (i: number, chu: string) => {
-    const cuaToi = ++lan.current
-    setSang(i)
-    doc(chu.toLowerCase(), { tocDo }).then(() => { if (cuaToi === lan.current) setSang(undefined) })
-  }
   const toi = (s: number) => {
-    lan.current++
-    setSang(undefined)
     dungDoc()
     rung()
     if (s < 0) return
@@ -89,6 +102,10 @@ function DocSach(props: { sach: SachNho; di: Di; ve: () => void }) {
             <button type="button" className="nut-chinh" aria-label="Đọc lại" onClick={() => { dungDoc(); setXong(undefined); setSo(0) }}><BieuTuong ten="choi-lai" /></button>
             <button type="button" className="nut-chinh" aria-label="Sách khác" onClick={props.ve}>📗</button>
           </div>
+          <button type="button" className="sn-moi" onClick={() => { rung(); doc('Con bấm micro rồi đọc to nhé'); props.thu() }}>
+            <span aria-hidden>🎙️</span>
+            <span>Thu thành sách nói<small>Con đọc to, app giữ lại giọng con</small></span>
+          </button>
         </section>
       </KhungMan>
     )
@@ -97,21 +114,7 @@ function DocSach(props: { sach: SachNho; di: Di; ve: () => void }) {
   const cuoi = so === sach.trang.length - 1
   return (
     <KhungMan {...khung} lop="man-doc-truyen">
-      <section key={so} className="dt-trang sn-trang">
-        <CanhTruyen truyen={sach} trang={trang} khiCham={() => { lan.current++; setSang(undefined) }} />
-        <p className="sn-cau">
-          {trang.cau.flatMap((c) => gomCum(tachCau(c))).map(({ truoc, m, sau }, i) => {
-            const chu = m.loai === 'chu' ? m.chu : m.tu
-            return (
-              <span key={i} className="dt-cum">
-                {truoc && <span className="dt-dau-cau">{truoc}</span>}
-                <button type="button" className={`dt-tu ${sang === i ? 'sang' : ''}`} onClick={() => docChu(i, chu)}>{chu}</button>
-                {sau && <span className="dt-dau-cau">{sau}</span>}
-              </span>
-            )
-          })}
-        </p>
-      </section>
+      <TrangSach key={so} sach={sach} so={so} />
       <span className="dt-so-trang" aria-label={`Trang ${so + 1} trên ${sach.trang.length}`}>
         {sach.trang.map((_, i) => <i key={i} className={i === so ? 'dang' : ''} />)}
       </span>

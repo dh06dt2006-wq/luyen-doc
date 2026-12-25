@@ -3,6 +3,8 @@ import { VoCuaBe } from './VoCuaBe.tsx'
 import { ChuyenMay } from './ChuyenMay.tsx'
 import { NhacGioHoc } from './NhacGioHoc.tsx'
 import { CaiDatKyNang } from './CaiDatKyNang.tsx'
+import { SachNoiChoBaMe } from './SachNoi.tsx'
+import { xoaSachNoiCuaBe } from '../logic/sach-noi.ts'
 import { BangTuan } from './BangTuan.tsx'
 import { DanhSachGiayKhen } from './HanhTrinh.tsx'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -31,6 +33,7 @@ const NHOM = [
     { id: 'tuan', hinh: '📅', mau: 'troi', ten: 'Tuần này của bé' },
     { id: 'bao-cao', hinh: '📊', mau: 'la', ten: 'Tiến độ và báo cáo' },
     { id: 'vo', hinh: '✍️', mau: 'hong', ten: 'Vở tập viết của bé' },
+    { id: 'sach-noi', hinh: '🎧', mau: 'duong', ten: 'Sách nói của bé' },
     { id: 'giay-khen', hinh: '🏅', mau: 'vang', ten: 'Giấy khen' },
   ],
   [
@@ -71,6 +74,7 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
       'khoa-man': () => <HuongDanKhoa />,
       'bao-cao': () => <BaoCao dl={dl} di={props.di} />,
       vo: () => <TrangVo />,
+      'sach-noi': () => <SachNoiChoBaMe />,
       'giay-khen': () => (
         <>
           <p>Mỗi chủ đề bé học xong có một giấy khen. Bấm để in (trên iPhone/iPad chọn Chia sẻ → In, hoặc lưu PDF).</p>
@@ -130,7 +134,7 @@ function CacHoSo() {
               {h.id === hien.id && <span className="dau-chon" aria-hidden><BieuTuong ten="xong" /></span>}
             </button>
             {h.id !== 'hs-mac-dinh' && (
-              <button type="button" className="nut-xoa" onClick={() => { if (confirm(`Xoá hồ sơ ${h.ten}? Tiến độ của bé cũng mất.`)) { xoaHoSo(h.id); veLai((n) => n + 1) } }}>Xoá</button>
+              <button type="button" className="nut-xoa" onClick={() => { if (confirm(`Xoá hồ sơ ${h.ten}? Tiến độ và sách nói của bé cũng mất.`)) { xoaHoSo(h.id); xoaSachNoiCuaBe(h.id).catch(() => {}); veLai((n) => n + 1) } }}>Xoá</button>
             )}
           </div>
         ))}

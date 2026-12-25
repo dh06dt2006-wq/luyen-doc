@@ -34,6 +34,7 @@ const so1 = Array.from({ length: MAX }, (_, i) => i + 1)
 const CAU_LE = [
   // Sách của con
   'Con có sách để tự đọc', 'Con tự đọc nhé', 'Chữ nào khó thì con chạm vào', 'Con tự đọc hết cuốn sách rồi',
+  'Con bấm micro rồi đọc to nhé', 'Con làm xong một cuốn sách nói rồi', 'Sách nói của con',
   'Luyện Đọc', 'Con chọn một ô để học nhé', 'Bài mới', 'Bảng số', 'Con được', 'Mình học thêm nhé', 'Con đã gặp', 'Hôm nay mình bắt đầu nhé',
   'Con bắn chữ', 'Con bắn', 'Con tìm tiếng', 'Tiếng', 'có vần', 'không có vần', 'không dấu', 'không có âm đầu',
   'Đổi âm đầu', 'Đổi vần', 'Đổi dấu', 'Cái này chưa mở', 'Con làm xong cái trước nhé',

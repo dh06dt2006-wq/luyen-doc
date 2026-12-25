@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
  * ăn theo màu chữ của nút, giống nhau trên mọi máy. Emoji chỉ còn dùng cho nội dung bé học và
  * hình của từng trò.
  */
-export type TenBieuTuong = 'nha' | 'loa' | 'tiep' | 'lui' | 'toi' | 'choi-lai' | 'doi' | 'mic' | 'khoa' | 'mo-khoa' | 'cai-dat' | 'dong' | 'xong'
+export type TenBieuTuong = 'nha' | 'loa' | 'tiep' | 'lui' | 'toi' | 'choi-lai' | 'doi' | 'mic' | 'khoa' | 'mo-khoa' | 'cai-dat' | 'dong' | 'dung' | 'xong'
 
 const HINH: Record<TenBieuTuong, ReactNode> = {
   nha: <><path d="M3.4 11.4 12 4l8.6 7.4" /><path d="M5.8 9.8V19a1.2 1.2 0 0 0 1.2 1.2h10a1.2 1.2 0 0 0 1.2-1.2V9.8" /><path d="M9.8 20v-5.2h4.4V20" /></>,
@@ -20,6 +20,7 @@ const HINH: Record<TenBieuTuong, ReactNode> = {
   'mo-khoa': <><rect x="5.4" y="10.6" width="13.2" height="9.6" rx="2.4" /><path d="M8.2 10.4V7.4a3.8 3.8 0 0 1 7.3-1.5" /></>,
   'cai-dat': <><circle cx="12" cy="12" r="3" /><path d="M12 3.2v2.4M12 18.4v2.4M3.2 12h2.4M18.4 12h2.4M5.8 5.8l1.7 1.7M16.5 16.5l1.7 1.7M5.8 18.2l1.7-1.7M16.5 7.5l1.7-1.7" /><circle cx="12" cy="12" r="6.4" /></>,
   dong: <path d="m6.4 6.4 11.2 11.2M17.6 6.4 6.4 17.6" />,
+  dung: <><rect x="6.4" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none" /><rect x="13.6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none" /></>,
   xong: <path d="m5 12.8 4.6 4.6L19 7.4" />,
 }
 
