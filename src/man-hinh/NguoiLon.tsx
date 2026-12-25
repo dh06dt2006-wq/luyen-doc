@@ -375,18 +375,28 @@ function CaiDatGioHoc() {
 
 function CaiDatBai() {
   const cd = useCaiDat()
+  const td = useTienDo()
   const dat = datCaiDat
   return (
     <>
     <h2>Cách học</h2>
     <div className="nhom-cai-dat">
       <div className="hang-cai-dat">
-        <label htmlFor="cd-solua">Số lựa chọn</label>
+        <label htmlFor="cd-tuchinh">Nghe và chọn chữ</label>
+        <select id="cd-tuchinh" value={cd.tuChinhDoKho ? 0 : cd.soLuaChon}
+          onChange={(e) => { const n = Number(e.target.value); dat(n ? { tuChinhDoKho: false, soLuaChon: n as 2 | 4 | 6 } : { tuChinhDoKho: true }) }}>
+          <option value={0}>Tự động</option>
+          {[2, 4, 6].map((n) => <option key={n} value={n}>{n} ô</option>)}
+        </select>
+      </div>
+      <p className="ghi-chu-nmo">Tự động: bé tự làm đúng từ 8 trên 10 lượt thì thêm ô, sai nhiều thì bớt, và hay hỏi lại cặp chữ bé nhầm. {cd.tuChinhDoKho ? `Bé đang ở mức ${td.doKho.so} ô.` : ''}</p>
+      <div className="hang-cai-dat">
+        <label htmlFor="cd-solua">Số hình trong bài học</label>
         <select id="cd-solua" value={cd.soLuaChon} onChange={(e) => dat({ soLuaChon: Number(e.target.value) as 2 | 4 | 6 })}>
           {[2, 4, 6].map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
       </div>
-      <p className="ghi-chu-nmo">Bắt đầu 2, tăng dần khi bé thuần.</p>
+      <p className="ghi-chu-nmo">Dùng cho Tìm hình, Nối chữ với hình và Trò chơi âm. Bắt đầu 2, tăng dần khi bé thuần.</p>
       <div className="hang-cai-dat">
         <label htmlFor="cd-muctieu">Mục tiêu mỗi ngày</label>
         <select id="cd-muctieu" value={cd.mucTieuPhut} onChange={(e) => dat({ mucTieuPhut: Number(e.target.value) as 5 | 10 | 15 | 20 })}>
