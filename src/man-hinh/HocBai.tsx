@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { doc, dungDoc, loiKhen, rung } from '../am-thanh.ts'
 import { useCaiDat } from '../logic/cai-dat.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
@@ -283,24 +283,26 @@ function NoiTuHinh(props: { ds: TuCoHinh[]; xong: () => void; choGiay: number; c
     }
   }
   return (
-    <section className="hai-cot">
+    <section>
       <div className="dong-hoi"><NutLoa noiDung={loiHoi} /></div>
-      <div className="cot">
-        {props.ds.map((t) => (
-          <button key={t.tu} type="button" aria-pressed={chonTu === t.tu} disabled={daNoi.has(t.tu)}
-            className={`the-tu chi-chu ${chonTu === t.tu ? 'dang-chon' : ''} ${daNoi.has(t.tu) ? 'dung' : ''}`}
-            onClick={() => chon(t)}>
-            <span className="chu-tu">{t.tu}</span>
-          </button>
-        ))}
-      </div>
-      <div className="cot">
-        {hinh.map((t) => (
-          <button key={t.tu} type="button" aria-label={`Hình ${t.tu}`} onClick={() => chamHinh(t)}
-            className={`o-hinh ${daNoi.has(t.tu) ? 'dung' : ''} ${goiY === t.tu ? 'goi-y' : ''}`}>
-            <AnhTu tu={t.tu} emoji={t.hinh} />
-          </button>
-        ))}
+      <div className="hai-cot" style={{ '--so-hang': props.ds.length } as CSSProperties}>
+        <div className="cot">
+          {props.ds.map((t) => (
+            <button key={t.tu} type="button" aria-pressed={chonTu === t.tu} disabled={daNoi.has(t.tu)}
+              className={`the-tu chi-chu ${chonTu === t.tu ? 'dang-chon' : ''} ${daNoi.has(t.tu) ? 'dung' : ''}`}
+              onClick={() => chon(t)}>
+              <span className="chu-tu">{t.tu}</span>
+            </button>
+          ))}
+        </div>
+        <div className="cot">
+          {hinh.map((t) => (
+            <button key={t.tu} type="button" aria-label={`Hình ${t.tu}`} onClick={() => chamHinh(t)}
+              className={`o-hinh ${daNoi.has(t.tu) ? 'dung' : ''} ${goiY === t.tu ? 'goi-y' : ''}`}>
+              <AnhTu tu={t.tu} emoji={t.hinh} />
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   )
