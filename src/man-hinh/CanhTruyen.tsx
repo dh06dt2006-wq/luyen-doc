@@ -7,7 +7,7 @@ import { hinhTrongCanh, type TrangTruyen, type Truyen } from '../logic/truyen.ts
  * Tranh lớn đầu trang truyện: chạm vào từng hình để nghe rõ đó là ai, là cái gì,
  * và hiện tên dưới hình. Đặt `key` theo số trang để sang trang thì ẩn tên lại.
  */
-export function CanhTruyen(props: { truyen: Truyen; trang: TrangTruyen; lop?: string; khiCham?: () => void }) {
+export function CanhTruyen(props: { truyen: Pick<Truyen, 'trang' | 'tenCanh'>; trang: TrangTruyen; lop?: string; khiCham?: () => void }) {
   const [sang, setSang] = useState<number>()
   const [daCham, setDaCham] = useState<Set<number>>(new Set())
   const lan = useRef(0)

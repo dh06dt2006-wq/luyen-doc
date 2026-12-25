@@ -9,6 +9,8 @@ import { soCanOn, TOI_DA_ON } from '../logic/on-tap.ts'
 import { muaQua, GIA_QUA, useTienDo } from '../logic/tien-do.ts'
 import { NutTieuDe, type Di } from './chung.tsx'
 import type { DuLieuApp } from '../du-lieu.ts'
+import { taoTraCuu } from '../engine/noi-dung.ts'
+import { keSach, sachMoi } from '../logic/sach-nho.ts'
 import { keViec } from '../logic/ke-viec.ts'
 import { loiHomNay, viecHomNay } from '../logic/hom-nay.ts'
 import { BieuTuong } from './BieuTuong.tsx'
@@ -17,6 +19,7 @@ import { HopThoai } from './HopThoai.tsx'
 const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
   { man: 'hanh-trinh', bieuTuong: '🗺️', ten: 'Hành trình', mau: 'var(--o-do)' },
   { man: 'doc-truyen', bieuTuong: '📚', ten: 'Đọc truyện', mau: 'var(--o-bac-ha)' },
+  { man: 'sach-nho', bieuTuong: '📗', ten: 'Sách của con', mau: 'var(--o-la)' },
   { man: 'chu-cai', bieuTuong: '🔤', ten: 'Chữ cái', mau: 'var(--o-cam)' },
   { man: 'phat-am', bieuTuong: '👄', ten: 'Tập phát âm', mau: 'var(--o-hong)' },
   { man: 'so-dem', bieuTuong: '🔢', ten: 'Số đếm', mau: 'var(--o-la)' },
@@ -42,7 +45,9 @@ export function TrangChu(props: { di: Di; dl: DuLieuApp }) {
   const canOn = soCanOn(td.the, Date.now())
   const [xemHet, setXemHet] = useState(false)
   const dsBai = props.dl.loTrinh[td.loTrinh] ?? Object.values(props.dl.loTrinh)[0] ?? []
-  const ke = useMemo(() => keViec({ dsBai, baiDaXong: td.baiDaXong, soCanOn: canOn, ngay: new Date() }), [dsBai, td.baiDaXong, canOn])
+  const traCuu = useMemo(() => taoTraCuu(props.dl.tieng), [props.dl.tieng])
+  const sach = useMemo(() => sachMoi(keSach(dsBai, traCuu, td.baiDaXong, true), td.sachDaDoc)?.ten, [dsBai, traCuu, td.baiDaXong, td.sachDaDoc])
+  const ke = useMemo(() => keViec({ dsBai, baiDaXong: td.baiDaXong, soCanOn: canOn, ngay: new Date(), sachMoi: sach }), [dsBai, td.baiDaXong, canOn, sach])
   const dungKe = cd.keViec && !xemHet
   const viec = viecHomNay(td.the, td.phutTheoNgay)
   const tenAm = (c: string) => props.dl.amDau.find((a) => a.am === c)?.tenDoc || props.dl.chuCai.find((x) => x.chu === c)?.tenAm || c

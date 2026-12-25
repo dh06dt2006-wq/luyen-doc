@@ -11,6 +11,7 @@ export type HuongDan = { hinh?: string; loi: string[] }
 export const HUONG_DAN: Record<string, HuongDan> = {
   'Hành trình': { hinh: '🗺️', loi: ['Con chạm vào chỗ bạn nhỏ đang đứng để học tiếp nhé'] },
   'Đọc truyện': { hinh: '📚', loi: ['Con chọn một loại truyện nhé'] },
+  'Sách của con': { hinh: '📗', loi: ['Con chọn một cuốn sách để tự đọc nhé'] },
   'Chữ cái': { hinh: '🔤', loi: ['Con chạm vào một chữ để nghe đọc nhé'] },
   'Số đếm': { hinh: '🔢', loi: ['Con chạm vào một số để nghe đọc nhé'] },
   'Đếm hình': { hinh: '🌸', loi: ['Con đếm từ trái qua phải', 'từ trên xuống dưới nhé'] },

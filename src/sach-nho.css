@@ -1,0 +1,19 @@
+/* Sách của con: tranh trên, một câu chữ to dưới. */
+.sn-khoa { opacity: 0.55; box-shadow: none; }
+.sn-khoa .dt-bia-hinh { filter: grayscale(1); }
+.sn-khoa .dt-bia-ten { font-size: 18px; }
+.sn-trang { gap: 28px; }
+.sn-cau {
+  margin: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; row-gap: 8px;
+  font-size: clamp(38px, 8.5vw, 84px); line-height: 1.4; text-align: center;
+}
+.sn-bia-to { margin: 0; font-size: clamp(64px, 18vw, 130px); line-height: 1.2; }
+/* Lời mời ở cuối bài học */
+.sn-moi {
+  display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-radius: 22px; text-align: left;
+  border: var(--net) solid var(--vien); background: var(--the); box-shadow: var(--bong); font-size: 22px; font-weight: 700;
+}
+.sn-moi > span:first-child { font-size: 38px; line-height: 1; }
+.sn-moi small { display: block; font-size: 15px; font-weight: 400; color: var(--chu-phu); }
+.man .dt-het { text-align: center; }
+.sn-trang .dt-canh { font-size: clamp(76px, 20vw, 170px); }
