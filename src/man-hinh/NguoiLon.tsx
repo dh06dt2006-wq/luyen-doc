@@ -6,6 +6,7 @@ import { CaiDatKyNang } from './CaiDatKyNang.tsx'
 import { SachNoiChoBaMe } from './SachNoi.tsx'
 import { xoaSachNoiCuaBe } from '../logic/sach-noi.ts'
 import { QuayNguoiThan } from './NguoiThan.tsx'
+import { ThuNgheCau } from './ThuNgheCau.tsx'
 import { BangTuan } from './BangTuan.tsx'
 import { DanhSachGiayKhen } from './HanhTrinh.tsx'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -50,6 +51,7 @@ const NHOM = [
   [
     { id: 'anh', hinh: '🖼️', mau: 'bac-ha', ten: 'Ảnh thật cho từ khoá' },
     { id: 'may', hinh: '📲', mau: 'duong', ten: 'Bé học trên nhiều máy' },
+    { id: 'thu-nghe', hinh: '🧪', mau: 'vang', ten: 'Bản thử: nghe bé đọc cả câu' },
     { id: 'du-lieu', hinh: '🗂️', mau: 'cam', ten: 'Dữ liệu và thử ghép' },
   ],
 ] as const
@@ -71,6 +73,7 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
       'ky-nang': () => <CaiDatKyNang />,
       giong: () => <CaiDatGiongDoc />,
       'nguoi-than': () => <QuayNguoiThan dl={dl} />,
+      'thu-nghe': () => <ThuNgheCau dl={dl} />,
       'gio-hoc': () => <CaiDatGioHoc />,
       'nhac-gio': () => <NhacGioHoc />,
       'bong-bong': () => <CaiDatBongBong />,
