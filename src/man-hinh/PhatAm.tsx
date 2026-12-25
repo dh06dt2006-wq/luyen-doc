@@ -7,9 +7,11 @@ import {
   type AmTap, type BaiHoi, type Dang, type TiengDanhVan,
 } from '../logic/phat-am.ts'
 import { ghiAmDaTap, useTienDo } from '../logic/tien-do.ts'
+import { khoaCuaAm, khoaCuaTieng, useCacDoan, useDoan } from '../logic/nguoi-than.ts'
 import { BieuTuong } from './BieuTuong.tsx'
 import { KhungMan, type Di } from './chung.tsx'
 import { KhuonMat } from './KhuonMat.tsx'
+import { VideoNguoiThan } from './NguoiThan.tsx'
 
 type Man = { ten: 'chon' } | { ten: 'hoi'; bai: BaiHoi } | { ten: 'am'; i: number }
 
@@ -73,13 +75,18 @@ function useKhauHinh() {
   return { dang, chay, dat: (d: Dang) => { xoa(); setDang(d) } }
 }
 
-type CachXem = 'thang' | 'nghieng' | 'guong'
+/** 'nguoi-than': video người thân nói mẫu, chỉ có khi ba mẹ đã quay cho đúng âm hay tiếng đang xem. */
+type CachXem = 'nguoi-than' | 'thang' | 'nghieng' | 'guong'
 
 function MotAm(props: { dl: DuLieuApp; di: Di; am: AmTap; ve: () => void; ke?: () => void }) {
   const { am } = props
   const { dang, chay, dat } = useKhauHinh()
-  const [cach, setCach] = useState<CachXem>('thang')
+  const [cach, setCach] = useState<CachXem>('nguoi-than')
   const [tieng, setTieng] = useState<TiengDanhVan>()
+  const coDoan = useCacDoan()
+  const khoa = tieng ? khoaCuaTieng(tieng.t.tieng) : khoaCuaAm(am.chu)
+  const video = useDoan(coDoan.has(khoa) ? khoa : undefined)
+  const xem = cach === 'nguoi-than' && !video ? 'thang' : cach
   const [nhipDangDoc, setNhip] = useState<number>()
   const [xong, setXong] = useState(false)
   const luot = useRef(0)
@@ -117,11 +124,12 @@ function MotAm(props: { dl: DuLieuApp; di: Di; am: AmTap; ve: () => void; ke?: (
     <KhungMan di={props.di} tieuDe={`Âm ${am.doc}`} lui={{ nhan: 'Chọn âm khác', ve: props.ve }} huongDan={{ hinh: '👄', loi: ['Con nhìn miệng rồi nói theo nhé'] }}>
       <div className="pa-man">
         <div className="pa-hinh">
-          <CacHinh dang={dang} cach={cach} taiTruoc={taiTruoc} cham={nghe} />
+          <CacHinh dang={dang} cach={xem} video={video} taiTruoc={taiTruoc} cham={nghe} />
           <div className="bt-cach pa-cach" role="group" aria-label="Cách nhìn">
-            <button type="button" className="pa-chi-hep" aria-pressed={cach === 'thang'} onClick={() => doiCach('thang')}>Khuôn mặt</button>
-            <button type="button" aria-pressed={cach === 'nghieng' || (rong && cach === 'thang')} onClick={() => doiCach('nghieng')}>Thấy lưỡi</button>
-            <button type="button" aria-pressed={cach === 'guong'} onClick={() => doiCach('guong')}>Soi gương</button>
+            {video && <button type="button" aria-pressed={xem === 'nguoi-than'} onClick={() => doiCach('nguoi-than')}>Người thân</button>}
+            <button type="button" className={video ? undefined : 'pa-chi-hep'} aria-pressed={xem === 'thang'} onClick={() => doiCach('thang')}>Khuôn mặt</button>
+            <button type="button" aria-pressed={xem === 'nghieng' || (rong && !video && xem === 'thang')} onClick={() => doiCach('nghieng')}>Thấy lưỡi</button>
+            <button type="button" aria-pressed={xem === 'guong'} onClick={() => doiCach('guong')}>Soi gương</button>
           </div>
         </div>
         <div className="pa-ben">
@@ -178,7 +186,7 @@ const theoDoiRong = (f: () => void) => { const m = matchMedia(RONG); m.addEventL
 const useRong = () => useSyncExternalStore(theoDoiRong, () => matchMedia(RONG).matches)
 
 /** Điện thoại: một hình, đổi bằng nút. Màn rộng: khuôn mặt luôn hiện, bên cạnh là hình thấy lưỡi hoặc gương. */
-function CacHinh(props: { dang: Dang; cach: CachXem; taiTruoc: readonly Dang[]; cham: () => void }) {
+function CacHinh(props: { dang: Dang; cach: CachXem; video?: string; taiTruoc: readonly Dang[]; cham: () => void }) {
   const rong = useRong()
   const { cach } = props
   const nghieng = cach === 'nghieng' || (rong && cach !== 'guong')
@@ -189,7 +197,7 @@ function CacHinh(props: { dang: Dang; cach: CachXem; taiTruoc: readonly Dang[]; 
   )
   return (
     <div className="pa-cac-hinh">
-      {(rong || cach !== 'nghieng') && nut('front')}
+      {cach === 'nguoi-than' && props.video ? <VideoNguoiThan url={props.video} /> : (rong || cach !== 'nghieng') && nut('front')}
       {nghieng && nut('side')}
       {cach === 'guong' && <Guong />}
     </div>
