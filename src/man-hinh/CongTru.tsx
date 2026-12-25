@@ -3,7 +3,7 @@ import { doc, loiKhen, rung } from '../am-thanh.ts'
 import { docSo } from '../logic/doc-so.ts'
 import {
   cacLuaChon, cacPhanDem, doVatTiep, LOI_PHAN_KE, LOI_PHAN_NAY, loiChamSai, loiCo, loiHoiDem, loiPhepTinh, loiThemBot,
-  loiThuTu, nhipDem, phamViDaLuu, taoPhepTinh,
+  loiBangMay, loiDaBot, loiPhepNgan, loiThuTu, nhipDem, phamViDaLuu, taoPhepTinh,
   type Dau, type DoVat, type PhamVi, type PhepTinh,
 } from '../logic/dem-hinh.ts'
 import { HoanThanh, KhungMan, type Di } from './chung.tsx'
@@ -40,8 +40,6 @@ const CHU_DEM: Record<Dau, string[]> = {
   '+': ['Đếm phần đầu', 'Đếm phần thêm', 'Đếm tất cả'],
   '-': ['Đếm tất cả', 'Đếm phần bớt đi', 'Đếm phần còn lại'],
 }
-
-const hoiBangMay = (p: PhepTinh) => `${docSo(p.a)} ${p.dau === '+' ? 'cộng' : 'trừ'} ${docSo(p.b)} bằng mấy?`
 
 /**
  * Cộng trừ bằng hình, đi từng bước để bé thấy phép tính "làm" gì:
@@ -94,7 +92,7 @@ export function CongTru(props: { di: Di; nav: ReactNode }) {
   const phanDang = demXong ? undefined : phan.find((x) => ke < x.den)
 
   /** Lời nói ngay khi vừa đếm xong bước này. */
-  const loiXongBuoc = buoc === 0 ? loiCo(p.a, vat) : buoc === 1 ? loiThemBot(p, vat) : hoiBangMay(p)
+  const loiXongBuoc = buoc === 0 ? loiCo(p.a, vat) : buoc === 1 ? loiThemBot(p, vat) : loiBangMay(p)
 
   const tiep = () => {
     rung()
@@ -112,7 +110,7 @@ export function CongTru(props: { di: Di; nav: ReactNode }) {
   const chamVat = (i: number) => {
     if (xong) return
     if (i >= dau && i < ke) { doc(docSo(i - dau + 1)); return }
-    if (p.dau === '-' && buoc >= 2 && i >= p.kq) { doc(`${vat.ten[0].toUpperCase()}${vat.ten.slice(1)} này bớt đi rồi`); return }
+    if (p.dau === '-' && buoc >= 2 && i >= p.kq) { doc(loiDaBot(vat)); return }
     if (!phanDang) { doc(vat.ten); return }
     if (i !== ke) {
       batNhac()
@@ -159,8 +157,8 @@ export function CongTru(props: { di: Di; nav: ReactNode }) {
 
   const docPhep = () => {
     if (xong) doc(loiPhepTinh(p))
-    else if (buoc >= 2) doc(hoiBangMay(p))
-    else if (buoc === 1) doc(`${docSo(p.a)} ${p.dau === '+' ? 'cộng' : 'trừ'} ${docSo(p.b)}`)
+    else if (buoc >= 2) doc(loiBangMay(p))
+    else if (buoc === 1) doc(loiPhepNgan(p))
     else doc(docSo(p.a))
   }
 

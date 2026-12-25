@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { DuLieuApp } from '../du-lieu.ts'
+import type { KhoHinh } from '../engine/nhin-hinh.ts'
 import { catMp3 } from '../lib/cat-mp3.ts'
 import { giaHan } from '../lib/ma-pin.ts'
 import { giaiMa } from '../lib/thu-micro.ts'
@@ -7,6 +8,7 @@ import { vungCoTieng } from '../lib/xu-ly-am.ts'
 import { lapDanhSachThu } from '../logic/danh-sach-thu.ts'
 import { daThu, layBanThu, luuThuAm, soBanThu, theoDoiKho, thuAmNgay, xoaThuAm } from '../logic/kho-thu-am.ts'
 import { apDungNhap, tatCaNhap } from '../logic/noi-dung-nhap.ts'
+import { taiKhoHinh } from '../logic/nhin-hinh.ts'
 import { chayHang, goiFpt, layKhoaFpt, luuKhoaFpt, timChuThieu, uocTinhUSD, xoaKhoaFpt } from '../logic/tao-giong.ts'
 import { boThieu, cacCauThieu } from '../logic/thieu-giong.ts'
 import { useTienDo } from '../logic/tien-do.ts'
@@ -27,13 +29,21 @@ function useSoCham(): number {
   return cham
 }
 
+/** Kho của trò Nhìn hình (file riêng); chưa tải được thì tạm thiếu nhóm đó. */
+export function useKhoHinh(): KhoHinh | undefined {
+  const [kho, setKho] = useState<KhoHinh>()
+  useEffect(() => { taiKhoHinh().then(setKho, () => {}) }, [])
+  return kho
+}
+
 /** Các nhóm từ, câu chưa có bản thu (tự tính lại khi kho bản thu thay đổi). */
 export function useChuThieu(dl: DuLieuApp) {
   const so = useSoCham()
   const loTrinh = useTienDo().loTrinh
   const [lan, setLan] = useState(0)
   // Danh sách đầy đủ chỉ lập một lần; kho đổi (nhập gói, đang tạo) thì chỉ lọc lại cho nhẹ.
-  const canCo = useMemo(() => lapDanhSachThu(dlKemNhap(dl), loTrinh), [dl, loTrinh])
+  const khoHinh = useKhoHinh()
+  const canCo = useMemo(() => lapDanhSachThu(dlKemNhap(dl), loTrinh, khoHinh), [dl, loTrinh, khoHinh])
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const nhom = useMemo(() => timChuThieu(canCo, daThu, cacCauThieu()), [canCo, so, lan])
   return { nhom, tinhLai: () => setLan((x) => x + 1) }

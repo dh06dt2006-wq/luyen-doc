@@ -4,7 +4,7 @@ import { doc, loiKhen, rung } from '../am-thanh.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { useCaiDat } from '../logic/cai-dat.ts'
 import { useTienDo } from '../logic/tien-do.ts'
-import { amDeChoi, khoHinhAm, loiHoi, taoCauAm, THU_TU_LOAI, toChuTranh, type CauAm, type HinhAm, type LoaiCau } from '../logic/tro-am.ts'
+import { amDeChoi, khoHinhAm, loiHoi, nhipTranh, taoCauAm, THU_TU_LOAI, toChuTranh, type CauAm, type HinhAm, type LoaiCau } from '../logic/tro-am.ts'
 import { ChoDocLai } from './ChoDocLai.tsx'
 import { AnhTu, KhungMan, NutLoa, nutLui, useGoiY, type Di } from './chung.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
@@ -65,7 +65,7 @@ export function TroAm(props: { dl: DuLieuApp; di: Di; lui?: () => void }) {
   /** Đọc câu hỏi, sáng tranh đang được gọi tên. */
   const docHoi = () => {
     if (!q) return
-    doc(hoi, { khiDocNhip: (i) => setDangDoc(i === 0 ? (q.loai === 'cung-van' ? -1 : undefined) : i - 1) })
+    doc(hoi, { khiDocNhip: (i) => setDangDoc(i < nhipTranh(q.loai) ? (q.loai === 'cung-van' ? -1 : undefined) : i - nhipTranh(q.loai)) })
       .finally(() => setDangDoc(undefined))
   }
   useEffect(() => { docHoi() }, [q])

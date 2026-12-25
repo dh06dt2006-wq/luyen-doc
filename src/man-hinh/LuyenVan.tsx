@@ -157,7 +157,7 @@ export function ThangChu(props: { dl: DuLieuApp; di: Di; lui?: () => void }) {
   const dich = thang[bac] as Tieng | undefined
   const luaChon = useMemo(() => (hienTai && dich ? luaChonBac(hienTai, dich, ds) : []), [hienTai, dich, ds])
   const phan = hienTai && dich ? phanKhac(hienTai, dich) : undefined
-  const loiDe = dich && phan ? [LOI_DOI[phan], `${hienTai.tieng} thành ${dich.tieng}`] : []
+  const loiDe = dich && phan ? [LOI_DOI[phan], hienTai.tieng, 'đổi thành', dich.tieng] : []
   useEffect(() => { if (loiDe.length) doc(loiDe) }, [bac, thang]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const tieuDe = 'Thang chữ'

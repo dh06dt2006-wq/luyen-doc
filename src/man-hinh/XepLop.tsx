@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { doc } from '../am-thanh.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
+import { docSo } from '../logic/doc-so.ts'
 import { chuaDonVi } from '../logic/mo-khoa.ts'
 import { datBaiDaXong, layTienDo } from '../logic/tien-do.ts'
 import { tachTieng } from '../engine/noi-dung.ts'
@@ -36,7 +37,7 @@ export function XepLop(props: { dl: DuLieuApp; di: Di }) {
   }, [bai, props.dl])
 
   const biet = () => {
-    doc(['Bài', String(bai?.bai ?? iBai + 1), 'biết rồi'])
+    doc(['Bài', docSo(bai?.bai ?? iBai + 1), 'biết rồi'])
     if (iBai + 1 < dsBai.length) setIBai(iBai + 1)
     else ketLuan(dsBai.length)
   }
@@ -49,7 +50,7 @@ export function XepLop(props: { dl: DuLieuApp; di: Di }) {
     const deNghi = Math.max(0, dsBai[viTriChuaBietDauTien - 1]?.bai ?? 0)
     setDaKetLuan(deNghi)
     datBaiDaXong(deNghi)
-    doc(['Bé bắt đầu từ bài', String(deNghi + 1)])
+    doc(['Bé bắt đầu từ bài', docSo(deNghi + 1)])
   }
 
   if (daKetLuan !== undefined) {

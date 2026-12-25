@@ -18,7 +18,18 @@ export const layKhoaFpt = () => localStorage.getItem(KHOA) ?? ''
 export const luuKhoaFpt = (k: string) => localStorage.setItem(KHOA, k.trim())
 export const xoaKhoaFpt = () => localStorage.removeItem(KHOA)
 
-const TEN_CHU: Record<string, string> = { ă: 'á', â: 'ớ', k: 'cờ', q: 'cu', i: 'y' }
+const TEN_CHU: Record<string, string> = { ă: 'á', â: 'ớ', k: 'cờ', q: 'cu', i: 'y', qu: 'quờ' }
+
+/** Vần/tiếng kết thúc bằng c, ch, p, t mà chưa có dấu: đọc như thanh sắc (ac → ác). */
+function themSac(c: string): string {
+  const roi = c.normalize('NFD')
+  if (!/(ch|[cpt])$/.test(c) || /[\u0300\u0301\u0303\u0309\u0323]/.test(roi)) return c
+  return roi.replace(/([aeiouy][\u0302\u0306\u031b]?)(ch|[cpt])$/, '$1\u0301$2').normalize('NFC')
+}
+
+const PHU_AM = /^([bcdđghlmnprstvx]|[ckpt]h|gh|gi|nh|ngh?|tr)$/
+/** Chữ, vần nhắc tên trong câu: "h" → "hờ", "ng" → "ngờ", "ac" → "ác". */
+const tenTrongCau = (x: string) => TEN_CHU[x] ?? (PHU_AM.test(x) ? `${x}ờ` : themSac(x))
 
 /**
  * Chữ gửi cho FPT, viết sao cho máy đọc đúng cách đánh vần:
@@ -29,9 +40,11 @@ const TEN_CHU: Record<string, string> = { ă: 'á', â: 'ớ', k: 'cờ', q: 'cu
 export function vanBanDoc(chu: string): string {
   const c = chu.normalize('NFC').trim()
   if (LOI_NOI_TIEP.has(c)) return `${c},` // còn đọc tiếp, không hạ giọng
-  // "Chữ h": đọc tên âm như trong bài (hờ), không đọc kiểu "hát".
-  const am = /^(chữ) ([\p{L}])$/iu.exec(c)
-  if (am) return `${am[1]} ${TEN_CHU[am[2]] ?? (/[aeiouyêôơư]/.test(am[2]) ? am[2] : `${am[2]}ờ`)}.`
+  // "Chữ h", "Chữ ph, tr", "Vần ac": đọc tên âm như trong bài (hờ), không đọc kiểu "hát".
+  if (/^(chữ|vần) /i.test(c)) {
+    const cau = c.split(' ').map((x) => x.replace(/^\p{L}+/u, tenTrongCau)).join(' ')
+    return cau[0].toUpperCase() + cau.slice(1) + (/[.!?]$/.test(cau) ? '' : '.')
+  }
   if (c.includes(' ')) return c[0].toUpperCase() + c.slice(1) + (/[.!?]$/.test(c) ? '' : '.')
   // Nguyên âm đứng một mình hay bị đọc cụt hoặc lặp: nghe lại, bản nào hỏng thì tạo "Chữ a."
   // rồi cắt lấy tiếng cuối.
@@ -39,11 +52,7 @@ export function vanBanDoc(chu: string): string {
   if (c === 'â') return 'ớ..'
   if (c === 'i') return 'y..' // "i" bị đọc kiểu tiếng Anh ("ai")
   if (c === 'ynh') return 'Inh.'
-  const roi = c.normalize('NFD')
-  if (/(ch|[cpt])$/.test(c) && !/[\u0300\u0301\u0303\u0309\u0323]/.test(roi)) {
-    return roi.replace(/([aeiouy][\u0302\u0306\u031b]?)(ch|[cpt])$/, '$1\u0301$2').normalize('NFC').padEnd(3, '.')
-  }
-  return c.padEnd(3, '.')
+  return themSac(c).padEnd(3, '.')
 }
 
 export const uocTinhUSD = (chu: readonly string[]) => chu.reduce((s, c) => s + [...vanBanDoc(c)].length, 0) * USD_MOI_KY_TU

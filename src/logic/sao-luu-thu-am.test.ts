@@ -4,7 +4,8 @@ import { docZip, taoZip } from '../lib/zip.ts'
 const kho = new Map<string, unknown>()
 vi.mock('../lib/idb.ts', () => ({
   idbGet: async (k: string) => kho.get(k),
-  idbSet: async (k: string, v: unknown) => { kho.set(k, v) },
+  idbGhiNhieu: async (ghi: [string, unknown][], xoa: string[] = []) => { ghi.forEach(([k, v]) => kho.set(k, v)); xoa.forEach((k) => kho.delete(k)) },
+  idbDocHet: async (t: string, viec: (ds: [string, unknown][]) => void) => viec([...kho].filter(([k]) => k.startsWith(t))),
   idbDel: async (k: string) => { kho.delete(k) },
   idbKeys: async (t: string) => [...kho.keys()].filter((k) => k.startsWith(t)),
 }))
@@ -47,6 +48,15 @@ describe('gói bản thu', () => {
     await nhapGoiSaoLuu(goi({ 'am-thanh/1.mp3': 'cờ', 'am-thanh/2.wav': 'bờ' }))
     const ten = docZip((await taoGoiSaoLuu()).zip).map((t) => t.ten)
     expect(ten).toEqual(['danh-muc.json', 'am-thanh/bờ.wav', 'am-thanh/cờ.mp3'])
+  })
+
+  it('đọc được bản lưu kiểu cũ (Blob) và thay bằng bộ mới', async () => {
+    kho.set('thu-am:mẹ', { wav: new Blob(['x'], { type: 'audio/wav' }), giay: 1, luc: 0 })
+    kho.set('thu-am:cũ', { wav: new Blob(['x'], { type: 'audio/mpeg' }), giay: 1, luc: 0 })
+    expect(await (await layBanThu('mẹ'))?.wav.text()).toBe('x')
+    await nhapGoiSaoLuu(goi({ 'am-thanh/1.mp3': 'bờ' }))
+    expect(await layBanThu('mẹ')).toBeDefined()
+    expect(await layBanThu('cũ')).toBeUndefined()
   })
 
   it('nhập bộ giọng mới vẫn giữ bản ba mẹ tự tạo thêm', async () => {

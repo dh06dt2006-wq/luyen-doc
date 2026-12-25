@@ -126,6 +126,13 @@ export function loiPhepTinh(p: PhepTinh): string {
   return s[0].toUpperCase() + s.slice(1)
 }
 
+/** "ba cộng hai" (chưa hỏi) và "ba cộng hai bằng mấy?". */
+export const loiPhepNgan = (p: PhepTinh): string => `${docSo(p.a)} ${p.dau === '+' ? 'cộng' : 'trừ'} ${docSo(p.b)}`
+export const loiBangMay = (p: PhepTinh): string => `${loiPhepNgan(p)} bằng mấy?`
+
+/** Bé chạm vào đồ vật đã gạch đi trong phép trừ. */
+export const loiDaBot = (vat: DoVat): string => `${vat.ten[0].toUpperCase()}${vat.ten.slice(1)} này bớt đi rồi`
+
 /** Lời bước 2: thêm hay bớt. */
 export function loiThemBot(p: PhepTinh, vat: DoVat): string {
   return `${p.dau === '+' ? 'Thêm' : 'Bớt đi'} ${docSo(p.b)} ${vat.ten}`

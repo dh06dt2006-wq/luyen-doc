@@ -13,6 +13,7 @@ import { TapToBai } from './TapViet.tsx'
 import { NutChoiCung } from './ChoiCung.tsx'
 import { GoiTen, NhanRa } from './BaGiaiDoan.tsx'
 import { mucDaHoc, mucMoiCuaBai } from '../logic/ba-giai-doan.ts'
+import { docSo } from '../logic/doc-so.ts'
 import { BUOC_BAI } from '../logic/huong-dan.ts'
 import { KhungMan, AnhTu, lopTongQuat, mucNhac, NutLoa, useGoiY, type Di } from './chung.tsx'
 import { chonOnBaiCu, chonTruyenChoBai, docDuocToiBai, tuChoTroChoi, xepBuoc, type BuocBai } from '../logic/khung-bai.ts'
@@ -114,7 +115,7 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veBanDo: () 
     if (buoc === 'xong' && b) {
       setDuocSao(b.bai > layTienDo().baiDaXong)
       xongBai(b.bai)
-      doc(['Con giỏi lắm!', 'Xong bài', String(b.bai), ...(moi3.length ? ['Hôm nay con học', ...moi3.map((m) => tenMuc(m.chu))] : [])])
+      doc(['Con giỏi lắm!', 'Xong bài', docSo(b.bai), ...(moi3.length ? ['Hôm nay con học', ...moi3.map((m) => tenMuc(m.chu))] : [])])
     }
   }, [buoc, b])
   // Rời bài (về danh sách, về nhà, hết giờ) thì tắt tiếng đang đọc.

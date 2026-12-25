@@ -12,7 +12,7 @@ import { boDauThanh } from './bang-chu.ts'
 import { CAC_MAN_GHEP, khoaNgheVan, ngheGiong, type ManGhep } from './level-ghep.ts'
 import { coVan, phanKhac, toVanTrongTu, vanTimDuoc, type MauChu, type Phan } from './luyen-van.ts'
 import { chayMayGhep } from './may-ghep.ts'
-import { khoHinhAm, loiHoi, taoCauAm, toChuTranh, type HinhAm, type LoaiCau } from './tro-am.ts'
+import { khoHinhAm, loiHoi, nhipTranh, taoCauAm, toChuTranh, type HinhAm, type LoaiCau } from './tro-am.ts'
 import { tron, type Rng } from './tro-choi.ts'
 
 export type TroChon = 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'tro-am' | 'nghe-tim' | 'phan-biet'
@@ -161,7 +161,7 @@ function manThang(loc: (t: Tieng) => boolean, phan: Phan[], soBac: number, so: n
         buoc: [{
           dung: [dich.tieng],
           luaChon: chon.map((t) => ({ id: t.tieng, chu: t.tieng, loiNham: ['Đây là', t.tieng, 'Con tìm', dich.tieng] })),
-          loiHoi: [LOI_DOI[p], `${cu.tieng} thành ${dich.tieng}`],
+          loiHoi: [LOI_DOI[p], cu.tieng, 'đổi thành', dich.tieng],
           loiDung: [dich.tieng],
         }],
       }
@@ -247,7 +247,7 @@ function manAm(cacLoai: LoaiCau[], so: number, amDe?: string[]) {
         hinh: c.mau?.hinh, loiMan: c.mau && [c.mau.tu], docLai: dung.tu,
         sanPham: [{ hinh: dung.hinh, chu: dung.tu, loi: dung.tu }],
         buoc: [{
-          dung: [dung.tu], loiHoi: loiHoi(c, ten), tenTu: 1,
+          dung: [dung.tu], loiHoi: loiHoi(c, ten), tenTu: nhipTranh(c.loai),
           luaChon: c.luaChon.map((h) => ({ id: h.tu, hinh: h.hinh, to: toChuTranh(h, c.loai), loiNham: giai(h) })),
           loiDung: c.mau ? [c.mau.tu, dung.tu] : giai(dung),
         }],

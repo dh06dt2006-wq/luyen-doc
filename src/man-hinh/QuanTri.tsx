@@ -11,7 +11,7 @@ import { nhapGoiSaoLuu, taoGoiSaoLuu } from '../logic/sao-luu-thu-am.ts'
 import { useTienDo } from '../logic/tien-do.ts'
 import { KhungMan, type Di } from './chung.tsx'
 import { SuaNoiDung, useFileCoNhap, type DauMan } from './SuaNoiDung.tsx'
-import { TaoGiong, useChuThieu } from './TaoGiong.tsx'
+import { TaoGiong, useChuThieu, useKhoHinh } from './TaoGiong.tsx'
 import { useDongBo } from '../logic/dong-bo.ts'
 import { XuatBan } from './XuatBan.tsx'
 import { tenFile } from '../logic/kho-noi-dung.ts'
@@ -133,7 +133,7 @@ function MenuQuanTri(props: { dl: DuLieuApp; dlGoc: DuLieuApp; di: (t: 'phong-th
   }
   const nhap = async (f: File) => {
     setBao('Đang nhập, ba mẹ chờ một chút nhé…')
-    try { setBao(`Đã nhập ${await nhapGoiSaoLuu(new Uint8Array(await f.arrayBuffer()))} bản thu.`) }
+    try { setBao(`Đã nhập ${await nhapGoiSaoLuu(new Uint8Array(await f.arrayBuffer()), (xong, tong) => setBao(`Đang nhập ${xong}/${tong} bản thu, ba mẹ giữ màn hình này nhé…`))} bản thu.`) }
     catch (e) { setBao((e as Error).message) }
   }
 
@@ -197,7 +197,8 @@ type TrangThai =
 function PhongThu(props: { dl: DuLieuApp }) {
   const td = useTienDo()
   const so = useSoBanThu()
-  const tatCa = useMemo(() => lapDanhSachThu(props.dl, td.loTrinh), [props.dl, td.loTrinh])
+  const khoHinh = useKhoHinh()
+  const tatCa = useMemo(() => lapDanhSachThu(props.dl, td.loTrinh, khoHinh), [props.dl, td.loTrinh, khoHinh])
   const [idNhom, setIdNhom] = useState(tatCa[0]?.id)
   const [chiChuaThu, setChiChuaThu] = useState(true)
   const [viTri, setViTri] = useState(0)

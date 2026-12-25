@@ -171,9 +171,12 @@ export function toChuTranh(h: HinhAm, loai: LoaiCau): MauChu[] {
 export const THU_TU_LOAI: LoaiCau[] = ['am-dau', 'am-dau', 'khac-am', 'am-dau', 'cung-van', 'am-dau', 'khac-am', 'am-dau', 'cung-van', 'khac-am']
 
 /** Câu app đọc khi hỏi. `tenDoc` đổi âm đầu ra cách đọc ("m" → "mờ"). */
+/** Từ nhịp thứ mấy của loiHoi trở đi là tên các tranh: câu "cùng vần với … " có thêm nhịp đọc từ mẫu. */
+export const nhipTranh = (loai: LoaiCau) => (loai === 'cung-van' ? 2 : 1)
+
 export function loiHoi(c: CauAm, tenDoc: (am: string) => string): string[] {
   const ten = c.luaChon.map((h) => h.tu)
   if (c.loai === 'am-dau') return [`Hình nào bắt đầu bằng âm ${tenDoc(c.am!)}?`, ...ten]
   if (c.loai === 'khac-am') return ['Hình nào có âm đầu khác?', ...ten]
-  return [`Tiếng nào cùng vần với ${c.mau!.tu}?`, ...ten]
+  return ['Tiếng nào cùng vần với', c.mau!.tu, ...ten]
 }
