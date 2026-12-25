@@ -67,11 +67,11 @@ export function luotHoi(moi: MucHoc[], rng: Rng = Math.random): MucHoc[] {
 }
 
 /**
- * Các lựa chọn giai đoạn 2: mọi âm mới + vài âm đã học, tổng 2–3 ô.
+ * Các lựa chọn giai đoạn 2: mọi âm mới + vài âm đã học, tổng `soO` ô (không cho thì 2–3 ô).
  * Bài chỉ có một âm mới mà chưa học gì trước đó (bài 1) → không có giai đoạn 2.
  */
-export function luaChonGiaiDoan2(moi: MucHoc[], daHoc: MucHoc[], rng: Rng = Math.random): MucHoc[] {
-  const tong = Math.max(2, Math.min(3, moi.length + 1))
+export function luaChonGiaiDoan2(moi: MucHoc[], daHoc: MucHoc[], rng: Rng = Math.random, soO?: number): MucHoc[] {
+  const tong = soO ?? Math.max(2, Math.min(3, moi.length + 1))
   const them = daHoc.slice(0, 6).filter((m) => !moi.some((x) => x.chu === m.chu))
   const xao = [...them]
   for (let i = xao.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [xao[i], xao[j]] = [xao[j], xao[i]] }

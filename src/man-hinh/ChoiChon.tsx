@@ -7,7 +7,8 @@ import { useCaiDat } from '../logic/cai-dat.ts'
 import { HUONG_DAN } from '../logic/huong-dan.ts'
 import { khoaMan, saoManGhep, tenMan } from '../logic/level-ghep.ts'
 import { XUONG_TRO, type Buoc, type CauMan, type Kho, type LuaChon, type ManTro, type TroChon } from '../logic/level-tro.ts'
-import { ghiSaoMan, ghiTraLoi } from '../logic/tien-do.ts'
+import { botO } from '../logic/do-kho.ts'
+import { ghiChonChu, ghiNham, ghiSaoMan, ghiTraLoi, layTienDo } from '../logic/tien-do.ts'
 import { BieuTuong } from './BieuTuong.tsx'
 import { ChoDocLai } from './ChoDocLai.tsx'
 import { AnhTu, KhungMan, NutLoa, type Di } from './chung.tsx'
@@ -22,8 +23,15 @@ export function ChoiChon(props: {
   kho: Kho; di: Di; tro: TroChon; tieuDe: string; man: ManTro; ben?: ReactNode; ve: () => void; vao: (id: number) => void
 }) {
   const { man, tro } = props
-  const { choBeDocLai } = useCaiDat()
-  const [ds] = useState(() => man.tao(props.kho))
+  const { choBeDocLai, tuChinhDoKho } = useCaiDat()
+  /** Trò nghe rồi chọn chữ: nhớ cặp hay nhầm, và bớt ô cho vừa mức của bé. */
+  const chonChu = tro === 'nghe-tim' || tro === 'phan-biet'
+  const [ds] = useState(() => {
+    const ds = man.tao(props.kho)
+    if (!chonChu || !tuChinhDoKho) return ds
+    const { doKho, nham } = layTienDo()
+    return ds.map((c) => ({ ...c, buoc: c.buoc.map((b) => ({ ...b, luaChon: botO(b.luaChon, (l) => b.dung.includes(l.id), doKho.so, nham) })) }))
+  })
   const [so, setSo] = useState(0)
   const [iBuoc, setIBuoc] = useState(0)
   const [daDung, setDaDung] = useState<string[]>([])
@@ -80,6 +88,7 @@ export function ChoiChon(props: {
       clearTimeout(henNham.current)
       henNham.current = window.setTimeout(() => setNham(undefined), 600)
       setSaiBuoc((n) => n + 1); setSaiCau((n) => n + 1); setSaiMan((n) => n + 1)
+      if (chonChu) ghiNham(buoc.dung[0], l.id)
       doc(l.loiNham)
       return
     }
@@ -89,6 +98,7 @@ export function ChoiChon(props: {
     const tenTranh = cau.tau ? [l.id] : []
     if (moi.length < buoc.dung.length) { doc([...tenTranh, ...buoc.loiDung]); return }
     setVui(true)
+    if (chonChu) ghiChonChu(l.id, buoc.luaChon.filter((x) => x.id !== l.id).map((x) => x.id), saiBuoc === 0)
     const xongCau = iBuoc + 1 >= cau.buoc.length
     if (xongCau && cau.the) ghiTraLoi(cau.the, saiCau === 0, Date.now(), saiCau >= 2 ? 'co-nhac' : 'doc-lap')
     const phaiDocLai = xongCau && cau.docLai && choBeDocLai !== 0

@@ -39,6 +39,7 @@ describe('Bài học 3 giai đoạn', () => {
     expect(lc2).toHaveLength(3)
     expect(lc2.map((m) => m.chu)).toEqual(expect.arrayContaining(['ch', 'kh']))
     expect(luaChonGiaiDoan2(mucMoiCuaBai(ds[5]), mucDaHoc(ds, 6), rng)).toHaveLength(3)
+    expect(luaChonGiaiDoan2(mucMoiCuaBai(ds[5]), mucDaHoc(ds, 6), rng, 4)).toHaveLength(4)
   })
 
   it('bài 1 chưa có gì để so sánh thì không có giai đoạn 2', () => {

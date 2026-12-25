@@ -5,6 +5,7 @@
  */
 import type { BaiHoc } from '../engine/noi-dung.ts'
 import { ngayKhoa } from './chuyen-can.ts'
+import { capHayNham, type CapNham, type SoNham } from './do-kho.ts'
 import type { The } from './leitner.ts'
 
 const MOT_NGAY = 86_400_000
@@ -39,6 +40,8 @@ export interface TomTatTuan {
   /** Trung bình phút mỗi ngày có học. */
   tbPhut: number
   nham: ChuHayNham[]
+  /** Cặp chữ bé hay lẫn khi nghe rồi chọn. */
+  cap: CapNham[]
   goiY: string[]
 }
 
@@ -69,14 +72,15 @@ export function chuHayNham(bo: Record<string, The>, toiDa = 5): ChuHayNham[] {
  * Ba gợi ý chơi cùng bé ngoài app, theo chữ bé hay nhầm và bài đang học.
  * Mỗi gợi ý là một việc cụ thể làm được trong 5 phút, không cần dụng cụ.
  */
-export function goiYChoiCung(nham: ChuHayNham[], baiKeTiep: BaiHoc | undefined, baiVuaXong: BaiHoc | undefined): string[] {
+export function goiYChoiCung(nham: ChuHayNham[], baiKeTiep: BaiHoc | undefined, baiVuaXong: BaiHoc | undefined, cap?: CapNham): string[] {
   const goiY: string[] = []
   const chuNham = nham.filter((n) => n.loai === 'chu').map((n) => n.muc)
   if (chuNham.length) {
     goiY.push(`Săn chữ: khi đi đường hay đi chợ, cùng bé tìm chữ "${chuNham[0]}" trên biển hiệu, bao bì. Tìm được thì bé đọc to.`)
   }
-  if (chuNham.length >= 2) {
-    goiY.push(`Ai nhanh hơn: viết "${chuNham[0]}" và "${chuNham[1]}" lên hai tờ giấy. Ba mẹ đọc một âm, bé chạm đúng tờ.`)
+  const hai = cap ? [cap.a, cap.b] : chuNham
+  if (hai.length >= 2) {
+    goiY.push(`Ai nhanh hơn: viết "${hai[0]}" và "${hai[1]}" lên hai tờ giấy. Ba mẹ đọc một âm, bé chạm đúng tờ.`)
   }
   const tiengNham = nham.filter((n) => n.loai !== 'chu').map((n) => n.muc)
   if (tiengNham.length) {
@@ -92,15 +96,17 @@ export function goiYChoiCung(nham: ChuHayNham[], baiKeTiep: BaiHoc | undefined, 
 
 export function tomTatTuan(
   phutTheoNgay: Record<string, number>, bo: Record<string, The>, dsBai: BaiHoc[], baiDaXong: number,
-  bayGio = Date.now(), khoaNgay: KhoaNgay = khoaNgayMacDinh,
+  bayGio = Date.now(), khoaNgay: KhoaNgay = khoaNgayMacDinh, soNham: SoNham = {},
 ): TomTatTuan {
+  // Nhầm một lần (2 điểm) thì app tập thêm, nhưng chưa đủ để báo ba mẹ là hay lẫn.
+  const cap = capHayNham(soNham).filter((c) => c.diem > 2)
   const ngay = bayNgayQua(phutTheoNgay, bayGio, khoaNgay)
   const tongPhut = ngay.reduce((n, d) => n + d.phut, 0)
   const soNgayHoc = ngay.filter((d) => d.phut > 0).length
   const nham = chuHayNham(bo)
   const baiVuaXong = dsBai.find((b) => b.bai === baiDaXong)
   const baiKeTiep = dsBai.find((b) => b.bai === baiDaXong + 1)
-  return { ngay, tongPhut, soNgayHoc, tbPhut: soNgayHoc ? Math.round(tongPhut / soNgayHoc) : 0, nham, goiY: goiYChoiCung(nham, baiKeTiep, baiVuaXong) }
+  return { ngay, tongPhut, soNgayHoc, tbPhut: soNgayHoc ? Math.round(tongPhut / soNgayHoc) : 0, nham, cap, goiY: goiYChoiCung(nham, baiKeTiep, baiVuaXong, cap[0]) }
 }
 
 /** Bản chữ để gửi qua Zalo/tin nhắn cho ông bà, cô giáo. */
