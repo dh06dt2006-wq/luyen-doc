@@ -38,3 +38,11 @@
 .drl-hien { animation: drl-hien 0.35s ease-out; }
 @keyframes drl-hien { from { transform: scale(0.4); } }
 @media (prefers-reduced-motion: reduce) { .drl-hien { animation: none; } }
+
+/* Bản thử nghe bé đọc cả câu */
+.tnc { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.tnc-cau { font-family: Andika, sans-serif; column-gap: 0.3em; }
+.tnc-cau span { padding: 0 0.12em; border-radius: 12px; border-bottom: 6px solid transparent; }
+.tnc .duoc { color: var(--xanh); border-color: var(--xanh); }
+.tnc .giup { color: var(--nhan); border-color: var(--cam); }
+.tnc-mau { font-weight: 700; }
