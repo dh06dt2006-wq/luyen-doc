@@ -415,7 +415,7 @@ function tenTheoTranh(hinh: string): string | undefined {
  * truyện đang dùng (trong trang, rồi cả truyện), sau đó mới tới tên thường gọi.
  * Hình lặp lại thì lấy lần lượt các tên: 🐐🌉🐐 là dê đen, cầu, dê trắng.
  */
-export function hinhTrongCanh(t: Truyen, trang: TrangTruyen, them?: Record<string, string>): { hinh: string; ten: string }[] {
+export function hinhTrongCanh(t: Pick<Truyen, 'trang' | 'tenCanh'>, trang: TrangTruyen, them?: Record<string, string>): { hinh: string; ten: string }[] {
   const lan = new Map<string, number>()
   return (trang.canh.match(RE_EMOJI) ?? []).map((hinh) => {
     const n = lan.get(hinh) ?? 0
@@ -439,7 +439,7 @@ export function nhipTungChu(cau: string): string[] {
 }
 
 /** Mọi tiếng bé phải tự đọc trong truyện (không tính tranh). */
-export function tiengCuaTruyen(t: Truyen): string[] {
+export function tiengCuaTruyen(t: Pick<Truyen, 'trang'>): string[] {
   const ra = new Set<string>()
   for (const tr of t.trang) for (const c of tr.cau) for (const m of tachCau(c)) if (m.loai === 'chu') ra.add(m.chu.toLowerCase())
   return [...ra]
@@ -451,7 +451,7 @@ const moTheoBai = new WeakMap<BaiHoc[], ReturnType<typeof daMoToiBai>[]>()
  * Bài nhỏ nhất mà học xong thì đọc được mọi chữ trong truyện.
  * undefined: có tiếng không có trong bảng tiếng (viết sai) hoặc lộ trình chưa dạy.
  */
-export function baiCanHoc(t: Truyen, loTrinh: BaiHoc[], traCuu: Map<string, Tieng>): number | undefined {
+export function baiCanHoc(t: Pick<Truyen, 'trang'>, loTrinh: BaiHoc[], traCuu: Map<string, Tieng>): number | undefined {
   // Phần đã mở của mỗi bài chỉ tính một lần cho mỗi lộ trình, dùng chung cho mọi truyện.
   let mo = moTheoBai.get(loTrinh)
   if (!mo) moTheoBai.set(loTrinh, (mo = []))
