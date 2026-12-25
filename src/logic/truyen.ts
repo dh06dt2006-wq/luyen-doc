@@ -25,6 +25,8 @@ export interface TrangTruyen {
   canh: string
   /** Các câu của trang, viết theo cách trên. */
   cau: string[]
+  /** Lời mời bé làm theo nhân vật, hiện thành nút dưới các câu. */
+  lam?: string
   /** Câu hỏi khi đọc xong trang, chỉ dùng khi ba mẹ bật "Hỏi chuyện" (xem `luotHoiTruyen`). */
   hoi?: string
 }
@@ -82,7 +84,7 @@ const TRUYEN_DAU: Truyen[] = [
     yNghia: ["Đi bộ cùng bà, bé nhìn thấy bao nhiêu điều hay quanh mình.", "Đi chơi cùng ông bà, ba mẹ là niềm vui lớn của cả nhà."],
     hoi: "Hôm nay con muốn đi bộ cùng ai?",
     trang: [
-      { canh: '👵👧🌳', cau: ['Bà và bé đi bộ.', 'Bé đi, bà đi.'], hoi: 'Con đoán xem bà và bé đi bộ ở đâu?' },
+      { canh: '👵👧🌳', cau: ['Bà và bé đi bộ.', 'Bé đi, bà đi.'], lam: 'Con đi bộ tại chỗ nào!', hoi: 'Con đoán xem bà và bé đi bộ ở đâu?' },
       { canh: '🐮🐐', cau: ['Bé có [bê], có [dê].', 'Bé có [cờ] đỏ.'] },
       { canh: '🍆🐟', cau: ['Bà có [cà], có [cá].'], hoi: 'Con thích ăn món gì bà nấu?' },
       { canh: '🖍️🐄', cau: ['Bé về, bé vẽ [bò].', 'Bé vẽ cả bà.'], hoi: 'Con muốn vẽ ai trong nhà mình?' },
@@ -98,7 +100,7 @@ const TRUYEN_DAU: Truyen[] = [
       { canh: '🏡👵', cau: ['Bé về [nhà] bà.', 'Nhà bà có [gà], có [chó], có [hồ].'] },
       { canh: '🐔🐥🐥🐥', cau: ['[gà] mẹ đi ra bờ [hồ].', 'Ba [gà con] đi kề mẹ.'], hoi: 'Gà con đi theo ai?' },
       { canh: '🏞️🐟', cau: ['Hồ có [cá] to, [cá] nhỏ.', 'Bé thả [mồi] cho [cá].'], hoi: 'Vì sao cá bơi lại gần bé?' },
-      { canh: '🌙😴', cau: ['Bà ru bé ngủ.', 'Bé mơ có [gà], có [cá].'], hoi: 'Tối qua con mơ thấy gì?' },
+      { canh: '🌙😴', cau: ['Bà ru bé ngủ.', 'Bé mơ có [gà], có [cá].'], lam: 'Con giả vờ ngủ thật ngon nào!', hoi: 'Tối qua con mơ thấy gì?' },
     ],
   },
   {
@@ -110,7 +112,7 @@ const TRUYEN_DAU: Truyen[] = [
     tenCanh: { '🌿': 'dây bí' },
     trang: [
       { canh: '👵👧🏡', cau: ['Bà cho bé [hạt bí].', 'Bé gieo [hạt bí] ở góc [vườn].'], hoi: 'Con đoán hạt bí sẽ thành cái gì?' },
-      { canh: '🌧️☀️🌱', cau: ['[mưa] rơi, rồi [nắng] lên.', '[hạt bí] nảy [mầm].'], hoi: 'Hạt bí cần gì để nảy mầm?' },
+      { canh: '🌧️☀️🌱', cau: ['[mưa] rơi, rồi [nắng] lên.', '[hạt bí] nảy [mầm].'], lam: 'Con ngồi xuống rồi từ từ đứng lên như mầm cây nào!', hoi: 'Hạt bí cần gì để nảy mầm?' },
       { canh: '🌿🌼', cau: ['[cây] bí bò lên [giàn].', '[hoa bí] nở to.'] },
       { canh: '🎃🍲', cau: ['Ít lâu sau, có [quả bí] to.', '[bà] và bé nấu [canh bí].', 'Cả nhà ăn ngon.'], hoi: 'Quả bí to từ đâu mà có?' },
     ],
@@ -123,7 +125,7 @@ const TRUYEN_DAU: Truyen[] = [
     hoi: "Hôm nay con đã học được chữ gì?",
     trang: [
       { canh: '🐱🎒☀️', cau: ['Sáng nay, [mèo con] đeo [cặp] đi học.'], hoi: 'Mèo con bỏ gì vào cặp để đi học?' },
-      { canh: '🐱🐦', cau: ['Ở bờ ao, [mèo con] gặp [chim sẻ].', '[chim sẻ] hót: “Chào [mèo con]!”'], hoi: 'Khi gặp bạn, con chào bạn thế nào?' },
+      { canh: '🐱🐦', cau: ['Ở bờ ao, [mèo con] gặp [chim sẻ].', '[chim sẻ] hót: “Chào [mèo con]!”'], lam: 'Con vẫy tay chào chim sẻ nào!', hoi: 'Khi gặp bạn, con chào bạn thế nào?' },
       { canh: '🏫👩‍🏫', cau: ['Đến [lớp], [cô giáo] cho cả lớp đọc [sách].', '[mèo con] đọc to, rõ ràng.'] },
       { canh: '🐱👩❤️', cau: ['Về nhà, [mèo con] kể cho [mẹ] nghe.', '[mẹ] ôm [mèo con] thật chặt.'], hoi: 'Mèo con kể gì cho mẹ nghe?' },
     ],
@@ -137,9 +139,9 @@ const TRUYEN_DAU: Truyen[] = [
     trang: [
       { canh: '🌲🐇🐢', cau: ['Ở bìa [rừng] có [thỏ] và [rùa].', '[thỏ] chạy rất nhanh.', '[rùa] bò rất chậm.'] },
       { canh: '🐇💬🐢', cau: ['[thỏ] chê: “[rùa] ơi, bạn chậm quá!”', '[rùa] nói: “Mình thi chạy nhé!”'], hoi: 'Con đoán ai sẽ thắng?' },
-      { canh: '🛣️🐇💨', cau: ['Hai bạn chạy trên [con đường] nhỏ.', '[thỏ] vọt lên trước.', '[rùa] cứ bò, bò mãi.'] },
+      { canh: '🛣️🐇💨', cau: ['Hai bạn chạy trên [con đường] nhỏ.', '[thỏ] vọt lên trước.', '[rùa] cứ bò, bò mãi.'], lam: 'Con chạy tại chỗ thật nhanh như thỏ nào!' },
       { canh: '🌤️☁️🌿', cau: ['[thỏ] ngắm [trời], ngắm [mây].', 'Nó nhai mấy lá [cỏ] non, rồi nằm ngủ.'], hoi: 'Chuyện gì xảy ra nếu thỏ ngủ quên?' },
-      { canh: '🐢🌉⛰️', cau: ['[rùa] không nghỉ chút nào.', 'Nó bò qua [cầu], bò qua [đồi].'], hoi: 'Vì sao rùa không dừng lại nghỉ?' },
+      { canh: '🐢🌉⛰️', cau: ['[rùa] không nghỉ chút nào.', 'Nó bò qua [cầu], bò qua [đồi].'], lam: 'Con bò thật chậm như rùa nào!', hoi: 'Vì sao rùa không dừng lại nghỉ?' },
       { canh: '🏁🐢🏆', cau: ['Lúc [thỏ] thức dậy, [rùa] đã về [đích].', 'Chậm mà chăm thì vẫn thắng.'], hoi: 'Lúc thức dậy, thỏ thấy thế nào?' },
     ],
   },
@@ -151,7 +153,7 @@ const TRUYEN_DAU: Truyen[] = [
     hoi: "Nếu là quạ, con sẽ làm gì?",
     trang: [
       { canh: '☀️🐦‍⬛', cau: ['Trời nắng to.', '[quạ] khát [nước] lắm.'], hoi: 'Khi khát nước, con làm gì?' },
-      { canh: '🐦‍⬛🏺', cau: ['[quạ] bay mãi, thấy một [cái bình].', 'Trong [bình] có ít [nước], [quạ] không uống được.'], hoi: 'Con đoán quạ sẽ làm cách nào để uống được nước?' },
+      { canh: '🐦‍⬛🏺', cau: ['[quạ] bay mãi, thấy một [cái bình].', 'Trong [bình] có ít [nước], [quạ] không uống được.'], lam: 'Con vẫy hai tay bay như quạ nào!', hoi: 'Con đoán quạ sẽ làm cách nào để uống được nước?' },
       { canh: '🐦‍⬛🪨🪨', cau: ['[quạ] nghĩ ra một cách.', 'Nó gắp từng hòn [sỏi] thả vào [bình].'] },
       { canh: '🏺💧🐦‍⬛', cau: ['[nước] dâng lên dần dần.', '[quạ] uống no rồi bay đi.'], hoi: 'Vì sao thả sỏi vào thì nước dâng lên?' },
     ],
@@ -166,7 +168,7 @@ const TRUYEN_DAU: Truyen[] = [
     trang: [
       { canh: '🦊☀️', cau: ['Một hôm, [cáo] đi tìm cái ăn.', 'Bụng [cáo] đói meo.'], hoi: 'Bụng đói thì mình thấy thế nào?' },
       { canh: '🍇🌿', cau: ['[cáo] thấy [chùm nho] chín mọng treo trên cao.'] },
-      { canh: '🦊⬆️🍇', cau: ['[cáo] nhảy lên, nhảy mãi mà không với tới.'], hoi: 'Con có cách nào giúp cáo hái nho không?' },
+      { canh: '🦊⬆️🍇', cau: ['[cáo] nhảy lên, nhảy mãi mà không với tới.'], lam: 'Con nhón chân với chùm nho nào!', hoi: 'Con có cách nào giúp cáo hái nho không?' },
       { canh: '🦊💨', cau: ['[cáo] bỏ đi và nói: “[nho] còn xanh, chua lắm!”', 'Không làm được thì đừng chê bai nhé.'], hoi: 'Cáo có biết nho chua thật không?' },
     ],
   },
@@ -177,7 +179,7 @@ const TRUYEN_DAU: Truyen[] = [
     yNghia: ["Kiến chăm làm nên mùa đông có cái ăn. Châu chấu chỉ mải chơi nên bị đói.", "Con chơi vui, nhưng cũng nhớ làm việc của mình nhé.", "Kiến còn biết chia sẻ với bạn lúc khó khăn."],
     hoi: "Hôm nay con đã giúp ba mẹ việc gì?",
     trang: [
-      { canh: '☀️🐜🌾', cau: ['Mùa hè, [kiến] chăm chỉ tha [thóc] về tổ.'] },
+      { canh: '☀️🐜🌾', cau: ['Mùa hè, [kiến] chăm chỉ tha [thóc] về tổ.'], lam: 'Con giả vờ vác bao thóc nặng nào!' },
       { canh: '🦗🎶', cau: ['[châu chấu] chỉ ca hát, nhảy nhót cả ngày.', '[châu chấu] cười: “Làm chi cho mệt!”'], hoi: 'Con thích giống kiến hay giống châu chấu?' },
       { canh: '❄️🦗', cau: ['[mùa đông] tới, trời lạnh buốt.', '[châu chấu] đói, run cầm cập.'], hoi: 'Con đoán kiến có giúp châu chấu không?' },
       { canh: '🐜🦗🍲', cau: ['[kiến] cho [châu chấu] vào nhà, chia cho bạn ít [thóc].', 'Từ đó, [châu chấu] biết chăm làm.'], hoi: 'Vì sao kiến chia thóc cho bạn?' },
@@ -191,7 +193,7 @@ const TRUYEN_DAU: Truyen[] = [
     hoi: "Con đã giúp được ai chưa?",
     trang: [
       { canh: '🦁😴🐭', cau: ['[sư tử] đang ngủ thì [chuột nhắt] chạy qua mặt.', '[sư tử] tỉnh dậy, tóm lấy [chuột].'], hoi: 'Con đoán sư tử sẽ làm gì chuột?' },
-      { canh: '🐭🙏', cau: ['[chuột] xin: “Thả tôi ra, mai sau tôi sẽ giúp bạn.”', '[sư tử] cười rồi thả [chuột] đi.'] },
+      { canh: '🐭🙏', cau: ['[chuột] xin: “Thả tôi ra, mai sau tôi sẽ giúp bạn.”', '[sư tử] cười rồi thả [chuột] đi.'], lam: 'Con gầm lên như sư tử nào!' },
       { canh: '🦁🕸️🏹', cau: ['Ít lâu sau, [sư tử] bị mắc vào [lưới] của [thợ săn].'], hoi: 'Ai sẽ đến cứu sư tử?' },
       { canh: '🐭🕸️🦁', cau: ['[chuột] chạy tới, gặm đứt [lưới].', 'Bạn nhỏ cũng giúp được bạn lớn.'], hoi: 'Chuột nhỏ giúp sư tử bằng cách nào?' },
     ],
@@ -273,7 +275,7 @@ const TRUYEN_DAU: Truyen[] = [
       { canh: '🐜🌊', cau: ['[kiến] ra [suối] uống [nước], chẳng may bị trượt chân.'] },
       { canh: '🕊️🍃', cau: ['[bồ câu] thấy vậy, thả [chiếc lá] xuống.', '[kiến] bò lên lá, vào bờ.'] },
       { canh: '🏹🕊️', cau: ['Hôm sau, [thợ săn] nhắm bắn [bồ câu].'] },
-      { canh: '🐜🦵🕊️', cau: ['[kiến] cắn vào chân [thợ săn].', '[bồ câu] bay đi, thoát nạn.', 'Giúp bạn thì bạn sẽ giúp lại mình.'] },
+      { canh: '🐜🦵🕊️', cau: ['[kiến] cắn vào chân [thợ săn].', '[bồ câu] bay đi, thoát nạn.', 'Giúp bạn thì bạn sẽ giúp lại mình.'], lam: 'Con dang tay bay như bồ câu nào!' },
     ],
   },
   {
@@ -312,7 +314,7 @@ const TRUYEN_DAU: Truyen[] = [
     trang: [
       { canh: '🌬️☀️', cau: ['[gió] và [mặt trời] thi xem ai mạnh hơn.'] },
       { canh: '🚶🧥', cau: ['Có [người] mặc [áo khoác] đi trên [đường].', 'Ai làm [người] đó cởi áo thì thắng.'] },
-      { canh: '🌬️🧥', cau: ['[gió] thổi thật mạnh.', '[người] đó càng kéo chặt áo.'] },
+      { canh: '🌬️🧥', cau: ['[gió] thổi thật mạnh.', '[người] đó càng kéo chặt áo.'], lam: 'Con thổi thật mạnh như gió nào!' },
       { canh: '☀️😊', cau: ['[mặt trời] chiếu nắng ấm.', '[người] đó thấy nóng, cởi áo ra.', 'Hiền lành làm được nhiều việc hơn.'] },
     ],
   },
@@ -340,7 +342,7 @@ export const TRUYEN: Truyen[] = KE_TRUYEN.flatMap((k) => k.ds)
 export function truyenTuO(o: MucDe, id: string): Truyen {
   const t = o as unknown as Truyen
   const hoi = t.hoi.trim()
-  return { id, ten: t.ten, bia: t.bia, yNghia: t.yNghia, hoi: hoi.endsWith('?') ? hoi : `${hoi}?`, tenCanh: t.tenCanh, trang: t.trang.map(({ hoi: h, ...tr }) => (h?.trim() ? { ...tr, hoi: h } : tr)) }
+  return { id, ten: t.ten, bia: t.bia, yNghia: t.yNghia, hoi: hoi.endsWith('?') ? hoi : `${hoi}?`, tenCanh: t.tenCanh, trang: t.trang.map(({ hoi: h, lam, ...tr }) => ({ ...tr, ...(lam?.trim() && { lam }), ...(h?.trim() && { hoi: h }) })) }
 }
 
 /** Đọc xong một trang thì hỏi gì. `ai`: nhân vật hỏi, hay nhường ba mẹ hỏi (câu có sẵn là gợi ý). */

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import '../doc-truyen.css'
-import { doc, dungDoc, loiKhen, type TuyChonDoc } from '../am-thanh.ts'
+import { doc, dungDoc, loiKhen, rung, type TuyChonDoc } from '../am-thanh.ts'
 import { datCaiDat, layCaiDat, useCaiDat } from '../logic/cai-dat.ts'
 import type { DuLieuApp } from '../du-lieu.ts'
 import { taoTraCuu } from '../engine/noi-dung.ts'
@@ -301,6 +301,7 @@ function DocMotTruyen(props: { truyen: Truyen; di: Di; boNghe: BoNghe; veDanhSac
               </p>
             )
           })}
+          {trang.lam && <button type="button" className="dt-lam" onClick={() => { rung(); docTo([trang.lam!], () => undefined, { tocDo }) }}><span aria-hidden>🤸</span> {trang.lam}</button>}
         </div>
       </section>
       <div className="dt-hang-trang">
