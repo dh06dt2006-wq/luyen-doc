@@ -67,7 +67,7 @@
 .pa-bong span.phinh { transform: scale(1); }
 .pa-bong b { position: relative; font-size: 48px; line-height: 1; }
 /* Màn rộng: khuôn mặt và hình thấy lưỡi luôn cạnh nhau, chỉ còn nút đổi sang gương. */
-@media (min-width: 700px) { .pa-chi-hep { display: none; } }
+@media (min-width: 700px) { .pa-cach .pa-chi-hep { display: none; } }
 @media (max-width: 699px) {
   .pa-hoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pa-o-hoi { min-height: 104px; font-size: 18px; }
@@ -125,3 +125,17 @@
   .dt-dau-trang .dt-canh { max-width: none; flex-wrap: nowrap; font-size: 36px; }
   section.lam-quen { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 16px; }
 }
+
+/* Người thân nói mẫu */
+.pa-nguoi-than { position: relative; background: #2b2b2b; }
+.pa-nguoi-than video, .nt-guong { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.pa-phat {
+  position: absolute; inset: 0; margin: auto; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.85); color: var(--nhan); font-size: 34px;
+}
+.nt-may h2 { text-align: center; }
+.nt-khung { position: relative; width: min(100%, 340px); margin: 0 auto; border-radius: 32px; overflow: hidden; }
+.nt-khung .pa-nguoi-than { width: 100%; }
+.nt-guong { transform: scaleX(-1); background: #2b2b2b; }
+.nt-dem { position: absolute; top: 12px; right: 16px; padding: 4px 12px; border-radius: 16px; background: rgba(0, 0, 0, 0.6); color: #fff; font-weight: 700; }
+.nt-may .hang-nut-nl { justify-content: center; }
