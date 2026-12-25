@@ -17,10 +17,12 @@ import { docSo } from '../logic/doc-so.ts'
 import { BUOC_BAI } from '../logic/huong-dan.ts'
 import { KhungMan, AnhTu, lopTongQuat, mucNhac, NutLoa, useGoiY, type Di } from './chung.tsx'
 import { chonOnBaiCu, chonTruyenChoBai, docDuocToiBai, tuChoTroChoi, xepBuoc, type BuocBai } from '../logic/khung-bai.ts'
+import { keSach, sachMoi } from '../logic/sach-nho.ts'
 import { truyenDaDoc } from '../logic/truyen.ts'
 import { KeChuyenBai, LatTheBai, OnBaiCu, ThanhChang, TongKet } from './BaiHocThem.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
 import { MiengNoi } from './MiengNoi.tsx'
+import '../sach-nho.css'
 
 type Buoc = BuocBai
 
@@ -118,6 +120,8 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veBanDo: () 
       doc(['Con giỏi lắm!', 'Xong bài', docSo(b.bai), ...(moi3.length ? ['Hôm nay con học', ...moi3.map((m) => tenMuc(m.chu))] : [])])
     }
   }, [buoc, b])
+  // Sách nhỏ vừa sức với bài vừa học: mời bé tự đọc ở cuối bài.
+  const sach = useMemo(() => (b ? sachMoi(keSach(dsBai, traCuu, b.bai, true), td.sachDaDoc) : undefined), [b, dsBai, traCuu, td.sachDaDoc])
   // Rời bài (về danh sách, về nhà, hết giờ) thì tắt tiếng đang đọc.
   useEffect(() => () => dungDoc(), [])
 
@@ -151,6 +155,11 @@ export function HocBai(props: { dl: DuLieuApp; di: Di; bai: number; veBanDo: () 
           <TongKet cacBuoc={cacBuoc} chuMoi={moi3.map((m) => m.chu)} ten={tenMuc}
             tuKhoa={b.tuKhoa.map((tu) => ({ tu, hinh: dl.tuCoHinh.find((h) => h.tu === tu)?.hinh }))} />
           <p className="ghi-chu-nho">{duocSao ? `Con được thêm 1 sao — đang có ${td.sao} sao` : `Con đang có ${td.sao} sao`}</p>
+          {sach && (
+            <button type="button" className="sn-moi" onClick={() => { doc(['Con có sách để tự đọc', sach.ten]); props.di('sach-nho') }}>
+              <span aria-hidden>{sach.bia}</span><span><small>Sách của con</small>{sach.ten}</span>
+            </button>
+          )}
           <button type="button" className="nut-chinh" aria-label="Về bản đồ Hành trình" onClick={props.veBanDo}>🗺️</button>
           <NutChoiCung dl={dl} b={b} />
         </section>

@@ -67,6 +67,7 @@ export function BangTuan(props: { dl: DuLieuApp }) {
         <div><b>{tt.tbPhut}</b><span>phút mỗi buổi</span></div>
       </div>
       <CotPhut ngay={tt.ngay} />
+      {Object.keys(td.sachDaDoc).length > 0 && <p className="ghi-chu-nmo">Từ trước tới nay bé đã tự đọc hết {Object.keys(td.sachDaDoc).length} cuốn trong Sách của con.</p>}
       {(tt.nham.length > 0 || tt.cap.length === 0) && <h3>Bé còn hay nhầm</h3>}
       {tt.nham.length
         ? <p className="chu-nham">{tt.nham.map((n) => <span key={n.loai + n.muc} title={`Sai ${n.saiGanDay}/${n.luot} lần gần đây`}>{n.muc}</span>)}</p>

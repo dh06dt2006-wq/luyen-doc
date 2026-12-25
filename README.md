@@ -13,6 +13,8 @@ Plan sản phẩm: [Plan chuẩn hóa: App bé tập đọc](https://claude.ai/a
 - **Giai đoạn 2 (bài học, ôn tập)**: bài học theo lộ trình (nay là 76 bài theo Tiếng Việt 1 Chân trời sáng tạo), mỗi bài 5 bước (làm quen, tìm hình có âm, nối chữ với hình, đọc câu có tô sáng và gạch chân, ghi âm rồi nghe lại); Ghép vần có chế độ "Nghe rồi ghép" và chỉ hiện âm, vần, dấu đã học; ôn tập Leitner 5 hộp; báo cáo phụ huynh. Tiến độ chỉ lưu trên máy. Âm thanh ưu tiên file thu âm thật trong `public/am-thanh/` ([cách đặt tên](public/am-thanh/README.md)).
 - **Giai đoạn 3 (trò chơi trí nhớ)**: Lật thẻ (3 lên 6 cặp, ưu tiên từ đến hạn ôn), Nhớ chuỗi (2 đến 5 âm), Xếp câu, Sao băng chữ (nhanh dần, không đếm giờ); giới hạn phiên học (mặc định 10 phút, phụ huynh chỉnh) rồi nghỉ 60 phút, chỉ người lớn mở được.
 
+- **Sách của con**: 22 cuốn sách nhỏ bé tự đọc, mỗi trang một câu chỉ dùng chữ đã học, mở dần từ bài 4 tới bài 45 (`src/logic/sach-nho.ts`; bài cần học tính tự động, test kiểm).
+
 ## Chạy thử
 
 Cần Node.js 22.18 trở lên.

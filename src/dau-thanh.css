@@ -56,7 +56,7 @@
 .dt-nghia { font-size: 84px; line-height: 1.1; min-height: 1.1em; }
 .dt-tieng-lon { font-size: 104px; line-height: 1.3; }
 .dt-ket-qua.khong-dung .dt-tieng-lon { color: var(--chu-mo); }
-.dt-tu { font-size: 26px; min-height: 1.3em; line-height: 1.3; color: var(--chu-phu); }
+.dth-tu { font-size: 26px; min-height: 1.3em; line-height: 1.3; color: var(--chu-phu); }
 .dt-hang-dau { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .dt-nut-dau {
   width: 100px; height: 100px; border-radius: 24px; border: var(--net) solid var(--vien-dau); background: var(--mau-dau); box-shadow: var(--bong);
@@ -74,7 +74,7 @@
 .dt-dat { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .dt-hang-chu { display: flex; justify-content: center; gap: 8px; width: 100%; }
 .dt-cot-chu { flex: 0 1 104px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.dt-chu { font-size: clamp(64px, 19vw, 104px); line-height: 1.15; }
+.dth-chu { font-size: clamp(64px, 19vw, 104px); line-height: 1.15; }
 .dt-cho-dat {
   width: 100%; height: 64px; padding: 0; border-radius: 18px; border: 3px dashed var(--chu-mo); background: var(--the); display: grid; place-items: center;
 }
@@ -101,6 +101,6 @@
   .dt-tieng-lon { font-size: 68px; } .dt-nghia { font-size: 56px; }
   .dt-nut-dau { width: 72px; height: 72px; } .dt-nut-dau .dau-thanh { width: 44px; height: 44px; }
   .dt-dat { flex-direction: row; gap: 20px; } .dt-hang-chu { width: auto; } .dt-cot-chu { width: 72px; gap: 2px; }
-  .dt-chu { font-size: 56px; } .dt-cho-dat { height: 46px; } .dt-cho-dat .dau-thanh { width: 36px; height: 36px; }
+  .dth-chu { font-size: 56px; } .dt-cho-dat { height: 46px; } .dt-cho-dat .dau-thanh { width: 36px; height: 36px; }
   .dt-bon-dau { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } .dt-bon-dau .o-chu.to { min-height: 130px; }
 }

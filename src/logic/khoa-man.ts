@@ -9,7 +9,7 @@ import type { ManHinh } from '../App.tsx'
 
 /** Các màn cùng một chức năng: khoá ở đâu thì bé vẫn đi lại được trong nhóm đó. */
 const NHOM: Partial<Record<ManHinh, string>> = {
-  'hanh-trinh': 'hanh-trinh', 'bai-hoc': 'hanh-trinh',
+  'hanh-trinh': 'hanh-trinh', 'bai-hoc': 'hanh-trinh', 'sach-nho': 'hanh-trinh',
   'ghep-van': 'ghep-van', 'may-ghep': 'ghep-van', 'nghe-ghep': 'ghep-van', 'tranh-ghep': 'ghep-van',
   'bang-chu': 'ghep-van', 'tach-tieng': 'ghep-van', 'thang-chu': 'ghep-van', 'tim-van': 'ghep-van', 'doc-tu': 'ghep-van',
   'tro-choi': 'tro-choi', 'lat-the': 'tro-choi', 'nho-chuoi': 'tro-choi', 'xep-cau': 'tro-choi', 'sao-bang': 'tro-choi',
