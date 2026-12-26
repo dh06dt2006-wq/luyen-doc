@@ -22,6 +22,8 @@ export interface DieuNhac {
   /** Số đơn vị mỗi phút ở tốc độ vừa, và số đơn vị mỗi ô nhịp. */
   toc: number
   o: number
+  /** Số đơn vị lấy đà trước phách mạnh đầu tiên của câu. */
+  da?: number
   cau: string[]
 }
 
@@ -36,10 +38,29 @@ export const CAC_DIEU: readonly DieuNhac[] = [
   { id: 'cheo-thuyen', ten: 'Chèo thuyền (Row, Row, Row Your Boat)', doHz: DO, toc: 150, o: 6, cau: ['1:3 1:3 1:2 2 3:3', '3:2 2 3:2 4 5:6', "1' 1' 1' 5 5 5 3 3 3 1 1 1", '5:2 4 3:2 2 1:6'] },
   { id: 'niem-vui', ten: 'Niềm vui (Beethoven)', doHz: DO, toc: 96, o: 4, cau: ['3 3 4 5 5 4 3 2', '1 1 2 3 3:1.5 2:0.5 2:2', '3 3 4 5 5 4 3 2', '1 1 2 3 2:1.5 1:0.5 1:2'] },
   // Giai điệu năm nốt app tự đặt cho đồng dao, lên xuống theo dấu thanh của lời.
-  { id: 'nu-na', ten: 'Đồng dao: Nu na nu nống', doHz: DO, toc: 100, o: 4, cau: ['3 3 3 5', '5 6 2 3', '3 5 2 1', '2 3 5 1', '2 1 2 5', '3 5 2 3', '3 1 5 1', '1 1 2 3', '1 3 5 2', '1 3 2 1'] },
-  { id: 'dung-dang', ten: 'Đồng dao: Dung dăng dung dẻ', doHz: DO, toc: 104, o: 4, cau: ['3 5 3 2', '5 2 3 3', '5 2 1 1', '1 2 1 1', '3 5 1 3', '3 5 3 1', '3 5 2 1', '3 1 3 5', '2 1 2 1', '1 1 3 1'] },
-  { id: 'chi-chi', ten: 'Đồng dao: Chi chi chành chành', doHz: DO, toc: 104, o: 4, cau: ['3 3 1 1', '5 3 2 2', '3 1 5 3', '3 3 5 5', '5 5 3 1', '2 1 2 1'] },
-  { id: 'keo-cua', ten: 'Đồng dao: Kéo cưa lừa xẻ', doHz: DO, toc: 92, o: 4, cau: ['5 3 1 2', '3 1 1 2', '1 3 5 3', '3 1 2 3', '1 5 5 1'] },
+  { id: 'nu-na', ten: 'Đồng dao: Nu na nu nống', doHz: DO, toc: 84, o: 4, cau: ['3 3 3 5', '5 6 2 3', '3 5 2 1', '2 3 5 1', '2 1 2 5', '3 5 2 3', '3 1 5 1', '1 1 2 3', '1 3 5 2', '1 3 2 1'] },
+  { id: 'dung-dang', ten: 'Đồng dao: Dung dăng dung dẻ', doHz: DO, toc: 84, o: 4, cau: ['3 5 3 2', '5 2 3 3', '5 2 1 1', '1 2 1 1', '3 5 1 3', '3 5 3 1', '3 5 2 1', '3 1 3 5', '2 1 2 1', '1 1 3 1'] },
+  { id: 'chi-chi', ten: 'Đồng dao: Chi chi chành chành', doHz: DO, toc: 84, o: 4, cau: ['3 3 1 1', '5 3 2 2', '3 1 5 3', '3 3 5 5', '5 5 3 1', '2 1 2 1'] },
+  { id: 'keo-cua', ten: 'Đồng dao: Kéo cưa lừa xẻ', doHz: DO, toc: 84, o: 4, cau: ['5 3 1 2', '3 1 1 2', '1 3 5 3', '3 1 2 3', '1 5 5 1'] },
+  { id: 'chuong-xe', ten: 'Chuông xe (Jingle Bells)', doHz: DO, toc: 112, o: 4, cau: ['3 3 3:2 3 3 3:2', '3 5 1:1.5 2:0.5 3:4', '4 4 4:1.5 4:0.5 4 3 3 3:0.5 3:0.5', '3 2 2 3 2:2 5:2', '3 3 3:2 3 3 3:2', '3 5 1:1.5 2:0.5 3:4', '4 4 4:1.5 4:0.5 4 3 3 3:0.5 3:0.5', '5 5 4 2 1:4'] },
+  { id: 'sinh-nhat', ten: 'Mừng sinh nhật (Happy Birthday)', doHz: FA, toc: 100, o: 3, da: 1, cau: ['5,:0.75 5,:0.25 6, 5, 1 7,:2', '5,:0.75 5,:0.25 6, 5, 2 1:2', '5,:0.75 5,:0.25 5 3 1 7, 6,', '4:0.75 4:0.25 3 1 2 1:2'] },
+  { id: 'di-chan', ten: 'Bước nhẹ nhàng (Lightly Row)', doHz: DO, toc: 100, o: 4, cau: ['5 3 3:2 4 2 2:2', '1 2 3 4 5 5 5:2', '5 3 3:2 4 2 2:2', '1 3 5 5 1:4'] },
+  { id: 'anh-trang', ten: 'Dưới ánh trăng (Au clair de la lune)', doHz: FA, toc: 96, o: 4, cau: ['1 1 1 2 3:2 2:2', '1 3 2 2 1:4', '1 1 1 2 3:2 2:2', '1 3 2 2 1:4', '2 2 2 2 6,:2 6,:2', '2 1 7, 6, 5,:4', '1 1 1 2 3:2 2:2', '1 3 2 2 1:4'] },
+  { id: 'banh-nong', ten: 'Bánh nóng (Hot Cross Buns)', doHz: DO, toc: 100, o: 4, cau: ['3:2 2:2 1:4', '3:2 2:2 1:4', '1 1 1 1 2 2 2 2', '3:2 2:2 1:4'] },
+  { id: 'ngua-con', ten: 'Chú ngựa (Yankee Doodle)', doHz: FA, toc: 112, o: 4, cau: ['1 1 2 3 1 3 2:2', '1 1 2 3 1:2 7,:2', '1 1 2 3 4 3 2 1', '7, 5, 6, 7, 1:2 1:2'] },
+  { id: 'ngay-xua', ten: 'Ngày xưa (Long, Long Ago)', doHz: DO, toc: 104, o: 4, cau: ['1:2 1 2 3:2 3 4 5:2 6 5 3:4', '5:2 4 3 2:4 4:2 3 2 1:4', '1:2 1 2 3:2 3 4 5:2 6 5 3:4', '5:2 4 3 2:4 4:2 3 2 1:4'] },
+  { id: 'ru-ngong', ten: 'Ru ngỗng con (Go Tell Aunt Rhody)', doHz: DO, toc: 88, o: 4, cau: ['3:2 3 2 1:2 1:2', '2:2 2 4 3 2 1:2', '5:2 5 4 3:2 3:2', '2 1 2 3 1:4'] },
+  { id: 'u-oa', ten: 'Ú oà (Pop Goes the Weasel)', doHz: DO, toc: 176, o: 6, cau: ['1:2 1 2:2 2 3 5 3 1:3', '1:2 1 2:2 2 3:3 1:3', '1:2 1 2:2 2 3 5 3 1:3', '6:3 2:2 4 3:3 1:3'] },
+  { id: 'tren-cau', ten: 'Trên cầu (Sur le pont d’Avignon)', doHz: FA, toc: 108, o: 4, cau: ['1 1 1:2 2 2 2:2', '3 4 5 1 7, 1 2 5,', '1 1 1:2 2 2 2:2', '3 4 5 1 2 7, 1:2'] },
+  { id: 'mung-xuan', ten: 'Chúc mừng (We Wish You a Merry Christmas)', doHz: FA, toc: 132, o: 3, da: 1, cau: ['5, 1 1:0.5 2:0.5 1:0.5 7,:0.5 6, 6,', '6, 2 2:0.5 3:0.5 2:0.5 1:0.5 7, 5,', '5, 3 3:0.5 4:0.5 3:0.5 2:0.5 1 6,', '5,:0.5 5,:0.5 6, 2 7, 1:2'] },
+  { id: 'tam-vong', ten: 'Đồng dao: Tập tầm vông', doHz: DO, toc: 84, o: 4, cau: ['1 1 3:2', '3 3 3 5', '1 1 5:2', '3 5 3 1'] },
+  { id: 'cau-vong', ten: 'Đồng dao: Lộn cầu vồng', doHz: DO, toc: 84, o: 4, cau: ['1 2 1:2', '5 3 5 2', '5 3 1 2', '5 1 2 3', '3 1 3 5', '2 1 2 1'] },
+  { id: 'rong-ran', ten: 'Đồng dao: Rồng rắn lên mây', doHz: DO, toc: 84, o: 4, cau: ['1 5 3 3', '5 3 5 5', '5 1 2 3', '2 3 1 5', '5 2 3 1'] },
+  { id: 'ong-trang', ten: 'Đồng dao: Ông trẳng ông trăng', doHz: DO, toc: 84, o: 4, cau: ['3 2 3 5', '5 3 5 3', '5 1 5 1', '5 5 3 3', '5 1 3 5', '5 2 3 1'] },
+  { id: 'meo-cau', ten: 'Đồng dao: Con mèo trèo cây cau', doHz: DO, toc: 96, o: 4, cau: ['3 1 1 1 3 3:3', '2 3 5 1 3 3 5 1', '5 1 3 1 1 3:3', '3 5 3 5 5 3 3 1'] },
+  { id: 'con-kien', ten: 'Đồng dao: Con kiến leo cành đa', doHz: DO, toc: 96, o: 4, cau: ['3 5 2 3 1 3:3', '3 2 1 1 3 5 3 1', '3 5 2 3 1 1:3', '3 2 1 1 3 2 3 1'] },
+  { id: 'cai-bong', ten: 'Đồng dao: Cái Bống', doHz: DO, toc: 84, o: 4, cau: ['5 5 1 5 5 3:3', '5 2 5 1 3 1 5 3', '1 5 3 1 1 3:3', '5 3 5 5 1 3 3 1'] },
+  { id: 'con-cong', ten: 'Đồng dao: Con công hay múa', doHz: DO, toc: 84, o: 4, cau: ['3 3 3 5', '5 5 1 3', '5 1 2 1', '5 1 5 3', '5 5 1 3', '5 3 5 5', '5 5 1 5', '5 3 1 1'] },
 ]
 export const dieuCua = (id: string): DieuNhac | undefined => CAC_DIEU.find((d) => d.id === id)
 
@@ -52,11 +73,21 @@ export function docNot(cau: string): Not[] {
   })
 }
 
+export type NhomBai = 'vui' | 'sinh-hoat' | 'dong-dao'
+export const CAC_NHOM_BAI: readonly { id: NhomBai; hinh: string; ten: string }[] = [
+  { id: 'vui', hinh: '🎶', ten: 'Bài hát vui' },
+  { id: 'sinh-hoat', hinh: '🧼', ten: 'Hát khi làm việc' },
+  { id: 'dong-dao', hinh: '🪁', ten: 'Đồng dao' },
+]
+export const nhomCuaBai = (b: Pick<BaiHat, 'nhom' | 'dieu'>): NhomBai => b.nhom ?? (dieuCua(b.dieu)?.ten.startsWith('Đồng dao') ? 'dong-dao' : 'vui')
+
 export interface BaiHat {
   id: string
   ten: string
   hinh: string
   dieu: string
+  /** Không ghi thì xếp theo giai điệu: đồng dao hoặc bài hát vui. */
+  nhom?: NhomBai
   /** Mỗi câu một dòng; nhiều lời thì viết nối tiếp, giai điệu tự quay lại từ đầu. */
   loi: string[]
   /** Hình cho từng câu, để bé chưa đọc được vẫn biết đang hát về gì. */
@@ -104,6 +135,76 @@ export const BAI_HAT: readonly BaiHat[] = [
     canh: ['🤝🎶', '🧒👧😄', '☀️🏫', '💃🎶'],
   },
   {
+    id: 'sinh-nhat', ten: 'Mừng sinh nhật con', hinh: '🎂', dieu: 'sinh-nhat', nguon: loiMoi('Happy Birthday to You (1893)'),
+    loi: ['Mừng ngày sinh, mừng con yêu', 'Mừng ngày sinh, mừng con ngoan', 'Nào cùng hát vang lên cả nhà', 'Chúc bé ngoan và vui hoài'],
+    canh: ['🎂🧒', '🎈🧒', '👨‍👩‍👧🎶', '🎁💛'],
+  },
+  {
+    id: 'leng-leng', ten: 'Xe chuông leng leng', hinh: '🔔', dieu: 'chuong-xe', nguon: loiMoi('Jingle Bells (1857)'),
+    loi: ['Leng leng leng, leng leng leng', 'Xe đến rồi kìa em', 'Ngồi bên nhau ta vui cùng ca trên xe', 'Đi về nhà ông bà nhé', 'Leng leng leng, leng leng leng', 'Xe đến rồi kìa em', 'Ngồi bên nhau ta vui cùng ca trên xe', 'Leng leng leng về nhà'],
+    canh: ['🔔🔔', '🛷👀', '🧒👧🎶', '👴👵🏡', '🔔🔔', '🛷👀', '🧒👧🎶', '🔔🏡'],
+  },
+  {
+    id: 'mung-xuan', ten: 'Mừng xuân sang', hinh: '🌸', dieu: 'mung-xuan', nguon: loiMoi('We Wish You a Merry Christmas (dân ca Anh)'),
+    loi: ['Mừng xuân sang, chúc ông bà cười nhiều', 'Mừng xuân sang, chúc ba mẹ cười nhiều', 'Mừng xuân sang, bé thêm ngoan thật nhiều', 'Nhà nhà cùng ca mừng xuân'],
+    canh: ['🌸👴👵', '🌸👨👩', '🌸🧒', '🏡🎶'],
+  },
+  {
+    id: 'nha-minh', ten: 'Nhà mình', hinh: '👨‍👩‍👧', dieu: 'ngay-xua', nguon: loiMoi('Long, Long Ago (1833)'),
+    loi: ['Nhà mình đông vui quanh mâm cơm có em bà', 'Má thương con nhiều, ba thương nhiều nhiều', 'Nhà mình đông vui quanh mâm cơm có em bà', 'Bé thương ông bà, thương ba thật nhiều'],
+    canh: ['🍚👨‍👩‍👧', '👩👨💛', '🍚👨‍👩‍👧', '🧒💛'],
+  },
+  {
+    id: 'di-choi', ten: 'Đi chơi', hinh: '🌼', dieu: 'di-chan', nguon: loiMoi('Lightly Row (dân ca Đức)'),
+    loi: ['Bé đi chơi, trên đường làng', 'Kìa đàn chim bay trên cây cao', 'Bé đi chơi, trên đường về', 'Về ăn bánh với bà'],
+    canh: ['🧒🏞️', '🐦🌳', '🧒🏡', '🥮👵'],
+  },
+  {
+    id: 'ngua-vang', ten: 'Ngựa vàng', hinh: '🐎', dieu: 'ngua-con', nguon: loiMoi('Yankee Doodle (thế kỷ 18)'),
+    loi: ['Ngựa vàng đi nhanh, ngựa đi nhanh', 'Ngựa vàng đi xa đường làng', 'Ngựa vàng đi qua bến sông rồi về', 'Chân ngựa chạy nhanh nhanh nhanh'],
+    canh: ['🐎💨', '🐎🏞️', '🐎🌊', '🐎💨'],
+  },
+  {
+    id: 'tron-tim', ten: 'Ú oà', hinh: '🙈', dieu: 'u-oa', nguon: loiMoi('Pop Goes the Weasel (thế kỷ 19)'),
+    loi: ['Cùng tìm xem em, ai trốn đâu rồi', 'Tìm ngoài sân, xem trong nhà', 'Tìm vào trong xem, sau ghế sau bàn', 'Ú oà, em đây rồi'],
+    canh: ['🔍🙈', '🌳🏠', '🪑', '🙉😄'],
+  },
+  {
+    id: 'xoay-vong', ten: 'Xoay vòng', hinh: '🔄', dieu: 'tren-cau', nguon: loiMoi('dân ca Pháp Sur le pont d’Avignon'),
+    loi: ['Vòng vòng vòng, xoay xoay xoay', 'Đi quanh nhé, bạn và mình đi đều', 'Vòng vòng vòng, xoay xoay xoay', 'Đi quanh nhé, rồi ta cùng ngồi'],
+    canh: ['🔄', '🧒👧', '🔄', '🧒👧🪑'],
+  },
+  {
+    id: 'ba-cho', ten: 'Bà chờ con về', hinh: '🏮', dieu: 'anh-trang', nguon: loiMoi('dân ca Pháp Au clair de la lune'),
+    loi: ['Nhà bà đèn lên sáng rồi', 'Bà đang chờ con về', 'Trời vàng màu trăng sáng rồi', 'Ngoài sân đầy hoa vàng', 'Con đi qua vườn nhà bà', 'Hoa rơi rơi đầy vườn', 'Nhà bà đèn lên sáng rồi', 'Bà đang chờ con về'],
+    canh: ['🏡💡', '👵🧒', '🌕', '🌼🌼', '🧒🌳', '🌼🍃', '🏡💡', '👵🧒'],
+  },
+  {
+    id: 'rua-tay', ten: 'Rửa tay', hinh: '🧼', dieu: 'chuong-ngan', nhom: 'sinh-hoat', nguon: loiMoi('dân ca Pháp Frère Jacques'),
+    loi: ['Cùng rửa tay nào', 'Cùng rửa tay nào', 'Xoa xoa xoa', 'Xoa xoa xoa', 'Xoa ngón tay, xoa đều đều', 'Xoa ngón tay, xoa đều đều', 'Tay thật thơm', 'Tay thật thơm'],
+    canh: ['🧼', '🧼', '👐', '👐', '🖐️🫧', '🖐️🫧', '✋✨', '✋✨'],
+  },
+  {
+    id: 'danh-rang', ten: 'Đánh răng', hinh: '🪥', dieu: 'cuu-con', nhom: 'sinh-hoat', nguon: loiMoi('Mary Had a Little Lamb (thế kỷ 19)'),
+    loi: ['Con cầm bàn chải xinh xinh xinh', 'Chà chà chà, chà chà chà', 'Con cầm bàn chải xinh xinh xinh', 'Răng thật sạch, thơm thật nhiều'],
+    canh: ['🪥', '🦷🫧', '🪥', '🦷✨'],
+  },
+  {
+    id: 'don-do', ten: 'Dọn đồ chơi', hinh: '🧸', dieu: 'cay-cau', nhom: 'sinh-hoat', nguon: loiMoi('dân ca Anh London Bridge'),
+    loi: ['Cho hết xe vô thùng nào em', 'Nhanh nhanh nhanh, nhanh nhanh nhanh', 'Cho hết xe vô thùng nào em', 'Nhà ta xinh rồi', 'Cho gấu bông lên giường nằm im', 'Êm êm êm, êm êm êm', 'Cho gấu bông lên giường nằm im', 'Nhà ta xinh rồi'],
+    canh: ['🚗📦', '💨', '🚗📦', '🏠✨', '🧸🛏️', '🤫', '🧸🛏️', '🏠✨'],
+  },
+  {
+    id: 'banh-bao', ten: 'Bánh bao nào', hinh: '🥟', dieu: 'banh-nong', nhom: 'sinh-hoat', nguon: loiMoi('dân ca Anh Hot Cross Buns'),
+    loi: ['Bánh bao nào', 'Bánh bao nào', 'Bà làm bà làm, con ăn con ăn', 'Bánh bao nào'],
+    canh: ['🥟', '🥟', '👵🥟😋', '🥟'],
+  },
+  {
+    id: 'ngu-ngoan', ten: 'Ru con ngủ', hinh: '😴', dieu: 'ru-ngong', nhom: 'sinh-hoat', nguon: loiMoi('Go Tell Aunt Rhody (thế kỷ 18)'),
+    loi: ['Con ơi nằm ngủ nào', 'Trăng lên sáng bên thềm nhà', 'Gió ru êm êm êm', 'Con cùng trăng mơ màng'],
+    canh: ['🧒🛏️', '🌙🏡', '🍃', '😴🌙'],
+  },
+  {
     id: 'keo-cua', ten: 'Kéo cưa lừa xẻ', hinh: '🪚', dieu: 'keo-cua', nguon: DONG_DAO,
     loi: ['Kéo cưa lừa xẻ', 'Ông thợ nào khoẻ', 'Về ăn cơm vua', 'Ông thợ nào thua', 'Về bú tí mẹ'],
     canh: ['🪚', '👷💪', '🍚👑', '👷😅', '🤱'],
@@ -122,6 +223,46 @@ export const BAI_HAT: readonly BaiHat[] = [
     id: 'chi-chi', ten: 'Chi chi chành chành', hinh: '☝️', dieu: 'chi-chi', nguon: DONG_DAO,
     loi: ['Chi chi chành chành', 'Cái đanh thổi lửa', 'Con ngựa đứt cương', 'Ba vương ngũ đế', 'Cấp kế đi tìm', 'Ù à ù ập'],
     canh: ['☝️✋', '🔥', '🐎', '👑👑👑', '🔍', '✊'],
+  },
+  {
+    id: 'tam-vong', ten: 'Tập tầm vông', hinh: '✊', dieu: 'tam-vong', nguon: DONG_DAO,
+    loi: ['Tập tầm vông', 'Tay không tay có', 'Tập tầm vó', 'Tay có tay không'],
+    canh: ['✊✊', '✋✊', '✊✊', '✊✋'],
+  },
+  {
+    id: 'cau-vong', ten: 'Lộn cầu vồng', hinh: '🌈', dieu: 'cau-vong', nguon: DONG_DAO,
+    loi: ['Lộn cầu vồng', 'Nước trong nước chảy', 'Có cô mười bảy', 'Có chị mười ba', 'Hai chị em ta', 'Cùng lộn cầu vồng'],
+    canh: ['🌈', '💧', '👩', '👧', '👭', '👭🌈'],
+  },
+  {
+    id: 'rong-ran', ten: 'Rồng rắn lên mây', hinh: '🐉', dieu: 'rong-ran', nguon: DONG_DAO,
+    loi: ['Rồng rắn lên mây', 'Có cây núc nác', 'Có nhà khiển binh', 'Hỏi thăm thầy thuốc', 'Có nhà hay không'],
+    canh: ['🐉☁️', '🌳', '🏠', '👨‍⚕️', '🏠❓'],
+  },
+  {
+    id: 'ong-trang', ten: 'Ông trẳng ông trăng', hinh: '🌝', dieu: 'ong-trang', nguon: DONG_DAO,
+    loi: ['Ông trẳng ông trăng', 'Xuống chơi với tôi', 'Có bầu có bạn', 'Có ván cơm xôi', 'Có nồi cơm nếp', 'Có tệp bánh chưng'],
+    canh: ['🌝', '🌝🧒', '👫', '🍚', '🍲', '🎁'],
+  },
+  {
+    id: 'meo-cau', ten: 'Con mèo trèo cây cau', hinh: '🌴', dieu: 'meo-cau', nguon: DONG_DAO,
+    loi: ['Con mèo mà trèo cây cau', 'Hỏi thăm chú chuột đi đâu vắng nhà', 'Chú chuột đi chợ đường xa', 'Mua mắm mua muối giỗ cha con mèo'],
+    canh: ['🐱🌴', '🐱🐭❓', '🐭🧺', '🧂🐱'],
+  },
+  {
+    id: 'con-kien', ten: 'Con kiến leo cành đa', hinh: '🐜', dieu: 'con-kien', nguon: DONG_DAO,
+    loi: ['Con kiến mà leo cành đa', 'Leo phải cành cụt leo ra leo vào', 'Con kiến mà leo cành đào', 'Leo phải cành cụt leo vào leo ra'],
+    canh: ['🐜🌳', '🐜🌿', '🐜🌸', '🐜🌿'],
+  },
+  {
+    id: 'cai-bong', ten: 'Cái Bống', hinh: '👧', dieu: 'cai-bong', nguon: DONG_DAO,
+    loi: ['Cái Bống là cái bống bang', 'Khéo sảy khéo sàng cho mẹ nấu cơm', 'Mẹ Bống đi chợ đường trơn', 'Bống ra gánh đỡ chạy cơn mưa ròng'],
+    canh: ['👧', '🌾🍚', '👩🧺', '👧🌧️'],
+  },
+  {
+    id: 'con-cong', ten: 'Con công hay múa', hinh: '🦚', dieu: 'con-cong', nguon: DONG_DAO,
+    loi: ['Con công hay múa', 'Nó múa làm sao', 'Nó rụt cổ vào', 'Nó xoè cánh ra', 'Nó đỗ cành đa', 'Nó kêu ríu rít', 'Nó đỗ cành mít', 'Nó kêu vịt chè'],
+    canh: ['🦚', '🦚❓', '🦚', '🦚✨', '🦚🌳', '🦚🎵', '🦚🌳', '🦚🎵'],
   },
 ]
 
@@ -148,7 +289,7 @@ export function kiemLoi(dieu: string, loi: readonly string[]): string[] {
 const tuO = (o: MucDe, id: string, goc?: BaiHat): BaiHat => {
   const loi = o.loi as string[]
   return {
-    id, ten: String(o.ten), hinh: String(o.hinh), dieu: String(o.dieu), loi,
+    id, ten: String(o.ten), hinh: String(o.hinh), dieu: String(o.dieu), loi, nhom: goc?.nhom,
     canh: goc?.loi.length === loi.length ? goc.canh : undefined,
     nguon: goc?.nguon ?? 'Lời ba mẹ viết.',
   }
@@ -194,7 +335,8 @@ export function xepBai(bai: Pick<BaiHat, 'dieu' | 'loi'>, cach: CachHat, tocDo =
   const cau: CauLuc[] = []
   const hop: HopAm[] = []
   // Nhạc dạo một ô: đếm vào nhịp cho bé kịp chuẩn bị.
-  const dao = d.o * mot * (d.o === 6 ? 2 : 1)
+  const da = d.da ?? 0
+  const dao = (d.o === 4 ? 4 : d.o * 2) * mot - da * mot
   const dem = Array.from({ length: Math.round(dao / phach) }, (_, i) => i * phach)
   hop.push({ luc: 0, dai: dao, goc: 0 })
   let luc = dao
@@ -211,8 +353,8 @@ export function xepBai(bai: Pick<BaiHat, 'dieu' | 'loi'>, cach: CachHat, tocDo =
         cau: i, tu: luc, den: luc + dv * mot, mau,
         not: viTri.map((n, k) => ({ luc: luc + n.luc * mot, dai: n.dai * mot, hz: d.doHz * 2 ** (n.cao / 12), tieng: tieng[k] ?? '' })),
       })
-      const nua = d.o / 2
-      for (let b = 0; b < dv; b += nua) {
+      const nua = d.o === 3 ? 3 : d.o / 2
+      for (let b = da; b < dv; b += nua) {
         const ket = i === bai.loi.length - 1 && b + nua >= dv
         hop.push({ luc: luc + b * mot, dai: nua * mot, goc: chonHop(viTri, b, b + nua, ket) })
       }
@@ -283,5 +425,5 @@ export const LOI_HAT = {
 /** Tên bài, câu hát và từng tiếng: để màn Tạo giọng đọc biết còn thiếu tiếng nào. */
 export function loiBaiHat(): string[] {
   const ds = cacBaiHat()
-  return [...new Set([...Object.values(LOI_HAT), ...ds.map((b) => b.ten), ...ds.flatMap((b) => b.loi.flatMap(tiengCua).map(tiengTron))])]
+  return [...new Set([...Object.values(LOI_HAT), ...CAC_NHOM_BAI.map((n) => n.ten), ...ds.map((b) => b.ten), ...ds.flatMap((b) => b.loi.flatMap(tiengCua).map(tiengTron))])]
 }

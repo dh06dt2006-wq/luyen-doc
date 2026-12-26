@@ -1,7 +1,7 @@
 import '../hoc-hat.css'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { doc, dungDoc, rung, theoDoiNoi } from '../am-thanh.ts'
-import { cacBaiHat, dangHat, LOI_HAT, tiengCua, xepBai, xepTheoMoc, type BaiHat, type CachHat, type DongThoiGian } from '../logic/bai-hat.ts'
+import { CAC_NHOM_BAI, cacBaiHat, dangHat, LOI_HAT, nhomCuaBai, tiengCua, xepBai, xepTheoMoc, type BaiHat, type CachHat, type DongThoiGian } from '../logic/bai-hat.ts'
 import { daCanh, layTieng, useBaiNha, type BaiNha, type LoaiTieng } from '../logic/bai-hat-nha.ts'
 import { dungBai } from '../logic/dung-bai.ts'
 import { theoDoiKho } from '../logic/kho-thu-am.ts'
@@ -18,7 +18,9 @@ export function HocHat(props: { di: Di }) {
   const [nha, setNha] = useState<BaiNha>()
   const [baMe, setBaMe] = useState<'hoi' | 'them'>()
   const baiNha = (useBaiNha() ?? []).filter((b) => daCanh(b, 'hat') || daCanh(b, 'nen'))
-  useLayoutEffect(() => { window.scrollTo(0, 0) }, [bai, nha, baMe])
+  // Danh sách dài: chọn bài khác thì về đúng chỗ đang cuộn dở.
+  const choCuon = useRef(0)
+  useLayoutEffect(() => { window.scrollTo(0, bai || nha || baMe ? 0 : choCuon.current) }, [bai, nha, baMe])
   const ve = () => { dungDoc(); setBai(undefined); setNha(undefined) }
   if (bai) return <BaiCoSan key={bai.id} di={props.di} bai={bai} ve={ve} />
   if (nha) return <BaiCuaNha key={nha.id} di={props.di} bai={nha} ve={ve} />
@@ -32,19 +34,30 @@ export function HocHat(props: { di: Di }) {
     )
   }
   const o = (id: string, ten: string, hinh: string, i: number, mo: () => void) => (
-    <button key={id} type="button" className="hat-o" style={{ background: MAU[i % MAU.length] }} onClick={() => { rung(); doc(ten); mo() }}>
+    <button key={id} type="button" className="hat-o" style={{ background: MAU[i % MAU.length] }} onClick={() => { rung(); doc(ten); choCuon.current = window.scrollY; mo() }}>
       <span className="hat-bia" aria-hidden>{hinh}</span>
       <span className="ten-o">{ten}</span>
     </button>
   )
   return (
     <KhungMan di={props.di} tieuDe="Học hát">
-      <nav className="hat-chon" aria-label="Chọn một bài hát">
-        {baiNha.map((b, i) => o(b.id, b.ten, b.hinh, i, () => setNha(b)))}
-        {cacBaiHat().map((b, i) => o(b.id, b.ten, b.hinh, baiNha.length + i, () => setBai(b)))}
-      </nav>
+      {baiNha.length > 0 && <Nhom hinh="🏠" ten="Bài hát của nhà mình">{baiNha.map((b, i) => o(b.id, b.ten, b.hinh, i, () => setNha(b)))}</Nhom>}
+      {CAC_NHOM_BAI.map((n) => {
+        const ds = cacBaiHat().filter((b) => nhomCuaBai(b) === n.id)
+        return ds.length > 0 && <Nhom key={n.id} hinh={n.hinh} ten={n.ten}>{ds.map((b, i) => o(b.id, b.ten, b.hinh, i, () => setBai(b)))}</Nhom>
+      })}
       <button type="button" className="kn-them" onClick={() => { dungDoc(); setBaMe('hoi') }}>Ba mẹ thêm bài hát <BieuTuong ten="toi" /></button>
     </KhungMan>
+  )
+}
+
+/** Một nhóm bài; chạm tên nhóm để nghe đọc. */
+function Nhom(props: { hinh: string; ten: string; children: React.ReactNode }) {
+  return (
+    <section className="hat-nhom">
+      <h2><button type="button" onClick={() => doc(props.ten)}><span aria-hidden>{props.hinh}</span> {props.ten}</button></h2>
+      <nav className="hat-chon" aria-label={props.ten}>{props.children}</nav>
+    </section>
   )
 }
 
