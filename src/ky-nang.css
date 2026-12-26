@@ -114,6 +114,7 @@
   display: flex; align-items: center; justify-content: center; gap: 18px; font-family: inherit;
 }
 .o-ke-ngang.phat-am { background: var(--o-hong); }
+.o-ke-ngang.hoc-hat { background: var(--o-tim); }
 .o-ke-ngang .bieu-tuong { font-size: 52px; }
 .o-ke-ngang .ten-o, .o-ke-ngang .phu-o { display: block; text-align: left; }
 .o-ke-ngang .ten-o { font-size: 24px; }

@@ -13,6 +13,7 @@ import type { DuLieuApp } from '../du-lieu.ts'
 import { TIENG_CAM, type Tieng } from '../engine/noi-dung.ts'
 import { viTriChu } from '../engine/vi-tri-chu.ts'
 import { TRO_TU_CHU } from './choi-cung.ts'
+import { BAI_HAT, CAC_DIEU, docNot, kiemLoi } from './bai-hat.ts'
 import { BUOC_TOI_DA, CAC_NHOM, KY_NANG } from './ky-nang.ts'
 import { LOI_KHEN } from './loi-noi.ts'
 import { apLop, laIdRieng, type CacLop, type LopDe, type MucDe } from './lop-de.ts'
@@ -269,6 +270,19 @@ export const CAC_BO: readonly BoNoiDung[] = [
     goc: () => TRO_TU_CHU.map((t) => ({ id: t.id, o: { ten: t.ten, cach: t.cach } })),
     ten1: (o) => chu(o, 'ten'),
     o: [{ khoa: 'ten', nhan: 'Tên trò', loai: 'chu' }, { khoa: 'cach', nhan: 'Cách chơi', loai: 'chu', dai: true }],
+  },
+  {
+    id: 'bai-hat', ten: 'Bài hát', hinh: '🎤', mau: 'tim', mot: 'bài', them: true, an: true,
+    moTa: 'Bài trong Học hát: chọn một giai điệu có sẵn rồi viết lời mới, app tự hát và đệm đàn. Nội dung này xuất bản lên web công khai, nên đừng chép lời bài có tác giả; bài đó thêm ở khu người lớn, mục Bài hát của nhà mình.',
+    goc: () => BAI_HAT.map((b) => ({ id: b.id, o: { ten: b.ten, hinh: b.hinh, dieu: b.dieu, loi: b.loi } })),
+    ten1: (o) => chu(o, 'ten'), hinh1: (o) => chu(o, 'hinh'),
+    o: [
+      { khoa: 'ten', nhan: 'Tên bài', loai: 'chu', nghe: true },
+      { khoa: 'hinh', nhan: 'Hình', loai: 'emoji' },
+      { khoa: 'dieu', nhan: 'Giai điệu', loai: 'chon', luaChon: () => CAC_DIEU.map((d) => ({ gt: d.id, nhan: `${d.ten}: ${d.cau.length} câu, ${d.cau.map((c) => docNot(c).length).join('-')} tiếng` })) },
+      { khoa: 'loi', nhan: 'Lời', loai: 'cac-dong', nghe: true, goiY: 'Mỗi dòng một câu, đúng số câu và số tiếng ghi ở giai điệu (mỗi nốt một tiếng). Hát hai lời thì viết nối tiếp.' },
+    ],
+    kiem: (o) => kiemLoi(chu(o, 'dieu'), lay<string>(o, 'loi')),
   },
   {
     id: 'loi-khen', ten: 'Lời khen', hinh: '👏', mau: 'vang', mot: 'lời khen', them: true, an: true,

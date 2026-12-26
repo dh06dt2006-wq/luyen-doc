@@ -52,6 +52,9 @@ function timFile(cau: string): string | undefined {
   return undefined
 }
 
+/** File tiếng (bản thu trên máy hoặc file đã xuất bản) của một chữ, để dựng thành tiếng hát. */
+export const fileTieng = (cau: string): string | undefined => thuAmNgay(cau) ?? timFile(cau)
+
 /** Câu đang phát ra loa: đọc gì, bắt đầu lúc nào (performance.now), dự kiến dài bao lâu (ms). */
 export interface DangNoi { cau: string; luc: number; ms: number }
 let dangNoi: DangNoi | undefined

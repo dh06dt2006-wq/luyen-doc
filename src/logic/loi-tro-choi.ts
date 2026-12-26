@@ -23,6 +23,7 @@ import { loiChuaMo } from './lo-trinh.ts'
 import { LOI_NHAC_BE } from './may-ghep.ts'
 import { TRANH_NOI } from './noi-diem.ts'
 import { loiPhatAm } from './phat-am.ts'
+import { loiBaiHat } from './bai-hat.ts'
 import { GIA_QUA } from './tien-do.ts'
 import { BANG_MAU, cacBuoc, loiBuoc, tenMau, TRANH_TO } from './to-mau.ts'
 import { khoHinhAm } from './tro-am.ts'
@@ -65,7 +66,7 @@ export function loiTroChoi(dl: DuLieuApp, loTrinh: string): string[] {
   const amDau = dl.amDau.filter((a) => a.tenDoc)
   const soNoi = Math.max(...TRANH_NOI.map((t) => t.diem.length))
   return [
-    ...CAU_LE, ...LOI_DAU_THANH, ...loiKyNang(), ...loiPhatAm(),
+    ...CAU_LE, ...LOI_DAU_THANH, ...loiKyNang(), ...loiPhatAm(), ...loiBaiHat(),
     ...Object.values(LOI_NHAC_BE),
     ...loiMayGhep(), ...loiLevelTro(),
     ...CAC_TOC_DO.map((t) => TOC_DO[t].ten),
