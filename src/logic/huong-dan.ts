@@ -13,6 +13,7 @@ export const HUONG_DAN: Record<string, HuongDan> = {
   'Đọc truyện': { hinh: '📚', loi: ['Con chọn một loại truyện nhé'] },
   'Sách của con': { hinh: '📗', loi: ['Con chọn một cuốn sách để tự đọc nhé'] },
   'Đọc rồi làm': { hinh: '🤸', loi: ['Con đọc câu này rồi làm theo nhé'] },
+  'Học hát': { hinh: '🎤', loi: ['Con chọn một bài hát nhé'] },
   'Chữ cái': { hinh: '🔤', loi: ['Con chạm vào một chữ để nghe đọc nhé'] },
   'Số đếm': { hinh: '🔢', loi: ['Con chạm vào một số để nghe đọc nhé'] },
   'Đếm hình': { hinh: '🌸', loi: ['Con đếm từ trái qua phải', 'từ trên xuống dưới nhé'] },

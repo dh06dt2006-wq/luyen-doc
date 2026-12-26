@@ -43,6 +43,7 @@ import { DocTruyen } from './man-hinh/DocTruyen.tsx'
 import { DocRoiLam } from './man-hinh/DocRoiLam.tsx'
 import { SachCuaCon } from './man-hinh/SachCuaCon.tsx'
 import { KyNangSong } from './man-hinh/KyNangSong.tsx'
+import { HocHat } from './man-hinh/HocHat.tsx'
 import { PhatAm } from './man-hinh/PhatAm.tsx'
 import { dangLamThat } from './logic/lam-that.ts'
 import { layCaiDat } from './logic/cai-dat.ts'
@@ -54,10 +55,10 @@ import { baiDaMo } from './logic/lo-trinh.ts'
 import { choPhep, datKhoa, khoaDuoc, layKhoa, nhomCua, useKhoa } from './logic/khoa-man.ts'
 
 export type ManHinh = 'trang-chu' | 'bai-hoc' | 'tro-choi' | 'lat-the' | 'nho-chuoi' | 'xep-cau' | 'sao-bang' | 'chu-cai' | 'nghe-tim' | 'phan-biet' | 'thanh-dieu' | 'ghep-van' | 'bang-tieng' | 'cong' | 'nguoi-lon' | 'quan-tri' | 'xep-lop'
-  | 'may-ghep' | 'nghe-ghep' | 'tranh-ghep' | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'so-dem' | 'tap-viet' | 'on-tap' | 'chuyen-can' | 'hanh-trinh' | 'to-mau' | 'hinh-hoc' | 'noi-diem' | 'tro-am' | 'bang-chu' | 'doc-truyen' | 'bong-bong' | 'nhin-hinh' | 'ky-nang' | 'phat-am' | 'sach-nho' | 'doc-roi-lam'
+  | 'may-ghep' | 'nghe-ghep' | 'tranh-ghep' | 'tach-tieng' | 'thang-chu' | 'tim-van' | 'doc-tu' | 'so-dem' | 'tap-viet' | 'on-tap' | 'chuyen-can' | 'hanh-trinh' | 'to-mau' | 'hinh-hoc' | 'noi-diem' | 'tro-am' | 'bang-chu' | 'doc-truyen' | 'bong-bong' | 'nhin-hinh' | 'ky-nang' | 'phat-am' | 'sach-nho' | 'doc-roi-lam' | 'hoc-hat'
 
 const CAC_MAN: ManHinh[] = ['trang-chu', 'bai-hoc', 'tro-choi', 'lat-the', 'nho-chuoi', 'xep-cau', 'sao-bang', 'chu-cai', 'nghe-tim', 'phan-biet', 'thanh-dieu', 'ghep-van', 'bang-tieng', 'cong', 'nguoi-lon', 'xep-lop',
-  'may-ghep', 'nghe-ghep', 'tranh-ghep', 'tach-tieng', 'thang-chu', 'tim-van', 'doc-tu', 'so-dem', 'tap-viet', 'on-tap', 'chuyen-can', 'hanh-trinh', 'to-mau', 'hinh-hoc', 'noi-diem', 'tro-am', 'bang-chu', 'doc-truyen', 'bong-bong', 'nhin-hinh', 'ky-nang', 'phat-am', 'sach-nho', 'doc-roi-lam']
+  'may-ghep', 'nghe-ghep', 'tranh-ghep', 'tach-tieng', 'thang-chu', 'tim-van', 'doc-tu', 'so-dem', 'tap-viet', 'on-tap', 'chuyen-can', 'hanh-trinh', 'to-mau', 'hinh-hoc', 'noi-diem', 'tro-am', 'bang-chu', 'doc-truyen', 'bong-bong', 'nhin-hinh', 'ky-nang', 'phat-am', 'sach-nho', 'doc-roi-lam', 'hoc-hat']
 
 function manTuHash(): ManHinh {
   const h = location.hash.replace(/^#\/?/, '') as ManHinh
@@ -270,6 +271,7 @@ export function App() {
     case 'nhin-hinh': manHinh = <NhinHinh di={di} />; break
     case 'chu-cai': manHinh = <BangChuCai dl={dl} di={di} />; break
     case 'ky-nang': manHinh = <KyNangSong di={di} />; break
+    case 'hoc-hat': manHinh = <HocHat di={di} />; break
     case 'phat-am': manHinh = <PhatAm dl={dl} di={di} />; break
     case 'so-dem': manHinh = <SoDem di={di} />; break
     case 'hanh-trinh': manHinh = hanhTrinh; break

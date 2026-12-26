@@ -3,6 +3,7 @@ import { VoCuaBe } from './VoCuaBe.tsx'
 import { ChuyenMay } from './ChuyenMay.tsx'
 import { NhacGioHoc } from './NhacGioHoc.tsx'
 import { CaiDatKyNang } from './CaiDatKyNang.tsx'
+import { BaiHatNhaMinh } from './BaiHatNha.tsx'
 import { SachNoiChoBaMe } from './SachNoi.tsx'
 import { xoaSachNoiCuaBe } from '../logic/sach-noi.ts'
 import { QuayNguoiThan } from './NguoiThan.tsx'
@@ -44,6 +45,7 @@ const NHOM = [
     { id: 'ky-nang', hinh: '🧼', mau: 'troi', ten: 'Kỹ năng sống' },
     { id: 'giong', hinh: '🗣️', mau: 'hong', ten: 'Giọng đọc' },
     { id: 'nguoi-than', hinh: '🎥', mau: 'la', ten: 'Người thân nói mẫu' },
+    { id: 'bai-hat', hinh: '🎤', mau: 'tim', ten: 'Bài hát của nhà mình' },
     { id: 'gio-hoc', hinh: '⏳', mau: 'tim', ten: 'Thời gian học và khoá app' },
     { id: 'nhac-gio', hinh: '⏰', mau: 'do', ten: 'Nhắc giờ học' },
     { id: 'bong-bong', hinh: '🎈', mau: 'troi', ten: 'Trò Bắn bong bóng chữ' },
@@ -75,6 +77,7 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
       'ky-nang': () => <CaiDatKyNang />,
       giong: () => <CaiDatGiongDoc />,
       'nguoi-than': () => <QuayNguoiThan dl={dl} />,
+      'bai-hat': () => <BaiHatNhaMinh />,
       'thu-nghe': () => <ThuNgheCau dl={dl} />,
       'tai-san': () => <TaiSan />,
       'gio-hoc': () => <CaiDatGioHoc />,
