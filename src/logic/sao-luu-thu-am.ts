@@ -34,32 +34,35 @@ export async function taoGoiSaoLuu(): Promise<{ zip: Uint8Array; so: number }> {
   return { zip: taoZip(tep), so: tep.length - 1 }
 }
 
+/** Các bản thu trong một gói .zip, kèm chữ được đọc. */
+export function docGoi(du: Uint8Array): [string, BanThu][] {
+  const tep = docZip(du)
+  const dm = tep.find((t) => t.ten === 'danh-muc.json')
+  if (!dm) throw new Error('Gói không có danh-muc.json — không phải gói bản thu của app')
+  const danhMuc = JSON.parse(new TextDecoder().decode(dm.du)) as Record<string, string>
+  const luc = Date.now()
+  const kq: [string, BanThu][] = []
+  for (const t of tep) {
+    const chu = danhMuc[t.ten]
+    if (!chu) continue
+    if (t.ten.endsWith('.mp3')) kq.push([chu, { wav: new Blob([t.du as BlobPart], { type: LOAI_MP3 }), giay: t.du.length / 8000, luc }])
+    else if (t.ten.endsWith('.wav')) kq.push([chu, { wav: new Blob([t.du as BlobPart], { type: 'audio/wav' }), giay: (t.du.length - 44) / 2 / TAN_SO_LUU, luc }])
+  }
+  return kq
+}
+
 /**
  * Nhập gói sao lưu; bản thu trùng chữ sẽ bị thay bằng bản trong gói. Riêng giọng tạo sẵn
  * (MP3) không đè lên bản người thật đã thu.
  */
 export async function nhapGoiSaoLuu(du: Uint8Array, bao?: (xong: number, tong: number) => void): Promise<number> {
-  const tep = docZip(du)
-  const dm = tep.find((t) => t.ten === 'danh-muc.json')
-  if (!dm) throw new Error('Gói không có danh-muc.json — không phải gói bản thu của app')
-  const danhMuc = JSON.parse(new TextDecoder().decode(dm.du)) as Record<string, string>
+  const trongGoi = docGoi(du)
   const nguoiThu = new Set<string>()
   const mayCu: string[] = []
   await duyetBanThu((chu, b) => { if (!laMp3(b.wav)) nguoiThu.add(chu); else if (!b.tuTao) mayCu.push(chu) })
 
-  const moi: [string, BanThu][] = []
-  let coMp3 = false
-  const luc = Date.now()
-  for (const t of tep) {
-    const chu = danhMuc[t.ten]
-    if (!chu) continue
-    if (t.ten.endsWith('.mp3')) {
-      coMp3 = true
-      if (!nguoiThu.has(khoaAm(chu))) moi.push([chu, { wav: new Blob([t.du as BlobPart], { type: LOAI_MP3 }), giay: t.du.length / 8000, luc }])
-    } else if (t.ten.endsWith('.wav')) {
-      moi.push([chu, { wav: new Blob([t.du as BlobPart], { type: 'audio/wav' }), giay: (t.du.length - 44) / 2 / TAN_SO_LUU, luc }])
-    }
-  }
+  const coMp3 = trongGoi.some(([, b]) => laMp3(b.wav))
+  const moi = trongGoi.filter(([chu, b]) => !laMp3(b.wav) || !nguoiThu.has(khoaAm(chu)))
   await luuNhieu(moi, (xong) => bao?.(xong, moi.length))
   // Bộ giọng tạo sẵn mới thay hẳn bộ cũ, để không lẫn hai giọng. Bản ba mẹ tự tạo thêm thì giữ.
   // Ghi xong bộ mới rồi mới xoá: nhập dở (hết chỗ, tắt máy) thì bộ cũ vẫn dùng được.

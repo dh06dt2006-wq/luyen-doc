@@ -115,12 +115,10 @@ export async function duyetBanThu(viec: (chu: string, ban: BanThu) => void): Pro
   })
 }
 
-let daNap = false
-/** Nạp sẵn mọi bản thu vào bộ nhớ. Gọi một lần khi mở app. */
-export async function napThuAm(): Promise<void> {
-  if (daNap) return
-  daNap = true
+let dangNap: Promise<void> | undefined
+/** Nạp sẵn mọi bản thu vào bộ nhớ. Gọi lại thì chờ chính lần nạp đầu. */
+export function napThuAm(): Promise<void> {
   // Đọc theo trang cho kịp lúc bé chạm chữ đầu tiên; chữ vừa thu trong lúc nạp thì giữ bản mới.
-  await duyetBanThu((chu, b) => { if (!cacheURL.has(chu)) datCache(chu, b.wav) })
-  baoDoi()
+  dangNap ??= duyetBanThu((chu, b) => { if (!cacheURL.has(chu)) datCache(chu, b.wav) }).then(baoDoi)
+  return dangNap
 }

@@ -1,5 +1,6 @@
 import { khaiBaoFileAm, doc, moKhoaAmThanh } from './am-thanh.ts'
 import { napGiong } from './logic/giong-phu-huynh.ts'
+import { theoDoiGiongKem } from './logic/giong-kem.ts'
 import { napThuAm } from './logic/kho-thu-am.ts'
 import { datLop } from './logic/lop-de.ts'
 import { henDongBo } from './logic/dong-bo.ts'
@@ -104,6 +105,9 @@ export function App() {
 
   // Mở khoá loa ở lần chạm đầu (iPhone/iPad) và nạp sẵn giọng phụ huynh để đọc không phải chờ.
   useEffect(() => { moKhoaAmThanh(); napGiong().catch(() => {}); napThuAm().catch(() => {}) }, [])
+
+  // Máy đã nhập mã giọng đọc: tự tải bộ giọng còn thiếu ở nền.
+  useEffect(theoDoiGiongKem, [])
 
   // Có bản web mới: chỉ nạp lại khi đang ở trang chủ, không cắt ngang việc bé hay ba mẹ đang làm.
   useEffect(() => theoDoiBanMoi(() => manRef.current === 'trang-chu'), [])
