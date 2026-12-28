@@ -30,6 +30,7 @@ import { coKhungGio, MUC_GIO_DEN, MUC_GIO_HOC_LAI, MUC_GIO_TU, MUC_PHUT_MOI_NGAY
 import { nhapDuLieu, taiCSV, taiJSON, xuatDuLieu } from '../logic/xuat-nhap-client.ts'
 import { KhungMan, type Di } from './chung.tsx'
 import { BieuTuong } from './BieuTuong.tsx'
+import { MucGiongKem } from './GiongKem.tsx'
 
 /** Các mục trong khu người lớn, chia nhóm như ứng dụng Cài đặt của iPhone/iPad. */
 const NHOM = [
@@ -75,7 +76,7 @@ export function NguoiLon(props: { dl: DuLieuApp; di: Di }) {
       tuan: () => <BangTuan dl={dl} />,
       'cai-dat': () => <CaiDatBai />,
       'ky-nang': () => <CaiDatKyNang />,
-      giong: () => <CaiDatGiongDoc />,
+      giong: () => <><div className="muc-ma-giong"><MucGiongKem /></div><CaiDatGiongDoc /></>,
       'nguoi-than': () => <QuayNguoiThan dl={dl} />,
       'bai-hat': () => <BaiHatNhaMinh />,
       'thu-nghe': () => <ThuNgheCau dl={dl} />,
