@@ -18,7 +18,6 @@ import { tenFile } from '../logic/kho-noi-dung.ts'
 import { XuongNet } from './XuongNet.tsx'
 import '../tap-viet.css'
 import { BieuTuong } from './BieuTuong.tsx'
-import { MucGiongKem } from './GiongKem.tsx'
 
 /** Số bản thu: đổi mỗi khi kho bản thu thay đổi (để vẽ lại tiến độ). */
 function useSoBanThu(): number {
@@ -161,8 +160,6 @@ function MenuQuanTri(props: { dl: DuLieuApp; dlGoc: DuLieuApp; di: (t: 'phong-th
       <h2>Xưởng nét</h2>
       <p>Xem và sửa hình nét mẫu cho phần Tập viết: nét cơ bản, chữ cái, chữ số, dấu thanh.</p>
       <button type="button" className="nut-chinh" onClick={() => props.di('xuong-net')}>✏️ Vào Xưởng nét</button>
-
-      <MucGiongKem />
 
       <h2>Sao lưu bản thu</h2>
       <p className="ghi-chu-nmo">Bản thu đang lưu trong trình duyệt của máy này. Xoá dữ liệu trình duyệt là mất, nên thỉnh thoảng xuất gói .zip để giữ.

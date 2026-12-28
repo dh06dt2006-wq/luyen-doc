@@ -192,5 +192,7 @@
 .dong-tai-giong .de-sau { background: none; box-shadow: none; }
 .form-ma-giong { display: flex; flex-direction: column; gap: 10px; }
 .form-ma-giong input { min-height: 52px; padding: 0 14px; border: 2px solid var(--vien); border-radius: 14px; font: inherit; font-size: 20px; letter-spacing: 1px; text-transform: uppercase; }
-.form-ma-giong p { margin: 0; }
+.form-ma-giong p { margin: 0; padding: 0; }
+.muc-ma-giong { margin-bottom: 24px; padding: 0 16px; }
+.nguoi-lon .muc-ma-giong :is(h2, p) { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
 .ma-giong { letter-spacing: 1px; user-select: all; -webkit-user-select: all; }
