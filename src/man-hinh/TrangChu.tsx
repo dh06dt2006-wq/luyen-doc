@@ -15,6 +15,7 @@ import { keViec } from '../logic/ke-viec.ts'
 import { loiHomNay, viecHomNay } from '../logic/hom-nay.ts'
 import { BieuTuong } from './BieuTuong.tsx'
 import { HopThoai } from './HopThoai.tsx'
+import { DongTaiGiong } from './GiongKem.tsx'
 
 const O: { man: ManHinh; bieuTuong: string; ten: string; mau: string }[] = [
   { man: 'hanh-trinh', bieuTuong: '🗺️', ten: 'Hành trình', mau: 'var(--o-do)' },
@@ -74,6 +75,7 @@ export function TrangChu(props: { di: Di; dl: DuLieuApp }) {
         </h1>
         <button type="button" className="nut-tron nho" aria-label="Dành cho người lớn" onClick={() => props.di('cong')}><BieuTuong ten="cai-dat" /></button>
       </header>
+      <DongTaiGiong />
       {nhacHoc && (
         <button type="button" className="nhac-den-gio" onClick={() => { doc('Đến giờ học rồi'); props.di('hanh-trinh') }}>
           ⏰ Đến giờ học rồi!

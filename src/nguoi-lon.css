@@ -185,3 +185,12 @@
 .ts-vach::-webkit-progress-bar { background: var(--vien); }
 .ts-vach::-webkit-progress-value { background: var(--xanh); }
 .ts-vach::-moz-progress-bar { background: var(--xanh); }
+
+/* Giọng Kim Ngân có sẵn: dòng ở trang chủ và ô nhập mã. */
+.dong-tai-giong { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0 auto 12px; font-size: 17px; color: var(--chu-mo); text-align: center; }
+.dong-tai-giong button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--the); box-shadow: var(--bong); color: inherit; font: inherit; }
+.dong-tai-giong .de-sau { background: none; box-shadow: none; }
+.form-ma-giong { display: flex; flex-direction: column; gap: 10px; }
+.form-ma-giong input { min-height: 52px; padding: 0 14px; border: 2px solid var(--vien); border-radius: 14px; font: inherit; font-size: 20px; letter-spacing: 1px; text-transform: uppercase; }
+.form-ma-giong p { margin: 0; }
+.ma-giong { letter-spacing: 1px; user-select: all; -webkit-user-select: all; }
