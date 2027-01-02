@@ -36,6 +36,16 @@ jobs:
           # App public tại: https://dh06dt2006-wq.github.io/luyen-doc/
           BASE: /${{ github.event.repository.name }}/
 
+      # Bộ giọng đã khoá nằm ở nhánh riêng cho repo chính nhẹ (scripts/goi-giong-kem.ts).
+      - name: Chép bộ giọng vào giong/
+        run: |
+          nhanh=$(git ls-remote --heads origin giong-kem)
+          if [ -n "$nhanh" ]; then
+            git fetch --depth 1 origin giong-kem
+            mkdir -p dist/giong
+            git archive FETCH_HEAD | tar -x -C dist/giong
+          fi
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
