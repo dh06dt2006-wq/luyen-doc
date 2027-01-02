@@ -61,6 +61,14 @@ export const CAC_DIEU: readonly DieuNhac[] = [
   { id: 'con-kien', ten: 'Đồng dao: Con kiến leo cành đa', doHz: DO, toc: 96, o: 4, cau: ['3 5 2 3 1 3:3', '3 2 1 1 3 5 3 1', '3 5 2 3 1 1:3', '3 2 1 1 3 2 3 1'] },
   { id: 'cai-bong', ten: 'Đồng dao: Cái Bống', doHz: DO, toc: 84, o: 4, cau: ['5 5 1 5 5 3:3', '5 2 5 1 3 1 5 3', '1 5 3 1 1 3:3', '5 3 5 5 1 3 3 1'] },
   { id: 'con-cong', ten: 'Đồng dao: Con công hay múa', doHz: DO, toc: 84, o: 4, cau: ['3 3 3 5', '5 5 1 3', '5 1 2 1', '5 1 5 3', '5 5 1 3', '5 3 5 5', '5 5 1 5', '5 3 1 1'] },
+  { id: 'vit-con', ten: 'Đàn vịt con (Alle meine Entchen)', doHz: DO, toc: 100, o: 4, cau: ['1 2 3 4 5:2 5:2', '6 6 6 6 5:4', '6 6 6 6 5:4', '4 4 4 4 3:2 3:2', '2 2 2 2 1:4'] },
+  { id: 'con-ong', ten: 'Con ong (Summ, summ, summ)', doHz: DO, toc: 100, o: 4, cau: ['5:2 4:2 3:4', '2 3 4 2 1:4', '3 4 5 3 2 3 4 2', '3 4 5 3 2 3 4 2', '5:2 4:2 3:4', '2 3 4 2 1:4'] },
+  { id: 'cuc-cu', ten: 'Chim cúc cu (Kuckuck, Kuckuck)', doHz: DO, toc: 116, o: 3, cau: ['5 3:2 5 3:2 2 1 2 1:3', '2 2 3 4 2:2 3 3 4 5 3:2', '5 3:2 5 3:2 4 3 2 1:3'] },
+  { id: 'son-ca', ten: 'Chim sơn ca (Alouette)', doHz: FA, toc: 80, o: 4, cau: ['1:1.5 2:0.5 3 3 2:0.5 1:0.5 2:0.5 3:0.5 1 5,', '1:1.5 2:0.5 3 3 2:0.5 1:0.5 2:0.5 3:0.5 1:2'] },
+  { id: 'lay-troi', ten: 'Đồng dao: Lạy trời mưa xuống', doHz: DO, toc: 84, o: 4, cau: ['1 2 3 5', '5 5 3 5', '5 1 3 1', '5 1 5 3', '5 1 1 3'] },
+  { id: 'thang-bom', ten: 'Đồng dao: Thằng Bờm', doHz: DO, toc: 96, o: 4, cau: ['1 1 5 5 1 3:3', '5 3 3 2 3 1 5 3', '1 1 1 2 5 3:3', '5 3 3 2 3 3 5 1', '1 1 1 2 5 1:3', '5 3 3 2 3 1 5 3', '1 1 1 2 5 3:3', '5 3 3 2 3 3 1 1', '1 1 1 2 5 1:3', '5 3 3 2 5 3 1 1'] },
+  { id: 'ba-cong', ten: 'Đồng dao: Bà Còng đi chợ', doHz: DO, toc: 96, o: 4, cau: ['1 1 3 1 1 3:3', '5 3 5 5 3 3 1 1', '3 1 3 5 1 3:3', '3 1 1 1 5 3 1 1'] },
+  { id: 'chu-cuoi', ten: 'Đồng dao: Chú Cuội ngồi gốc cây đa', doHz: DO, toc: 96, o: 4, cau: ['5 1 1 5 3 3:3', '2 3 3 5 1 3 1 1', '3 1 5 2 3 1:3', '1 1 5 1 3 1 3 1'] },
 ]
 export const dieuCua = (id: string): DieuNhac | undefined => CAC_DIEU.find((d) => d.id === id)
 
@@ -180,6 +188,56 @@ export const BAI_HAT: readonly BaiHat[] = [
     canh: ['🏡💡', '👵🧒', '🌕', '🌼🌼', '🧒🌳', '🌼🍃', '🏡💡', '👵🧒'],
   },
   {
+    id: 'dan-ca', ten: 'Đàn cá', hinh: '🐟', dieu: 'vit-con', nguon: loiMoi('dân ca Đức Alle meine Entchen'),
+    loi: ['Mình cùng đi xem cá nào', 'Cá bơi tung tăng kìa', 'Cá to cá con kìa', 'Nước trong xanh xanh màu trời', 'Con vui ca hoài hoài'],
+    canh: ['👀🐟', '🐟🌊', '🐋🐟', '💧🌤️', '😄🎶'],
+  },
+  {
+    id: 'ong-vo-ve', ten: 'Ong vo ve', hinh: '🐝', dieu: 'con-ong', nguon: loiMoi('dân ca Đức Summ, summ, summ'),
+    loi: ['Ong vo ve', 'Ong bay quanh vườn nhà', 'Tìm bông hoa này, tìm bông hoa kìa', 'Chào cô ong vàng, mời cô ra về', 'Ong vo ve', 'Ong bay quanh vườn nhà'],
+    canh: ['🐝', '🐝🏡', '🌼🌷', '👋🐝', '🐝', '🐝🏡'],
+  },
+  {
+    id: 'cuc-cu', ten: 'Chim cúc cu', hinh: '🐦', dieu: 'cuc-cu', nguon: loiMoi('dân ca Đức Kuckuck, Kuckuck'),
+    loi: ['Cúc cu, cúc cu, kìa là chim gì', 'Con nghe chim hót vang, trên cây me lá vàng', 'Cúc cu, cúc cu, hót lên đi nào'],
+    canh: ['🐦❓', '👂🌳', '🐦🎵'],
+  },
+  {
+    id: 'tho-con', ten: 'Bầy thỏ con', hinh: '🐰', dieu: 'son-ca', nguon: loiMoi('dân ca Canada Alouette'),
+    loi: ['Cùng bầy thỏ con, ra đồng chơi vui cùng bà', 'Cùng bầy thỏ con, ra đồng ăn rau nào', 'Cùng bầy thỏ con, nghe trời mưa rơi về nhà', 'Cùng bầy thỏ con, ăn cà trong sân nhà'],
+    canh: ['🐰🌾👵', '🐰🥬', '🐰🌧️🏠', '🐰🍅'],
+  },
+  {
+    id: 'tap-dem', ten: 'Bé tập đếm', hinh: '🔢', dieu: 'ngoi-sao', nguon: loiMoi('dân ca Pháp Ah! vous dirai-je, maman'),
+    loi: ['Một, hai, ba, bốn, năm, sáu, bảy', 'Tám, chín, mười, tay con đều đều', 'Có mấy con chim bay về vườn', 'Bé đếm thêm hoa bên thềm nhà', 'Một, hai, ba, bốn, năm, sáu, bảy', 'Tám, chín, mười, tay con đều đều'],
+    canh: ['🖐️✌️', '👐', '🐦🐦🐦', '🌼🌼🌼', '🖐️✌️', '👐'],
+  },
+  {
+    id: 'troi-mua', ten: 'Trời mưa', hinh: '☔', dieu: 'cheo-thuyen', nguon: loiMoi('Row, Row, Row Your Boat (thế kỷ 19)'),
+    loi: ['Trời à trời mưa rơi', 'Mưa ngoài sân tí tách', 'Tí tí tí, lao xao xao, rào rào rào, ào ào ào', 'Gió đưa mưa về trời'],
+    canh: ['🌧️', '💧💧', '🌧️🌧️', '💨🌤️'],
+  },
+  {
+    id: 'den-xanh', ten: 'Đèn xanh', hinh: '🚦', dieu: 'cay-cau', nguon: loiMoi('dân ca Anh London Bridge'),
+    loi: ['Em đứng yên, chờ đèn màu xanh', 'Yên yên yên, yên yên yên', 'Em đứng yên, chờ đèn màu xanh', 'Rồi ta qua đường', 'Em nắm tay, bà và mình đi', 'Đi đi đi, đi đi đi', 'Em nắm tay, bà và mình đi', 'Rồi ta qua đường'],
+    canh: ['🧍🚦', '✋', '🧍🚦', '🟢🚶', '🧒👵', '🚶🚶', '🧒👵', '🟢🚶'],
+  },
+  {
+    id: 'con-voi', ten: 'Con voi to', hinh: '🐘', dieu: 'cuu-con', nguon: loiMoi('Mary Had a Little Lamb (thế kỷ 19)'),
+    loi: ['Con voi là con to ghê ta', 'To to to, to to to', 'Con voi là con to ghê ta', 'Voi cầm vòi, phun nhiều nhiều'],
+    canh: ['🐘', '🐘🐘', '🐘', '🐘💦'],
+  },
+  {
+    id: 'tau-chay', ten: 'Tàu chạy', hinh: '🚂', dieu: 'ngua-con', nguon: loiMoi('Yankee Doodle (thế kỷ 18)'),
+    loi: ['Tàu chạy đi xa, tàu đi xa', 'Tàu chạy đi qua ruộng vườn', 'Tàu chạy đi qua bến sông cầu làng', 'Tu tu tu tu tu tu'],
+    canh: ['🚂💨', '🚂🌾', '🚂🌉', '🚂📢'],
+  },
+  {
+    id: 'vo-tay', ten: 'Vỗ tay nào', hinh: '👏', dieu: 'di-chan', nguon: loiMoi('Lightly Row (dân ca Đức)'),
+    loi: ['Đứng lên nào, vỗ tay nào', 'Mình cùng xoay xoay thêm hai vòng', 'Đứng lên nào, hát lên nào', 'Rồi con múa với bà'],
+    canh: ['🧍👏', '🔄', '🧍🎶', '💃👵'],
+  },
+  {
     id: 'rua-tay', ten: 'Rửa tay', hinh: '🧼', dieu: 'chuong-ngan', nhom: 'sinh-hoat', nguon: loiMoi('dân ca Pháp Frère Jacques'),
     loi: ['Cùng rửa tay nào', 'Cùng rửa tay nào', 'Xoa xoa xoa', 'Xoa xoa xoa', 'Xoa ngón tay, xoa đều đều', 'Xoa ngón tay, xoa đều đều', 'Tay thật thơm', 'Tay thật thơm'],
     canh: ['🧼', '🧼', '👐', '👐', '🖐️🫧', '🖐️🫧', '✋✨', '✋✨'],
@@ -203,6 +261,21 @@ export const BAI_HAT: readonly BaiHat[] = [
     id: 'ngu-ngoan', ten: 'Ru con ngủ', hinh: '😴', dieu: 'ru-ngong', nhom: 'sinh-hoat', nguon: loiMoi('Go Tell Aunt Rhody (thế kỷ 18)'),
     loi: ['Con ơi nằm ngủ nào', 'Trăng lên sáng bên thềm nhà', 'Gió ru êm êm êm', 'Con cùng trăng mơ màng'],
     canh: ['🧒🛏️', '🌙🏡', '🍃', '😴🌙'],
+  },
+  {
+    id: 'troi-sang', ten: 'Trời sáng rồi', hinh: '🌞', dieu: 'chuong-ngan', nhom: 'sinh-hoat', nguon: loiMoi('dân ca Pháp Frère Jacques'),
+    loi: ['Trời vừa sáng rồi', 'Trời vừa sáng rồi', 'Dậy đi con', 'Dậy đi con', 'Con đánh răng, đi rửa mặt', 'Con đánh răng, đi rửa mặt', 'Con chào ba', 'Con chào ba'],
+    canh: ['🌞', '🌞', '🛏️🧒', '🛏️🧒', '🪥💧', '🪥💧', '👋👨', '👋👨'],
+  },
+  {
+    id: 'chao-ba', ten: 'Con chào bà', hinh: '🙇', dieu: 'banh-nong', nhom: 'sinh-hoat', nguon: loiMoi('dân ca Anh Hot Cross Buns'),
+    loi: ['Con chào bà', 'Con mời bà', 'Bà ngồi bà cười, con thương con thương', 'Con chào bà'],
+    canh: ['🙇👵', '🍵👵', '👵😊💛', '🙇👵'],
+  },
+  {
+    id: 'tam-biet', ten: 'Tạm biệt bạn', hinh: '👋', dieu: 'ru-ngong', nhom: 'sinh-hoat', nguon: loiMoi('Go Tell Aunt Rhody (thế kỷ 18)'),
+    loi: ['Chia tay bạn rồi nào', 'Mai ta đến chơi cùng bạn', 'Bé vẫy tay theo xe', 'Mai mình chơi chung nào'],
+    canh: ['👋', '🧒👧', '👋🚗', '🌞🧒👧'],
   },
   {
     id: 'keo-cua', ten: 'Kéo cưa lừa xẻ', hinh: '🪚', dieu: 'keo-cua', nguon: DONG_DAO,
@@ -263,6 +336,26 @@ export const BAI_HAT: readonly BaiHat[] = [
     id: 'con-cong', ten: 'Con công hay múa', hinh: '🦚', dieu: 'con-cong', nguon: DONG_DAO,
     loi: ['Con công hay múa', 'Nó múa làm sao', 'Nó rụt cổ vào', 'Nó xoè cánh ra', 'Nó đỗ cành đa', 'Nó kêu ríu rít', 'Nó đỗ cành mít', 'Nó kêu vịt chè'],
     canh: ['🦚', '🦚❓', '🦚', '🦚✨', '🦚🌳', '🦚🎵', '🦚🌳', '🦚🎵'],
+  },
+  {
+    id: 'lay-troi', ten: 'Lạy trời mưa xuống', hinh: '🌧️', dieu: 'lay-troi', nguon: DONG_DAO,
+    loi: ['Lạy trời mưa xuống', 'Lấy nước tôi uống', 'Lấy ruộng tôi cày', 'Lấy đầy bát cơm', 'Lấy rơm đun bếp'],
+    canh: ['🙏🌧️', '💧', '🌾', '🍚', '🔥'],
+  },
+  {
+    id: 'thang-bom', ten: 'Thằng Bờm', hinh: '🍃', dieu: 'thang-bom', nguon: DONG_DAO,
+    loi: ['Thằng Bờm có cái quạt mo', 'Phú ông xin đổi ba bò chín trâu', 'Bờm rằng Bờm chẳng lấy trâu', 'Phú ông xin đổi ao sâu cá mè', 'Bờm rằng Bờm chẳng lấy mè', 'Phú ông xin đổi ba bè gỗ lim', 'Bờm rằng Bờm chẳng lấy lim', 'Phú ông xin đổi đôi chim đồi mồi', 'Bờm rằng Bờm chẳng lấy mồi', 'Phú ông xin đổi nắm xôi Bờm cười'],
+    canh: ['🧒🍃', '🎩🐄🐃', '🙅🐃', '🎩🐟', '🙅🐟', '🎩🪵', '🙅🪵', '🎩🐦🐦', '🙅🐦', '🍙😄'],
+  },
+  {
+    id: 'ba-cong', ten: 'Bà Còng đi chợ', hinh: '👵', dieu: 'ba-cong', nguon: DONG_DAO,
+    loi: ['Bà Còng đi chợ trời mưa', 'Cái tôm cái tép đi đưa bà Còng', 'Đưa bà qua quãng đường cong', 'Đưa bà về tận ngõ trong nhà bà'],
+    canh: ['👵🌧️', '🦐👵', '👵🛤️', '👵🏡'],
+  },
+  {
+    id: 'chu-cuoi', ten: 'Chú Cuội ngồi gốc cây đa', hinh: '🌕', dieu: 'chu-cuoi', nguon: DONG_DAO,
+    loi: ['Chú Cuội ngồi gốc cây đa', 'Thả trâu ăn lúa gọi cha ời ời', 'Cha còn cắt cỏ trên trời', 'Mẹ còn cưỡi ngựa đi mời quan viên'],
+    canh: ['🌕🌳', '🐃🌾', '👨🌿', '👩🐎'],
   },
 ]
 
