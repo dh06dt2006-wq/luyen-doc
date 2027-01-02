@@ -56,6 +56,8 @@ export function TapViet(props: { di: Di; dl: DuLieuApp }) {
   const khoa = useMemo(() => {
     const m = new Map<string, { bai?: number }>()
     for (const n of cacNhom) {
+      // Chữ cái luôn mở hết (ba mẹ muốn bé tập chữ nào cũng được); chữ bài chưa học chỉ hiện mờ.
+      if (n.id === 'chu') continue
       for (const b of n.bai) {
         const so = n.baiCua?.(b)
         if (!baiDaMo(so, td.baiDaXong, hocTheoLoTrinh)) m.set(b.id, { bai: so })

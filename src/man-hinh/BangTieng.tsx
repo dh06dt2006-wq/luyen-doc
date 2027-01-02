@@ -4,9 +4,7 @@ import type { DuLieuApp } from '../du-lieu.ts'
 import type { Tieng } from '../engine/noi-dung.ts'
 import { CAC_THANH } from '../engine/thanh.ts'
 import { useCaiDat } from '../logic/cai-dat.ts'
-import { baiDaMo, baiDayAmDau, baiDayVan, loiChuaMo } from '../logic/lo-trinh.ts'
 import { chayMayGhep } from '../logic/may-ghep.ts'
-import { useTienDo } from '../logic/tien-do.ts'
 import { tuUngDung } from '../logic/tu-ung-dung.ts'
 import { ChoDocLai } from './ChoDocLai.tsx'
 import { DauThanh, KhungMan, type Di } from './chung.tsx'
@@ -22,7 +20,7 @@ import { MiengNoi } from './MiengNoi.tsx'
  * Hai cách xem: theo vần (hàng = chữ đầu) hoặc theo chữ đầu như trang sách (ph: hàng = a e ê i o…, cột = dấu).
  * Cột mỗi dấu một màu; dưới bảng là từ ứng dụng và câu có tiếng trong bảng.
  * Bố cục vừa iPhone/iPad: chỉ bảng cuộn, ô đánh vần luôn thấy; màn ngang chia hai cột.
- * Học theo lộ trình: vần, chữ đầu của bài chưa học bị khoá, bảng chỉ hiện hàng đã học.
+ * Luôn mở hết mọi vần, chữ đầu (không khoá theo lộ trình): bảng tra cứu để bé đọc thoải mái.
  */
 export function BangTieng(props: { dl: DuLieuApp; di: Di }) {
   const { dl } = props
@@ -37,14 +35,7 @@ export function BangTieng(props: { dl: DuLieuApp; di: Di }) {
   const [chon, setChon] = useState<Tieng>()
   const [dangDoc, setDangDoc] = useState<number>()
   const luotDoc = useRef(0)
-  const { khoaBangTieng, choBeDocLai, hocTheoLoTrinh } = useCaiDat()
-  const td = useTienDo()
-  const loTrinh = dl.loTrinh[td.loTrinh] ?? []
-  /** Bài dạy vần / chữ đầu này; chưa tới bài đó thì khoá (khi học theo lộ trình). */
-  const baiCuaVan = (v: string) => baiDayVan(loTrinh, v)
-  const baiCuaAm = (a: string) => baiDayAmDau(loTrinh, a)
-  const moVan = (v: string) => baiDaMo(baiCuaVan(v), td.baiDaXong, hocTheoLoTrinh)
-  const moAm = (a: string) => baiDaMo(baiCuaAm(a), td.baiDaXong, hocTheoLoTrinh)
+  const { khoaBangTieng, choBeDocLai } = useCaiDat()
   /** Tiếng đang chờ bé đọc lại (bảng khoá tới khi bé đọc đúng). */
   const [choDoc, setChoDoc] = useState<Tieng>()
   useEffect(() => { if (choBeDocLai === 0) setChoDoc(undefined) }, [choBeDocLai])
@@ -70,8 +61,8 @@ export function BangTieng(props: { dl: DuLieuApp; di: Di }) {
       nhom.get(k)!.set(t.thanh, t)
     }
     const khoa = cach === 'van' ? dl.amDau.map((a) => a.am) : dsNguyenAm.map((v) => v.van)
-    return khoa.filter((k) => nhom.has(k) && (cach === 'van' ? moAm(k) : moVan(k))).map((k) => ({ k, nhan: k || '◌', o: nhom.get(k)! }))
-  }, [dl, cach, van, am, hienHet, dsNguyenAm, td.baiDaXong, hocTheoLoTrinh])
+    return khoa.filter((k) => nhom.has(k)).map((k) => ({ k, nhan: k || '◌', o: nhom.get(k)! }))
+  }, [dl, cach, van, am, hienHet, dsNguyenAm])
 
   const ungDung = useMemo(
     () => tuUngDung(hang.flatMap((h) => [...h.o.values()].filter((t) => t.muc !== 'khong').map((t) => t.tieng)), dl.tuNgu, dl.cau),
@@ -131,13 +122,6 @@ export function BangTieng(props: { dl: DuLieuApp; di: Di }) {
 
   const dsChip = cach === 'van' ? dsVan.map((v) => v.van) : dsAm.map((a) => a.am)
   const dangChip = cach === 'van' ? van : am
-  const chipMo = (x: string) => (cach === 'van' ? moVan(x) : moAm(x))
-  // Chip đang chọn bị khoá (vd mới vào, bé chưa học "b"): chọn chip mở đầu tiên.
-  useEffect(() => {
-    if (chipMo(dangChip)) return
-    const dau = dsChip.find(chipMo)
-    if (dau) (cach === 'van' ? setVan : setAm)(dau)
-  }, [cach, dangChip, td.baiDaXong, hocTheoLoTrinh])
   const hangChip = useRef<HTMLElement>(null)
   useEffect(() => {
     hangChip.current?.querySelector('.dang-chon')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
@@ -158,10 +142,8 @@ export function BangTieng(props: { dl: DuLieuApp; di: Di }) {
         </div>
         <nav className="hang-van" ref={hangChip} aria-label={cach === 'van' ? 'Chọn vần' : 'Chọn chữ đầu'}>
           {dsChip.map((x) => (
-            <button key={x} type="button" className={`chip ${x === dangChip ? 'dang-chon' : ''} ${chipMo(x) ? '' : 'chip-khoa'}`}
-              aria-label={chipMo(x) ? x : `${x} (chưa mở)`}
+            <button key={x} type="button" className={`chip ${x === dangChip ? 'dang-chon' : ''}`}
               onClick={() => {
-                if (!chipMo(x)) { doc(loiChuaMo(cach === 'van' ? baiCuaVan(x) : baiCuaAm(x))); return }
                 doiBang(() => (cach === 'van' ? setVan(x) : setAm(x)), cach === 'van' ? x : dl.amDau.find((a) => a.am === x)?.tenDoc || 'không có âm đầu')
               }}>{x}</button>
           ))}

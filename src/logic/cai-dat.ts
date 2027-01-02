@@ -75,7 +75,7 @@ export interface CaiDat {
   keViec: boolean
   /**
    * Học theo lộ trình: chưa xong bài trước thì chưa vào được bài sau (Hành trình,
-   * Tập viết, Bảng tiếng, Nối điểm…). Tắt thì mọi thứ mở, tiến độ của bé giữ nguyên.
+   * Tập viết, Nối điểm…; Bảng tiếng và chữ cái luôn mở). Tắt thì mọi thứ mở, tiến độ của bé giữ nguyên.
    */
   hocTheoLoTrinh: boolean
   /**
